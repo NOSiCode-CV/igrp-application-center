@@ -9,7 +9,10 @@ import {
   Badge,
   cn,
   IGRPButton,
+  IGRPCopyTo,
   IGRPIcon,
+  IGRPInlineError,
+  IGRPLoadingState,
   Separator,
   Skeleton,
   useIGRPToast,
@@ -19,9 +22,6 @@ import { useNow, useTranslations } from "next-intl";
 
 import { BackButton } from "@/components/back-button";
 import { ButtonLink } from "@/components/button-link";
-import { CopyToClipboard } from "@/components/copy-to-clipboard";
-import { InlineError } from "@/components/inline-error";
-import { AppCenterLoading } from "@/components/loading";
 import { AppCenterNotFound } from "@/components/not-found";
 import { formatSlug, isSystemApp } from "@/features/applications/app-utils";
 import {
@@ -83,12 +83,12 @@ export function ApplicationDetails({ code }: { code: string }) {
   }, [code, registerAccess]);
 
   if (isLoading) {
-    return <AppCenterLoading description={t("details.loading")} />;
+    return <IGRPLoadingState label={t("details.loading")} showLabel />;
   }
 
   if (error)
     return (
-      <InlineError
+      <IGRPInlineError
         title={t("details.loadErrorTitle")}
         message={serverError(error.message)}
         onRetry={() => refetch()}
@@ -235,7 +235,7 @@ export function ApplicationDetails({ code }: { code: string }) {
           <div className="relative w-fit shrink-0" aria-busy={isBusy}>
             <button
               type="button"
-              className="group relative block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-default"
+              className="group relative block rounded-xl disabled:cursor-default focus-visible:focus-ring"
               onClick={() => fileInputRef.current?.click()}
               disabled={isSystem || uploadPicture.isPending}
               aria-label={t("details.changeImage")}
@@ -263,7 +263,7 @@ export function ApplicationDetails({ code }: { code: string }) {
               </span>
 
               {!isSystem && (
-                <span className="absolute -right-1.5 -bottom-1.5 flex size-7 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm transition-colors group-hover:border-primary group-hover:text-primary">
+                <span className="absolute -right-1.5 -bottom-1.5 flex size-7 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm transition-colors group-hover:border-primary group-hover:text-link">
                   <IGRPIcon
                     iconName={isBusy ? "LoaderCircle" : "Camera"}
                     className={cn("size-3.5", isBusy && "animate-spin")}
@@ -300,7 +300,7 @@ export function ApplicationDetails({ code }: { code: string }) {
 
             <div className="flex items-center text-sm text-muted-foreground">
               <span className="truncate">{app.code}</span>
-              <CopyToClipboard value={app.code} />
+              <IGRPCopyTo value={app.code} />
             </div>
 
             <p

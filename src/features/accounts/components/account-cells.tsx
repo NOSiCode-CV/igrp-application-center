@@ -69,7 +69,7 @@ export function IdentityName<T extends string>({
   return (
     <Link
       href={href}
-      className="truncate rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="truncate rounded-sm font-medium underline-offset-4 hover:underline focus-visible:focus-ring"
     >
       {children}
     </Link>
@@ -92,7 +92,7 @@ export function LinkedIdentity<T extends string>({
   return (
     <Link
       href={href}
-      className="group inline-flex max-w-full items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group inline-flex max-w-full items-center gap-2 rounded-md focus-visible:focus-ring"
     >
       <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-subtle text-primary-subtle-foreground">
         <IGRPIcon iconName={iconName} aria-hidden="true" size={14} />

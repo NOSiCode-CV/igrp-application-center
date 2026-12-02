@@ -2,10 +2,10 @@
 
 import { useEffect } from "react";
 
+import { IGRPInlineError } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
 import { StatusAwareError } from "@/components/errors/status-aware-error";
-import { InlineError } from "@/components/inline-error";
 
 export default function CustomizationError({
   error,
@@ -23,7 +23,11 @@ export default function CustomizationError({
     <StatusAwareError
       error={error}
       fallback={
-        <InlineError title={t("load")} message={t("generic")} onRetry={reset} />
+        <IGRPInlineError
+          title={t("load")}
+          message={t("generic")}
+          onRetry={reset}
+        />
       }
     />
   );

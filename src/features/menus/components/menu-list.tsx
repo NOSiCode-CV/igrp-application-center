@@ -20,6 +20,7 @@ import type { IGRPMenuItemArgs } from "@igrp/framework-next-types";
 import {
   IGRPButton,
   IGRPIcon,
+  IGRPLoadingState,
   Separator,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
@@ -30,7 +31,6 @@ import type {
 } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { AppCenterLoading } from "@/components/loading";
 import { isSystemApp } from "@/features/applications/app-utils";
 import {
   useMenus,
@@ -93,7 +93,8 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
     }
   }, [appMenus]);
 
-  if (isLoading) return <AppCenterLoading description={t("list.loading")} />;
+  if (isLoading)
+    return <IGRPLoadingState label={t("list.loading")} showLabel />;
 
   if (errorGetMenus) {
     return (

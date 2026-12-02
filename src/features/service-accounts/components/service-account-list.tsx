@@ -123,7 +123,7 @@ export function ServiceAccountList() {
           </Button>
         </Empty>
       ) : (
-        <IGRPDataTable<ServiceAccountDTO, ServiceAccountDTO>
+        <IGRPDataTable<ServiceAccountDTO, unknown>
           showPagination
           tableClassName="table-fixed"
           tableHeaderClassName="bg-muted"

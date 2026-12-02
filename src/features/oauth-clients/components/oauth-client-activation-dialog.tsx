@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 
-import { useIGRPToast } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPAlertDialog,
+  useIGRPToast,
+} from "@igrp/igrp-framework-react-design-system";
 import type {
   OAuthClientDTO,
   ServiceAccountDTO,
 } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { ConfirmDialog } from "@/components/confirmation-modal";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import { useSetClientActive } from "../use-oauth-clients";
@@ -78,10 +80,11 @@ export function OAuthClientActivationDialog({
       title: errorTitle,
       description: t("activation.retry", { error: serverError(result.error) }),
     });
+    throw new Error(result.error);
   }
 
   return (
-    <ConfirmDialog
+    <IGRPAlertDialog
       open={open}
       onOpenChange={onOpenChange}
       title={
@@ -90,16 +93,11 @@ export function OAuthClientActivationDialog({
           : t("activation.titleDeactivate")
       }
       description={description}
-      onConfirm={confirm}
-      isLoading={mutation.isPending}
-      confirmText={activate ? t("actions.activate") : t("actions.deactivate")}
-      cancelText={t("actions.cancel")}
-      loadingText={
-        activate
-          ? t("activation.loadingActivate")
-          : t("activation.loadingDeactivate")
-      }
-      variant={activate ? "default" : "destructive"}
+      onAction={confirm}
+      actionLabel={activate ? t("actions.activate") : t("actions.deactivate")}
+      cancelLabel={t("actions.cancel")}
+      iconName={activate ? "CircleCheck" : "Lock"}
+      variant="primary"
     />
   );
 }

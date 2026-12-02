@@ -62,7 +62,10 @@ describe("ServiceAccountDeleteDialog", () => {
     expect(
       screen.getByRole("checkbox", { name: /Eliminar também o cliente OAuth/ }),
     ).toBeChecked();
-    await userEvent.type(screen.getByLabelText(/Nome da conta/), "Nightly ETL");
+    await userEvent.type(
+      screen.getByLabelText(/^Escreva Nightly ETL para confirmar/),
+      "Nightly ETL",
+    );
     await userEvent.click(
       screen.getByRole("button", { name: /Eliminar conta e cliente/ }),
     );
@@ -85,7 +88,10 @@ describe("ServiceAccountDeleteDialog", () => {
     await userEvent.click(
       screen.getByRole("checkbox", { name: /Eliminar também o cliente OAuth/ }),
     );
-    await userEvent.type(screen.getByLabelText(/Nome da conta/), "Nightly ETL");
+    await userEvent.type(
+      screen.getByLabelText(/^Escreva Nightly ETL para confirmar/),
+      "Nightly ETL",
+    );
     await userEvent.click(
       screen.getByRole("button", { name: /^Eliminar conta$/ }),
     );

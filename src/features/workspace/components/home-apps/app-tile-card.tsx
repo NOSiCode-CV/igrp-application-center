@@ -80,7 +80,7 @@ export function AppTileCard({
     ) : null;
 
   const nameClass = `font-semibold text-sm text-foreground truncate ${
-    href ? "group-hover:text-primary" : ""
+    href ? "group-hover:text-link" : ""
   }`;
 
   /**
@@ -123,7 +123,7 @@ export function AppTileCard({
   if (compact) {
     return (
       <div
-        className={`group relative h-full rounded-xl border border-border bg-card p-3.5 flex items-center gap-3 transition-all has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring ${
+        className={`group relative h-full rounded-xl border border-border bg-card p-3.5 flex items-center gap-3 transition-all has-[a:focus-visible]:focus-ring ${
           href ? "hover:border-primary/50 hover:shadow-md" : ""
         }`}
       >
@@ -162,7 +162,7 @@ export function AppTileCard({
    */
   return (
     <div
-      className={`group relative rounded-xl border border-border bg-card p-4 transition-all flex flex-col gap-3 min-w-0 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring ${
+      className={`group relative rounded-xl border border-border bg-card p-4 transition-all flex flex-col gap-3 min-w-0 has-[a:focus-visible]:focus-ring ${
         href ? "hover:border-primary/50 hover:shadow-md" : ""
       }`}
     >

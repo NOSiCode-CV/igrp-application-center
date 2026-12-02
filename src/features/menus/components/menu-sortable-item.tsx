@@ -172,7 +172,7 @@ export function SortableMenuItem({
         <button
           {...attributes}
           {...listeners}
-          className="flex shrink-0 cursor-grab items-center justify-center self-stretch text-muted-foreground/50 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring group-hover:text-muted-foreground active:cursor-grabbing"
+          className="flex shrink-0 cursor-grab items-center justify-center self-stretch text-muted-foreground/50 transition-colors hover:text-foreground focus-visible:text-foreground group-hover:text-muted-foreground active:cursor-grabbing focus-visible:focus-ring"
           style={{ width: GUTTER }}
           type="button"
           aria-label={t("drag")}
@@ -214,7 +214,7 @@ export function SortableMenuItem({
             className={cn(
               "flex size-7 shrink-0 items-center justify-center rounded-md",
               menu.type === "GROUP"
-                ? "bg-primary/10 text-primary"
+                ? "bg-primary/10 text-link"
                 : "bg-muted text-muted-foreground",
             )}
           >

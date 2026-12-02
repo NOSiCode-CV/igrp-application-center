@@ -61,7 +61,7 @@ const DepartmentTreeItemSimple = ({
       >
         <button
           onClick={toggleExpand}
-          className="size-4 flex items-center justify-center shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+          className="size-4 flex items-center justify-center shrink-0 rounded-sm disabled:cursor-default focus-visible:focus-ring"
           type="button"
           disabled={!hasChildren}
           aria-expanded={hasChildren ? isExpanded : undefined}
@@ -86,7 +86,7 @@ const DepartmentTreeItemSimple = ({
 
         <Link
           href={"/departments" as Route}
-          className="flex items-center gap-2 flex-1 min-w-0 hover:text-primary transition-colors"
+          className="flex items-center gap-2 flex-1 min-w-0 hover:text-link transition-colors"
         >
           <div className="relative">
             <IGRPIcon

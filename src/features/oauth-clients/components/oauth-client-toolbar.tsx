@@ -7,13 +7,13 @@ import {
   Button,
   IGRPButton,
   IGRPCombobox,
+  IGRPFacetFilter,
   IGRPIcon,
+  IGRPListToolbarSearch,
   type IGRPOptionsProps,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { FacetedFilter } from "@/components/data-table/faceted-filter";
-import { SearchInput } from "@/components/data-table/search-input";
 import { useStatusOptions } from "@/i18n/status";
 import { ROUTES } from "@/lib/constants";
 
@@ -74,12 +74,10 @@ export function OAuthClientToolbar({
   return (
     <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
       <div className="flex w-full flex-col gap-2 md:flex-row md:items-start">
-        <SearchInput
+        <IGRPListToolbarSearch
           value={filters.search}
-          onChange={(v) => set("search", v)}
-          label={t("toolbar.searchLabel")}
+          onValueChange={(v) => set("search", v)}
           placeholder={t("toolbar.searchPlaceholder")}
-          disabled={disabled}
         />
         <div className="flex flex-wrap items-start gap-2">
           {/* Outside a form IGRPCombobox wraps itself in a `w-full` div and
@@ -100,20 +98,24 @@ export function OAuthClientToolbar({
               disabled={disabled}
             />
           </div>
-          <FacetedFilter
+          <IGRPFacetFilter
             label={t("toolbar.kind")}
-            options={kindOptions}
+            options={kindOptions.map((o) => ({
+              ...o,
+              count: counts.kind?.[o.value],
+            }))}
             value={filters.kind}
-            onChange={(v) => set("kind", v)}
-            counts={counts.kind}
+            onValueChange={(v) => set("kind", v)}
             disabled={disabled}
           />
-          <FacetedFilter
+          <IGRPFacetFilter
             label={t("toolbar.status")}
-            options={statusOptions}
+            options={statusOptions.map((o) => ({
+              ...o,
+              count: counts.status?.[o.value],
+            }))}
             value={filters.status}
-            onChange={(v) => set("status", v)}
-            counts={counts.status}
+            onValueChange={(v) => set("status", v)}
             disabled={disabled}
           />
           {isFiltered && !disabled && (

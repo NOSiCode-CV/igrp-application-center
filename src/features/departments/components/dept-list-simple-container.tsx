@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 
-import { IGRPIcon, Input } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPIcon,
+  IGRPLoadingState,
+  Input,
+} from "@igrp/igrp-framework-react-design-system";
 import type { IGRPUserDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { AppCenterLoading } from "@/components/loading";
 import {
   useCurrentUserDepartments,
   useUserDepartments,
@@ -34,7 +37,7 @@ export function DepartmentListSimple({ user }: { user?: IGRPUserDTO }) {
   });
 
   if (isLoadingMyDeps || (isLoading && !error && !errorMyDeps)) {
-    return <AppCenterLoading description={t("loading")} />;
+    return <IGRPLoadingState label={t("loading")} showLabel />;
   }
 
   const departments = user ? userDepts : currentUserDepts;
@@ -65,7 +68,7 @@ export function DepartmentListSimple({ user }: { user?: IGRPUserDTO }) {
 
       {filteredTree.length === 0 && (
         <div className="w-full">
-          <div className="text-primary">
+          <div className="text-link">
             <p className="text-sm">{t("none")}</p>
           </div>
         </div>

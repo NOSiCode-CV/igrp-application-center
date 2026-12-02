@@ -108,7 +108,7 @@ export function LivePreview({
                 <Input
                   readOnly
                   value={t("fieldValue")}
-                  className="border-ring ring-[3px] ring-ring/50"
+                  className="focus-ring"
                 />
               </div>
               <div className="flex flex-wrap gap-2">

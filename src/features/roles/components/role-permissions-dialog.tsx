@@ -14,27 +14,27 @@ import {
   IGRPBadge,
   IGRPButton,
   IGRPIcon,
+  IGRPLoadingState,
   Input,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import {
-  type ColumnDef,
   type ColumnFiltersState,
-  type FilterFn,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
   type PaginationState,
-  useReactTable,
+  useTable,
 } from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
 
-import { SelectableDataTable } from "@/components/data-table/selectable-data-table";
+import {
+  type SelectableColumnDef,
+  SelectableDataTable,
+  type SelectableFilterFn,
+  selectableTableFeatures,
+} from "@/components/data-table/selectable-data-table";
 import {
   saveMembership,
   useMembershipEditor,
 } from "@/components/data-table/use-membership-editor";
-import { AppCenterLoading } from "@/components/loading";
 import {
   useAddPermissionsToRole,
   useDepartmentPermissions,
@@ -49,7 +49,7 @@ import type { RoleArgs } from "@/features/roles/role-schemas";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 // Local mirror of the SDK's `PermissionDTO` (not re-exported by the package).
-const multiColumnFilterFn: FilterFn<PermissionLike> = (
+const multiColumnFilterFn: SelectableFilterFn<PermissionLike> = (
   row,
   _columnId,
   filterValue,
@@ -67,7 +67,9 @@ type PermissionsTranslator = ReturnType<
   typeof useTranslations<"roles.permissions">
 >;
 
-const makeColumns = (t: PermissionsTranslator): ColumnDef<PermissionLike>[] => [
+const makeColumns = (
+  t: PermissionsTranslator,
+): SelectableColumnDef<PermissionLike>[] => [
   {
     id: "select",
     header: ({ table }) => (
@@ -90,7 +92,6 @@ const makeColumns = (t: PermissionsTranslator): ColumnDef<PermissionLike>[] => [
       />
     ),
     size: 28,
-    enableSorting: false,
   },
   {
     header: t("columnName"),
@@ -98,7 +99,6 @@ const makeColumns = (t: PermissionsTranslator): ColumnDef<PermissionLike>[] => [
     cell: ({ row }) => (
       <div className="font-medium">{row.getValue("name")}</div>
     ),
-    enableSorting: false,
     filterFn: multiColumnFilterFn,
     enableColumnFilter: true,
   },
@@ -108,7 +108,6 @@ const makeColumns = (t: PermissionsTranslator): ColumnDef<PermissionLike>[] => [
     cell: ({ row }) => (
       <div>{row.getValue("description") || t("noDescription")}</div>
     ),
-    enableSorting: false,
   },
 ];
 
@@ -175,12 +174,10 @@ export function RoleDetails({
       diff: diffPermissions,
     });
 
-  const table = useReactTable({
+  const table = useTable({
+    features: selectableTableFeatures,
     data: allPermissions,
     columns,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
 
     getRowId: (row) => getRowKey(row),
 
@@ -290,7 +287,7 @@ export function RoleDetails({
                 </div>
                 {Boolean(table.getColumn("name")?.getFilterValue()) && (
                   <button
-                    className="text-muted-foreground/80 hover:text-foreground focus-visible:border-ring focus-visible:ring-ring absolute inset-y-0 end-2 flex h-full w-9 items-center justify-center rounded-e-md transition-[color,box-shadow] outline-none focus:z-10 focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+                    className="text-muted-foreground/80 hover:text-foreground absolute inset-y-0 end-2 flex h-full w-9 items-center justify-center rounded-e-md transition-[color,box-shadow] outline-none focus:z-10 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:focus-ring"
                     aria-label={t("clearFilter")}
                     onClick={() => {
                       table.getColumn("name")?.setFilterValue("");
@@ -307,7 +304,7 @@ export function RoleDetails({
                 <Badge>{t("selected", { count: selectedCount })}</Badge>
               </div>
               {isLoading ? (
-                <AppCenterLoading description={t("loading")} />
+                <IGRPLoadingState label={t("loading")} showLabel />
               ) : (
                 <SelectableDataTable
                   table={table}

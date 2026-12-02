@@ -48,16 +48,6 @@
     },
     "unknownError": "Une erreur inconnue s’est produite.",
     "serverError": "Une erreur s’est produite. Veuillez réessayer.",
-    "inlineError": {
-      "title": "Impossible de charger les données."
-    },
-    "facetedFilter": {
-      "noResults": "Aucun résultat trouvé.",
-      "clear": "Effacer le filtre"
-    },
-    "searchInput": {
-      "clear": "Effacer la recherche"
-    },
     "copy": {
       "copied": "Copié dans le presse-papiers",
       "failed": "Impossible de copier dans le presse-papiers",
@@ -79,13 +69,6 @@
       "tooLarge": "Le fichier dépasse la limite de {size} Mo.",
       "notImage": "Fichier invalide. Choisissez une image."
     },
-    "unsavedChanges": {
-      "region": "Modifications non enregistrées",
-      "message": "Vous avez des modifications non enregistrées.",
-      "discard": "Abandonner",
-      "save": "Enregistrer les modifications",
-      "saving": "Enregistrement…"
-    },
     "sensitiveValue": {
       "confirmation": "J’ai enregistré le secret dans un endroit sûr",
       "copied": "Copié",
@@ -96,20 +79,6 @@
       "show": "Afficher",
       "copy": "Copier",
       "hint": "Masquée par défaut pour ne pas apparaître lors des partages d’écran. Copier copie toujours la valeur complète."
-    },
-    "deleteDialog": {
-      "cancel": "Annuler",
-      "delete": "Supprimer",
-      "header": "Confirmation finale",
-      "confirmPrefix": "Pour confirmer, saisissez",
-      "placeholder": "Saisissez « {name} » pour confirmer",
-      "mismatch": "Le texte ne correspond pas à « {name} ».",
-      "wait": "Veuillez patienter..."
-    },
-    "confirmDialog": {
-      "confirm": "Confirmer",
-      "cancel": "Annuler",
-      "loading": "Traitement en cours..."
     },
     "chipInput": {
       "placeholder": "Ajouter…",
@@ -1441,7 +1410,8 @@
       "delete": "Supprimer",
       "rotateSecret": "Générer un nouveau secret",
       "finish": "Terminer",
-      "close": "Fermer"
+      "close": "Fermer",
+      "saveChanges": "Enregistrer les modifications"
     },
     "secret": {
       "label": "Client secret",

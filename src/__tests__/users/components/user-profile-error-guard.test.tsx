@@ -8,6 +8,7 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
   ...(await vi.importActual<object>(
     "@igrp/igrp-framework-react-design-system",
   )),
+  IGRPLoadingState: () => <div>loading</div>,
   AlertDialog: ({ children }: { children?: React.ReactNode }) => (
     <div>{children}</div>
   ),
@@ -41,9 +42,6 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
   useIGRPToast: () => ({ igrpToast: vi.fn() }),
 }));
 
-vi.mock("@/components/loading", () => ({
-  AppCenterLoading: () => <div>loading</div>,
-}));
 vi.mock("@/components/not-found", () => ({
   AppCenterNotFound: () => <div>not-found</div>,
 }));

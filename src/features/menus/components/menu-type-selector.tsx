@@ -42,7 +42,7 @@ export function MenuTypeSelector({
             className={cn(
               "group flex items-center gap-3 rounded-lg border bg-background p-3 text-left transition-colors",
               "hover:border-primary/60 hover:bg-muted/40",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+              "focus-visible:focus-ring",
               "disabled:cursor-not-allowed disabled:opacity-50",
               isSelected && "border-primary bg-primary/5",
             )}
@@ -51,7 +51,7 @@ export function MenuTypeSelector({
               className={cn(
                 "flex size-10 shrink-0 items-center justify-center rounded-md",
                 type.value === menuTypeSchema.enum.GROUP
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-primary/10 text-link"
                   : "bg-muted text-muted-foreground",
               )}
             >

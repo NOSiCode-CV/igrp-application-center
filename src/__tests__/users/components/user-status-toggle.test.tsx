@@ -77,7 +77,7 @@ describe("UserStatusToggle", () => {
 
     await userEvent.click(screen.getByRole("button", { name: /desativar/i }));
 
-    const dialog = screen.getByRole("dialog");
+    const dialog = screen.getByRole("alertdialog");
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Desativar" }),
     );

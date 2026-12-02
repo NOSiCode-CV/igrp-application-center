@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import type { RowSelectionState } from "@tanstack/react-table";
+import type { RowSelectionState } from "@igrp/igrp-framework-react-design-system";
 
 import type { ActionResult } from "@/actions/types";
 

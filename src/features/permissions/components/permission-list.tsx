@@ -6,7 +6,9 @@ import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
   Button,
   cn,
+  IGRPAlertDialog,
   IGRPIcon,
+  IGRPLoadingState,
   Input,
   Switch,
   Table,
@@ -19,8 +21,6 @@ import {
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { ConfirmDialog } from "@/components/confirmation-modal";
-import { AppCenterLoading } from "@/components/loading";
 import {
   useAddPermissionsToDepartment,
   useAvailablePermissions,
@@ -132,7 +132,7 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
   };
 
   if (isLoading) {
-    return <AppCenterLoading description={t("list.loading")} />;
+    return <IGRPLoadingState label={t("list.loading")} showLabel />;
   }
 
   const permissionEmpty = allPermissions.length === 0;
@@ -284,7 +284,7 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
         onOpenChange={setOpenManageResources}
       />
 
-      <ConfirmDialog
+      <IGRPAlertDialog
         open={permissionToRevoke !== null}
         onOpenChange={(open) => {
           if (!open) setPermissionToRevoke(null);
@@ -298,17 +298,15 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
               })
             : ""
         }
-        onConfirm={() => {
+        onAction={() => {
           if (permissionToRevoke) {
             const name = permissionToRevoke;
             setPermissionToRevoke(null);
             void handleTogglePermission(name, false);
           }
         }}
-        isLoading={processingPermission === permissionToRevoke}
-        cancelText={t("revoke.cancel")}
-        confirmText={t("revoke.confirm")}
-        loadingText={t("revoke.loading")}
+        cancelLabel={t("revoke.cancel")}
+        actionLabel={t("revoke.confirm")}
         iconName="ShieldOff"
         variant="destructive"
       />

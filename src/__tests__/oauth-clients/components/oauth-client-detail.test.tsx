@@ -84,7 +84,7 @@ describe("OAuthClientDetail", () => {
     });
     renderWith([]);
     expect(
-      screen.queryByRole("region", { name: "Alterações por guardar" }),
+      screen.queryByText("Alterações por guardar"),
     ).not.toBeInTheDocument();
     const name = screen.getByLabelText(/^Nome/);
     await userEvent.clear(name);
@@ -105,7 +105,7 @@ describe("OAuthClientDetail", () => {
     // immediately — it does not wait on the invalidated query to refetch.
     await waitFor(() =>
       expect(
-        screen.queryByRole("region", { name: "Alterações por guardar" }),
+        screen.queryByText("Alterações por guardar"),
       ).not.toBeInTheDocument(),
     );
   });
@@ -116,7 +116,7 @@ describe("OAuthClientDetail", () => {
     await userEvent.clear(name);
     await userEvent.type(name, "Renamed while editing");
     expect(
-      await screen.findByRole("region", { name: "Alterações por guardar" }),
+      await screen.findByText("Alterações por guardar"),
     ).toBeInTheDocument();
 
     // Simulate a background refetch triggered by an unrelated mutation
@@ -133,9 +133,7 @@ describe("OAuthClientDetail", () => {
       expect(screen.getByText("Ativar cliente")).toBeInTheDocument(),
     );
     expect(screen.getByLabelText(/^Nome/)).toHaveValue("Renamed while editing");
-    expect(
-      screen.getByRole("region", { name: "Alterações por guardar" }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Alterações por guardar")).toBeInTheDocument();
 
     // Saving now must not undo the deactivation that landed mid-edit.
     vi.mocked(updateOAuthClient).mockResolvedValueOnce({

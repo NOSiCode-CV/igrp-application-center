@@ -6,11 +6,11 @@ import {
   Button,
   cn,
   IGRPIcon,
+  IGRPLoadingState,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { AppCenterLoading } from "@/components/loading";
 import {
   useCurrentUserActiveRole,
   useGetCurrentUserRoles,
@@ -68,7 +68,7 @@ export default function ProfileRoleList() {
   };
 
   if (isLoading) {
-    return <AppCenterLoading description={t("loading")} />;
+    return <IGRPLoadingState label={t("loading")} showLabel />;
   }
 
   return (
@@ -87,10 +87,7 @@ export default function ProfileRoleList() {
               >
                 <div className="flex items-start gap-3 flex-1">
                   <div className="rounded-full bg-primary/10 p-2">
-                    <IGRPIcon
-                      iconName="Shield"
-                      className="text-primary size-4"
-                    />
+                    <IGRPIcon iconName="Shield" className="text-link size-4" />
                   </div>
 
                   <div className="flex-1 flex flex-col gap-2">
@@ -167,7 +164,7 @@ export default function ProfileRoleList() {
                     size="sm"
                     onClick={() => handleActivateRole(role)}
                     disabled={isSettingActive}
-                    className="shrink-0 cursor-pointer gap-1.5 transition-colors hover:border-primary hover:text-primary"
+                    className="shrink-0 cursor-pointer gap-1.5 transition-colors hover:border-primary hover:text-link"
                   >
                     <IGRPIcon
                       iconName={

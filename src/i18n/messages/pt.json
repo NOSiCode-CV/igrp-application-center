@@ -48,16 +48,6 @@
     },
     "unknownError": "Ocorreu um erro desconhecido.",
     "serverError": "Ocorreu um erro. Tente novamente.",
-    "inlineError": {
-      "title": "Não foi possível carregar os dados."
-    },
-    "facetedFilter": {
-      "noResults": "Nenhum resultado encontrado.",
-      "clear": "Limpar Filtro"
-    },
-    "searchInput": {
-      "clear": "Limpar pesquisa"
-    },
     "copy": {
       "copied": "Copiado para a área de transferência",
       "failed": "Não foi possível copiar para a área de transferência",
@@ -79,13 +69,6 @@
       "tooLarge": "O ficheiro excede o tamanho máximo de {size} MB.",
       "notImage": "Ficheiro inválido. Selecione uma imagem."
     },
-    "unsavedChanges": {
-      "region": "Alterações por guardar",
-      "message": "Tem alterações por guardar.",
-      "discard": "Descartar",
-      "save": "Guardar alterações",
-      "saving": "A guardar…"
-    },
     "sensitiveValue": {
       "confirmation": "Guardei o segredo num local seguro",
       "copied": "Copiado",
@@ -96,20 +79,6 @@
       "show": "Mostrar",
       "copy": "Copiar",
       "hint": "Oculto por defeito, para não aparecer em partilhas de ecrã. Copiar copia sempre o valor completo."
-    },
-    "deleteDialog": {
-      "cancel": "Cancelar",
-      "delete": "Eliminar",
-      "header": "Confirmação Final",
-      "confirmPrefix": "Para confirmar, escreva",
-      "placeholder": "Escreva ''{name}'' para confirmação",
-      "mismatch": "O texto não coincide com «{name}».",
-      "wait": "Aguarde..."
-    },
-    "confirmDialog": {
-      "confirm": "Confirmar",
-      "cancel": "Cancelar",
-      "loading": "Processando..."
     },
     "chipInput": {
       "placeholder": "Adicionar…",
@@ -1441,7 +1410,8 @@
       "delete": "Eliminar",
       "rotateSecret": "Gerar novo segredo",
       "finish": "Concluir",
-      "close": "Fechar"
+      "close": "Fechar",
+      "saveChanges": "Guardar alterações"
     },
     "secret": {
       "label": "Client secret",

@@ -6,6 +6,7 @@ import {
   IGRPButton,
   IGRPCombobox,
   IGRPIcon,
+  IGRPInlineError,
   IGRPLabel,
   InputGroup,
   InputGroupAddon,
@@ -17,7 +18,6 @@ import {
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { InlineError } from "@/components/inline-error";
 import {
   useAddCurrentUserFavoriteApplication,
   useCurrentUserApplications,
@@ -249,14 +249,14 @@ export function AppCatalog() {
           <ToggleGroupItem
             value="grid"
             aria-label={t("gridView")}
-            className="size-8 rounded-md border-0 text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-primary data-[state=on]:shadow-sm"
+            className="size-8 rounded-md border-0 text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-link data-[state=on]:shadow-sm"
           >
             <IGRPIcon iconName="LayoutGrid" size={16} />
           </ToggleGroupItem>
           <ToggleGroupItem
             value="list"
             aria-label={t("listView")}
-            className="size-8 rounded-md border-0 text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-primary data-[state=on]:shadow-sm"
+            className="size-8 rounded-md border-0 text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-link data-[state=on]:shadow-sm"
           >
             <IGRPIcon iconName="List" size={16} />
           </ToggleGroupItem>
@@ -264,7 +264,7 @@ export function AppCatalog() {
       </div>
 
       {isError ? (
-        <InlineError
+        <IGRPInlineError
           title={t("errorTitle")}
           message={t("errorMessage")}
           onRetry={() => refetch()}

@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 
-import { Button, IGRPIcon } from "@igrp/igrp-framework-react-design-system";
+import {
+  Button,
+  IGRPIcon,
+  IGRPInlineError,
+} from "@igrp/igrp-framework-react-design-system";
 import type { ServiceAccountDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { InlineError } from "@/components/inline-error";
 import { ActiveBadge } from "@/features/oauth-clients/components/oauth-client-badges";
 import { useCopyClientId } from "@/features/oauth-clients/use-copy-client-id";
 import { useOAuthClient } from "@/features/oauth-clients/use-oauth-clients";
@@ -40,7 +43,7 @@ export function ServiceAccountClientCard({
       </div>
       {client.isError ? (
         // Spec §6.5: a missing client should not happen (FK NOT NULL) — say so, never render a broken card.
-        <InlineError
+        <IGRPInlineError
           title={t("clientCard.errorTitle")}
           message={t("clientCard.errorMessage")}
           onRetry={() => client.refetch()}

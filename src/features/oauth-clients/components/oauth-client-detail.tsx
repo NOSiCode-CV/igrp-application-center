@@ -12,12 +12,12 @@ import {
   Button,
   Form,
   IGRPIcon,
+  IGRPUnsavedChangesBar,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 import { type Resolver, useForm } from "react-hook-form";
 
-import { UnsavedChangesBar } from "@/components/unsaved-changes-bar";
 import { useLinkedServiceAccount } from "@/features/service-accounts/use-service-accounts";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { ROUTES } from "@/lib/constants";
@@ -306,10 +306,12 @@ export function OAuthClientDetail({ id }: { id: string }) {
       </section>
 
       {isDirty ? (
-        <UnsavedChangesBar
+        <IGRPUnsavedChangesBar
+          dirty
           formId={FORM_ID}
-          isSaving={update.isPending}
-          onDiscard={() => form.reset(toFormValues(client))}
+          pending={update.isPending}
+          submitLabel={t("actions.saveChanges")}
+          onCancel={() => form.reset(toFormValues(client))}
         />
       ) : null}
 

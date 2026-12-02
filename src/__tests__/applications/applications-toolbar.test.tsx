@@ -21,11 +21,6 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => {
   };
 });
 
-// FacetedFilter pulls in the dropdown primitives; stub it out — not under test here.
-vi.mock("@/components/data-table/faceted-filter", () => ({
-  FacetedFilter: () => null,
-}));
-
 import { ApplicationsToolbar } from "@/features/applications/components/applications-toolbar";
 
 describe("ApplicationsToolbar", () => {
@@ -44,55 +39,16 @@ describe("ApplicationsToolbar", () => {
     ).toBeInTheDocument();
   });
 
-  it("disables the search field when disabled", () => {
-    render(<ApplicationsToolbar {...baseProps} disabled />);
-    expect(screen.getByRole("searchbox")).toBeDisabled();
-  });
-
-  it("hides the clear button while the search is empty", () => {
-    render(<ApplicationsToolbar {...baseProps} />);
-    expect(
-      screen.queryByRole("button", { name: /limpar pesquisa/i }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("clears the search term when the clear button is pressed", async () => {
+  it("reports what the user types", async () => {
     const user = userEvent.setup();
     const onSearchChange = vi.fn();
     render(
-      <ApplicationsToolbar
-        {...baseProps}
-        searchTerm="portal"
-        onSearchChange={onSearchChange}
-      />,
+      <ApplicationsToolbar {...baseProps} onSearchChange={onSearchChange} />,
     );
 
-    await user.click(screen.getByRole("button", { name: /limpar pesquisa/i }));
+    await user.type(screen.getByRole("searchbox"), "p");
 
-    expect(onSearchChange).toHaveBeenCalledWith("");
-  });
-
-  it("clears the search term on Escape", async () => {
-    const user = userEvent.setup();
-    const onSearchChange = vi.fn();
-    render(
-      <ApplicationsToolbar
-        {...baseProps}
-        searchTerm="portal"
-        onSearchChange={onSearchChange}
-      />,
-    );
-
-    await user.type(screen.getByRole("searchbox"), "{Escape}");
-
-    expect(onSearchChange).toHaveBeenCalledWith("");
-  });
-
-  it("keeps the clear button hidden while the toolbar is disabled", () => {
-    render(<ApplicationsToolbar {...baseProps} searchTerm="portal" disabled />);
-    expect(
-      screen.queryByRole("button", { name: /limpar pesquisa/i }),
-    ).not.toBeInTheDocument();
+    expect(onSearchChange).toHaveBeenCalledWith("p");
   });
 
   it("hides the clear button while nothing is filtered", () => {

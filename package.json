@@ -32,7 +32,7 @@
     "@igrp/igrp-framework-react-design-system": "0.3.0-next.0",
     "@igrp/platform-access-management-client-ts": "0.2.0-beta.21",
     "@tanstack/react-query": "5.108.4",
-    "@tanstack/react-table": "8.21.3",
+    "@tanstack/react-table": "9.3.1",
     "@tanstack/react-virtual": "3.14.26",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",

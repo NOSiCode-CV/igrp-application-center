@@ -22,18 +22,55 @@ import {
   TableHeader,
   TableRow,
 } from "@igrp/igrp-framework-react-design-system";
-import { flexRender, type Table as TanstackTable } from "@tanstack/react-table";
+import {
+  type ColumnDef,
+  columnFilteringFeature,
+  columnSizingFeature,
+  columnVisibilityFeature,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  type FilterFn,
+  filterFns,
+  flexRender,
+  type RowData,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  type Table as TanstackTable,
+  tableFeatures,
+} from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
 
-export interface SelectableDataTableProps<TData> {
-  table: TanstackTable<TData>;
+/** TanStack v9 registers an API only with its feature: these are the ones the selection dialogs use. */
+export const selectableTableFeatures = tableFeatures({
+  columnFilteringFeature,
+  columnSizingFeature,
+  columnVisibilityFeature,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns,
+});
+
+type SelectableFeatures = typeof selectableTableFeatures;
+export type SelectableColumnDef<TData extends RowData> = ColumnDef<
+  SelectableFeatures,
+  TData
+>;
+export type SelectableFilterFn<TData extends RowData> = FilterFn<
+  SelectableFeatures,
+  TData
+>;
+
+export interface SelectableDataTableProps<TData extends RowData> {
+  table: TanstackTable<SelectableFeatures, TData>;
   columnCount: number;
   emptyMessage?: string;
   rowsPerPageLabel?: string;
   pageSizes?: number[];
 }
 
-export function SelectableDataTable<TData>({
+export function SelectableDataTable<TData extends RowData>({
   table,
   columnCount,
   emptyMessage: emptyMessageProp,
@@ -45,7 +82,7 @@ export function SelectableDataTable<TData>({
   const rowsPerPageLabel = rowsPerPageLabelProp ?? t("rowsPerPage");
   const id = useId();
 
-  const { pageIndex, pageSize } = table.getState().pagination;
+  const { pageIndex, pageSize } = table.store.state.pagination;
   const rowCount = table.getRowCount();
   const start = pageIndex * pageSize + 1;
   const end = Math.min(Math.max(pageIndex * pageSize + pageSize, 0), rowCount);

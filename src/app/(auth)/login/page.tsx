@@ -62,7 +62,7 @@ export default async function AuthPage({
     reason === "session_ended" &&
     classifyLogoutEntry(await headers()) !== "confirm"
   ) {
-    return <SessionEndedCompletion />;
+    return <SessionEndedCompletion needsConfirm={false} />;
   }
   const silentSso = cookieStore.get(SILENT_SSO_COOKIE);
   // Drop callbackUrl values that would bounce the user back to /login (or

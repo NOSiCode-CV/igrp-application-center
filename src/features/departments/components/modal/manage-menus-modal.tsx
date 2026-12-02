@@ -288,7 +288,7 @@ export function ManageMenusModal({
             {hasChildren && (
               <button
                 onClick={() => toggleExpand(menu.code)}
-                className="size-8 flex items-center justify-center hover:bg-accent rounded transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="size-8 flex items-center justify-center hover:bg-accent rounded transition-colors shrink-0 focus-visible:focus-ring"
                 type="button"
                 aria-expanded={isExpanded}
                 aria-label={isExpanded ? t("collapse") : t("expand")}
@@ -309,7 +309,7 @@ export function ManageMenusModal({
               className={cn(
                 "flex items-center justify-center size-10 rounded-lg shrink-0 transition-colors",
                 isAssigned
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-primary/10 text-link"
                   : "bg-muted text-muted-foreground",
               )}
             >
@@ -343,13 +343,13 @@ export function ManageMenusModal({
                 <span
                   className={cn(
                     "text-[10px] font-medium uppercase tracking-wider transition-colors",
-                    isAssigned ? "text-primary" : "text-muted-foreground",
+                    isAssigned ? "text-link" : "text-muted-foreground",
                   )}
                 >
                   {isAssigned ? t("added") : t("available")}
                 </span>
                 {isAssigned && (
-                  <div className="flex items-center gap-1 text-[10px] text-primary/70">
+                  <div className="flex items-center gap-1 text-[10px] text-link">
                     <div className="size-1.5 rounded-full bg-success" />
                     {t("active")}
                   </div>

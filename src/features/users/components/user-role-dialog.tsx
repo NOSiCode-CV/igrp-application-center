@@ -29,18 +29,18 @@ import {
 } from "@igrp/igrp-framework-react-design-system";
 import type { RoleDTO } from "@igrp/platform-access-management-client-ts";
 import {
-  type ColumnDef,
   type ColumnFiltersState,
-  type FilterFn,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
   type PaginationState,
-  useReactTable,
+  useTable,
 } from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
 
-import { SelectableDataTable } from "@/components/data-table/selectable-data-table";
+import {
+  type SelectableColumnDef,
+  SelectableDataTable,
+  type SelectableFilterFn,
+  selectableTableFeatures,
+} from "@/components/data-table/selectable-data-table";
 import {
   saveMembership,
   useMembershipEditor,
@@ -66,7 +66,7 @@ import {
 
 const norm = (s: string) => s.trim().toLowerCase();
 
-const multiColumnFilterFn: FilterFn<RoleDTO> = (
+const multiColumnFilterFn: SelectableFilterFn<RoleDTO> = (
   row,
   _columnId,
   filterValue,
@@ -83,7 +83,7 @@ const multiColumnFilterFn: FilterFn<RoleDTO> = (
 const makeColumns = (
   t: UsersTranslator,
   tStatus: StatusTranslator,
-): ColumnDef<RoleDTO>[] => [
+): SelectableColumnDef<RoleDTO>[] => [
   {
     id: "select",
     header: ({ table }) => (
@@ -106,7 +106,6 @@ const makeColumns = (
       />
     ),
     size: 28,
-    enableSorting: false,
   },
   {
     header: t("roleDialog.columns.name"),
@@ -114,7 +113,6 @@ const makeColumns = (
     cell: ({ row }) => (
       <div className="font-medium">{row.getValue("name")}</div>
     ),
-    enableSorting: false,
     filterFn: multiColumnFilterFn,
     enableColumnFilter: true,
   },
@@ -124,7 +122,6 @@ const makeColumns = (
     cell: ({ row }) => (
       <div>{row.getValue("description") || t("notAvailable")}</div>
     ),
-    enableSorting: false,
   },
   {
     header: t("roleDialog.columns.status"),
@@ -135,7 +132,6 @@ const makeColumns = (
       </Badge>
     ),
     size: 40,
-    enableSorting: false,
   },
 ];
 
@@ -240,12 +236,10 @@ export function UserRolesDialog({
     setPagination((p) => ({ ...p, pageIndex: 0 }));
   }, [roles]);
 
-  const table = useReactTable({
+  const table = useTable({
+    features: selectableTableFeatures,
     data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     getRowId: (row) => getRowKey(row),
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
@@ -360,7 +354,7 @@ export function UserRolesDialog({
                   {Boolean(table.getColumn("name")?.getFilterValue()) && (
                     <button
                       type="button"
-                      className="text-muted-foreground/80 hover:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 absolute inset-y-0 end-2 flex h-full w-9 items-center justify-center rounded-e-md transition-[color,box-shadow] outline-none focus:z-10 focus-visible:ring-[3px]"
+                      className="text-muted-foreground/80 hover:text-foreground absolute inset-y-0 end-2 flex h-full w-9 items-center justify-center rounded-e-md transition-[color,box-shadow] outline-none focus:z-10 focus-visible:focus-ring"
                       aria-label={t("roleDialog.clearFilter")}
                       onClick={() => {
                         table.getColumn("name")?.setFilterValue("");

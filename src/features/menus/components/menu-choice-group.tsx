@@ -37,7 +37,7 @@ export function MenuChoiceGroup<T extends string>({
           htmlFor={`${name}-${option.value}`}
           className={cn(
             "flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors",
-            "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+            "has-[:focus-visible]:focus-ring",
             value === option.value
               ? "border-primary bg-primary/5"
               : "bg-background hover:bg-muted/50",

@@ -7,13 +7,13 @@ import {
   Button,
   IGRPButton,
   IGRPCombobox,
+  IGRPFacetFilter,
   IGRPIcon,
+  IGRPListToolbarSearch,
   type IGRPOptionsProps,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { FacetedFilter } from "@/components/data-table/faceted-filter";
-import { SearchInput } from "@/components/data-table/search-input";
 import { ROUTES } from "@/lib/constants";
 
 export interface ServiceAccountFilters {
@@ -62,12 +62,10 @@ export function ServiceAccountToolbar({
   return (
     <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
       <div className="flex w-full flex-col gap-2 md:flex-row md:items-start">
-        <SearchInput
+        <IGRPListToolbarSearch
           value={filters.search}
-          onChange={(v) => set("search", v)}
-          label={t("toolbar.searchLabel")}
+          onValueChange={(v) => set("search", v)}
           placeholder={t("toolbar.searchPlaceholder")}
-          disabled={disabled}
         />
         <div className="flex flex-wrap items-start gap-2">
           {/* Same control and width as the Clientes OAuth tab: outside a
@@ -88,12 +86,14 @@ export function ServiceAccountToolbar({
               disabled={disabled}
             />
           </div>
-          <FacetedFilter
+          <IGRPFacetFilter
             label={t("shared.status")}
-            options={statusOptions}
+            options={statusOptions.map((o) => ({
+              ...o,
+              count: statusCounts?.[o.value],
+            }))}
             value={filters.status}
-            onChange={(v) => set("status", v)}
-            counts={statusCounts}
+            onValueChange={(v) => set("status", v)}
             disabled={disabled}
           />
           {isFiltered && !disabled ? (

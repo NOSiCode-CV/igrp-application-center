@@ -260,7 +260,7 @@ export function ManageAppsModal({
                         className={cn(
                           "flex items-center justify-center size-12 rounded-lg shrink-0 transition-colors",
                           app.isAssigned
-                            ? "bg-primary/10 text-primary"
+                            ? "bg-primary/10 text-link"
                             : "bg-muted text-muted-foreground",
                         )}
                       >
@@ -297,14 +297,14 @@ export function ManageAppsModal({
                             className={cn(
                               "text-[10px] font-medium uppercase tracking-wider transition-colors",
                               app.isAssigned
-                                ? "text-primary"
+                                ? "text-link"
                                 : "text-muted-foreground",
                             )}
                           >
                             {app.isAssigned ? t("added") : t("available")}
                           </span>
                           {app.isAssigned && (
-                            <div className="flex items-center gap-1 text-[10px] text-primary/70">
+                            <div className="flex items-center gap-1 text-[10px] text-link">
                               <div className="size-1.5 rounded-full bg-success" />
                               {t("active")}
                             </div>

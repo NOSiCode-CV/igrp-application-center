@@ -29,7 +29,7 @@ export interface HomeOverviewProps {
 
 /** Marker ring + icon colour per state. */
 const STATE_MARKER: Record<HomeLayerState, string> = {
-  ok: "border-primary text-primary",
+  ok: "border-primary text-link",
   preview: "border-muted-foreground/40 text-muted-foreground",
   error: "border-destructive text-destructive",
 };
@@ -43,7 +43,7 @@ const STATE_TRACK: Record<HomeLayerState, string> = {
 
 /** Header status pill border + text per state. */
 const STATUS_PILL: Record<HomeLayerState, string> = {
-  ok: "border-primary/40 text-primary",
+  ok: "border-primary/40 text-link",
   preview: "border-border text-muted-foreground",
   error: "border-destructive/40 text-destructive",
 };
@@ -57,7 +57,7 @@ const STATUS_DOT: Record<HomeLayerState, string> = {
 
 /** Layer state label colour. */
 const STATE_TEXT: Record<HomeLayerState, string> = {
-  ok: "text-primary",
+  ok: "text-link",
   preview: "text-muted-foreground",
   error: "text-destructive",
 };
@@ -287,7 +287,7 @@ export async function HomeOverview({
                   )}
                   <span
                     aria-hidden="true"
-                    className="relative flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-card text-sm font-semibold text-primary tabular-nums"
+                    className="relative flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-card text-sm font-semibold text-link tabular-nums"
                   >
                     {index + 1}
                   </span>

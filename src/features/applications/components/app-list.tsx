@@ -4,12 +4,12 @@ import { useState } from "react";
 
 import {
   IGRPButton,
+  IGRPInlineError,
   IGRPPageHeader,
 } from "@igrp/igrp-framework-react-design-system";
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { InlineError } from "@/components/inline-error";
 import { useApplications } from "@/features/applications/use-applications";
 import {
   PAGE_HEADER_ACTIONS_CLASS,
@@ -44,7 +44,7 @@ export function ApplicationList() {
 
   if (error)
     return (
-      <InlineError
+      <IGRPInlineError
         title={t("loadErrorTitle")}
         message={t("loadErrorMessage")}
         onRetry={() => refetch()}

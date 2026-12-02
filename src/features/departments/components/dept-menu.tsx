@@ -15,6 +15,7 @@ import {
   Button,
   cn,
   IGRPIcon,
+  IGRPLoadingState,
   Input,
   Select,
   SelectContent,
@@ -35,7 +36,6 @@ import {
 import type { MenuEntryDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { AppCenterLoading } from "@/components/loading";
 import {
   useAddRolesToMenu,
   useRemoveRolesFromMenu,
@@ -306,7 +306,7 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
         </div>
 
         {loading || isLoadingRoles ? (
-          <AppCenterLoading description={t("loading")} />
+          <IGRPLoadingState label={t("loading")} showLabel />
         ) : menuTree.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-muted-foreground border rounded-lg">
             <IGRPIcon
@@ -395,11 +395,11 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
                                         "size-4 transition-colors",
                                         (columnCheckState.get(role.code) ??
                                           false) === true
-                                          ? "text-primary"
+                                          ? "text-link"
                                           : (columnCheckState.get(role.code) ??
                                                 false) === "indeterminate"
-                                            ? "text-primary/60"
-                                            : "text-muted-foreground group-hover:text-primary",
+                                            ? "text-link"
+                                            : "text-muted-foreground group-hover:text-link",
                                       )}
                                       strokeWidth={2}
                                     />

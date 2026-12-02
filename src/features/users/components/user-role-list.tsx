@@ -4,7 +4,9 @@ import { useState } from "react";
 import {
   Badge,
   Button,
+  IGRPAlertDialog,
   IGRPIcon,
+  IGRPLoadingState,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import type {
@@ -13,8 +15,6 @@ import type {
 } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { ConfirmDialog } from "@/components/confirmation-modal";
-import { AppCenterLoading } from "@/components/loading";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import {
@@ -112,7 +112,7 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
   };
 
   if (isLoading) {
-    return <AppCenterLoading description={t("roleList.loading")} />;
+    return <IGRPLoadingState label={t("roleList.loading")} showLabel />;
   }
 
   return (
@@ -139,10 +139,7 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
               >
                 <div className="flex items-start gap-3 flex-1">
                   <div className="rounded-full bg-primary/10 p-2">
-                    <IGRPIcon
-                      iconName="Shield"
-                      className="text-primary size-4"
-                    />
+                    <IGRPIcon iconName="Shield" className="text-link size-4" />
                   </div>
 
                   <div className="flex-1 flex flex-col gap-2">
@@ -253,7 +250,7 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
         />
       )}
 
-      <ConfirmDialog
+      <IGRPAlertDialog
         open={roleToRevoke !== null}
         onOpenChange={(open) => {
           if (!open) setRoleToRevoke(null);
@@ -268,12 +265,10 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
               })
             : ""
         }
-        onConfirm={() => {
+        onAction={() => {
           if (roleToRevoke) void handleRevokeRole(roleToRevoke);
         }}
-        isLoading={isRemovingRole(roleToRevoke?.code ?? "")}
-        confirmText={t("roleList.revoke")}
-        loadingText={t("roleList.revokeDialog.revoking")}
+        actionLabel={t("roleList.revoke")}
         iconName="ShieldOff"
         variant="destructive"
       />

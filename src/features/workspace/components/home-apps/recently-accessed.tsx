@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
-import { IGRPButton, IGRPIcon } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPButton,
+  IGRPIcon,
+  IGRPInlineError,
+} from "@igrp/igrp-framework-react-design-system";
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { InlineError } from "@/components/inline-error";
 import {
   useAddCurrentUserFavoriteApplication,
   useCurrentUserFavoriteApplications,
@@ -154,7 +157,7 @@ export function RecentlyAccessed() {
       </div>
 
       {isError ? (
-        <InlineError
+        <IGRPInlineError
           title={t("recent.errorTitle")}
           message={t("recent.errorMessage")}
           onRetry={() => refetch()}

@@ -60,6 +60,17 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => {
     IGRPDataTableHeaderDefault: ({ title }: { title: string }) => (
       <span>{title}</span>
     ),
+    IGRPInlineError: ({
+      title,
+      onRetry,
+    }: {
+      title?: string;
+      onRetry?: () => void;
+    }) => (
+      <button type="button" onClick={onRetry}>
+        {title}
+      </button>
+    ),
     IGRPIcon: () => null,
     Input: () => null,
     Label: Pass,
@@ -67,19 +78,6 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => {
     Skeleton: () => <div data-testid="skeleton" />,
   };
 });
-vi.mock("@/components/inline-error", () => ({
-  InlineError: ({
-    title,
-    onRetry,
-  }: {
-    title?: string;
-    onRetry?: () => void;
-  }) => (
-    <button type="button" onClick={onRetry}>
-      {title}
-    </button>
-  ),
-}));
 
 import { AccessReportTab } from "@/features/audit/components/access-report-tab";
 import type { ReportQuery } from "@/features/audit/lib/report-query";

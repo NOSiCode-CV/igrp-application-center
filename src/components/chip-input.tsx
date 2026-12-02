@@ -48,7 +48,7 @@ export function ChipInput({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-1.5 rounded-md border border-input bg-background p-2 focus-within:ring-2 focus-within:ring-ring",
+        "flex flex-wrap items-center gap-1.5 rounded-md border border-input bg-background p-2 focus-within:focus-ring",
         aria["aria-invalid"] && "border-destructive",
       )}
     >
@@ -63,7 +63,7 @@ export function ChipInput({
           {chip}
           <button
             type="button"
-            className="inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:focus-ring"
             aria-label={t("remove", { chip })}
             onClick={() => onChange(value.filter((v) => v !== chip))}
           >

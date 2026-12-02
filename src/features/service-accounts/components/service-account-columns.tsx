@@ -51,7 +51,7 @@ export function ServiceAccountRowActions({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="inline-flex size-9 items-center justify-center rounded-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex size-9 items-center justify-center rounded-sm hover:bg-accent focus-visible:focus-ring"
         aria-label={t("columns.rowActions", { name: row.name })}
       >
         <IGRPIcon iconName="Ellipsis" aria-hidden="true" />
@@ -120,7 +120,7 @@ function AccessCell({ row }: { row: ServiceAccountDTO }) {
   if (roles.length === 0) return <span>{summary}</span>;
   return (
     <Popover>
-      <PopoverTrigger className="rounded-sm underline decoration-dotted underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <PopoverTrigger className="rounded-sm underline decoration-dotted underline-offset-4 focus-visible:focus-ring">
         {summary}
       </PopoverTrigger>
       <PopoverContent className="w-max max-w-80">

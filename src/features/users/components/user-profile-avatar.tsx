@@ -102,7 +102,7 @@ export function UserProfileAvatar({
         <IGRPIcon
           iconName={spinning ? "LoaderCircle" : "Camera"}
           className={cn(
-            "size-4 text-muted-foreground group-hover:text-primary transition-colors",
+            "size-4 text-muted-foreground group-hover:text-link transition-colors",
             spinning && "animate-spin",
           )}
         />

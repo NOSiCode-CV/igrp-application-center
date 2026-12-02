@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import {
   Badge,
   Button,
+  IGRPCopyTo,
   IGRPIcon,
   type IGRPTabItem,
   IGRPTabs,
@@ -13,7 +14,6 @@ import {
 import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { CopyToClipboard } from "@/components/copy-to-clipboard";
 import { PermissionList } from "@/features/permissions/components/permission-list";
 import { RolesListTree } from "@/features/roles/components/role-tree-list";
 import { useStatusLabel } from "@/i18n/status";
@@ -86,7 +86,7 @@ export function DepartmentDetail({ department, onEdit, onManageApps }: Props) {
             >
               #{department.code}
             </span>
-            <CopyToClipboard value={department.code} />
+            <IGRPCopyTo value={department.code} />
           </div>
           <p className="text-muted-foreground text-sm">
             {department.description || t("noDescription")}

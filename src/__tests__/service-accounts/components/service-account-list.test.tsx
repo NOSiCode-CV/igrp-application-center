@@ -126,7 +126,7 @@ describe("ServiceAccountList", () => {
 
   it("filters by search", async () => {
     renderList(accounts);
-    await userEvent.type(screen.getByLabelText("Pesquisar contas"), "legacy");
+    await userEvent.type(screen.getByRole("searchbox"), "legacy");
     expect(screen.queryByText("Nightly Invoice")).not.toBeInTheDocument();
     expect(screen.getByText("Legacy Reporter")).toBeInTheDocument();
   });

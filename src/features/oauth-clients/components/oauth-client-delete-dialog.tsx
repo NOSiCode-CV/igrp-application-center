@@ -1,10 +1,12 @@
 "use client";
 
-import { useIGRPToast } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPAlertDialog,
+  useIGRPToast,
+} from "@igrp/igrp-framework-react-design-system";
 import type { OAuthClientDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { IGRPDialogDelete } from "@/components/dialog-delete";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import { useDeleteOAuthClient } from "../use-oauth-clients";
@@ -37,8 +39,11 @@ export function OAuthClientDeleteDialog({
         title: t("errorTitle"),
         description: linked ? t("linkedError") : serverError(result.error),
       });
-      if (linked) onOpenChange(false);
-      return;
+      if (linked) {
+        onOpenChange(false);
+        return;
+      }
+      throw new Error(result.error);
     }
     igrpToast({
       type: "success",
@@ -50,17 +55,16 @@ export function OAuthClientDeleteDialog({
   }
 
   return (
-    <IGRPDialogDelete
+    <IGRPAlertDialog
+      variant="destructive"
       open={open}
       onOpenChange={onOpenChange}
-      toDelete={{ name: client.clientId }}
-      confirmDelete={confirmDelete}
-      isDeleting={mutation.isPending}
+      confirmText={client.clientId}
+      onAction={confirmDelete}
       description={t("description")}
-      label={t("label")}
-      textHeader={t("header")}
-      labelBtnCancel={ta("cancel")}
-      labelBtnDelete={ta("delete")}
+      title={t("header")}
+      cancelLabel={ta("cancel")}
+      actionLabel={ta("delete")}
     />
   );
 }

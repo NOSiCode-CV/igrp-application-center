@@ -2,10 +2,12 @@
 
 import { type ReactNode, useEffect, useMemo } from "react";
 
-import { IGRPDataTable } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPDataTable,
+  IGRPInlineError,
+} from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { InlineError } from "@/components/inline-error";
 import { useApplications } from "@/features/applications/use-applications";
 import { useUsers } from "@/features/users/use-users";
 
@@ -162,7 +164,7 @@ export function AccessReportTab({
         onClearFilters={() => onQueryChange(clearFilters(query))}
       />
       {isError ? (
-        <InlineError
+        <IGRPInlineError
           title={t("error.access")}
           message={t("error.message")}
           onRetry={() => refetch()}

@@ -2,14 +2,17 @@
 
 import { useMemo, useState } from "react";
 
-import { IGRPIcon, Input } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPIcon,
+  IGRPLoadingState,
+  Input,
+} from "@igrp/igrp-framework-react-design-system";
 import type {
   ApplicationDTO,
   IGRPUserDTO,
 } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { AppCenterLoading } from "@/components/loading";
 import { ApplicationCard } from "@/features/applications/components/app-card";
 
 import { useCurrentUserApplications, useUserApplications } from "../use-users";
@@ -59,7 +62,7 @@ export default function UserApplications({ user }: { user?: IGRPUserDTO }) {
       </div>
 
       {loading ? (
-        <AppCenterLoading description={t("loading")} />
+        <IGRPLoadingState label={t("loading")} showLabel />
       ) : filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {search.trim() ? t("noResults") : t("empty")}

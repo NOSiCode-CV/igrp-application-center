@@ -2,10 +2,10 @@
 
 import { useEffect } from "react";
 
+import { IGRPInlineError } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
 import { StatusAwareError } from "@/components/errors/status-aware-error";
-import { InlineError } from "@/components/inline-error";
 
 export default function AuditError({
   error,
@@ -23,7 +23,11 @@ export default function AuditError({
     <StatusAwareError
       error={error}
       fallback={
-        <InlineError title={t("page")} message={t("message")} onRetry={reset} />
+        <IGRPInlineError
+          title={t("page")}
+          message={t("message")}
+          onRetry={reset}
+        />
       }
     />
   );

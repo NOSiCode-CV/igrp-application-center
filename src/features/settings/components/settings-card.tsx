@@ -57,7 +57,7 @@ export function SettingsCard({ item }: SettingsCardProps) {
             "font-semibold text-sm min-w-0",
             isDisabled
               ? "text-muted-foreground"
-              : "text-foreground group-hover:text-primary",
+              : "text-foreground group-hover:text-link",
           )}
         >
           {item.title}
@@ -74,7 +74,7 @@ export function SettingsCard({ item }: SettingsCardProps) {
     "transition-colors motion-reduce:transition-none",
     isDisabled
       ? "bg-muted/40 border-dashed"
-      : "bg-card hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      : "bg-card hover:border-primary/50 focus-visible:focus-ring",
   );
 
   if (isDisabled) {

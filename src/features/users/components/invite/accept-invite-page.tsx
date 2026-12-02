@@ -426,10 +426,7 @@ export function LoadingState({ label }: { label: string }) {
       aria-live="polite"
       className="flex flex-col items-center justify-center gap-4 py-8 text-center text-muted-foreground"
     >
-      <IGRPIcon
-        iconName="Loader2"
-        className="size-8 animate-spin text-primary"
-      />
+      <IGRPIcon iconName="Loader2" className="size-8 animate-spin text-link" />
       <p className="text-sm">{label}</p>
     </div>
   );

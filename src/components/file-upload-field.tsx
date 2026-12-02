@@ -120,8 +120,8 @@ export function FileUploadField(props: FileUploadFieldProps) {
               data-disabled={disabled || undefined}
               className={cn(
                 "border-input data-[dragging=true]:bg-accent/50 data-[disabled=true]:opacity-50",
-                "data-[disabled=true]:cursor-not-allowed has-[input:focus]:border-ring",
-                "has-[input:focus]:ring-ring/50 relative flex flex-col items-center justify-center",
+                "data-[disabled=true]:cursor-not-allowed has-[input:focus]:focus-ring",
+                "relative flex flex-col items-center justify-center has-[input:focus]:focus-ring",
                 "overflow-hidden rounded-xl border border-dashed transition-colors",
                 "has-[input:focus]:ring-2 min-h-25",
               )}
@@ -180,7 +180,7 @@ export function FileUploadField(props: FileUploadFieldProps) {
               <div className="absolute top-4 right-4">
                 <button
                   type="button"
-                  className="focus-visible:border-ring focus-visible:ring-ring/50 z-50 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-[color,box-shadow] outline-none hover:bg-black/80 focus-visible:ring-[3px]"
+                  className="z-50 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-[color,box-shadow] outline-none hover:bg-black/80 focus-visible:focus-ring"
                   onClick={handleRemove}
                   aria-label={t("remove")}
                 >

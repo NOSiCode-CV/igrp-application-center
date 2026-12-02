@@ -108,7 +108,7 @@ export function AppTable({ apps, favoriteCodes, onToggleFavorite }: Props) {
             const opens = Boolean(href) && app.status === "ACTIVE";
             const openIcon = isExternal ? "ExternalLink" : "ArrowUpRight";
             const nameClass =
-              "truncate rounded-sm font-semibold text-foreground hover:text-primary hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+              "truncate rounded-sm font-semibold text-foreground hover:text-link hover:underline underline-offset-2 focus-visible:focus-ring";
 
             const nameContent = (
               <>

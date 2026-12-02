@@ -4,9 +4,13 @@ import { useCallback, useMemo, useState } from "react";
 
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
+  IGRPAlertDialog,
   IGRPButton,
   IGRPDataTable,
   type IGRPDataTableClientFilterListProps,
+  IGRPFacetFilter,
+  IGRPListToolbarSearch,
+  IGRPLoadingState,
   IGRPPageHeader,
   Tabs,
   TabsContent,
@@ -20,10 +24,6 @@ import type {
 } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { ConfirmDialog } from "@/components/confirmation-modal";
-import { ColumnFacetedFilter } from "@/components/data-table/faceted-filter";
-import { ColumnSearchInput } from "@/components/data-table/search-input";
-import { AppCenterLoading } from "@/components/loading";
 import { getInvitationColumns } from "@/features/users/components/invitations-columns";
 import { UserInviteDialog } from "@/features/users/components/user-invite-dialog";
 import { getTableColumns } from "@/features/users/components/users-columns";
@@ -117,20 +117,26 @@ export function UserList({
         {
           columnId: "name",
           component: ({ column }) => (
-            <ColumnSearchInput
-              column={column}
+            <IGRPListToolbarSearch
+              value={(column.getFilterValue() as string) ?? ""}
+              onValueChange={(next) => column.setFilterValue(next || undefined)}
               placeholder={t("list.filters.searchByNameOrEmail")}
-              label={t("list.filters.searchByNameOrEmail")}
             />
           ),
         },
         {
           columnId: "status",
           component: ({ column }) => (
-            <ColumnFacetedFilter
-              column={column}
-              options={statusOptions}
+            <IGRPFacetFilter
               label={t("list.filters.status")}
+              options={statusOptions.map((o) => ({
+                ...o,
+                count: column.getFacetedUniqueValues().get(o.value),
+              }))}
+              value={(column.getFilterValue() as string[] | undefined) ?? []}
+              onValueChange={(next) =>
+                column.setFilterValue(next.length ? next : undefined)
+              }
             />
           ),
         },
@@ -144,9 +150,9 @@ export function UserList({
         {
           columnId: "identifierValue",
           component: ({ column }) => (
-            <ColumnSearchInput
-              column={column}
-              label={t("list.filters.searchInvitations")}
+            <IGRPListToolbarSearch
+              value={(column.getFilterValue() as string) ?? ""}
+              onValueChange={(next) => column.setFilterValue(next || undefined)}
               placeholder={t("list.filters.searchByEmailPlaceholder")}
             />
           ),
@@ -253,7 +259,7 @@ export function UserList({
         </TabsList>
 
         <TabsContent value="active">
-          <IGRPDataTable<IGRPUserDTO, IGRPUserDTO>
+          <IGRPDataTable<IGRPUserDTO, unknown>
             showFilter
             showPagination
             columns={activeColumns}
@@ -265,9 +271,9 @@ export function UserList({
 
         <TabsContent value="pending">
           {isLoadingInvites ? (
-            <AppCenterLoading description={t("list.loadingInvitations")} />
+            <IGRPLoadingState label={t("list.loadingInvitations")} showLabel />
           ) : (
-            <IGRPDataTable<InvitationDTO, InvitationDTO>
+            <IGRPDataTable<InvitationDTO, unknown>
               showFilter
               showPagination
               columns={inviteColumns}
@@ -280,9 +286,9 @@ export function UserList({
 
         <TabsContent value="canceled">
           {isLoadingInvites ? (
-            <AppCenterLoading description={t("list.loadingInvitations")} />
+            <IGRPLoadingState label={t("list.loadingInvitations")} showLabel />
           ) : (
-            <IGRPDataTable<InvitationDTO, InvitationDTO>
+            <IGRPDataTable<InvitationDTO, unknown>
               showFilter
               showPagination
               columns={inviteColumns}
@@ -299,7 +305,7 @@ export function UserList({
         onOpenChange={setInviteDialogOpen}
       />
 
-      <ConfirmDialog
+      <IGRPAlertDialog
         open={dialog.kind === "status"}
         onOpenChange={(open) => !open && closeDialog()}
         title={
@@ -320,31 +326,21 @@ export function UserList({
               )
             : null
         }
-        onConfirm={handleConfirmStatusChange}
-        confirmText={
+        onAction={handleConfirmStatusChange}
+        actionLabel={
           dialog.kind === "status" && dialog.newStatus === "INACTIVE"
             ? t("list.statusDialog.deactivate")
             : t("list.statusDialog.activate")
         }
-        loadingText={
-          dialog.kind === "status" && dialog.newStatus === "INACTIVE"
-            ? t("list.statusDialog.deactivating")
-            : t("list.statusDialog.activating")
-        }
         iconName={
           dialog.kind === "status" && dialog.newStatus === "INACTIVE"
-            ? "CircleOff"
+            ? "Lock"
             : "CircleCheck"
         }
-        variant={
-          dialog.kind === "status" && dialog.newStatus === "INACTIVE"
-            ? "destructive"
-            : "default"
-        }
-        isLoading={updateStatusMutation.isPending}
+        variant="primary"
       />
 
-      <ConfirmDialog
+      <IGRPAlertDialog
         open={dialog.kind === "cancel"}
         onOpenChange={(open) => !open && closeDialog()}
         title={t("list.cancelDialog.title")}
@@ -356,12 +352,10 @@ export function UserList({
               })
             : null
         }
-        onConfirm={handleConfirmCancel}
-        confirmText={t("list.cancelDialog.confirm")}
-        loadingText={t("list.cancelDialog.canceling")}
+        onAction={handleConfirmCancel}
+        actionLabel={t("list.cancelDialog.confirm")}
         iconName="Trash"
         variant="destructive"
-        isLoading={cancelUserInvitationMutation.isPending}
       />
     </div>
   );

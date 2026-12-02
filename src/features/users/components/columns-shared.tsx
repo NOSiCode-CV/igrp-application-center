@@ -17,6 +17,7 @@ import {
   IGRPUserAvatar,
   type Row,
 } from "@igrp/igrp-framework-react-design-system";
+import type { RowData } from "@tanstack/react-table";
 
 import { getInitials } from "@/lib/utilities";
 
@@ -57,7 +58,7 @@ export function RowActionsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="inline-flex size-9 items-center justify-center rounded-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex size-9 items-center justify-center rounded-sm hover:bg-accent focus-visible:focus-ring"
         aria-label={ariaLabel}
       >
         <IGRPIcon iconName="Ellipsis" aria-hidden="true" />
@@ -71,12 +72,12 @@ export function RowActionsMenu({
 }
 
 export const sortableHeader =
-  <T,>(title: string) =>
+  <T extends RowData>(title: string) =>
   ({ column }: { column: Column<T, unknown> }) => (
     <IGRPDataTableHeaderSortToggle column={column} title={title} />
   );
 
-export function dateColumn<T>(
+export function dateColumn<T extends RowData>(
   t: UsersTranslator,
   formatDate: (value: string) => string,
   accessorKey: string,
@@ -91,7 +92,7 @@ export function dateColumn<T>(
   } as ColumnDef<T>;
 }
 
-export function statusColumn<T>(
+export function statusColumn<T extends RowData>(
   t: UsersTranslator,
   getBadge: (status: string) => {
     className?: Parameters<typeof cn>[0];
@@ -121,7 +122,7 @@ export function statusColumn<T>(
   } as ColumnDef<T>;
 }
 
-export function actionsColumn<T>(
+export function actionsColumn<T extends RowData>(
   t: UsersTranslator,
   renderCell: (row: Row<T>) => ReactNode,
 ): ColumnDef<T> {

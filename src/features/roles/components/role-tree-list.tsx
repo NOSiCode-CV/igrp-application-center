@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   IGRPIcon,
+  IGRPLoadingState,
   Input,
   Table,
   TableBody,
@@ -21,7 +22,6 @@ import {
 import type { RoleDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { AppCenterLoading } from "@/components/loading";
 import { useRoles } from "@/features/departments/use-departments";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { useStatusOptions } from "@/i18n/status";
@@ -261,7 +261,7 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
         </div>
 
         {isLoading ? (
-          <AppCenterLoading description={t("loading")} />
+          <IGRPLoadingState label={t("loading")} showLabel />
         ) : roleEmpty ? (
           <div className="flex flex-col items-center justify-center py-12 text-muted-foreground border rounded-lg">
             <IGRPIcon

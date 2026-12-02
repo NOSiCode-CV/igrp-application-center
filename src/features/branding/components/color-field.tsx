@@ -42,7 +42,7 @@ export function ColorField({
             <div className="flex items-center gap-2">
               {/* The swatch is the one place a raw colour is rendered (spec §10.6). */}
               <label
-                className="relative size-8 shrink-0 cursor-pointer rounded-md border has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring/50"
+                className="relative size-8 shrink-0 cursor-pointer rounded-md border has-[input:focus-visible]:focus-ring"
                 style={{ backgroundColor: shown }}
               >
                 <input

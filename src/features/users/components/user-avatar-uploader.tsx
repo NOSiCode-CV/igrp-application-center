@@ -104,7 +104,7 @@ export function UserAvatarUploader({ user }: UserAvatarUploaderProps) {
           <IGRPIcon
             iconName={busy ? "LoaderCircle" : "Camera"}
             className={cn(
-              "size-4 text-muted-foreground group-hover:text-primary transition-colors",
+              "size-4 text-muted-foreground group-hover:text-link transition-colors",
               busy && "animate-spin",
             )}
           />

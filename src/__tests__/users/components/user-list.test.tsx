@@ -96,12 +96,6 @@ vi.mock("@igrp/igrp-framework-react-design-system", async (importOriginal) => {
 });
 
 // Stub local components / utils that have unrelated imports.
-vi.mock("@/components/confirmation-modal", () => ({
-  ConfirmDialog: () => null,
-}));
-vi.mock("@/components/loading", () => ({
-  AppCenterLoading: () => null,
-}));
 vi.mock("@/features/users/components/user-invite-dialog", () => ({
   UserInviteDialog: () => null,
 }));

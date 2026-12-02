@@ -56,7 +56,7 @@ const DepartmentTreeItem = ({ dept, level = 0, ancestorCodes }: Props) => {
       >
         <button
           type="button"
-          className="size-7 -my-1 flex items-center justify-center shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+          className="size-7 -my-1 flex items-center justify-center shrink-0 rounded-sm disabled:cursor-default focus-visible:focus-ring"
           onClick={() => hasChildren && toggle(dept.code)}
           disabled={!hasChildren || searchActive}
           aria-expanded={hasChildren ? isExpanded : undefined}
@@ -87,7 +87,7 @@ const DepartmentTreeItem = ({ dept, level = 0, ancestorCodes }: Props) => {
           type="button"
           onClick={() => select(dept.code)}
           aria-current={isSelected ? "page" : undefined}
-          className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer rounded-sm focus-visible:focus-ring"
         >
           {!isActive && (
             <>

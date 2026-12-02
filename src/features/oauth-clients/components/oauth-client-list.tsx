@@ -12,10 +12,10 @@ import {
   EmptyTitle,
   IGRPDataTable,
   IGRPIcon,
+  IGRPInlineError,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { InlineError } from "@/components/inline-error";
 import { useApplications } from "@/features/applications/use-applications";
 import { useServiceAccounts } from "@/features/service-accounts/use-service-accounts";
 import { ROUTES } from "@/lib/constants";
@@ -144,7 +144,7 @@ export function OAuthClientList() {
       />
 
       {accounts.isError ? (
-        <InlineError
+        <IGRPInlineError
           title={t("list.accountsErrorTitle")}
           message={t("list.accountsErrorMessage")}
           onRetry={() => accounts.refetch()}
@@ -165,7 +165,7 @@ export function OAuthClientList() {
           </Button>
         </Empty>
       ) : (
-        <IGRPDataTable<ClientRow, ClientRow>
+        <IGRPDataTable<ClientRow, unknown>
           showPagination
           tableClassName="table-fixed"
           tableHeaderClassName="bg-muted"

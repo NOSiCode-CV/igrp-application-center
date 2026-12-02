@@ -206,7 +206,7 @@ export function ManageResourcesModal({
             className={cn(
               "flex items-center justify-center size-10 rounded-lg shrink-0 transition-colors",
               isAssigned
-                ? "bg-primary/10 text-primary"
+                ? "bg-primary/10 text-link"
                 : "bg-muted text-muted-foreground",
             )}
           >
@@ -252,13 +252,13 @@ export function ManageResourcesModal({
               <span
                 className={cn(
                   "text-[10px] font-medium uppercase tracking-wider transition-colors",
-                  isAssigned ? "text-primary" : "text-muted-foreground",
+                  isAssigned ? "text-link" : "text-muted-foreground",
                 )}
               >
                 {isAssigned ? t("added") : t("available")}
               </span>
               {isAssigned && (
-                <div className="flex items-center gap-1 text-[10px] text-primary/70">
+                <div className="flex items-center gap-1 text-[10px] text-link">
                   <div className="size-1.5 rounded-full bg-success" />
                   {t("active")}
                 </div>

@@ -220,8 +220,16 @@ export function OAuthClientFormSections({
               value: app.code,
               label: app.name || app.code,
             }))}
-            helperText={applicationLockHelp ?? t("form.applicationHelp")}
+            helperText={
+              applicationLockHelp ? undefined : t("form.applicationHelp")
+            }
           />
+          {/* shortcut: IGRPCombobox has no disabledReason and hides helperText while disabled; drop this once the DS adds it. */}
+          {applicationLockHelp ? (
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {applicationLockHelp}
+            </p>
+          ) : null}
         </fieldset>
       </FormSection>
 

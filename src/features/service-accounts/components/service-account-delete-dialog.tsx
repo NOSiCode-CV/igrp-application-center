@@ -4,13 +4,13 @@ import { type ReactNode, useId, useState } from "react";
 
 import {
   Checkbox,
+  IGRPAlertDialog,
   Label,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import type { ServiceAccountDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { IGRPDialogDelete } from "@/components/dialog-delete";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import { useDeleteServiceAccount } from "../use-service-accounts";
@@ -74,20 +74,20 @@ export function ServiceAccountDeleteDialog({
       title: t("delete.errorTitle"),
       description: serverError(result.error),
     });
+    throw new Error(result.error);
   }
 
   return (
-    <IGRPDialogDelete
+    <IGRPAlertDialog
+      variant="destructive"
       open={open}
       onOpenChange={onOpenChange}
-      toDelete={{ name: account.name }}
-      confirmDelete={confirmDelete}
-      isDeleting={mutation.isPending}
+      confirmText={account.name}
+      onAction={confirmDelete}
       description={t("delete.description")}
-      label={t("delete.label")}
-      textHeader={t("delete.header")}
-      labelBtnCancel={t("shared.cancel")}
-      labelBtnDelete={
+      title={t("delete.header")}
+      cancelLabel={t("shared.cancel")}
+      actionLabel={
         alsoDeleteClient ? t("delete.buttonBoth") : t("delete.buttonAccount")
       }
     >
@@ -114,6 +114,6 @@ export function ServiceAccountDeleteDialog({
           </span>
         </span>
       </Label>
-    </IGRPDialogDelete>
+    </IGRPAlertDialog>
   );
 }
