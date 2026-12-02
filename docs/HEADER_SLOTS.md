@@ -1,17 +1,19 @@
 # Header Slots
 
-How to render **your own components** in the template header — replacing the built-in search, notifications or settings control, or adding entirely new ones.
+How to render **your own components** in the template header: replacing the built-in search, notifications or settings control, adding new ones, or composing the header and sidebar yourself from the framework's parts.
 
 - [The model](#the-model)
 - [The slots](#the-slots)
 - [Quick start](#quick-start)
-- [The worked example in this template](#the-worked-example-in-this-template)
+- [The command palette](#the-command-palette)
 - [Recipe: replace notifications](#recipe-replace-notifications)
 - [Recipe: add your own actions](#recipe-add-your-own-actions)
 - [Recipe: a badge next to the logo](#recipe-a-badge-next-to-the-logo)
+- [Recipe: page breadcrumbs](#recipe-page-breadcrumbs)
+- [Recipe: renaming labels](#recipe-renaming-labels)
+- [Composing the header and sidebar](#composing-the-header-and-sidebar)
 - [Async server slots](#async-server-slots)
 - [Rules and gotchas](#rules-and-gotchas)
-- [What is not injectable](#what-is-not-injectable)
 - [Preview mode](#preview-mode)
 - [API reference](#api-reference)
 
@@ -22,63 +24,67 @@ The header is rendered by the framework, not by your app:
 ```
 (igrp)/layout.tsx  [server]
   → IGRPLayoutFull            @igrp/framework-next          [server]
-      → HeaderDataProvider    (inside <Suspense>)           [server]
+    → IGRPLayoutHeader        error boundary + <Suspense>   [server]
+      → HeaderDataProvider
             getHeaderData()   → flags, logo, URLs
-            fetchCurrentUser() → the signed-in user
-        → IGRPTemplateHeader  @igrp/framework-next-ui       ['use client']
+            user              → layoutData.getUser() or Access Management
+            menus             → the palette commands (shared with the sidebar)
+        → IGRPHeaderDataProvider  @igrp/framework-next-ui   ['use client']
+          → IGRPTemplateHeader    (or your parts composition)
 ```
 
 A **slot** hands the framework a node to render in a position it owns. The
-framework still fetches and owns **all** header data — user, logo, breadcrumbs,
-sidebar trigger. A slot replaces _what renders in a position_, never _where the
-data comes from_. You give up nothing by using one.
+framework still fetches and owns **all** header data: user, logo, breadcrumbs,
+sidebar trigger. A slot replaces *what renders in a position*, never *where the
+data comes from*.
 
 ## The slots
 
-Pass them as `headerSlots` on `IGRPLayoutFull`:
+Pass them as `slots` on `IGRPLayoutHeader`, and give that to `IGRPLayoutFull`
+as `header`:
 
-| Slot            | Position                                                      | Renders when              |
-| --------------- | ------------------------------------------------------------- | ------------------------- |
-| `start`         | Left region, after the logo/title, before the breadcrumbs     | you pass a node           |
-| `search`        | Right cluster, first — replaces the built-in command palette  | `showSearch: true`        |
-| `settings`      | Right cluster — replaces the built-in settings link           | `showSettings: true`      |
-| `notifications` | Right cluster — replaces the built-in notifications dropdown  | `showNotifications: true` |
-| `actions`       | Right cluster, after notifications, before the theme switcher | you pass a node           |
+| Slot | Position | Renders when |
+| --- | --- | --- |
+| `start` | Left region, after the logo/title, before the breadcrumbs | you pass a node |
+| `search` | Right cluster, first: replaces the built-in command palette | you pass a node |
+| `settings` | Right cluster: replaces the built-in settings link | you pass a node |
+| `notifications` | Right cluster: replaces the built-in notifications dropdown | you pass a node |
+| `actions` | Right cluster, after notifications, before the theme switcher | you pass a node |
 
-Two gating styles, and the difference matters:
+A supplied slot always renders. For `search`, `settings` and `notifications` the
+matching `show*` flag in `getHeaderData()` only decides whether the **built-in**
+renders when you pass no slot. To hide a built-in, turn its flag off; to replace
+it, pass the slot.
 
-- `search`, `settings` and `notifications` occupy positions the framework already
-  knows about, so the matching `show*` flag in `getHeaderData()` still decides
-  whether the position renders **at all**. Setting `showSearch: false` while
-  passing a `search` slot renders nothing — the flag wins.
-- `start` and `actions` have no flag. Passing the node is the whole contract.
+The `show*` flags live in `src/igrp.template.config.ts`, in `getHeaderData()`.
 
-The `show*` flags live in `src/igrp.template.config.ts` under
-`layoutData.getHeaderData()`.
+`headerSlots` on `IGRPLayoutFull` still works, but is deprecated in favour of
+`slots` on `IGRPLayoutHeader`.
 
 ## Quick start
 
 ```tsx
 // src/app/(igrp)/layout.tsx
-import { IGRPLayoutFull } from "@igrp/framework-next";
+import { IGRPLayoutFull, IGRPLayoutHeader } from "@igrp/framework-next";
 
 import { EnvBadge } from "@/components/header/env-badge";
 import { MyNotifications } from "@/components/header/my-notifications";
 
-export default async function Layout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
   const config = await createConfig(layoutConfig);
 
   return (
     <IGRPLayoutFull
       config={config}
-      headerSlots={{
-        start: <EnvBadge />,
-        notifications: <MyNotifications />,
-      }}
+      header={
+        <IGRPLayoutHeader
+          config={config}
+          slots={{
+            start: <EnvBadge />,
+            notifications: <MyNotifications />,
+          }}
+        />
+      }
     >
       {children}
     </IGRPLayoutFull>
@@ -89,43 +95,33 @@ export default async function Layout({
 Slots are **elements** (`<MyThing />`), not component references (`MyThing`).
 See [Rules and gotchas](#rules-and-gotchas).
 
-## The worked example in this template
+## The command palette
 
-This template ships one real slot: the **command palette**, wired through
-`search`. Read these three files as the reference implementation — they cover
-every constraint in this document.
+The built-in palette (`⌘K` / `Ctrl+K`) lists every page the sidebar shows,
+grouped by folder. The framework builds these entries on the server from the
+same request-cached menu fetch the sidebar uses (`igrpGetLayoutMenus`), with the
+sidebar's own href rules, and streams them into the palette so a slow menu fetch
+never delays the header. There is nothing to wire.
 
-| File                                                                              | Role                                                                                                                                                                                                                                                   |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`src/lib/header-search.ts`](../src/lib/header-search.ts)                         | **Server.** Resolves the application menus into serializable command data. Branches on `isAuthBypass()` exactly like the framework's sidebar provider: mock menus under bypass, `fetchMenusAction(appCode)` otherwise. Returns `[]` on a failed fetch. |
-| [`src/components/header/app-search.tsx`](../src/components/header/app-search.tsx) | **Client (`'use client'`).** Maps that data to `IGRPCommandItem[]`, building each `onSelect` handler, and renders `IGRPTemplateCommandSearch`.                                                                                                         |
-| [`src/app/(igrp)/layout.tsx`](../src/app/(igrp)/layout.tsx)                       | Awaits the commands and passes the element as the `search` slot.                                                                                                                                                                                       |
-
-The whole wiring in the layout is three lines:
+Any component under the layout can open it:
 
 ```tsx
-const searchCommands = await getHeaderSearchCommands(config);
+"use client";
+import { useIGRPCommandPalette } from "@igrp/framework-next-ui";
 
-<IGRPLayoutFull
-  config={config}
-  headerSlots={{ search: <AppSearch commands={searchCommands} /> }}
->
+export function SearchHint() {
+  const { actions } = useIGRPCommandPalette();
+  return <IGRPButton onClick={actions.open}>…</IGRPButton>;
+}
 ```
 
-> **Why this exists at all:** `IGRPTemplateHeader` mounts the framework's
-> `IGRPTemplateCommandSearch` with no `commands` prop, so out of the box `⌘K` /
-> `Ctrl+K` opens a palette that can never contain anything. The `search` slot is
-> how an app gives it content.
-
-The split between the two files is not stylistic. Deciding whether a URL is
-external requires comparing it against the current origin, which only the
-browser knows (`igrpIsExternalUrl` reads `window.location.origin`). So the server
-passes `pageSlug` / `url` / `target` unresolved and the client decides on click.
+To show other entries, render your own palette in `slots.search`. When you do,
+the framework skips building the menu commands.
 
 ## Recipe: replace notifications
 
 The built-in dropdown renders whatever `getHeaderData()` returns in
-`notifications` — a static array. To drive it from your own API instead:
+`notifications`, a static array. To drive it from your own API instead:
 
 ```tsx
 // src/components/header/my-notifications.tsx
@@ -150,29 +146,26 @@ export function MyNotifications() {
 }
 ```
 
-Reuse `IGRPTemplateNotifications` as above to keep the framework's look, or
-render something entirely your own. `IGRPQueryProvider` is already mounted above
-`IGRPLayoutFull` in this template, so react-query works inside a slot.
+`IGRPQueryProvider` is already mounted above `IGRPLayoutFull` in this template,
+so react-query works inside a slot.
 
-**One behavioural note.** `IGRPTemplateNavUser` also carries a link-only
-"Notifications" entry in its dropdown, gated by the same `showNotifications`
-flag. When you pass a `notifications` slot, the framework **suppresses** that
-entry — otherwise the header would offer two entry points to notifications and
-your component would only own one of them. Your slot is also _not_ hidden on
-small screens; the framework's own bell is (`hidden md:block`) precisely because
-nav-user covered mobile.
+**One behavioural note.** The user menu also carries a link-only
+"Notifications" entry. When you pass a `notifications` slot, the framework
+**suppresses** that entry, so the header does not offer two entry points of
+which your component owns only one. Your slot is also *not* hidden on small
+screens; the framework's own bell is (`hidden md:block`) because the user menu
+covers mobile.
 
 ## Recipe: add your own actions
 
-`actions` is the open-ended slot. Compose a fragment and you control the internal
-order:
+`actions` is the open-ended slot. Compose a fragment and you control the order:
 
 ```tsx
-headerSlots={{
+slots={{
   actions: (
     <>
       <HelpButton />
-      <LanguageSwitcher />
+      <IGRPLocaleSwitcher action={setLocale} />
       <IGRPAuthorization permission="manage_access">
         <AdminShortcut />
       </IGRPAuthorization>
@@ -181,27 +174,112 @@ headerSlots={{
 }}
 ```
 
-It is a single `ReactNode`, not an array, so the framework never maps over nodes
-you did not key. Permission-gate individual items yourself — see
-[Permissions](PERMISSIONS.md).
+Permission-gate individual items yourself; see [Permissions](PERMISSIONS.md).
 
 ## Recipe: a badge next to the logo
 
-`start` sits in the left region, between the logo/title and the breadcrumbs, and
-gets its own separator when a logo, title or sidebar trigger precedes it:
+`start` sits between the logo/title and the breadcrumbs, and gets its own
+separator when a logo, title or sidebar trigger precedes it:
 
 ```tsx
-headerSlots={{ start: <IGRPBadge variant="outline">STAGING</IGRPBadge> }}
+slots={{ start: <IGRPBadge variant="outline">STAGING</IGRPBadge> }}
 ```
 
-It is placed _before_ the breadcrumbs deliberately: breadcrumbs collapse under
+It sits *before* the breadcrumbs on purpose: breadcrumbs collapse under
 pressure, and a slot after them would be the first thing crushed on a narrow
 viewport.
 
+## Recipe: page breadcrumbs
+
+By default the breadcrumbs follow the URL. A page that knows better (a record
+name instead of an id) declares its trail; it is cleared when the page unmounts:
+
+```tsx
+// any page, server or client
+import { IGRPPageBreadcrumbs } from "@igrp/framework-next-ui";
+
+<IGRPPageBreadcrumbs
+  items={[
+    { label: "Users", href: "/users" },
+    { label: user.name, href: `/users/${user.id}` },
+  ]}
+/>
+```
+
+Client code can call `useIGRPBreadcrumbs(items)` instead. Order of precedence:
+the page's trail, then `breadcrumbs` on `IGRPLayoutHeader`, then the URL.
+
+## Recipe: renaming labels
+
+`IGRPLayoutHeader` takes `settingsLabel`, `navUserLabels`,
+`commandSearchLabels`, `notificationsLabels`, `modeSwitcherLabels`,
+`breadcrumbHomeLabel` and `breadcrumbEllipsisLabel`; `IGRPLayoutSidebar` takes
+`menuLabels` and `navUserLabels`. Each is a partial override of the chrome
+catalog for the current locale:
+
+```tsx
+<IGRPLayoutHeader config={config} navUserLabels={{ logout: "Exit" }} />
+```
+
+## Composing the header and sidebar
+
+When slots are not enough, give `IGRPLayoutHeader` (or `IGRPLayoutSidebar`)
+`children` built from the framework parts. The data is still fetched for you;
+the parts read it from context. In a composition a part shows by being
+included, and the `show*` flags are not consulted.
+
+```tsx
+import {
+  IGRPHeaderEnd,
+  IGRPHeaderLogo,
+  IGRPHeaderModeSwitcher,
+  IGRPHeaderRoot,
+  IGRPHeaderSearch,
+  IGRPHeaderSidebarTrigger,
+  IGRPHeaderStart,
+  IGRPHeaderTitle,
+  IGRPHeaderUser,
+  IGRPNavUserItem,
+} from "@igrp/framework-next-ui";
+
+<IGRPLayoutFull
+  config={config}
+  header={
+    <IGRPLayoutHeader config={config}>
+      <IGRPHeaderRoot>
+        <IGRPHeaderStart>
+          <IGRPHeaderSidebarTrigger />
+          <IGRPHeaderLogo />
+          <IGRPHeaderTitle>Acme</IGRPHeaderTitle>
+        </IGRPHeaderStart>
+        <IGRPHeaderEnd>
+          <IGRPHeaderSearch />
+          <IGRPHeaderModeSwitcher />
+          <IGRPHeaderUser items={<IGRPNavUserItem href="/help">Help</IGRPNavUserItem>} />
+        </IGRPHeaderEnd>
+      </IGRPHeaderRoot>
+    </IGRPLayoutHeader>
+  }
+>
+```
+
+The parts are flat exports (`IGRPHeaderRoot`, not `IGRPHeader.Root`): a server
+layout cannot read a property off a client component.
+
+Header parts: `IGRPHeaderRoot`, `IGRPHeaderStart`, `IGRPHeaderEnd`,
+`IGRPHeaderSidebarTrigger` (hidden when the layout has no sidebar),
+`IGRPHeaderLogo`, `IGRPHeaderTitle`, `IGRPHeaderBreadcrumbs`,
+`IGRPHeaderSearch`, `IGRPHeaderSettings`, `IGRPHeaderNotifications`,
+`IGRPHeaderModeSwitcher`, `IGRPHeaderUser`.
+
+Sidebar parts: `IGRPSidebarRoot`, `IGRPSidebarAppSwitcher`, `IGRPSidebarMenus`,
+`IGRPSidebarUser`, with the design system's `SidebarHeader`, `SidebarContent`
+and `SidebarFooter` for the regions. `sidebar={null}` on `IGRPLayoutFull`
+renders no sidebar.
+
 ## Async server slots
 
-A slot element may be produced by an **async Server Component** — useful when
-the data lives behind a server-only client:
+A slot element may be produced by an **async Server Component**:
 
 ```tsx
 async function TenantSwitcher() {
@@ -209,81 +287,46 @@ async function TenantSwitcher() {
   return <TenantSwitcherClient tenants={tenants} />;
 }
 
-headerSlots={{ actions: <TenantSwitcher /> }}
+slots={{ actions: <TenantSwitcher /> }}
 ```
 
 Each slot renders inside **its own `<Suspense>`** with a small icon-sized
 placeholder, so a slow slot cannot delay the logo, breadcrumbs or user menu.
-To control the fallback, wrap your own slot:
-
-```tsx
-headerSlots={{
-  actions: (
-    <Suspense fallback={<MySkeleton />}>
-      <TenantSwitcher />
-    </Suspense>
-  ),
-}}
-```
+Wrap your slot in your own `<Suspense>` to control the fallback.
 
 ## Rules and gotchas
 
-**Pass elements, not components.** `IGRPTemplateHeader` is a Client Component
-rendered from a Server Component. Elements cross that boundary; functions do not.
+**Pass elements, not components.** The header is a Client Component rendered
+from a Server Component. Elements cross that boundary; functions do not.
 
 ```tsx
-headerSlots={{ search: <AppSearch /> }}  // ✅
-headerSlots={{ search: AppSearch }}      // ❌ a function cannot be serialized
+slots={{ search: <MySearch /> }}  // ✅
+slots={{ search: MySearch }}      // ❌ a function cannot be serialized
 ```
 
-**The same rule applies to props you pass into a slot.** This is the trap that
-`IGRPCommandItem.onSelect` walks into: it is a callback, so a _server_ module
-cannot build the items. Pass plain data from the server and construct the
-handlers inside the client component — that is exactly why
-`header-search.ts` and `app-search.tsx` are two files.
+**The same rule applies to props you pass into a slot.**
+`IGRPCommandItem.onSelect` is a callback, so a server module cannot build it.
+A server module can build items with `href` (and `external` for a new tab)
+instead: the palette navigates there itself.
 
 **Navigate with the router, not `window.open`.** `router.push()` applies
-`basePath` (`NEXT_PUBLIC_BASE_PATH`, `/apps/template` here); `window.open()` does
-not, so an internal path opened that way 404s. Reserve `window.open` for URLs
-that are genuinely on another origin.
+`basePath` (`NEXT_PUBLIC_BASE_PATH`); `window.open()` does not, so an internal
+path opened that way 404s.
 
-**An absolute `url` is not automatically external.** A menu item can address an
-internal page by URL rather than by slug — `/reports` in `src/temp/menus` does
-exactly that. Decide with `igrpIsExternalUrl(url)` (or an explicit
-`target: "_blank"`), never with "has a `url` and no `pageSlug`".
-
-**`typedRoutes` is on.** `next.config.ts` sets `typedRoutes: true`, so
-`router.push()` is typed against statically known routes. Targets resolved from
-runtime data need a cast at that boundary:
-
-```tsx
-router.push(href as Parameters<typeof router.push>[0]);
-```
+**`typedRoutes` is on.** Targets resolved from runtime data need a cast:
+`router.push(href as Parameters<typeof router.push>[0])`.
 
 **Slots are client-boundary code.** Anything importing from the design system
-needs `'use client'` — see [Design System](DESIGN_SYSTEM.md).
-
-## What is not injectable
-
-| Not a slot                                | Why                                                                                                                                                                                                                                                                                                |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Theme switcher                            | Framework behaviour tied to `next-themes`                                                                                                                                                                                                                                                          |
-| Nav-user menu                             | Tied to session and sign-out; overriding it is how auth UX breaks                                                                                                                                                                                                                                  |
-| Logo, title, breadcrumbs, sidebar trigger | Configured through `getHeaderData()` flags and `breadcrumbs` / `breadcrumbRouteLabels` props                                                                                                                                                                                                       |
-| The header as a whole                     | There is no full-replacement prop. It would hand you back the data fetching — `getHeaderData()`, `fetchCurrentUser()`, and the access-client re-seed that `HeaderDataProvider` performs because Suspense resumes on a tick that does not inherit the `AsyncLocalStorage` store. Use slots instead. |
-
-To hide a built-in rather than replace it, flip its flag in
-`getHeaderData()` (`showSearch`, `showSettings`, `showNotifications`,
-`showThemeSwitcher`, `showUser`, `showBreadcrumb`, …).
+needs `'use client'`; see [Design System](DESIGN_SYSTEM.md).
 
 ## Preview mode
 
-Slots are indifferent to auth — they render the same under
-`IGRP_PREVIEW_MODE=true` or `AUTH_PROVIDER=none` as they do against a live
-backend. Any _data_ a slot resolves is your responsibility to branch, and
-`isAuthBypass()` from `@/lib/utilities` is the only correct way to check.
-`getHeaderSearchCommands()` is the reference: mock menus under bypass, the
-Access-Management menus otherwise. See [Authentication](AUTHENTICATION.md).
+Slots and parts render the same under `IGRP_PREVIEW_MODE=true` or
+`AUTH_PROVIDER=none` as against a live backend. In preview this template's
+`layoutData` supplies `getMenus`, `getUser` and `getApps` with the `src/temp`
+mocks, so the palette, sidebar and user menu all show mock data. Any data your
+own slot resolves is yours to branch, with `isAuthBypass()` from
+`@/lib/utilities`. See [Authentication](AUTHENTICATION.md).
 
 ## API reference
 
@@ -298,20 +341,31 @@ export type IGRPHeaderSlots = {
 };
 
 // @igrp/framework-next
+export type IGRPLayoutHeaderArgs = {
+  config: IGRPConfigArgs;
+  slots?: IGRPHeaderSlots;
+  breadcrumbs?: BreadcrumbItem[];
+  breadcrumbRouteLabels?: Record<string, string>;
+  fallbackLogo?: string;
+  className?: string;
+  fallback?: React.ReactNode;       // loading state
+  errorFallback?: React.ReactNode;  // error state
+  children?: React.ReactNode;       // parts composition
+  // + the label props listed above
+};
+
 export type IGRPLayoutFullArgs = {
-  readonly children: React.ReactNode;
-  readonly config: IGRPConfigArgs;
-  readonly showSidebar?: boolean;
-  readonly breadcrumbs?: BreadcrumbItem[];
-  readonly breadcrumbRouteLabels?: Record<string, string>;
-  readonly headerSlots?: IGRPHeaderSlots;
+  children: React.ReactNode;
+  config: IGRPConfigArgs;
+  header?: React.ReactNode;
+  sidebar?: React.ReactNode | null;
+  toaster?: React.ReactNode | null;
+  contentClassName?: string;
+  defaultSidebarOpen?: boolean;
+  // deprecated: showSidebar, headerSlots, breadcrumbs,
+  // breadcrumbRouteLabels, rootProviderClassName
 };
 ```
 
-Components worth reusing inside a slot, all from `@igrp/framework-next-ui`:
-`IGRPTemplateCommandSearch` (accepts `commands: IGRPCommandItem[]`),
-`IGRPTemplateNotifications` (accepts `notifications`, `notificationsUrl`,
-`onMarkAllRead`), `IGRPAuthorization`, `usePermissions`.
-
-Delivered by template migration `34-header-slots-and-app-search` — see
+Delivered by template migrations `34-header-slots-and-app-search` and `91-layout-composition` — see
 [Upgrading](MIGRATION_GUIDE.md).

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -10,7 +11,7 @@ import { getTranslations } from "next-intl/server";
 import { carouselImages, loginConfig } from "@/config/login";
 import { siteConfig } from "@/config/site";
 import { setLocale } from "@/i18n/actions";
-import { auth } from "@/lib/auth";
+import { classifyLogoutEntry } from "@/lib/logout-entry";
 import { LOGOUT_PENDING_COOKIE } from "@/lib/logout-pending";
 import {
   SILENT_SSO_COOKIE,
@@ -26,28 +27,8 @@ import { SilentSignIn } from "./silent-sign-in";
 const { sliderPosition } = loginConfig;
 const { logo, name } = siteConfig;
 
-/**
- * `reason=session_ended` signs the app out on load, so an arrival that started
- * on another site (Sec-Fetch-Site cross-site/same-site) must confirm with a
- * click (CSRF, finding F3), as /logout does. The session watcher and in-app
- * redirects send same-origin; typed URLs ("none") and browsers that omit the
- * header keep the automatic sign-out. A cross-site arrival still signs out on
- * its own when there is no session, or when its session is already ended by a
- * host logout: middleware's redirect at the end of a cross-site navigation.
- */
-async function sessionEndNeedsConfirm(): Promise<boolean> {
-  const site = (await headers()).get("sec-fetch-site");
-  if (site !== "cross-site" && site !== "same-site") return false;
-  try {
-    const token = await auth.getAccessToken();
-    // isEndedByHostLogout reads only `request.cookies.get(name)`.
-    return (
-      token !== null &&
-      !auth.isEndedByHostLogout(token, { cookies: await cookies() })
-    );
-  } catch {
-    return true;
-  }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("login"))("pageTitle") };
 }
 
 export default async function AuthPage({
@@ -75,11 +56,13 @@ export default async function AuthPage({
 
   const { callbackUrl, error, reason } = await searchParams;
   // AM answered 401: clear this app's session client-side, then reload /login
-  // without `reason` so silent SSO can run.
-  if (reason === "session_ended") {
-    return (
-      <SessionEndedCompletion needsConfirm={await sessionEndNeedsConfirm()} />
-    );
+  // without `reason` so silent SSO can run. Like /logout, a link from another
+  // site does not get to end the session: it sees the normal login flow.
+  if (
+    reason === "session_ended" &&
+    classifyLogoutEntry(await headers()) !== "confirm"
+  ) {
+    return <SessionEndedCompletion />;
   }
   const silentSso = cookieStore.get(SILENT_SSO_COOKIE);
   // Drop callbackUrl values that would bounce the user back to /login (or
@@ -124,7 +107,7 @@ export default async function AuthPage({
   }));
 
   return (
-    <section className="relative flex min-h-screen flex-col md:flex-row">
+    <main className="relative flex min-h-screen flex-col md:flex-row">
       <div className="absolute top-8 right-16 z-10">
         <IGRPLocaleSwitcher action={setLocale} />
       </div>
@@ -144,6 +127,6 @@ export default async function AuthPage({
         callbackUrl={safeCallbackUrl}
         providerId={providerId}
       />
-    </section>
+    </main>
   );
 }

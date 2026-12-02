@@ -1,13 +1,14 @@
-import { igrpSetAccessClientConfig } from "@igrp/framework-next";
+import { igrpEnsureAccessClientConfig } from "@igrp/framework-next";
 import { isIgrpError } from "@igrp/framework-next/errors";
 import { assertAuthProviderEnv } from "@igrp/framework-next-auth/providers";
+import { isNextControlFlowError } from "@igrp/framework-next-auth/runtime";
 
 import { auth } from "@/lib/auth-instance";
 import { reportError } from "@/lib/report-error";
 import { isAuthBypass } from "@/lib/utilities";
 
-// The auth instance itself lives in `lib/auth-instance.ts` so middleware (Edge
-// runtime) can import it without pulling in the Node-only session helpers
+// The auth instance itself lives in `lib/auth-instance.ts` so the proxy
+// (`src/proxy.ts`) can import it without pulling in the session helpers
 // below. Everything else keeps importing from here — the public surface of
 // this module is unchanged.
 export { auth, PREVIEW_SESSION_STUB } from "@/lib/auth-instance";
@@ -19,19 +20,8 @@ export { auth, PREVIEW_SESSION_STUB } from "@/lib/auth-instance";
  * @returns Session or null
  */
 export async function serverSession() {
-  const apiManagement = process.env.IGRP_ACCESS_MANAGEMENT_API || "";
-
-  if (!process.env.NEXTAUTH_SECRET) {
-    console.warn(
-      "NEXTAUTH_SECRET is not set. This is required for production.",
-    );
-    if (process.env.NODE_ENV === "production") {
-      // Hard fail in prod — we will not masquerade as "no session". Bubbles
-      // to the nearest App Router `error.tsx`.
-      throw new Error("NEXTAUTH_SECRET must be set in production");
-    }
-  }
-
+  // A missing NEXTAUTH_SECRET is checked by the framework: auth.serverSession()
+  // throws IGRPAuthConfigError (AUTH_SECRET_MISSING) in production.
   // Env/provider misconfiguration is a setup problem, not a "no session"
   // condition — let typed framework errors propagate so the boundary can
   // render a real diagnosis rather than silently redirecting to login.
@@ -65,9 +55,8 @@ export async function serverSession() {
     // guaranteed 401 on the next access-management call instead of letting the
     // session-error redirect (onSessionExpired / IGRPSessionWatcher) run first.
     if (session !== null && !sessionError) {
-      igrpSetAccessClientConfig({
-        token: session.accessToken as string,
-        baseUrl: apiManagement,
+      await igrpEnsureAccessClientConfig({
+        token: (session.accessToken as string) ?? "",
       });
     }
 
@@ -77,12 +66,7 @@ export async function serverSession() {
     // prerender. This is control flow, not an error — re-throw so Next marks
     // the route dynamic. Swallowing it both masks the bailout as "no session"
     // and floods the error reporter at build time.
-    if (
-      error instanceof Error &&
-      (error as { digest?: string }).digest === "DYNAMIC_SERVER_USAGE"
-    ) {
-      throw error;
-    }
+    if (isNextControlFlowError(error)) throw error;
 
     // Only swallow the "no session / cookie decode failed" branch. Typed
     // IgrpError instances and IGRPAuthConfigError indicate config-level problems
@@ -113,14 +97,13 @@ export async function serverSession() {
 export async function getSession() {
   if (isAuthBypass()) return null;
   const session = await auth.getSession();
-  // Seed the per-request access-client config so downstream consumers in the
-  // same request (e.g. igrpGetClaims, server actions) can read the token.
-  // Mirrors serverSession(); IGRPLayoutFull also seeds later but renders after
-  // the (igrp) layout body where igrpGetClaims() runs.
+  // This seed does not reach the (igrp) layout: a value set after an await stays
+  // in this function's async context. igrpGetClaims() gets the refreshed token
+  // through the session read that withIGRPAuth registers. The base URL comes
+  // from IGRP_ACCESS_MANAGEMENT_API.
   if (session) {
-    igrpSetAccessClientConfig({
+    await igrpEnsureAccessClientConfig({
       token: (session.accessToken as string) ?? "",
-      baseUrl: process.env.IGRP_ACCESS_MANAGEMENT_API || "",
     });
   }
   return session;
