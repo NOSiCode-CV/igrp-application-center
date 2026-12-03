@@ -11,7 +11,7 @@
 - [ ] A app abre em pré-visualização (`IGRP_PREVIEW_MODE=true`) e com sessão real, sem erros na consola.
 - [ ] Nenhum texto do utilizador escrito no código; todo em `pt.json`.
 - [ ] Nenhum componente local novo que repita um do DS; cada contorno tem `shortcut:`.
-- [ ] Commits só em `refactor/app-center-v3`.
+- [ ] Commits só no ramo do subprojeto (D7), com MR para `refactor/app-center-v3`.
 
 ## SP0 · Fechar a atualização
 
