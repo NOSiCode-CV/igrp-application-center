@@ -9,7 +9,8 @@ import {
 } from "@igrp/platform-access-management-client-ts";
 import { getLocale } from "next-intl/server";
 
-import { serverSession } from "@/lib/auth";
+import { PREVIEW_SESSION_STUB, serverSession } from "@/lib/auth";
+import { isAuthBypass } from "@/lib/utilities";
 
 // Default request timeout for fast JSON calls. File uploads override this
 // (see getClientAccess options) because large payloads / slow storage can
@@ -24,7 +25,10 @@ const DEFAULT_TIMEOUT_MS = 10_000;
 export async function getAccessClientConfig(options?: {
   timeout?: number;
 }): Promise<ApiClientConfig> {
-  const session = await serverSession();
+  // Under auth bypass there is no NextAuth session, and the proxy sends /login
+  // back to /: redirecting here would loop. The stub token makes the call fail
+  // as an API error instead, which the screens already handle.
+  const session = isAuthBypass() ? PREVIEW_SESSION_STUB : await serverSession();
   if (!session) {
     redirect("/login");
   }

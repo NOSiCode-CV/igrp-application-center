@@ -9,7 +9,13 @@ const create = vi.fn((config: unknown) => ({ config }));
 const put = vi.fn();
 const baseConfigs: unknown[] = [];
 
-vi.mock("@/lib/auth", () => ({ serverSession: () => serverSession() }));
+const isAuthBypass = vi.fn(() => false);
+
+vi.mock("@/lib/auth", () => ({
+  serverSession: () => serverSession(),
+  PREVIEW_SESSION_STUB: { accessToken: "preview-token" },
+}));
+vi.mock("@/lib/utilities", () => ({ isAuthBypass: () => isAuthBypass() }));
 vi.mock("next-intl/server", () => ({ getLocale: () => getLocale() }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
@@ -36,6 +42,7 @@ import {
 beforeEach(() => {
   vi.clearAllMocks();
   baseConfigs.length = 0;
+  isAuthBypass.mockReturnValue(false);
   serverSession.mockResolvedValue({ accessToken: "tok" });
   getLocale.mockResolvedValue("fr");
 });
@@ -65,6 +72,21 @@ describe("getClientAccess", () => {
   it("redirects to /login without a session", async () => {
     serverSession.mockResolvedValue(null);
     await expect(getClientAccess()).rejects.toThrow("REDIRECT:/login");
+  });
+
+  // The proxy sends /login back to / under bypass: a redirect here loops.
+  it("uses the preview stub under auth bypass instead of redirecting", async () => {
+    isAuthBypass.mockReturnValue(true);
+    serverSession.mockResolvedValue(null);
+    await getClientAccess();
+    expect(serverSession).not.toHaveBeenCalled();
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: "Bearer preview-token",
+        }),
+      }),
+    );
   });
 });
 

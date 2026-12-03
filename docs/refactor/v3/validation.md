@@ -26,6 +26,7 @@
 - [x] Os 22 testes que partiram com o `a1ed608` passam (login, logout, `auth-instance`, `i18n/actions`, `catalogs`). (`93e04ba`, `1c1b313`)
 - [x] Um só `vitest.config`. (`0196599`)
 - [x] D1 aplicada a todos os `IGRPForm`. (`caffef5`)
+- [x] A pré-visualização abre sem ciclo de redirecionamento (`/`, `/settings/users`, `/login` → `/`). Os ecrãs com dados mostram o erro da API (401 ao token stub), porque a app não tem dados simulados; a consola regista esses 401.
 
 ## SP-Marca · Personalização
 
