@@ -1,6 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { staleAuthCookies } from "@igrp/framework-next-auth/cookies";
+import {
+  IGRP_LOCALES,
+  igrpSyncLocaleCookie,
+} from "@igrp/framework-next/i18n";
 import { igrpMiddlewareDecision } from "@igrp/framework-next-auth/middleware";
 
 // Import the instance from its own module, not "@/lib/auth", which also carries
@@ -58,6 +62,12 @@ function buildCspReportOnly(nonce?: string): string {
     `report-uri ${BASE_PATH}${CSP_REPORT_PATH}`,
   ].join("; ");
 }
+
+// Edge-safe subset of the i18n config (never import "@/i18n" here).
+const LOCALE_SYNC = {
+  locales: IGRP_LOCALES,
+  resolution: "session-first" as const,
+};
 
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
@@ -175,12 +185,21 @@ async function handleRequest(request: NextRequest): Promise<NextResponse> {
     return withSecurityHeaders(NextResponse.redirect(decision.url));
   }
 
-  // i18n: this app is cookie-first (no `persistLocale`), so the proxy
-  // leaves the IGRP_LOCALE cookie alone. A session-first app (one with a
-  // profile write-back) reads the token itself and ends with
-  //   return igrpSyncLocaleCookie(request, nextWithPath(), token.locale, i18n)
-  // importing from "@igrp/framework-next/i18n" (Edge-safe), never from "@/i18n".
-  return nextWithPath();
+  // Session-first (persistLocale in src/i18n): the profile locale on the token
+  // rewrites a stale IGRP_LOCALE cookie. A token read that throws must not
+  // block the request: it passes without the sync.
+  let tokenLocale: unknown;
+  try {
+    tokenLocale = (await auth.getTokenFromRequest(request))?.locale;
+  } catch {
+    return nextWithPath();
+  }
+  return igrpSyncLocaleCookie(
+    request,
+    nextWithPath(),
+    tokenLocale,
+    LOCALE_SYNC,
+  );
 }
 
 /**
