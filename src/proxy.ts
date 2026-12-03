@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { IGRP_LOCALES, igrpSyncLocaleCookie } from "@igrp/framework-next/i18n";
 import { staleAuthCookies } from "@igrp/framework-next-auth/cookies";
 import { igrpMiddlewareDecision } from "@igrp/framework-next-auth/middleware";
 
@@ -9,11 +10,8 @@ import { auth, PREVIEW_SESSION_STUB } from "@/lib/auth-instance";
 import { LOGOUT_PENDING_COOKIE } from "@/lib/logout-pending";
 
 /**
- * Content-Security-Policy-Report-Only baseline. Report-only never blocks a
- * request, so it blocks no XSS either: it only collects the data an enforcing
- * policy needs. Violations are POSTed to `/api/csp-report`, which logs them on
- * the server. Switch the header to `Content-Security-Policy` once those logs
- * are clean.
+ * Content-Security-Policy, enforced in production (see `cspHeaderName`).
+ * Violations are POSTed to `/api/csp-report`, which logs them on the server.
  *
  * style-src allows 'unsafe-inline' deliberately and permanently: Radix (used
  * throughout the design system for Popover/DropdownMenu/Tooltip/Select/
@@ -26,12 +24,20 @@ import { LOGOUT_PENDING_COOKIE } from "@/lib/logout-pending";
  * headers for its own scripts, and the root layout passes `x-nonce` to
  * IGRPRootLayout for next-themes' theme boot script.
  */
-function buildCspReportOnly(nonce?: string): string {
-  const imageDomains = (process.env.NEXT_PUBLIC_ALLOWED_DOMAINS ?? "")
-    .split(",")
-    .map((domain) => domain.trim())
+function buildCsp(nonce?: string): string {
+  // A bare domain allows both schemes; an entry with a scheme (the MinIO
+  // URL, or an ALLOWED_DOMAINS entry written as a URL) is used as given.
+  const imageDomains = [
+    process.env.NEXT_PUBLIC_IGRP_MINIO_URL ?? "",
+    ...(process.env.NEXT_PUBLIC_ALLOWED_DOMAINS ?? "").split(","),
+  ]
+    .map((domain) => domain.trim().replace(/\/+$/, ""))
     .filter(Boolean)
-    .flatMap((domain) => [`https://${domain}`, `http://${domain}`]);
+    .flatMap((domain) =>
+      /^https?:\/\//i.test(domain)
+        ? [domain]
+        : [`https://${domain}`, `http://${domain}`],
+    );
 
   // form-action defaults to 'self' and would otherwise silently block the
   // logout page's cross-origin POST to the IdP's end_session_endpoint.
@@ -48,7 +54,8 @@ function buildCspReportOnly(nonce?: string): string {
     "default-src 'self'",
     `script-src 'self'${nonce ? ` 'nonce-${nonce}'` : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data:${imageDomains.length ? ` ${imageDomains.join(" ")}` : ""}`,
+    // blob: is the local preview of a file picked for upload.
+    `img-src 'self' data: blob:${imageDomains.length ? ` ${imageDomains.join(" ")}` : ""}`,
     "font-src 'self'",
     "connect-src 'self'",
     `form-action 'self'${authIssuerOrigin ? ` ${authIssuerOrigin}` : ""}`,
@@ -59,7 +66,22 @@ function buildCspReportOnly(nonce?: string): string {
   ].join("; ");
 }
 
+// Edge-safe subset of the i18n config (never import "@/i18n" here).
+const LOCALE_SYNC = {
+  locales: IGRP_LOCALES,
+  resolution: "session-first" as const,
+};
+
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
+
+/**
+ * Enforced unless IGRP_CSP_ENFORCE=false — the per-environment escape hatch
+ * back to report-only if a deploy hits a violation the policy does not list.
+ */
+const cspHeaderName = () =>
+  process.env.IGRP_CSP_ENFORCE === "false"
+    ? "Content-Security-Policy-Report-Only"
+    : "Content-Security-Policy";
 
 /**
  * Adds the CSP in production. Only the CSP lives here because it carries a
@@ -69,10 +91,10 @@ const IS_PRODUCTION = process.env.NODE_ENV === "production";
  */
 function withSecurityHeaders(
   response: NextResponse,
-  csp = buildCspReportOnly(),
+  csp = buildCsp(),
 ): NextResponse {
   if (IS_PRODUCTION) {
-    response.headers.set("Content-Security-Policy-Report-Only", csp);
+    response.headers.set(cspHeaderName(), csp);
   }
   return response;
 }
@@ -136,13 +158,13 @@ async function handleRequest(request: NextRequest): Promise<NextResponse> {
   // nonce (`x-nonce`, read by the root layout) to server components.
   const nextWithPath = (): NextResponse => {
     const nonce = btoa(crypto.randomUUID());
-    const csp = buildCspReportOnly(nonce);
+    const csp = buildCsp(nonce);
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-current-path", currentPath);
     requestHeaders.set("x-nonce", nonce);
     // Next.js takes the nonce for its own inline scripts from the request's policy.
     if (IS_PRODUCTION) {
-      requestHeaders.set("Content-Security-Policy-Report-Only", csp);
+      requestHeaders.set(cspHeaderName(), csp);
     }
     return withSecurityHeaders(
       NextResponse.next({ request: { headers: requestHeaders } }),
@@ -175,12 +197,21 @@ async function handleRequest(request: NextRequest): Promise<NextResponse> {
     return withSecurityHeaders(NextResponse.redirect(decision.url));
   }
 
-  // i18n: this app is cookie-first (no `persistLocale`), so the proxy
-  // leaves the IGRP_LOCALE cookie alone. A session-first app (one with a
-  // profile write-back) reads the token itself and ends with
-  //   return igrpSyncLocaleCookie(request, nextWithPath(), token.locale, i18n)
-  // importing from "@igrp/framework-next/i18n" (Edge-safe), never from "@/i18n".
-  return nextWithPath();
+  // Session-first (persistLocale in src/i18n): the profile locale on the token
+  // rewrites a stale IGRP_LOCALE cookie. A token read that throws must not
+  // block the request: it passes without the sync.
+  let tokenLocale: unknown;
+  try {
+    tokenLocale = (await auth.getTokenFromRequest(request))?.locale;
+  } catch {
+    return nextWithPath();
+  }
+  return igrpSyncLocaleCookie(
+    request,
+    nextWithPath(),
+    tokenLocale,
+    LOCALE_SYNC,
+  );
 }
 
 /**

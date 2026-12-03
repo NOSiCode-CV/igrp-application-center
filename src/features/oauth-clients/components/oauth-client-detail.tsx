@@ -78,7 +78,7 @@ export function OAuthClientDetail({ id }: { id: string }) {
       oauthClientFormSchema,
     ) as Resolver<OAuthClientFormValues>,
     defaultValues: client ? toFormValues(client) : undefined,
-    mode: "onBlur",
+    mode: "onTouched",
   });
 
   // Re-seed after a refetch so the form's "clean" state matches the server —

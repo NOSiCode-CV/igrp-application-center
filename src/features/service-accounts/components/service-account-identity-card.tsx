@@ -59,6 +59,7 @@ export function ServiceAccountIdentityCard({
   const busy = useAccountBusy(account.id);
   const [editing, setEditing] = useState(false);
   const form = useForm<IdentityValues>({
+    mode: "onTouched",
     resolver: zodResolver(identitySchema),
     values: { name: account.name, description: account.description ?? "" },
   });

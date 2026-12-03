@@ -56,6 +56,7 @@ export function WizardIdentityStep({
     [tv],
   );
   const form = useForm<ServiceAccountIdentityValues>({
+    mode: "onTouched",
     resolver: zodResolver(identitySchema),
     // An unconfirmed draft wins over the confirmed values: it is newer.
     defaultValues:

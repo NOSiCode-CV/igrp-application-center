@@ -6,12 +6,12 @@
 
 ## Em todos os subprojetos
 
-- [ ] `pnpm check:ui`, `pnpm typecheck`, `pnpm test` e `pnpm lint` verdes, com a saída colada no MR.
+- [ ] `pnpm check:ui`, `pnpm typecheck`, `pnpm test` e `pnpm lint` verdes, com a saída colada no MR (no SP0, só os 16 testes da marca podem falhar).
 - [ ] `pnpm lint` não deixou mudanças em `docs/`, `README.md` nem `CLAUDE.md`.
 - [ ] A app abre em pré-visualização (`IGRP_PREVIEW_MODE=true`) e com sessão real, sem erros na consola.
 - [ ] Nenhum texto do utilizador escrito no código; todo em `pt.json`.
 - [ ] Nenhum componente local novo que repita um do DS; cada contorno tem `shortcut:`.
-- [ ] Commits só em `refactor/app-center-v3`.
+- [ ] Commits só no ramo do subprojeto (D7), com MR para `refactor/app-center-v3`.
 
 ## SP0 · Fechar a atualização
 
@@ -21,11 +21,12 @@
 - [x] Uma só página resolve `/` (`46d970b`).
 - [x] Sem `ring-ring`, `outline-ring` nem `var(--ring)` nos `.tsx`; sem `text-primary` em texto (`b1c7819`).
 - [x] `app-center.css` só com a camada da app (T03#5).
-- [ ] `CLAUDE.md` e `AGENTS.md` descrevem a app, não o template, e todos os ficheiros que citam existem (D5).
-- [ ] Testes do `middleware` reescritos contra `proxy.ts`, ou apagados com o motivo no commit.
-- [ ] Os 22 testes que partiram com o `a1ed608` passam (login, logout, `auth-instance`, `i18n/actions`, `catalogs`).
-- [ ] Um só `vitest.config`.
-- [ ] D1 aplicada a todos os `IGRPForm`.
+- [x] `CLAUDE.md` e `AGENTS.md` descrevem a app, não o template, e todos os ficheiros que citam existem (D5) (`bb276af`, `6cbcaea`).
+- [x] Testes do `middleware` reescritos contra `proxy.ts`, ou apagados com o motivo no commit. (`3ba3cac`, `8ed6e8a`)
+- [x] Os 22 testes que partiram com o `a1ed608` passam (login, logout, `auth-instance`, `i18n/actions`, `catalogs`). (`93e04ba`, `1c1b313`)
+- [x] Um só `vitest.config`. (`0196599`)
+- [x] D1 aplicada a todos os `IGRPForm`. (`caffef5`)
+- [x] A pré-visualização abre sem ciclo de redirecionamento (`/`, `/settings/users`, `/login` → `/`). Os ecrãs com dados mostram o erro da API (401 ao token stub), porque a app não tem dados simulados; a consola regista esses 401.
 
 ## SP-Marca · Personalização
 

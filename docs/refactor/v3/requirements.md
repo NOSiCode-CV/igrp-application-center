@@ -134,7 +134,7 @@ Cada subprojeto é independente: tem a sua spec e o seu plano, é executado com 
 SP0 → SP-Marca → SP1 → (SP2 · SP3 · SP4 · SP5 · SP6) → SP7
 ```
 
-SP-Marca vem logo a seguir a SP0 porque os 16 testes da marca só ficam verdes com D2; assim nenhum subprojeto fecha com testes vermelhos conhecidos *(decisão do autor)*.
+SP-Marca vem logo a seguir a SP0 porque os 16 testes da marca só ficam verdes com D2. SP0 é a única exceção: fecha com esses 16 vermelhos, e nenhum subprojeto depois de SP-Marca fecha com testes vermelhos conhecidos *(decisão do autor)*.
 
 **Quando uma decisão contraria o board** (D1, D3): manda o comportamento do DS. O subprojeto segue o DS e regista a diferença; atualizar o board é uma tarefa de design à parte e não bloqueia o código *(decisão do autor)*.
 

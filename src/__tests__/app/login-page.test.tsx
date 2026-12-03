@@ -12,21 +12,15 @@ import en from "@/i18n/messages/en.json";
 import fr from "@/i18n/messages/fr.json";
 import pt from "@/i18n/messages/pt.json";
 
-const { headerGet, getAccessToken, isEndedByHostLogout, signOut } = vi.hoisted(
-  () => ({
-    headerGet: vi.fn(),
-    getAccessToken: vi.fn(),
-    isEndedByHostLogout: vi.fn(),
-    signOut: vi.fn(() => new Promise<never>(() => {})),
-  }),
-);
+const { fetchSite, signOut } = vi.hoisted(() => ({
+  fetchSite: { value: null as string | null },
+  signOut: vi.fn(() => new Promise<never>(() => {})),
+}));
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({ has: () => false, get: () => undefined }),
-  headers: async () => ({ get: headerGet }),
-}));
-vi.mock("@/lib/auth", () => ({
-  auth: { getAccessToken, isEndedByHostLogout },
+  headers: async () =>
+    new Headers(fetchSite.value ? { "sec-fetch-site": fetchSite.value } : {}),
 }));
 vi.mock("@igrp/framework-next-auth/client", () => ({ signOut }));
 vi.mock("next-intl/server", () => ({
@@ -86,8 +80,7 @@ beforeEach(() => {
   vi.stubEnv("IGRP_PREVIEW_MODE", "false");
   vi.stubEnv("AUTH_PROVIDER", "igrp-auth");
   vi.clearAllMocks();
-  getAccessToken.mockResolvedValue({ authTime: 1 });
-  isEndedByHostLogout.mockReturnValue(false);
+  fetchSite.value = null;
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -112,45 +105,30 @@ describe("login page in English", () => {
   });
 });
 
-// reason=session_ended signs out on load, so cross-site arrivals must confirm
-// with a click (CSRF, finding F3), unless the session is already ended.
+// A link from another site must not end the session (CSRF): it sees the
+// normal login; see classifyLogoutEntry.
 describe("login page session_ended CSRF gate", () => {
-  async function needsConfirmFor(site: string | null): Promise<boolean> {
-    headerGet.mockReturnValue(site);
+  async function rendersCompletionFor(site: string | null): Promise<boolean> {
+    fetchSite.value = site;
     const element = (await AuthPage({
       searchParams: Promise.resolve({ reason: "session_ended" }),
-    })) as ReactElement<{ needsConfirm: boolean }>;
-    return element.props.needsConfirm;
+    })) as ReactElement;
+    return element.type === SessionEndedCompletion;
   }
 
   it.each(["cross-site", "same-site"])(
-    "asks to confirm a %s arrival with a live session",
+    "shows the normal login to a %s arrival",
     async (site) => {
-      expect(await needsConfirmFor(site)).toBe(true);
+      expect(await rendersCompletionFor(site)).toBe(false);
     },
   );
 
   it.each(["same-origin", "none", null])(
-    "signs out a %s arrival on load",
+    "completes the sign-out for a %s arrival",
     async (site) => {
-      expect(await needsConfirmFor(site)).toBe(false);
+      expect(await rendersCompletionFor(site)).toBe(true);
     },
   );
-
-  it("signs out on load when a host logout already ended the session", async () => {
-    isEndedByHostLogout.mockReturnValue(true);
-    expect(await needsConfirmFor("cross-site")).toBe(false);
-  });
-
-  it("signs out on load when there is no session", async () => {
-    getAccessToken.mockResolvedValue(null);
-    expect(await needsConfirmFor("cross-site")).toBe(false);
-  });
-
-  it("asks to confirm when the session cannot be read", async () => {
-    getAccessToken.mockRejectedValue(new Error("boom"));
-    expect(await needsConfirmFor("cross-site")).toBe(true);
-  });
 });
 
 describe("SessionEndedCompletion", () => {

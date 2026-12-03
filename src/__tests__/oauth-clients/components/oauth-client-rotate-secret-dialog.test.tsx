@@ -126,9 +126,19 @@ describe("OAuthClientRotateSecretDialog", () => {
       error: "Not found",
       status: 404,
     });
+    // The action throws on failure so the dialog stays open; the alert dialog reports it.
+    const report = vi
+      .spyOn(globalThis, "reportError")
+      .mockImplementation(() => {});
     const { onOpenChange } = renderDialog();
     await userEvent.click(confirmButton());
     await waitFor(() => expect(rotateOAuthClientSecret).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(report).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Not found" }),
+      ),
+    );
+    report.mockRestore();
     expect(confirmButton()).toBeInTheDocument();
     expect(
       screen.queryByText("Este segredo não volta a ser mostrado."),

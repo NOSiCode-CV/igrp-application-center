@@ -56,7 +56,7 @@ export function OAuthClientCreate() {
       oauthClientFormSchema,
     ) as Resolver<OAuthClientFormValues>,
     defaultValues: emptyOAuthClientFormValues(),
-    mode: "onBlur",
+    mode: "onTouched",
   });
 
   // Defaults don't count: isDirty compares against them, so only real input
