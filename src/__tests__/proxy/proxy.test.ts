@@ -140,9 +140,7 @@ describe("security headers (production)", () => {
     const csp = a.headers.get("Content-Security-Policy-Report-Only");
     expect(csp).toContain(`'nonce-${nonce}'`);
     expect(
-      a.headers.get(
-        "x-middleware-request-content-security-policy-report-only",
-      ),
+      a.headers.get("x-middleware-request-content-security-policy-report-only"),
     ).toBe(csp);
     expect(b.headers.get("x-middleware-request-x-nonce")).not.toBe(nonce);
   });

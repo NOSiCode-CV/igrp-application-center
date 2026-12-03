@@ -1,10 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { IGRP_LOCALES, igrpSyncLocaleCookie } from "@igrp/framework-next/i18n";
 import { staleAuthCookies } from "@igrp/framework-next-auth/cookies";
-import {
-  IGRP_LOCALES,
-  igrpSyncLocaleCookie,
-} from "@igrp/framework-next/i18n";
 import { igrpMiddlewareDecision } from "@igrp/framework-next-auth/middleware";
 
 // Import the instance from its own module, not "@/lib/auth", which also carries
