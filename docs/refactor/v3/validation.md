@@ -1,47 +1,65 @@
-# Centro de Aplicações v3 — Validação
-
-> **Caminhos**: `design/…` e `.interface-design/…` são relativos à raiz do workspace `igrp-horizon-workspace`, não a este repositório.
+# Centro de Aplicações v3 — Critérios de aceitação
 
 > **Acompanha**: [requirements.md](requirements.md), [plan.md](plan.md)
+> **Uso**: cada subprojeto (requirements.md §7) só fecha com todos os seus critérios marcados. O plano de cada subprojeto transforma estes critérios em testes e em passos de verificação; o revisor do MR verifica-os.
+> **Caminhos**: `design/…` são relativos à raiz do workspace `igrp-horizon-workspace`.
 
-Lista de verificação por fase. Uma fase só fecha com todos os itens marcados.
+## Em todos os subprojetos
 
-## Fase 0 · DS v3
+- [ ] `pnpm check:ui`, `pnpm typecheck`, `pnpm test` e `pnpm lint` verdes, com a saída colada no MR.
+- [ ] `pnpm lint` não deixou mudanças em `docs/`, `README.md` nem `CLAUDE.md`.
+- [ ] A app abre em pré-visualização (`IGRP_PREVIEW_MODE=true`) e com sessão real, sem erros na consola.
+- [ ] Nenhum texto do utilizador escrito no código; todo em `pt.json`.
+- [ ] Nenhum componente local novo que repita um do DS; cada contorno tem `shortcut:`.
+- [ ] Commits só em `refactor/app-center-v3`.
 
-- [x] Todos os `@igrp/*` em `0.3.0-next.*` (commit `a1ed608`). Falta confirmar as versões no registo.
-- [x] `@tanstack/react-table` em `9.3.1`. Os diálogos de seleção (perfis do utilizador, permissões do perfil) usam `useTable` com as features do v9.
-- [x] As fontes Atkinson Hyperlegible Next e Mono estão carregadas (`src/lib/fonts.ts`).
-- [ ] Só uma página resolve `/`.
-- [x] `app-center.css` limpo: só os tokens e as classes da camada da app (T03#5). O `@theme` que repetia o DS, o `--ring` local, o `.focus-ring` local e as classes mortas saíram.
-- [x] Não há `ring-ring`, `outline-ring` nem `var(--ring)` nos `.tsx` (`focus-visible:focus-ring`). O `outline-focus-ring/50` do `globals.css` é o da migração 114 e fica.
-- [x] Não há `text-primary` em texto nem em ligações (`text-link`).
-- [ ] `check:ui`, `typecheck`, `test` e `lint` estão verdes.
-- [ ] A app abre em preview e com sessão real, sem erros na consola.
-- [ ] A Personalização guarda e aplica uma marca válida.
+## SP0 · Fechar a atualização
 
-## Fase 1 · Componentes partilhados
+- [x] `@igrp/*` em `0.3.0-next.*` (`a1ed608`).
+- [x] `@tanstack/react-table` em `9.3.1` (`b1c7819`).
+- [x] Fontes Atkinson Hyperlegible Next e Mono (`src/lib/fonts.ts`).
+- [x] Uma só página resolve `/` (`46d970b`).
+- [x] Sem `ring-ring`, `outline-ring` nem `var(--ring)` nos `.tsx`; sem `text-primary` em texto (`b1c7819`).
+- [x] `app-center.css` só com a camada da app (T03#5).
+- [ ] `CLAUDE.md` e `AGENTS.md` descrevem a app, não o template, e todos os ficheiros que citam existem (D5).
+- [ ] Testes do `middleware` reescritos contra `proxy.ts`, ou apagados com o motivo no commit.
+- [ ] Os 22 testes que partiram com o `a1ed608` passam (login, logout, `auth-instance`, `i18n/actions`, `catalogs`).
+- [ ] Um só `vitest.config`.
+- [ ] D1 aplicada a todos os `IGRPForm`.
 
-- [x] `confirmation-modal`, `dialog-delete`, `inline-error`, `loading`, `search-input`, `faceted-filter`, `copy-to-clipboard` e `unsaved-changes-bar` foram trocados pelo DS e apagados.
-- [ ] Falta trocar `sensitive-value-disclosure`, `multi-select-field`, `chip-input`, `limited-textarea-field`, `file-upload-field`, `color-field`, `back-button`, `button-link(-tooltip)`, `not-found` e `selectable-data-table`.
-- [ ] Não há `from "sonner"` no `src/`.
-- [ ] As 13 pesquisas feitas à mão usam o componente do DS.
-- [ ] Badges de estado, estados vazios, menus ⋯ e separadores entre rotas usam `IGRPStatusBadge`, `IGRPEmptyState`, `IGRPRowActions` e `IGRPTabs as="nav"`.
+## SP-Marca · Personalização
 
-## Fases 2–6 · Por board
+- [ ] O editor edita só o que D2 decidir; os 16 testes da marca passam.
+- [ ] Uma marca guardada antes desta mudança abre sem erro e diz o que deixou de se aplicar.
+- [ ] Contraste calculado ao editar: ≥ 4,5:1 passa, 3:1–4,5:1 avisa, < 3:1 bloqueia «Guardar» (T19#1).
+- [ ] A barra fixa nunca tapa o último campo nem o foco (T19#2).
+- [ ] `IGRPInputColor` e `IGRPInputFile` no lugar dos campos locais (T19#3).
 
-Para cada board do fluxo:
+## SP1 · Componentes partilhados
 
-- [ ] Estrutura do template da tabela §1 do plan.md.
-- [ ] Textos iguais aos do board, todos no catálogo `pt.json`.
-- [ ] Estados vazio, sem resultados, a carregar e erro presentes e distintos.
-- [ ] A 375 px não há scroll horizontal, o estado continua visível e os alvos têm 44 px.
+- [x] `confirmation-modal`, `dialog-delete`, `inline-error`, `loading`, `search-input`, `faceted-filter`, `copy-to-clipboard` e `unsaved-changes-bar` apagados (`b1c7819`).
+- [ ] Os componentes de [plan.md](plan.md) §2 marcados SP1 trocados e apagados.
+- [ ] As 13 pesquisas feitas à mão usam o componente do DS (S18).
+- [ ] Estado de entidade só com `IGRPStatusBadge`; vazios com `IGRPEmptyState`; menus ⋯ com `IGRPRowActions` e o nome da linha no rótulo (R23).
+- [ ] Separadores entre rotas com `IGRPTabs as="nav"` e `aria-current="page"`, sem `role="tab"`.
+- [ ] Nenhum `from "sonner"`; cada ação que pode falhar passa um `id` fixo ao toast.
+- [ ] Chaves de i18n sem uso apagadas dos três catálogos.
+
+## SP2 a SP6 · Por board
+
+Para cada board do subprojeto:
+
+- [ ] Estrutura do template indicado em [plan.md](plan.md) §1.
+- [ ] Textos e comportamento iguais aos do board, salvo onde D1 ou D3 mandam seguir o DS (diferença registada no MR).
+- [ ] Estados vazio, sem resultados, a carregar e erro presentes e distintos; o carregamento tem `role="status"` (R14).
+- [ ] A 375 px: sem scroll horizontal, estado visível, alvos de 44 px, ação primária em cima nos diálogos.
 - [ ] Em claro e escuro, o ecrã coincide com o board.
-- [ ] `<title>` e breadcrumb em PT, com o nome da entidade.
-- [ ] Um só `h1` e um só retorno.
-- [ ] Os testes da §4 do plan.md estão escritos e verdes.
-- [ ] Os achados do board estão marcados em `design/briefing/cobertura.md`.
+- [ ] `<title>` «{página} · Centro de Aplicações»; breadcrumb em PT com o nome da entidade, nunca um código ou UUID (R25, R28).
+- [ ] Um só `h1` e um só retorno nos detalhes (R24).
+- [ ] Cada linha do «Foco de revisão» do subprojeto tem um teste.
+- [ ] Os achados do board marcados «código» em `design/briefing/cobertura.md`.
 
-## Fase 7 · Auditoria v3
+## SP7 · Auditoria v3
 
 - [ ] Auditoria a 1440 px e a 375 px, em claro e escuro, pelo método v2.
 - [ ] Nenhum achado Crítico ou Alto em aberto.

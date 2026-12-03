@@ -1,193 +1,196 @@
-# Centro de Aplicações v3 — Requisitos
+# Centro de Aplicações v3 — Documento de entrada
 
+> **Para quem**: (1) o revisor humano, que aprova ou rejeita este documento; (2) depois, o agente que o lê com `superpowers:brainstorming` e escreve, para cada subprojeto, a sua spec e o seu plano com `superpowers:writing-plans`, executado com `superpowers:subagent-driven-development`.
+> **Estado**: por aprovar
+> **Módulo**: `access-management/frontend/application-center`, branch `refactor/app-center-v3`
+> **Documentos**: este (o quê e o porquê, decisões, subprojetos) · [plan.md](plan.md) (referência de desenho: ecrã → componentes, pedidos ao DS, lacunas de dados) · [validation.md](validation.md) (critérios de aceitação por subprojeto)
+> **Fontes de design**: canvas «Application Center v3» https://claude.ai/artifact/9VDxW69BXZYWatCpcRcxN3 (32 boards + página «Rastreabilidade»); `.interface-design/system.md` (regras R01–R48); `design/briefing/matriz.md` e `design/briefing/cobertura.md`; `design/plano-implementacao.md` (Fase 7)
 > **Caminhos**: `design/…` e `.interface-design/…` são relativos à raiz do workspace `igrp-horizon-workspace`, não a este repositório.
-
-> **Funcionalidade**: aplicar o DS v3 (Horizon, Atlântico) e o design do canvas «Application Center v3» ao Centro de Aplicações
-> **Módulo**: `access-management/frontend/application-center` (branch `refactor/app-center-v3`)
-> **Fase do plano de design**: Fase 7 — Código, passo «access-management» (`design/plano-implementacao.md`)
-> **Estado**: rascunho — por rever
-> **Documentos**: [plan.md](plan.md) (desenho técnico, fases e testes), [validation.md](validation.md)
-> **Fontes de design**: canvas https://claude.ai/artifact/9VDxW69BXZYWatCpcRcxN3 (32 boards + página «Rastreabilidade»), `.interface-design/system.md` (R01–R48), `design/briefing/matriz.md`, `design/briefing/cobertura.md`
 
 ---
 
-## 1. Revisão do estado atual (02/12/2026)
+## 1. Intenção
 
-### 1.1 O que a app tem hoje
+O Centro de Aplicações é a porta de entrada da plataforma iGRP: os funcionários abrem as aplicações a que têm acesso, e os administradores gerem esse acesso (`PRODUCT.md`). A ronda de design v3 auditou a versão atual, encontrou mais de 300 problemas e desenhou a correção de cada um no canvas. Esse trabalho só existe no desenho.
 
-| Item | Estado |
-|---|---|
-| Pacotes `@igrp/*` | Em `0.3.0-next.*` desde o commit `a1ed608` («align App Center with the v3 template»): DS `0.3.0-next.0`, `framework-next`/`-next-ui`/`-next-auth`/`-next-types` `0.3.0-next.1`, `-next-i18n` `0.3.0-next.0`. O cliente `platform-access-management-client-ts` continua em `0.2.0-beta.21`. |
-| Branch `refactor/app-center-v3` | 1 commit à frente de `development` (`a1ed608`). Esse commit alinha a casca com o template v3: Next 16, `middleware.ts` → `proxy.ts`, fontes Atkinson, tokens do DS, login/logout e a nova página inicial. **Não toca nos ecrãs das features.** |
-| TanStack Table | **Continua em `8.21.3`.** O DS `0.3.0-next.0` pede `^9` (peer dependency). |
-| Next.js | 16.4.6. |
-| Resíduos do v2 | 27 ficheiros com `ring-ring`/`outline-ring`/`var(--ring)`, 37 com `text-primary`, `globals.css` com `outline-focus-ring/50` e `app-center.css` ainda importado. |
-| `pnpm check:ui` | Passava antes do `a1ed608`. Ainda não foi corrido depois dele. |
-| `typecheck` / `test` / `lint` | Job `validate` em modo consultivo, com dívida antiga. Não se sabe se passa. |
-| i18n | next-intl 4 com o catálogo do framework. `MIGRATED_FOLDERS` já não existe. `AGENTS.md` ainda o refere. |
+Este documento traz o design v3 para o código. A pessoa deve ver na app o que o canvas mostra: o mesmo componente faz sempre o mesmo, os erros dizem o que fazer, nada se perde a 375 px, e o texto é PT-PT claro.
 
-### 1.2 Componentes locais que duplicam o DS v3
+**Porquê agora.** O DS v3 (Horizon, Atlântico) está publicado com a tag `next` (`0.3.0-next.*`) e a app já foi alinhada com o template v3. Falta o trabalho que só a app pode fazer: os ecrãs.
 
-| Local (app) | Ficheiros | Substituto no DS v3 |
-|---|---|---|
-| `components/confirmation-modal` (ConfirmDialog) | 9 | `IGRPAlertDialog` (`confirmText`, `reason`, `onAction` com Promise) |
-| `components/dialog-delete` (`IGRPDialogDelete` local) | 5 | `IGRPAlertDialog variant="destructive"` + `confirmText` |
-| `components/data-table/search-input` + 13 pesquisas feitas à mão (S18) | 6 + 13 | `IGRPInputSearch` / `IGRPListToolbarSearch` |
-| `components/data-table/faceted-filter` | 4 | `IGRPFacetFilter` / `IGRPDataTableFilterFaceted` |
-| `audit-status-badge` e badges de estado soltos | 3+ | `IGRPStatusBadge` |
-| `dept-empty-state`, `report-empty-state` | 8 | `IGRPEmptyState` |
-| `components/inline-error` | 22 | `IGRPInlineError` |
-| `components/loading` | — | `IGRPLoadingState` / `Skeleton` |
-| menus ⋯ feitos com `DropdownMenu` nas `*-columns` | — | `IGRPRowActions` |
-| `copy-to-clipboard`, `sensitive-value-disclosure` | 2 | `IGRPCopyTo` |
-| `unsaved-changes-bar` | 1 | `IGRPUnsavedChangesBar` |
-| `multi-select-field`, `chip-input` | 2 | `IGRPMultiSelect` |
-| `back-button` | — | retorno do `IGRPDetailPage` |
-| `color-field`, `file-upload-field` (T19#3) | 8 | `IGRPInputColor`, `IGRPInputFile` |
-| stepper do assistente feito à mão (T16) | — | `IGRPWizard` |
-| árvore de departamentos + Sheet/Drawer (T10, O1) | — | `IGRPTreeView` + `IGRPResponsivePanel` |
-| listas de atribuição (M04, M05, M22) | — | `IGRPAssignmentList` / `IGRPAssignmentDialog` |
-| seletor de tipo de menu com RadioGroup (M06) | — | `IGRPSegmentedControl` |
-| `sonner` importado diretamente (TOASTS#3) | 1 | `useIGRPToast()` com `id` fixo |
-| `report-pager`, `sortable-header` (T18) | 2 | paginação e ordenação do `IGRPDataTable` |
-| separadores `Tabs` primitivos entre rotas | — | `IGRPTabs as="nav"` |
-| `app-center.css` (T03#5) | 2 | tokens do DS |
+**Sucesso.** Cada achado que um board resolve fica resolvido no código e é confirmado por uma auditoria v3 feita pelo mesmo método das auditorias v2.
 
-### 1.3 Como o DS v3 cobre o catálogo do canvas
+## 2. Objetivos, não-objetivos, anti-objetivos
 
-O DS v3 tem quase todos os componentes que os boards nomeiam. Há cinco diferenças de nome ou falhas:
+**Objetivos**
+1. A app usa só componentes do DS v3 onde o DS tem um. Os componentes locais repetidos são apagados.
+2. Cada ecrã segue o seu board: estrutura, textos, estados (vazio, sem resultados, a carregar, erro) e comportamento a 375 px, em claro e escuro.
+3. Os gates `check:ui`, `typecheck`, `test` e `lint` ficam verdes e assim se mantêm em cada subprojeto.
 
-| Nome no canvas | No DS v3 | Decisão |
-|---|---|---|
-| ConfirmDialog, DestructiveConfirmDialog | `IGRPAlertDialog` (`variant`) | Usar `IGRPAlertDialog`. Não criar um wrapper local. |
-| ErrorState | não existe | Usar `IGRPInlineError` ou o `status="error"` dos templates de página. |
-| FilterPanel (T18) | não existe | Usar `IGRPListToolbar*` + `Collapsible` fechado com resumo. **Pedir ao DS** se a composição se repetir. |
-| StickyActionBar (T19) | `IGRPUnsavedChangesBar` / `IGRPPageFooter isSticky` | Usar `IGRPUnsavedChangesBar`. A altura reservada vem de `--action-bar-h`. |
-| AuthPage, BrandLogo | `IGRPAuthCardLayout`, `IGRPBrandLockup` | Usar os nomes do DS. |
-
-## 2. Problema
-
-O Centro de Aplicações usa o DS v2 e uns 25 componentes locais que repetem o que o DS v3 já faz, cada um com o seu comportamento. As auditorias v2 encontraram mais de 300 problemas. O canvas v3 resolve-os, mas só no desenho. Hoje a pessoa vê, por exemplo:
-
-- diálogos de eliminar e desativar com textos, larguras e foco diferentes;
-- pesquisas, filtros e badges de estado diferentes em cada lista;
-- caminhos com UUID, títulos em inglês e «Voltar» repetido;
-- erros que mostram a exceção crua ou que fecham sozinhos;
-- a 375 px, páginas que alargam e estados que desaparecem.
-
-## 3. Solução
-
-Pôr a app no DS v3 (`0.3.0-next.*`) e trocar cada componente local pelo componente do DS. Depois, ajustar cada ecrã ao board correspondente do canvas, com os textos, os estados e o comportamento a 375 px que o board mostra. Cada achado que um board resolve (`T08#1`, `S18`, …) passa a estar resolvido também no código. A Fase 7 termina com uma auditoria v3 feita pelo mesmo método das auditorias v2.
-
-## 4. Histórias de utilizador
-
-### Transversais (todos os ecrãs)
-
-1. Como utilizador, quero ver a identidade Atlântico e a fonte Atkinson Hyperlegible em toda a app, para reconhecer a plataforma iGRP.
-2. Como utilizador de teclado, quero um só anel de foco visível em todos os controlos, para saber sempre onde estou (R04, S21).
-3. Como utilizador, quero um só `h1` por página e um único retorno nos detalhes («← Utilizadores»), para não ter dois caminhos para o mesmo sítio (R24, S25, S26).
-4. Como utilizador, quero o caminho (breadcrumb) em PT com o nome da entidade, nunca um UUID, para saber onde estou (R25, S1).
-5. Como utilizador, quero que o separador do browser diga «{página} · Centro de Aplicações», para encontrar o separador certo (R28, S9).
-6. Como utilizador, quero separadores que mudam logo e que são rotas, para poder partilhar o URL (R26, S3).
-7. Como utilizador a 375 px, quero que nenhuma página alargue e que o estado de cada linha continue visível, para trabalhar no telemóvel (R27, S2, S4).
-8. Como utilizador, quero a mesma pesquisa «Pesquisar…» em todas as listas e diálogos, para não ter de aprender várias (S18, S10).
-9. Como utilizador, quero o estado de cada entidade num badge igual em toda a app, com texto e não só cor (R29, S23).
-10. Como utilizador, quero um só menu ⋯ por linha com o nome da linha no rótulo, para saber a que linha se aplica (R23, S19).
-11. Como utilizador de leitor de ecrã, quero ouvir «A carregar…» uma vez por página e ver um skeleton, em vez de vários spinners (R14, S8).
-12. Como utilizador, quero que vazio, sem resultados e erro sejam estados diferentes, cada um com o próximo passo (R14, R15).
-13. Como utilizador, quero que as mensagens de erro digam o que falhou e o que fazer, nunca a exceção crua (R15, T03#2).
-14. Como utilizador, quero que um toast de erro não feche sozinho e que uma nova falha atualize o toast em vez de empilhar outro (TOASTS#1, R06).
-15. Como utilizador, quero confirmações com a pergunta e o nome («Eliminar o menu «Relatórios»?») e um botão com verbo e objeto, nunca «Confirmar» (R21, S20).
-16. Como utilizador, quero que um diálogo fique aberto com «A eliminar…» enquanto o pedido corre e mostre o erro dentro dele se falhar (R20, S7).
-17. Como utilizador, quero que «Desativar» tenha tom neutro e só «Eliminar» seja vermelho, porque desativar é reversível (M12#1).
-18. Como utilizador, quero escrever o código ou o nome para confirmar eliminações graves, com o botão desativado até o texto coincidir (M03#1, M28#1).
-19. Como utilizador, quero formulários que validam no envio com mensagens no imperativo («Indique o nome.») ligadas ao campo (R13, S11, S22).
-20. Como utilizador, quero o asterisco com a legenda «* obrigatório» uma vez por formulário (R11).
-21. Como utilizador, quero diálogos de tamanho `sm`/`md`/`lg` com cabeçalho e rodapé fixos e a ação primária em cima a 375 px (R19, S24).
-22. Como utilizador, quero todos os textos em PT-PT, em sentence case e sem «Você» (R32).
-
-### Fluxo 1 · Clientes OAuth e contas de serviço (T12–T17, M12–M17)
-
-23. Como administrador, quero «Registar cliente» no cabeçalho da lista, como em todas as listas (T12#1).
-24. Como administrador, quero o ID do cliente junto ao nome com um botão de copiar, para o usar noutro sistema (T12#2).
-25. Como administrador, quero «Clientes OAuth / Contas de serviço» como navegação entre rotas, não como separadores falsos (T12#3).
-26. Como administrador, quero registar um cliente com tipos em cartões e termos OAuth em PT com o termo técnico entre parênteses (T13, S15).
-27. Como administrador, quero ver o segredo uma só vez, com «Copiar» e o aviso de que não volta a aparecer (M15, M14).
-28. Como administrador, quero no detalhe do cliente o estado do segredo e «Rodar segredo», sem campos desativados a fingir (T14#2).
-29. Como administrador, quero a coluna «Acesso» com «2 perfis · 1 permissão direta», com plural certo (T15#1).
-30. Como administrador, quero criar uma conta de serviço num assistente com passos claros e «Cancelar» também a 375 px (T16).
-31. Como administrador, quero métricas com nomes claros no detalhe da conta: «Permissões via perfis», «Permissões diretas», «Total (sem repetidos)» (T17#2).
-32. Como administrador, quero saber, antes de eliminar uma conta, quem a usa, e decidir se elimino também o cliente OAuth (M17#1).
-
-### Fluxo 2 · Departamentos (T10, O1, M02–M07)
-
-33. Como administrador, quero a contagem «3 departamentos (9 com subdepartamentos)» (T10#2).
-34. Como administrador de teclado, quero andar na árvore com as setas, com `aria-selected` e `aria-expanded` só nos nós com filhos (T10).
-35. Como administrador a 375 px, quero a árvore atrás de um botão que mostra o departamento atual, sem empurrar o conteúdo (O1, T10#1).
-36. Como administrador, quero «Criar e adicionar outro» para criar vários departamentos seguidos (M02#2).
-37. Como administrador, quero gerir aplicações e menus de um departamento numa lista com pesquisa, contador «4 de 7 adicionadas» e erro com «Tentar novamente» (M04, M05).
-38. Como administrador, quero escolher «Página interna» ou «Página externa» num controlo segmentado e manter o que escrevi se a gravação falhar (M06).
-
-### Fluxo 3 · Convites (T20–T23, M21, M26)
-
-39. Como pessoa convidada, quero confirmar o email e o código num assistente legível, com o foco no título a cada passo (T20, T21#2).
-40. Como pessoa convidada, quero ir para «convite inválido» se o convite não existir ou já tiver sido usado, em vez de ficar presa no formulário (T20#1).
-41. Como pessoa convidada, quero ver a confirmação «Convite aceite» na página de destino, mesmo depois de recarregar (T21#1).
-42. Como pessoa convidada, quero recusar com uma confirmação que nomeia a aplicação (M26#1).
-43. Como pessoa com sessão na conta errada, quero «Usar outra conta» como ação principal (T23#2).
-44. Como administrador, quero convidar alguém com «Perfis» só ativo depois de escolher o departamento, e limpo quando o departamento muda (M21).
-
-### Fluxo 4 · Utilizadores e perfis (T08, T09, M08–M10, M18–M25)
-
-45. Como administrador, quero abrir o detalhe clicando no nome do utilizador (T08#1).
-46. Como administrador, quero ver os convites pendentes com «Expira em», sem um «Pendente» repetido (T08#2).
-47. Como administrador, quero «Copiar ligação do convite» e o toast «Ligação copiada» (T08#6).
-48. Como administrador, quero «Desativar utilizador» no menu ⋯ do detalhe e não como primeiro botão (T09#1).
-49. Como administrador, quero atribuir perfis num só diálogo, com os perfis já atribuídos marcados e bloqueados, gravação em lote e motivo opcional para a auditoria (M22, T09#2).
-50. Como administrador, quero revogar um perfil com a consequência e o motivo, sem poder revogar o único superadministrador (T09#6).
-51. Como administrador, quero eliminar um perfil escrevendo o código, mostrado num `code` copiável (M09).
-
-### Fluxo 5 · Entrada e definições (T01–T07, T18, T19)
-
-52. Como pessoa sem sessão, quero ver no carrossel do login o próprio catálogo de aplicações, legível sobre o fundo (T01#1).
-53. Como utilizador, quero pesquisar no catálogo com «/» e ver o atalho anunciado (T03#3).
-54. Como utilizador, quero que o perfil tenha a sua própria página de erro, com texto genérico (T04#1).
-55. Como administrador, quero «Definições» com títulos sem «Gestão de» e o cartão «Personalização» só quando ela está ligada (T05).
-56. Como administrador, quero reordenar aplicações com «Mover para cima / para baixo» no menu ⋯, como alternativa a arrastar (T07#9).
-57. Como auditor, quero as ações da auditoria em PT («Sessão iniciada»), com o painel de filtros fechado e o resumo «Últimos 7 dias · sem filtros» (T18#1, T18#2).
-58. Como administrador, quero ver o contraste de cada cor da marca enquanto edito, e não poder guardar abaixo de 3:1 (T19#1).
-59. Como administrador, quero que a barra «Guardar» fixa nunca tape o último campo (T19#2).
-
-## 5. Decisões de implementação
-
-- **Primeiro fechar a atualização, depois os ecrãs.** O commit `a1ed608` já subiu os `@igrp/*` para `0.3.0-next.*` e o Next.js para 16. A Fase 0 fecha o que falta: TanStack v9, os resíduos de foco e de cor do v2, e os gates. As fases seguintes só começam com os gates verdes.
-- **Nenhum componente local onde o DS tem um.** Cada componente da tabela 1.2 é apagado quando o último uso sai (TOASTS#7). Se faltar uma prop ao DS, abre-se um pedido no `shared/frontend/nextjs` (R29), sem copiar o componente.
-- **Uma só confirmação.** Todas as confirmações passam a `IGRPAlertDialog`, com `confirmText` para eliminações graves (M03, M09, M28) e `reason` onde a auditoria precisa de motivo (M23, M25, revogar perfil).
-- **Os textos vêm do catálogo.** Todo o texto novo ou alterado vai para `pt.json`, no namespace da feature. O texto exato é o do board. `en.json` e `fr.json` podem ficar parciais.
-- **Os templates de página mandam na estrutura.** Listas usam `IGRPListPage`, detalhes `IGRPDetailPage` + `IGRPEntityHeader`, e definições `IGRPSettingsPage`. O `status` do template (`loading`/`error`/`empty`/`no-results`/`ready`) substitui a lógica local de estados.
-- **Uma feature de cada vez, pela ordem dos fluxos do canvas.** Cada fluxo é um MR próprio no submódulo, para a revisão caber num MR.
-- **A marca (Brand) continua a funcionar.** O DS v3 só emite `--primary` (e `--link` no escuro) a partir da marca, e cada valor tem de passar `igrpCheckEntityAccent`. Os tokens da camada da app (`app-tokens.ts`) têm de ser revistos contra esta regra (ver Questões em aberto).
-
-## 6. Decisões de teste
-
-- Um bom teste verifica o que a pessoa vê e faz (papel, nome acessível, texto do catálogo), não a estrutura interna do componente.
-- A costura principal é o componente da feature com Testing Library em Vitest, como já existe em `src/__tests__/<domain>/`. Não se criam costuras novas.
-- Cada fluxo acrescenta testes para os comportamentos novos do board: foco após ação, botão `aria-disabled` até o texto coincidir, contadores com plural, toasts com `id` fixo, e o estado de erro com «Tentar novamente».
-- Os testes que partem com o DS v3 são corrigidos na Fase 0 sem mudar o seu sentido: erros duplicados no resumo do formulário (`getAllByText`), milhares agrupados («1.284») e a ARIA do filtro por faceta.
-- `pnpm check:ui` continua bloqueante. `typecheck`, `test` e `lint` têm de ficar verdes no fim da Fase 0 e em cada fase seguinte, mesmo sendo consultivos no CI.
-- Verificação visual: cada ecrã é comparado com o seu board a 1440 px e 375 px, em claro e escuro, em modo preview (`IGRP_PREVIEW_MODE=true`).
-
-## 7. Fora de âmbito
-
-- Alterações ao backend. Onde um board precisa de dados que a API não dá, o ecrã mostra o que existe e a lacuna fica registada (ver plan.md §6).
+**Não-objetivos**
+- Alterar o backend ou o cliente TS (`@igrp/platform-access-management-client-ts`).
+- Traduções completas para `en` e `fr` (podem ficar parciais).
 - Os 189 achados Médios/Baixos do DS e os candidatos P2/P3 marcados «fora de âmbito» a 05/11/2026.
-- As traduções completas para `en` e `fr`.
 - O modo mobile do `IGRPDataTable` (R27 aceita o estado por baixo do nome).
 - As outras apps (process-management-ui, process-studio-ui, notifications-ui).
 
-## 8. Questões em aberto
+**Anti-objetivos** (falha mesmo que funcione)
+- Um wrapper ou uma cópia local de um componente do DS para contornar uma prop em falta. Pede-se ao DS (R29); o contorno temporário leva um comentário `shortcut:`.
+- Um ecrã que inventa um dado que a API não dá (contadores, motivos, datas).
+- Texto do utilizador escrito no código em vez de vir de `src/i18n/messages/pt.json`.
+- Perder o modo de pré-visualização: com `IGRP_PREVIEW_MODE=true` ou `AUTH_PROVIDER=none` a app tem de abrir.
+- Mexer em `development`, `staging` ou `production` sem pedido explícito do developer.
 
-1. **Validação dos formulários.** O canvas (M02, M21) pede validação só no envio, com o foco no primeiro campo com erro. O `IGRPForm` v3 valida ao sair do campo e põe o foco no resumo de erros. Opções: (a) seguir o DS v3 e atualizar o board, ou (b) passar `validationMode="onSubmit"` em todos os formulários. O foco no resumo não se pode desligar.
-2. **Tokens da marca.** Os tokens da camada da app na Personalização (T19) deixam de ter efeito se o DS só emitir `--primary`. É preciso confirmar se o editor perde campos ou se a app continua a emitir os seus próprios tokens.
-3. **Campo do código OTP (T20).** O board desenha uma caixa por dígito (`InputOTP`). O DS v3 recomenda `IGRPOtpField`, que é um só campo numérico. Qual dos dois?
-4. **Dados que a API pode não dar.** São quatro casos: o motivo de atribuição e de revogação que entra na auditoria (M22, T09#6), «quem usa a conta» antes de eliminar (M17), o catálogo PT das ações de auditoria (T18#1) e «Expira em» nos convites (T08#2). Cada caso tem de ser confirmado contra o cliente TS antes da sua fase.
+## 3. Estado atual (03/12/2026)
+
+### 3.1 Feito
+
+| Commit | O que fez |
+|---|---|
+| `a1ed608` (developer) | Alinhou a casca com o template v3: `@igrp/*` em `0.3.0-next.*`, Next 16.4.6, `middleware.ts` → `proxy.ts`, fontes Atkinson Hyperlegible, tokens do DS, login/logout novos. |
+| `46d970b` (developer) | Resolveu o conflito da rota `/` (a página do template passou a `_page.tsx`). |
+| `b1c7819` | TanStack Table 9.3.1; foco v2 → `focus-visible:focus-ring`; `text-primary` → `text-link`; `app-center.css` reduzido à camada da app (T03#5); `ConfirmDialog` e `IGRPDialogDelete` → `IGRPAlertDialog` (confirmação escrita, desativar em tom neutro, erro dentro do diálogo); `InlineError`, `AppCenterLoading`, `SearchInput`, `FacetedFilter`, `CopyToClipboard` e `UnsavedChangesBar` → DS, e os locais apagados. |
+
+### 3.2 Gates (último registo, 03/12/2026)
+
+| Gate | Estado |
+|---|---|
+| `check:ui` | Verde (0 violações). |
+| `typecheck` | 2 erros: os testes de `src/__tests__/middleware/` importam `@/middleware`, que já não existe. |
+| `lint` | Verde. |
+| `test` | 850 passam, 38 falham em 10 ficheiros. 22 vêm do `a1ed608` (login 5, logout 12, `auth-instance` 2, `i18n/actions` 2, `catalogs` 1 — «Proxy» em inglês no `pt.json`) e os 2 ficheiros de `middleware` não arrancam. 16 vêm da marca (`branding/catalog` 6, `branding-screen` 9, `branding-schemas` 1): o DS v3 só emite `--primary` e `--link`. |
+
+### 3.3 Por fazer, encontrado na revisão
+
+- `CLAUDE.md` e `AGENTS.md` da app foram substituídos pelos do template. Hoje dizem «You are working inside templates/demo-v1» e mandam ler `.agents/rules/ui.md` e `.agents/rules/permissions.md`, que não existem na app. As regras próprias (gates, arquitetura, domínios, i18n) perderam-se. **Qualquer agente que trabalhe na app lê instruções erradas até isto ser corrigido.**
+- Há dois `vitest.config` (`.ts` com jsdom e o `.mts` do template com `node`). O Vitest usa o `.ts`; o `.mts` é ruído.
+- Componentes locais ainda por trocar (lista em [plan.md](plan.md) §2).
+
+## 4. Restrições globais
+
+Valem para todos os subprojetos. O plano de cada um copia-as para «Global Constraints».
+
+- Pacotes: `@igrp/*` em `0.3.0-next.*` (tag `next`); `@tanstack/react-table` `9.3.1`; Next.js `16.4.6`; React `19.3.1`; Node `>=24.22.2`; `pnpm` `12.15.0`.
+- UI só de `@igrp/igrp-framework-react-design-system`: Horizon (`IGRP*`) primeiro, primitiva só se não houver Horizon. Tokens só de `/tokens`. Nunca `npx shadcn add`.
+- Regras de design: `.interface-design/system.md` R01–R48; voz PT-PT (R32): sentence case, «Guardar», nunca «Salvar», sem «Você».
+- Texto do utilizador em `src/i18n/messages/pt.json`, no namespace da feature; mensagens com plural incluem `=0`.
+- Tipos de tabela importados do DS (`ColumnDef`, `Column`, `RowSelectionState`), nunca de `@tanstack/react-table`, exceto nos diálogos de seleção que usam `useTable` diretamente.
+- Foco: `focus-visible:focus-ring`; texto de ligação: `text-link`; nunca `ring-ring`, `text-primary` em texto, `space-x/y-*`, cores literais (o `check:ui` bloqueia).
+- Formatação: Biome (`pnpm lint` altera ficheiros; não deve tocar em `docs/`, `README.md` nem `CLAUDE.md`).
+- O modo de pré-visualização (`IGRP_PREVIEW_MODE=true`, `AUTH_PROVIDER=none`) tem de funcionar em todo o ecrã alterado.
+- Git: o código só no submódulo; o ramo de cada subprojeto segue D7; nenhum MR para `development` sem pedido; sem bump do ponteiro na raiz sem pedido. As marcas em `design/briefing/` (raiz do workspace) vão num commit próprio no `master` da raiz, no fim de cada subprojeto *(decisão do autor)*.
+
+## 5. Abordagem escolhida
+
+Três formas de levar o canvas ao código foram consideradas:
+
+| Abordagem | Troca |
+|---|---|
+| **Por componente, depois por fluxo (escolhida)** | Primeiro fecha a atualização e troca os componentes partilhados em toda a app; depois cada fluxo do canvas é um subprojeto. Cada MR cabe numa revisão, e os fluxos começam sobre uma base já no DS. |
+| Por fluxo, de ponta a ponta | Cada fluxo trocaria também os componentes partilhados que usa. Os mesmos componentes mudariam em vários MRs, com conflitos entre fluxos. |
+| Ecrã a ecrã, reescrito do zero sobre os templates | Mais limpo no fim, mas perde a lógica e os testes que já funcionam, e um MR por ecrã não deixa ver o comportamento de um fluxo inteiro. |
+
+## 6. Decisões
+
+### 6.1 Já tomadas
+
+- Sem wrappers locais do DS; contornos temporários levam `shortcut:` e um pedido ao DS ([plan.md](plan.md) §3).
+- Confirmações: `IGRPAlertDialog`. Eliminar = `variant="destructive"` + `confirmText`; desativar/ativar = `variant="primary"` com ícone de cadeado (M12#1); a ação devolve uma Promise e, se falhar, lança um erro para o diálogo ficar aberto com a mensagem (R20).
+- Pesquisa em listas: `IGRPListToolbarSearch`; filtros: `IGRPFacetFilter` (contagens por opção em `count`).
+- O `app-center.css` guarda só a camada da app (tons suaves de estado, mosaicos, estrela, barra de scroll).
+- **D7 · Ramos e MRs** (decidido pelo developer, 03/12/2026): cada subprojeto tem um ramo próprio cortado de `refactor/app-center-v3` e termina num MR para `refactor/app-center-v3`. Os subprojetos correm em série; cada um é revisto e revertido sozinho.
+- Os testes seguem a costura que já existe: componente da feature com Testing Library em `src/__tests__/<domínio>/`.
+
+### 6.2 Para o revisor decidir
+
+Cada decisão muda o que se constrói. A recomendação vem primeiro.
+
+**D1 · Validação dos formulários.** O canvas (M02, M21) valida só no envio e põe o foco no primeiro campo com erro. O `IGRPForm` v3 valida ao sair do campo e põe o foco num resumo de erros no topo.
+- (a) **Seguir o DS v3 e atualizar os boards** (recomendado): um só comportamento em todas as apps; o foco no resumo não se pode desligar.
+- (b) `validationMode="onSubmit"` em todos os formulários: fica mais perto do board, mas o foco continua no resumo.
+
+**D2 · Marca (Brand) com o DS v3.** O DS v3 só emite `--primary` (e `--link` no escuro), e cada cor tem de passar `igrpCheckEntityAccent`. A Personalização (T19) edita hoje 73 tokens (50 do núcleo, 23 da app); 16 testes falham.
+- (a) **Reduzir o editor ao que o DS aceita** (recomendado): a cor de destaque e os logótipos, mais os 23 tokens da camada da app. Marcas guardadas com outros tokens deixam de os aplicar.
+- (b) A app continua a emitir os tokens do núcleo por conta própria: mantém o editor, mas contraria o DS e o contraste deixa de estar garantido.
+
+**D3 · Campo do código no convite (T20).** O board desenha uma caixa por dígito (`InputOTP`); o DS v3 recomenda `IGRPOtpField`, um só campo numérico.
+- (a) **`IGRPOtpField`** (recomendado): mais acessível, colar funciona sempre; muda o board.
+- (b) `InputOTP` como no board.
+
+**D4 · Pedidos ao DS em falta.** `IGRPListToolbarSearch` sem `disabled`/limpar/Escape e `IGRPCombobox` sem `disabledReason` ([plan.md](plan.md) §3).
+- (a) **Pedir ao DS e seguir com o contorno `shortcut:`** (recomendado): não bloqueia os fluxos.
+- (b) Esperar pela versão do DS antes do subprojeto que precisa.
+
+**D5 · Instruções de agente da app.** `CLAUDE.md` e `AGENTS.md` são hoje os do template.
+- (a) **Repor as regras da app e manter do template só o que se aplica** (recomendado), com `.agents/rules/ui.md` e `permissions.md` trazidos do template para a app.
+- (b) Ficar com os do template e acrescentar uma secção da app.
+
+**D6 · Dados que a API pode não dar** (não é escolha, é confirmação). Motivo de atribuição e de revogação na auditoria (M22, T09#6), «quem usa a conta» (M17), código da ação de auditoria (T18#1), data de expiração do convite (T08#2). O revisor confirma com a equipa da API quais existem; os que faltam ficam fora do ecrã e entram como pedido ([plan.md](plan.md) §4).
+
+## 7. Subprojetos
+
+Cada subprojeto é independente: tem a sua spec e o seu plano, é executado com `subagent-driven-development` e termina num MR revisível (D7). A ordem é obrigatória até SP1; depois SP2–SP6 podem correr em qualquer ordem, um de cada vez.
+
+```
+SP0 → SP-Marca → SP1 → (SP2 · SP3 · SP4 · SP5 · SP6) → SP7
+```
+
+SP-Marca vem logo a seguir a SP0 porque os 16 testes da marca só ficam verdes com D2; assim nenhum subprojeto fecha com testes vermelhos conhecidos *(decisão do autor)*.
+
+**Quando uma decisão contraria o board** (D1, D3): manda o comportamento do DS. O subprojeto segue o DS e regista a diferença; atualizar o board é uma tarefa de design à parte e não bloqueia o código *(decisão do autor)*.
+
+Para cada subprojeto: **Âmbito** (o que entra), **Boards** (a ler no canvas e na «Rastreabilidade»), **Foco de revisão** (o que o plano copia para «Review Focus»), **Feito quando** (em [validation.md](validation.md)).
+
+### SP0 · Fechar a atualização
+
+- **Âmbito**: repor `CLAUDE.md` e `AGENTS.md` da app (D5); reescrever os testes do `middleware` contra `proxy.ts` ou apagá-los se testam código que já não existe; corrigir os 22 testes que partiram com o `a1ed608` (login, logout, `auth-instance`, `i18n/actions`, «Proxy» no `pt.json`); apagar `vitest.config.mts`; aplicar D1 a todos os `IGRPForm`.
+- **Boards**: nenhum.
+- **Foco de revisão**: login e logout com pré-visualização ligada e desligada; chegada de outro site com sessão viva; `callbackUrl` sempre sanitizado.
+
+### SP-Marca · Personalização no DS v3
+
+- **Âmbito**: aplicar D2 ao editor de marca, ao catálogo de tokens (`token-defaults.ts`, `app-tokens.ts`) e aos 16 testes; trocar `ColorField`/`FileUploadField` por `IGRPInputColor`/`IGRPInputFile` (T19#3); contraste calculado ao editar (T19#1); barra fixa que não tapa o último campo (T19#2).
+- **Boards**: T19.
+- **Foco de revisão**: marca já guardada com tokens que deixam de existir; cor abaixo de 3:1 bloqueia «Guardar»; logótipo escuro em falta.
+
+### SP1 · Componentes partilhados (restantes)
+
+- **Âmbito**: trocar pelo DS os locais da lista em [plan.md](plan.md) §2 e as 13 pesquisas feitas à mão (S18); badges de estado → `IGRPStatusBadge`; estados vazios → `IGRPEmptyState`; menus ⋯ → `IGRPRowActions` com o nome da linha (R23); separadores entre rotas → `IGRPTabs as="nav"`; `sonner` direto → `useIGRPToast` com `id` fixo (TOASTS#1, TOASTS#3); apagar componentes e chaves mortas (TOASTS#7).
+- **Boards**: M29 (filtros e seletores), Toasts, e o padrão «Padrões» de cada lista.
+- **Foco de revisão**: dois erros seguidos dão um só toast; o toast de erro não fecha sozinho; pesquisa e filtro limpos voltam a mostrar tudo; menu ⋯ com teclado.
+
+### SP2 · OAuth e contas de serviço
+
+- **Âmbito**: T12–T17, M12–M17. Críticos: T13 (registo) e M15 (segredo mostrado uma vez).
+- **Foco de revisão**: o segredo nunca entra na cache nem reaparece; rodar o segredo não fecha o fluxo antes de o mostrar; eliminar uma conta em uso; cliente ligado a conta de serviço.
+
+### SP3 · Departamentos
+
+- **Âmbito**: T10, O1, M02–M07. Uma só árvore (`IGRPTreeView` em `IGRPResponsivePanel`) para desktop e 375 px (O1#1).
+- **Foco de revisão**: teclado na árvore (setas, `aria-selected`, `aria-expanded` só em nós com filhos); eliminar departamento com subdepartamentos; «Criar e adicionar outro».
+
+### SP4 · Convites
+
+- **Âmbito**: T20–T23, M21, M26. Aplica D3.
+- **Foco de revisão**: convite inexistente ou já usado leva ao convite inválido (T20#1); toast «Convite aceite» depois de recarregar (T21#1); sessão na conta errada.
+
+### SP5 · Utilizadores e perfis
+
+- **Âmbito**: T08, T09, M08–M10, M18–M25. Atribuição de perfis em lote num só diálogo (M22).
+- **Foco de revisão**: o único superadministrador não pode ser revogado (T09#6); perfis já atribuídos aparecem bloqueados; terminar sessão exige motivo.
+
+### SP6 · Entrada e definições
+
+- **Âmbito**: T01–T07, T18, M01, M11, M27, M28.
+- **Foco de revisão**: atalho «/» no catálogo; erro do perfil com `error.tsx` próprio; reordenar aplicações sem arrastar (T07#9); ações de auditoria em PT e tipo desconhecido em mono.
+
+### SP7 · Auditoria v3
+
+- **Âmbito**: auditoria de todos os ecrãs e atualização de `design/briefing/matriz.md` e `cobertura.md`. Método *(decisão do autor)*: (1) `/impeccable audit` por fluxo, só relatório, como no fecho de cada fase do design; (2) medição do render da app a correr, em pré-visualização, a 1440 px e 375 px, em claro e escuro, com `design/tools/auditar.js` adaptado de boards para URLs; (3) gravidade na escala da matriz (Crítico, Alto, Média, Baixa). O estado «código» entra em `design/briefing/gerar-matriz.js` e `estado.json` como parte deste subprojeto.
+- **Foco de revisão**: um achado só fecha se a auditoria o confirmar no código.
+
+## 8. O que fica para quem constrói
+
+- Os nomes de ficheiros, a divisão em tarefas e os testes exatos de cada subprojeto.
+- Os textos que o board não mostra, desde que sigam R32 e o glossário de `CONTEXT.md`.
+- Como compor um template de página quando o board e o componente do DS diferem em detalhe de espaçamento: vale o DS.
+- Se um componente local tem uso único e o DS cobre o caso, apagá-lo sem perguntar.
