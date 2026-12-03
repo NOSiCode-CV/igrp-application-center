@@ -21,11 +21,11 @@
 - [x] Uma só página resolve `/` (`46d970b`).
 - [x] Sem `ring-ring`, `outline-ring` nem `var(--ring)` nos `.tsx`; sem `text-primary` em texto (`b1c7819`).
 - [x] `app-center.css` só com a camada da app (T03#5).
-- [ ] `CLAUDE.md` e `AGENTS.md` descrevem a app, não o template, e todos os ficheiros que citam existem (D5).
-- [ ] Testes do `middleware` reescritos contra `proxy.ts`, ou apagados com o motivo no commit.
-- [ ] Os 22 testes que partiram com o `a1ed608` passam (login, logout, `auth-instance`, `i18n/actions`, `catalogs`).
-- [ ] Um só `vitest.config`.
-- [ ] D1 aplicada a todos os `IGRPForm`.
+- [x] `CLAUDE.md` e `AGENTS.md` descrevem a app, não o template, e todos os ficheiros que citam existem (D5) (`bb276af`, `6cbcaea`).
+- [x] Testes do `middleware` reescritos contra `proxy.ts`, ou apagados com o motivo no commit. (`3ba3cac`, `8ed6e8a`)
+- [x] Os 22 testes que partiram com o `a1ed608` passam (login, logout, `auth-instance`, `i18n/actions`, `catalogs`). (`93e04ba`, `1c1b313`)
+- [x] Um só `vitest.config`. (`0196599`)
+- [x] D1 aplicada a todos os `IGRPForm`. (`caffef5`)
 
 ## SP-Marca · Personalização
 
