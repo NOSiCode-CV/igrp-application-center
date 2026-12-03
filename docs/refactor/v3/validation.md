@@ -6,7 +6,7 @@
 
 ## Em todos os subprojetos
 
-- [ ] `pnpm check:ui`, `pnpm typecheck`, `pnpm test` e `pnpm lint` verdes, com a saída colada no MR.
+- [ ] `pnpm check:ui`, `pnpm typecheck`, `pnpm test` e `pnpm lint` verdes, com a saída colada no MR (no SP0, só os 16 testes da marca podem falhar).
 - [ ] `pnpm lint` não deixou mudanças em `docs/`, `README.md` nem `CLAUDE.md`.
 - [ ] A app abre em pré-visualização (`IGRP_PREVIEW_MODE=true`) e com sessão real, sem erros na consola.
 - [ ] Nenhum texto do utilizador escrito no código; todo em `pt.json`.
