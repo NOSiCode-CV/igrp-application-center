@@ -149,8 +149,8 @@ const SECURITY_HEADERS = [
   // Deliberately "0", not "1; mode=block". The legacy XSS Auditor this header
   // controls was removed from every current browser, and where it still exists
   // its filtering has itself been an XSS vector. "0" disables it explicitly,
-  // which is the current OWASP / Chrome guidance. The CSP is still report-only,
-  // so until it is switched to enforcing, XSS defence rests on React's escaping.
+  // which is the current OWASP / Chrome guidance. XSS defence is the enforced
+  // CSP from `src/proxy.ts` plus React's escaping.
   { key: "X-XSS-Protection", value: "0" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {

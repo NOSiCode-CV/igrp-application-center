@@ -121,8 +121,18 @@ describe("security headers (production)", () => {
     auth.getTokenFromRequest.mockResolvedValue({ sub: "u1" });
   });
 
-  it("sets the CSP report-only header with the default policy", async () => {
+  it("enforces the CSP with the default policy", async () => {
     const res = await (await load())(req("/settings/users"));
+    expect(res.headers.get("Content-Security-Policy")).toContain(
+      "default-src 'self'",
+    );
+    expect(res.headers.get("Content-Security-Policy-Report-Only")).toBeNull();
+  });
+
+  it("falls back to report-only with IGRP_CSP_ENFORCE=false", async () => {
+    vi.stubEnv("IGRP_CSP_ENFORCE", "false");
+    const res = await (await load())(req("/settings/users"));
+    expect(res.headers.get("Content-Security-Policy")).toBeNull();
     expect(res.headers.get("Content-Security-Policy-Report-Only")).toContain(
       "default-src 'self'",
     );
@@ -137,28 +147,33 @@ describe("security headers (production)", () => {
     // NextResponse.next() exposes forwarded request headers under this prefix.
     const nonce = a.headers.get("x-middleware-request-x-nonce");
     expect(nonce).toBeTruthy();
-    const csp = a.headers.get("Content-Security-Policy-Report-Only");
+    const csp = a.headers.get("Content-Security-Policy");
     expect(csp).toContain(`'nonce-${nonce}'`);
-    expect(
-      a.headers.get("x-middleware-request-content-security-policy-report-only"),
-    ).toBe(csp);
+    expect(a.headers.get("x-middleware-request-content-security-policy")).toBe(
+      csp,
+    );
     expect(b.headers.get("x-middleware-request-x-nonce")).not.toBe(nonce);
   });
 
-  it("builds image sources from the allowed bare domains", async () => {
-    vi.stubEnv("NEXT_PUBLIC_ALLOWED_DOMAINS", "cdn.example, img.example");
+  it("builds image sources from MinIO, bare domains and URLs", async () => {
+    vi.stubEnv("NEXT_PUBLIC_IGRP_MINIO_URL", "https://minio.example/");
+    vi.stubEnv(
+      "NEXT_PUBLIC_ALLOWED_DOMAINS",
+      "cdn.example, http://img.example",
+    );
     const res = await (await load())(req("/settings/users"));
     const img = res.headers
-      .get("Content-Security-Policy-Report-Only")
+      .get("Content-Security-Policy")
       ?.match(/img-src[^;]*/)?.[0];
     expect(img).toBe(
-      "img-src 'self' data: https://cdn.example http://cdn.example https://img.example http://img.example",
+      "img-src 'self' data: blob: https://minio.example https://cdn.example http://cdn.example http://img.example",
     );
   });
 
   it("sets no CSP outside production", async () => {
     vi.stubEnv("NODE_ENV", "test");
     const res = await (await load())(req("/settings/users"));
+    expect(res.headers.get("Content-Security-Policy")).toBeNull();
     expect(res.headers.get("Content-Security-Policy-Report-Only")).toBeNull();
   });
 });
