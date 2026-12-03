@@ -1,40 +1,98 @@
-# Agent instructions — IGRP Next.js template
+# AGENTS.md
 
-This project is built on the IGRP framework (`@igrp/framework-next`,
-`@igrp/framework-next-ui`, `@igrp/framework-next-auth`,
-`@igrp/igrp-framework-react-design-system`).
+Working agreement for coding agents in `@igrp/applications-center` — a Next.js 16 / React 19 App Router portal for managing applications, users, roles, permissions, departments, and menus against the IGRP Platform Access Management API.
 
-## Required reading
+Read this file first, then follow the pointers below into `docs/` for the area you are touching.
 
-All agent rules live in one place — `.agents/`. Read these before touching code:
+## Gates
 
-- **`.agents/rules/ui.md`** — design-system hard rules, three-layer picker,
-  component cheat sheet. Required before any work in `src/**/*.{ts,tsx}`.
-- **`.agents/rules/permissions.md`** — permission gating. There is **no
-  default-deny**: an ungated page is fully open and deep-linkable. Required
-  before adding any page or server action.
-- **`.agents/skills/igrp-design-system/SKILL.md`** — the full component
-  reference and source-verified prop shapes. Required before writing any form,
-  table, chart, modal, or design-system import. Deep references for the heavy
-  families are under `.agents/skills/igrp-design-system/references/` — load
-  only the one relevant to your task.
+Run before claiming work is done. `pnpm` only (Node >= 22); the full script list is in `package.json`.
 
-@.agents/rules/ui.md
-@.agents/rules/permissions.md
+| Command          | Why it matters                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| `pnpm check:ui`  | **Blocks merges.** Enforces the design-system rules below on `src/**/*.tsx`.               |
+| `pnpm typecheck` | `typedRoutes` + `typedEnv` are on, so route strings and env reads are type-checked.        |
+| `pnpm test`      | Vitest, single run.                                                                        |
+| `pnpm lint`      | `biome check --write` — **mutates files**. Run it before staging, then re-check your diff. |
 
-`.agents/README.md` explains the layout and how the tool-specific bridge files
-relate to it. Put rule content in `.agents/rules/`, never in a bridge.
+CI ([.gitlab-ci.yml](.gitlab-ci.yml)) runs `check-ui` as blocking and a `validate` job (`lint`, `typecheck`, `test`) as advisory (`allow_failure: true`) while pre-existing debt is cleared. Advisory is not permission to add debt — leave `validate` no worse than you found it.
 
-## Project shape
+## Architecture pointers
 
-- `src/app/` — Next.js App Router routes.
-- `src/app/(igrp)/layout.tsx` — runs auth checks, loads session, wraps the route
-  group in `IGRPLayoutFull`.
-- `src/proxy.ts` — NextAuth session validation (Next.js 16 proxy), honors
-  `IGRP_PREVIEW_MODE` / `AUTH_PROVIDER=none`.
-- `src/igrp.template.config.ts` — assembles the IGRP runtime config via
-  `igrpBuildConfig`.
-- `src/actions/igrp/` — server actions; `src/app/api/auth/*` holds NextAuth
-  routes.
+Each doc is the single source of truth for its area; this file does not restate them.
 
-For Claude-Code-specific guidance see `CLAUDE.md`.
+- Refactor v3: `docs/refactor/v3/` (spec aprovada, subprojetos, critérios).
+- [src/lib/auth-instance.ts](src/lib/auth-instance.ts) holds the single `auth = withIGRPAuth(...)` instance (Edge-safe; only the proxy imports it directly). [src/lib/auth.ts](src/lib/auth.ts) re-exports it and adds the Node-side session helpers; app code imports from there. The auth provider is resolved from the `AUTH_PROVIDER` env var (`igrp-auth` / `keycloak` / `autentika` / `none`). `serverSession()` both returns the session and configures the IGRP access client (`igrpSetAccessClientConfig`) with the access token + `IGRP_ACCESS_MANAGEMENT_API` base URL — server actions and server components that call the access-management SDK depend on this side effect.
+- [src/app/api/auth/[...nextauth]/route.ts](src/app/api/auth) exports `auth.GET/POST` as the NextAuth route handler.
+- [src/proxy.ts](src/proxy.ts) (the Next 16 successor of `middleware.ts`) delegates the pass/redirect decision to `igrpMiddlewareDecision` (`@igrp/framework-next-auth/middleware`) and owns the response: CSP and security headers (`X-Content-Type-Options`, `X-Frame-Options`, etc.). Auth bypass (`isAuthBypass()`, the same predicate `getSession()` uses) short-circuits it when auth is off. The proxy `config` is an object literal of string matchers (Next parses it at build time; see the comment there).
+- Auth bypass (`isAuthBypass()` in `src/lib/utilities.ts`) returns `true` when `IGRP_PREVIEW_MODE=true` OR `AUTH_PROVIDER=none`. `getSession()` returns null in this case — keep this path working when touching auth.
+- `withIGRPAuth` callback extensions in `src/lib/auth.ts` carry the user's language: `jwt` seeds `token.locale` from the OIDC `locale` claim at sign-in and applies `update({ locale })`; `session` exposes `session.locale`. `getSessionLocale()` reads it (null-safe, never throws except Next's dynamic bailout).
+- The proxy rewrites the `IGRP_LOCALE` cookie to the token's locale when they differ (FR-27, `syncLocaleCookie`), reusing the token it already decoded.
+
+### i18n (`src/i18n/`)
+
+next-intl 4 **without i18n routing** — no `[locale]` segment and no locale in URLs (HAProxy routes `/apps/[slug]`). Full guide: [docs/I18N.md](docs/I18N.md). Spec: `access-management/_specs/i18n/`.
+
+- `config.ts` — `LOCALES` (`pt`, `en`, `fr`), module default `pt`, platform default `pt`, `FORMAT_REGION` (pt-CV / en-GB / fr-FR), cookie `IGRP_LOCALE`, `normalizeLocale()` (`pt-CV` → `pt`, unsupported → `undefined`).
+- Locale resolution is the framework's (`igrpResolveLocale` via `request.ts`): cookie → session `locale` → `Accept-Language` → default `pt`.
+- `request.ts` — `getRequestConfig`; messages = `pt.json` deep-merged under the requested file (per-key fallback); a key missing in both renders the key and warns.
+- `messages/{pt,en,fr}.json` — one file per language, top-level namespace per feature, nested camelCase keys, ICU. `pt.json` is complete and types the keys (`global.d.ts`), so `tsc` fails on unknown keys. `en`/`fr` may be partial.
+- `format.ts` — `formatDate`/`formatDateTime`/`formatNumber`/`compare` (+ `useFormat()`); never hardcode a locale/region in feature code.
+- `actions.ts` — `setLocale` server action (validate → `PUT /api/users/me/locale` when signed in → cookie). `components/locale-switcher.tsx` then calls next-auth `update({ locale })` and `router.refresh()`. The selector is on `/login`, the `(invite)` layout and `/profile` (the framework header has no extension point yet).
+- The root layout wraps children in `I18nProvider` (NextIntlClientProvider + design-system `IGRPI18nProvider`). `global-error.tsx` has no provider: it reads the cookie and uses an inline pt/en/fr table.
+- `getClientAccess()` sends `Accept-Language` = resolved locale on every API call; error UIs show the API ProblemDetail `detail` as-is, else `errors.*` messages (`components/errors/use-error-copy.ts`).
+- Migrating a feature: move its strings to `pt.json` under the feature namespace, use `useTranslations`/`getTranslations`, make Zod schemas factories taking `t`, use `format.ts`, and run `pnpm lint:i18n` (`igrp-i18n check-literals`), the hardcoded-string guard.
+
+## Where code goes
+
+- `src/app/` — routes only. `(auth)` public login/logout · `(igrp)` authenticated shell, containing `(home)` (dashboard, `/profile`, `/settings/*`) and `(generated)` (reserved for iGRP Studio output — hand-edits get overwritten) · `(invite)` public invite acceptance · `(my-app)` reserved for per-app subroutes mounted outside the middleware-protected tree · `api/{auth,health}`.
+- `src/features/<domain>/` — the unit of organization (`applications`, `departments`, `files`, `menus`, `permissions`, `profile`, `roles`, `settings`, `users`, `workspace`). A full domain carries `*-schemas.ts` (Zod v4, the source of truth for both form and API shapes), `use-<domain>.ts` (React Query hooks over server actions), `query-keys.ts` / `query-options.ts` / `prefetch.ts`, and `components/`. Thin domains share another's hooks (`profile` reuses `use-users.ts`) or are component-only; match the neighbours in the domain you are editing rather than forcing the full set.
+- `src/actions/` — server actions, one file per resource, plus `src/actions/igrp/` for framework integration. They call `@igrp/platform-access-management-client-ts`, which is configured as a side effect of `serverSession()` — reach auth before the SDK call or it runs unconfigured.
+- `src/lib/` — cross-cutting helpers. [dal.ts](src/lib/dal.ts) (`verifySession()`, request-scoped via React `cache`) is how pages assert auth; [auth.ts](src/lib/auth.ts) holds the single `withIGRPAuth` instance; [utilities.ts](src/lib/utilities.ts) holds `isAuthBypass()` and `sanitizeCallbackUrl()`; `cn` comes from `@igrp/igrp-framework-react-design-system`.
+- `src/components/` — shared UI. `src/components/ui/` is emitted verbatim by the shadcn CLI; let `shadcn add` own it.
+- Aliases: `@/*` → `./src/*`, `@igrp/template-config` → `./src/igrp.template.config.ts`.
+
+Preserve the auth-bypass path when touching anything above: `isAuthBypass()` is true when `IGRP_PREVIEW_MODE=true` or `AUTH_PROVIDER=none`, and the app must still render.
+
+## UI — the IGRP design system
+
+**Load-bearing.** `@igrp/igrp-framework-react-design-system` is a shadcn-based design system, not a separate kit. It ships `primitives/` (vanilla shadcn over Radix), `horizon/` (IGRP-branded wrappers), and `custom/` (composites) — so the `shadcn` skill's Critical Rules govern all UI here.
+
+- Import UI from `@igrp/igrp-framework-react-design-system` (published package; there is no local design-system folder). Take tokens from its `/tokens` entry via `src/styles/globals.css`, never from a prebuilt `*/styles.css`.
+- The full UI and permission rules are in [.agents/rules/ui.md](.agents/rules/ui.md) and [.agents/rules/permissions.md](.agents/rules/permissions.md).
+- Reach for a **Horizon** component first (`IGRPButton`, `IGRPInputText`, `IGRPForm`, `IGRPFormField`, `IGRPDataTable`, `IGRPCard`, `IGRPModalDialog`, …), then a primitive, and only compose your own when neither exists.
+- The design system is `0.3.0-next.*` (DS v3). Use `focus-visible:focus-ring` for focus styles and `text-link` for links.
+- Use `Skeleton` for loading, `Badge` and semantic tokens for color, `gap-*` for spacing, `size-N` for equal dimensions, `Field`/`FieldGroup` for form layout, `Separator` for dividers.
+
+[scripts/check-ui-rules.mjs](scripts/check-ui-rules.mjs) enforces the strict half of that on merge: `space-x/y-*`, raw color literals, `animate-pulse`, manual `dark:` color overrides, and `<hr>`/`border-t` dividers all fail; `w-N h-N` → `size-N` is reported only. One carve-out — `no-dark-color` skips `src/components/ui/`, whose `dark:` classes are semantic tokens with an alpha delta that the next `shadcn add` would restore anyway. Widen exemptions only for vendored code, via `exemptPathPrefixes` on the rule.
+
+Consult the in-repo skills under [.claude/skills/](.claude/skills) (mirrored in `.agents/skills/`, pinned in [skills-lock.json](skills-lock.json)) before substantial work:
+
+| Skill                         | Use when                                                                |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| `shadcn`                      | Any UI work — its Critical Rules are this repo's UI rules.              |
+| `frontend-design`             | Shaping a new surface or its visual direction.                          |
+| `impeccable`                  | Auditing or polishing an existing surface.                              |
+| `web-design-guidelines`       | Checking accessibility, responsiveness, and interaction defaults.       |
+| `tanstack-query`              | Writing `use-<domain>.ts` hooks, query keys, prefetch, or invalidation. |
+| `tanstack-table`              | Building `IGRPDataTable` columns or custom table logic.                 |
+| `vercel-react-best-practices` | Tuning React 19 / Next.js rendering and performance.                    |
+| `vercel-composition-patterns` | Refactoring a component API or composition.                             |
+| `grill-me`                    | Stress-testing a plan before committing to it.                          |
+
+## Data and errors
+
+- Server → `src/actions/` → `@igrp/platform-access-management-client-ts`. Client → `@tanstack/react-query` via `use-<domain>.ts`.
+- Forms → `react-hook-form` + `@hookform/resolvers` over the feature's Zod schema, wired by `IGRPForm`.
+- Error routing splits on whether the page can exist without the data: throw to the route `error.tsx` for **page-critical** data (the primary query the page exists to show), and render `InlineError`/`Alert` with retry for **supplementary** data (dashboard favorites, recents) so one non-essential failure leaves the page standing.
+
+## Conventions and gotchas
+
+- Tests live in `src/__tests__/<domain>/`, mirroring the feature tree; a few pure-logic tests sit beside their module (`src/features/*/lib/*.test.ts`). Follow whichever pattern the module you are testing already uses.
+- [vitest.config.ts](vitest.config.ts) inlines `@igrp/*` deps (they ship extensionless ESM imports Node's resolver rejects) and aliases `server-only` to a stub in `src/test-stubs/`. A new test importing a server module needs neither change — it is already handled.
+- `optimizePackageImports` covers the IGRP, TanStack, `radix-ui`, `lucide-react`, and `shadcn` packages: keep named imports so they stay tree-shakable.
+- `output: "standalone"` is what the [Dockerfile](Dockerfile) builds against — change one and change both.
+- `next/image` hosts come from `NEXT_PUBLIC_IGRP_MINIO_URL` plus comma-separated `NEXT_PUBLIC_ALLOWED_DOMAINS`; an image from anywhere else fails at runtime, not at build.
+- Biome (2-space indent) is the only formatter; `.editorconfig` and `biome.json` carry the settings.
+- `src/temp/` holds scratch fixtures, not shipped code. Leave it out of imports.
+- [CLAUDE.md](CLAUDE.md) is a one-line pointer to this file — keep the guidance here.
