@@ -1,7 +1,7 @@
 # Centro de Aplicações v3 — Documento de entrada
 
 > **Para quem**: (1) o revisor humano, que aprova ou rejeita este documento; (2) depois, o agente que o lê com `superpowers:brainstorming` e escreve, para cada subprojeto, a sua spec e o seu plano com `superpowers:writing-plans`, executado com `superpowers:subagent-driven-development`.
-> **Estado**: por aprovar
+> **Estado**: aprovado a 03/12/2026 (D1–D5 com a opção recomendada; D7 decidida; D6 por confirmar com a equipa da API)
 > **Módulo**: `access-management/frontend/application-center`, branch `refactor/app-center-v3`
 > **Documentos**: este (o quê e o porquê, decisões, subprojetos) · [plan.md](plan.md) (referência de desenho: ecrã → componentes, pedidos ao DS, lacunas de dados) · [validation.md](validation.md) (critérios de aceitação por subprojeto)
 > **Fontes de design**: canvas «Application Center v3» https://claude.ai/artifact/9VDxW69BXZYWatCpcRcxN3 (32 boards + página «Rastreabilidade»); `.interface-design/system.md` (regras R01–R48); `design/briefing/matriz.md` e `design/briefing/cobertura.md`; `design/plano-implementacao.md` (Fase 7)
@@ -100,9 +100,9 @@ Três formas de levar o canvas ao código foram consideradas:
 - **D7 · Ramos e MRs** (decidido pelo developer, 03/12/2026): cada subprojeto tem um ramo próprio cortado de `refactor/app-center-v3` e termina num MR para `refactor/app-center-v3`. Os subprojetos correm em série; cada um é revisto e revertido sozinho.
 - Os testes seguem a costura que já existe: componente da feature com Testing Library em `src/__tests__/<domínio>/`.
 
-### 6.2 Para o revisor decidir
+### 6.2 Decisões do revisor
 
-Cada decisão muda o que se constrói. A recomendação vem primeiro.
+**Aprovadas a 03/12/2026: D1 (a), D2 (a), D3 (a), D4 (a), D5 (a).** As opções ficam abaixo como registo. D6 continua por confirmar.
 
 **D1 · Validação dos formulários.** O canvas (M02, M21) valida só no envio e põe o foco no primeiro campo com erro. O `IGRPForm` v3 valida ao sair do campo e põe o foco num resumo de erros no topo.
 - (a) **Seguir o DS v3 e atualizar os boards** (recomendado): um só comportamento em todas as apps; o foco no resumo não se pode desligar.
