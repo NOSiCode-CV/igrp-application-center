@@ -41,7 +41,7 @@ export function InviteEmailStep({
   const schema = useMemo(() => makeInviteEmailFormSchema(tv), [tv]);
   const form = useForm<InviteEmailFormArgs>({
     resolver: zodResolver(schema),
-    mode: "onChange",
+    mode: "onTouched",
     defaultValues: { email: defaultEmail ?? "" },
   });
 

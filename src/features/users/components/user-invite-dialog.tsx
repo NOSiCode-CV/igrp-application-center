@@ -95,7 +95,7 @@ export function UserInviteDialog({
 
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
-    mode: "onChange",
+    mode: "onTouched",
     defaultValues: {
       email: "",
       departmentCode: undefined,

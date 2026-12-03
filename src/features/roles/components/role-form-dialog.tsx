@@ -83,6 +83,7 @@ export function RoleFormDialog({
   const isSubRole = !!parentRoleName;
 
   const form = useForm<CreateRoleArgs>({
+    mode: "onTouched",
     resolver: zodResolver(createRoleSchema),
     defaultValues: {
       ...emptyRoleValues,

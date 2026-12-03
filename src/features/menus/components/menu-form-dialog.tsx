@@ -256,6 +256,7 @@ function MenuFormBody({
   const lockedParentCode = isCreate ? defaultParentCode : undefined;
 
   const form = useForm<CreateMenu>({
+    mode: "onTouched",
     resolver: zodResolver(
       isEditMode ? schemas.updateMenuSchema : schemas.createMenuSchema,
     ) as Resolver<CreateMenu>,

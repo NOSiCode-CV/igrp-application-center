@@ -90,7 +90,7 @@ export function ServiceAccountWizard({
       oauthClientFormSchema,
     ) as Resolver<OAuthClientFormValues>,
     defaultValues: machineClientFormValues(),
-    mode: "onBlur",
+    mode: "onTouched",
   });
   const createWithClient = useCreateServiceAccountWithNewClient();
 

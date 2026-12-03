@@ -101,7 +101,7 @@ export function ApplicationForm({
         : schemas.CreateApplicationSchema,
     ) as Resolver<ApplicationFormValues>,
     defaultValues,
-    mode: "onBlur",
+    mode: "onTouched",
     reValidateMode: "onChange",
   });
 
