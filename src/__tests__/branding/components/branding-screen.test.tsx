@@ -193,27 +193,29 @@ describe("BrandingScreen", () => {
     expect(values.logos.header.light).toBe("");
   });
 
-  it("Descartar returns unsaved edits to the saved Brand", () => {
+  // The DS bar labels its onCancel button «Cancelar» (DS wins over the board's «Descartar»).
+  const CANCEL = { name: "Cancelar" };
+  const DIRTY = "Alterações por guardar";
+
+  it("Cancelar returns unsaved edits to the saved Brand", () => {
     mocks.query.data = saved;
     render(<BrandingScreen />);
+    // The DS colour field shows a stored colour through a hex round trip.
+    const savedShown = (screen.getByLabelText(PRIMARY) as HTMLInputElement)
+      .value;
     typeColor(PRIMARY, "#ff0000");
-    fireEvent.click(
-      screen.getByRole("button", { name: pt.branding.actions.discard }),
-    );
-    expect(screen.getByLabelText(PRIMARY)).toHaveValue(SAVED_PRIMARY);
-    expect(
-      screen.getByRole("button", { name: pt.branding.actions.save }),
-    ).toBeDisabled();
+    expect(screen.getByLabelText(PRIMARY)).not.toHaveValue(savedShown);
+    expect(screen.getByRole("status")).toHaveTextContent(DIRTY);
+    fireEvent.click(screen.getByRole("button", CANCEL));
+    expect(screen.getByLabelText(PRIMARY)).toHaveValue(savedShown);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
-  it("disables Guardar and Descartar until something changes", () => {
+  it("shows the unsaved notice only once something changes", () => {
     render(<BrandingScreen />);
-    expect(
-      screen.getByRole("button", { name: pt.branding.actions.save }),
-    ).toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: pt.branding.actions.discard }),
-    ).toBeDisabled();
+    expect(screen.queryByText(DIRTY)).not.toBeInTheDocument();
+    typeColor(PRIMARY, "#990000");
+    expect(screen.getByText(DIRTY)).toBeInTheDocument();
   });
 
   it("lists the tokens that no longer apply", () => {

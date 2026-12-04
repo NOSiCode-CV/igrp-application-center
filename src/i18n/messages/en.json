@@ -1112,7 +1112,6 @@
       "reset": "Restore defaults",
       "clear": "Restore the default for {token}"
     },
-    "unsaved": "You have unsaved changes.",
     "legacy": {
       "title": "Part of the saved customization no longer applies",
       "body": "{count, plural, =0 {No color has stopped applying.} one {# saved color no longer applies: {names}.} other {# saved colors no longer apply: {names}.}} When you save, those the editor no longer shows are removed from the customization."

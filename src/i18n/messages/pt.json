@@ -1112,7 +1112,6 @@
       "reset": "Repor predefinições",
       "clear": "Repor a predefinição de {token}"
     },
-    "unsaved": "Tem alterações por guardar.",
     "legacy": {
       "title": "Parte da personalização guardada já não se aplica",
       "body": "{count, plural, =0 {Nenhuma cor deixou de se aplicar.} one {# cor guardada deixou de se aplicar: {names}.} other {# cores guardadas deixaram de se aplicar: {names}.}} Ao guardar, as que o editor já não mostra saem da personalização."

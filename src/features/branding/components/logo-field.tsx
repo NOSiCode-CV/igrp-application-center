@@ -51,9 +51,7 @@ function LogoDropzone({
           fieldRef(
             el && {
               focus: () =>
-                el
-                  .querySelector<HTMLElement>("[role=button]")
-                  ?.focus(),
+                el.querySelector<HTMLElement>("[role=button]")?.focus(),
             },
           )
         }
