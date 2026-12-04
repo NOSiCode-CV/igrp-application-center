@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useRef } from "react";
+import { useCallback, useState } from "react";
 
 import {
   Card,
@@ -17,26 +17,49 @@ import { useTranslations } from "next-intl";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
 
 import type { BrandingFormValues, LogoSlotKey } from "../lib/branding-mapper";
-import { FAVICON_ACCEPT } from "../lib/branding-rules";
 import { readImageSize } from "../lib/image-size";
 
 type Variant = "light" | "dark";
 
-// react-dropzone format of FAVICON_ACCEPT: extensions ride on the MIME entries.
-const FAVICON_TYPES: Record<string, string[]> = (() => {
-  const parts = FAVICON_ACCEPT.split(",");
-  const exts = parts.filter((p) => p.startsWith("."));
-  return Object.fromEntries(
-    parts.filter((p) => !p.startsWith(".")).map((m) => [m, exts]),
-  );
-})();
+// react-dropzone format. Keep in step with FAVICON_ACCEPT (branding-rules).
+const FAVICON_TYPES: Record<string, string[]> = {
+  "image/png": [".png"],
+  "image/x-icon": [".ico"],
+  "image/vnd.microsoft.icon": [".ico"],
+};
+// The schema takes any image/*; the hint lists the formats the app promises.
+const LOGO_TYPES: Record<string, string[]> = {
+  "image/png": [".png"],
+  "image/jpeg": [".jpg", ".jpeg"],
+  "image/gif": [".gif"],
+  "image/webp": [".webp"],
+  "image/svg+xml": [".svg"],
+};
 
 // shortcut: IGRPInputFile binds to the surrounding form by name; drop the wrapper when the DS lets onFilesChange drive it inside a form.
-function LogoDropzone(props: React.ComponentProps<typeof IGRPInputFile>) {
+function LogoDropzone({
+  fieldRef,
+  ...props
+}: {
+  fieldRef: (instance: { focus: () => void } | null) => void;
+} & React.ComponentProps<typeof IGRPInputFile>) {
   const local = useForm();
   return (
     <FormProvider {...local}>
-      <IGRPInputFile {...props} name="file" />
+      <div
+        ref={(el) =>
+          fieldRef(
+            el && {
+              focus: () =>
+                el
+                  .querySelector<HTMLElement>("[role=button], button, input")
+                  ?.focus(),
+            },
+          )
+        }
+      >
+        <IGRPInputFile {...props} name="file" />
+      </div>
     </FormProvider>
   );
 }
@@ -72,10 +95,12 @@ function LogoVariant({
 
   // New key whenever the value changes to a non-pick (Descartar, Repor, post-save
   // reset, remove saved): the dropzone keeps its own file list and must restart.
-  const epoch = useRef(0);
-  const last = useRef(value);
-  if (last.current !== value && !(value instanceof File)) epoch.current += 1;
-  last.current = value;
+  const [epoch, setEpoch] = useState(0);
+  const [last, setLast] = useState(value);
+  if (last !== value) {
+    setLast(value);
+    if (!(value instanceof File)) setEpoch((e) => e + 1);
+  }
 
   // Only a null after a pick goes back to the saved image; a repeat is ignored.
   const onChange = useCallback(
@@ -108,7 +133,7 @@ function LogoVariant({
     <FormField
       control={control}
       name={name}
-      render={() => (
+      render={({ field, fieldState }) => (
         <div className="flex flex-col gap-2">
           {typeof value === "string" && value !== "" && (
             <div className="flex items-center gap-3 rounded-lg border p-2">
@@ -138,12 +163,14 @@ function LogoVariant({
             </div>
           )}
           <LogoDropzone
-            key={epoch.current}
+            key={epoch}
+            fieldRef={field.ref}
+            error={fieldState.error?.message}
             variant="dropzone"
             multiple={false}
             maxFiles={1}
             maxSize={slot === "favicon" ? 256 * 1024 : 1024 * 1024}
-            acceptTypes={slot === "favicon" ? FAVICON_TYPES : { "image/*": [] }}
+            acceptTypes={slot === "favicon" ? FAVICON_TYPES : LOGO_TYPES}
             label={t(variant)}
             dropzoneLabel={t("drop")}
             onFilesChange={(files) => onChange(files[0] ?? null)}

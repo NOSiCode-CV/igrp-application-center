@@ -1,8 +1,12 @@
+import { useState } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@igrp/igrp-framework-react-design-system";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useForm } from "react-hook-form";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { createBrandingSchema } from "@/features/branding/branding-schemas";
 import { LogoField } from "@/features/branding/components/logo-field";
 import { toFormValues } from "@/features/branding/lib/branding-mapper";
 
@@ -183,4 +187,56 @@ describe("LogoField", () => {
       expect(screen.getByTestId("size")).toHaveTextContent("99x88"),
     );
   });
+
+  it("saves a light logo without a dark one", async () => {
+    const { container } = render(<RuleHarness />);
+    await pickIn(container, 0);
+    fireEvent.click(screen.getByText("submit"));
+    await waitFor(() =>
+      expect(screen.getByTestId("submitted")).toHaveTextContent("true"),
+    );
+    expect(screen.queryByText("errors.darkWithoutLight")).toBeNull();
+  });
+
+  it("keeps the dark-without-light rule and shows it on the field", async () => {
+    const { container } = render(<RuleHarness />);
+    await pickIn(container, 1);
+    fireEvent.click(screen.getByText("submit"));
+    expect(
+      await screen.findByText("errors.darkWithoutLight"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("submitted")).toHaveTextContent("false");
+  });
 });
+
+// react-dropzone reads the pick asynchronously: wait until the file is listed.
+async function pickIn(container: HTMLElement, index: number) {
+  const input = container.querySelectorAll('input[type="file"]')[index];
+  fireEvent.change(input, {
+    target: { files: [new File(["x"], "p.png", { type: "image/png" })] },
+  });
+  await screen.findByText("p.png");
+}
+
+function RuleHarness() {
+  const form = useForm({
+    defaultValues: toFormValues(null),
+    resolver: zodResolver(createBrandingSchema((k) => k)) as never,
+  });
+  const [ok, setOk] = useState(false);
+  return (
+    <Form {...form}>
+      <LogoField slot="header" />
+      <button
+        type="button"
+        onClick={form.handleSubmit(
+          () => setOk(true),
+          () => setOk(false),
+        )}
+      >
+        submit
+      </button>
+      <output data-testid="submitted">{String(ok)}</output>
+    </Form>
+  );
+}
