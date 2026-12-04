@@ -4,7 +4,7 @@ import type {
   IGRPBrandingMode,
 } from "@igrp/framework-next-types";
 
-import { BRANDING_TOKEN_NAMES } from "../catalog";
+import { editableTokens } from "../catalog";
 import { normalizeColor } from "./color-normalize";
 
 export const LOGO_SLOTS = ["header", "wide", "favicon"] as const;
@@ -25,13 +25,13 @@ export type BrandingFormValues<F = File | string> = {
 
 const MODES: IGRPBrandingMode[] = ["light", "dark"];
 
-/** Every catalog Token gets a field (controlled inputs); unset ones are `""`. */
+/** Every editable Token gets a field (controlled inputs); unset ones are `""`. */
 export function toFormValues(
   branding: IGRPBranding | null,
 ): BrandingFormValues {
   const tokens = { light: {}, dark: {} } as BrandingFormValues["tokens"];
   for (const mode of MODES) {
-    for (const name of BRANDING_TOKEN_NAMES) {
+    for (const name of editableTokens(mode)) {
       tokens[mode][name] = branding?.tokens[mode]?.[name] ?? "";
     }
   }

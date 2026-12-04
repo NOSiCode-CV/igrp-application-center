@@ -35,11 +35,9 @@ describe("createBrandingSchema", () => {
       tokens: { light: { "--ring": "var(--primary)" } },
       logos: { wide: { light: "https://evil.example/logo.svg" } },
     });
+    expect(values.tokens.light).not.toHaveProperty("--ring");
     expect(issues(values)).toEqual(
-      expect.arrayContaining([
-        ["tokens.light.--ring", "errors.invalidColor"],
-        ["logos.wide.light", "errors.logoHost"],
-      ]),
+      expect.arrayContaining([["logos.wide.light", "errors.logoHost"]]),
     );
   });
 

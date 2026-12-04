@@ -13,7 +13,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useFormContext } from "react-hook-form";
 
-import type { CatalogGroup } from "../catalog";
+import { type CatalogGroup, isEditableToken } from "../catalog";
 import type { BrandingFormValues } from "../lib/branding-mapper";
 import { BRANDING_DEFAULTS } from "../token-defaults";
 import { ColorField } from "./color-field";
@@ -31,7 +31,10 @@ export function TokenGroup({
   const t = useTranslations("branding");
   const { formState } = useFormContext<BrandingFormValues>();
   const [open, setOpen] = useState(defaultOpen);
-  const hasError = group.tokens.some(
+  const tokens = group.tokens.filter((token) =>
+    isEditableToken(mode, token.name),
+  );
+  const hasError = tokens.some(
     (token) => formState.errors.tokens?.[mode]?.[token.name],
   );
   const isOpen = open || hasError;
@@ -51,7 +54,7 @@ export function TokenGroup({
         />
       </CollapsibleTrigger>
       <CollapsibleContent className="grid gap-4 px-4 pb-4 sm:grid-cols-2">
-        {group.tokens.map((token) => (
+        {tokens.map((token) => (
           <ColorField
             key={`${mode}${token.name}`}
             name={`tokens.${mode}.${token.name}`}

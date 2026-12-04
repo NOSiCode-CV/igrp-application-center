@@ -1,7 +1,7 @@
 import type { IGRPBranding } from "@igrp/framework-next-types";
 import { describe, expect, it } from "vitest";
 
-import { BRANDING_TOKEN_NAMES } from "@/features/branding/catalog";
+import { editableTokens } from "@/features/branding/catalog";
 import {
   toBrandingDocument,
   toFormValues,
@@ -25,13 +25,19 @@ describe("toFormValues", () => {
     const values = toFormValues(null);
     for (const mode of ["light", "dark"] as const) {
       expect(Object.keys(values.tokens[mode]).sort()).toEqual(
-        [...BRANDING_TOKEN_NAMES].sort(),
+        [...editableTokens(mode)].sort(),
       );
       expect(Object.values(values.tokens[mode]).every((v) => v === "")).toBe(
         true,
       );
     }
     expect(values.logos.favicon).toEqual({ light: "", dark: "" });
+  });
+
+  it("creates no --link field in light", () => {
+    const values = toFormValues(null);
+    expect(values.tokens.light).not.toHaveProperty("--link");
+    expect(values.tokens.dark).toHaveProperty("--link");
   });
 
   it("fills saved values", () => {
