@@ -30,19 +30,37 @@ import { BRANDING_DEFAULTS } from "../token-defaults";
  * `IGRPInputColor` binds itself to the surrounding form and ignores `value` there, so an
  * empty field would show no colour. A throwaway form isolates it and feeds the effective
  * colour (draft or Default); changes go back to the real field through `onChange`.
+ * The wrapper registers a focus-delegating ref with the real form, so error focus and
+ * `setFocus` reach the value input.
  */
+// shortcut: IGRPInputColor ignores value inside a form, so it runs in a throwaway form; drop ColorControl when the DS honours value in a form.
 function ColorControl({
   value,
   onChange,
+  fieldRef,
   ...props
 }: {
   value: string;
   onChange: (value: string) => void;
+  fieldRef: (instance: { focus: () => void } | null) => void;
 } & Omit<React.ComponentProps<typeof IGRPInputColor>, "value" | "onChange">) {
   const local = useForm({ values: { color: value } });
   return (
     <FormProvider {...local}>
-      <IGRPInputColor {...props} name="color" onChange={onChange} />
+      <div
+        ref={(el) =>
+          fieldRef(
+            el && {
+              focus: () =>
+                el
+                  .querySelector<HTMLInputElement>("input:not([type=color])")
+                  ?.focus(),
+            },
+          )
+        }
+      >
+        <IGRPInputColor {...props} name="color" onChange={onChange} />
+      </div>
     </FormProvider>
   );
 }
@@ -59,7 +77,7 @@ export function TokenGroup({
 }) {
   const t = useTranslations("branding");
   const ta = useTranslations("branding.actions");
-  const { control, formState } = useFormContext<BrandingFormValues>();
+  const { control, formState, setFocus } = useFormContext<BrandingFormValues>();
   const draft = useWatch({ control, name: `tokens.${mode}` }) ?? {};
   const [open, setOpen] = useState(defaultOpen);
   const tokens = group.tokens.filter((token) =>
@@ -111,6 +129,8 @@ export function TokenGroup({
                         label={label}
                         value={value || BRANDING_DEFAULTS[mode][token.name]}
                         onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        fieldRef={field.ref}
                         defaultFormat="oklch"
                         contrastWith={contrastWith}
                         error={fieldState.error?.message}
@@ -122,7 +142,10 @@ export function TokenGroup({
                       size="icon"
                       disabled={!value}
                       aria-label={ta("clear", { token: label })}
-                      onClick={() => field.onChange("")}
+                      onClick={() => {
+                        field.onChange("");
+                        setFocus(field.name);
+                      }}
                     >
                       <IGRPIcon
                         iconName="RotateCcw"

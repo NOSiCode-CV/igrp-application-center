@@ -146,16 +146,39 @@ describe("BrandingScreen", () => {
     await waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
   });
 
+  it("focuses the field that holds an invalid colour after Guardar", async () => {
+    render(<BrandingScreen />);
+    typeColor(PRIMARY, "color-mix(in oklch, red, blue)");
+    fireEvent.click(
+      screen.getByRole("button", { name: pt.branding.actions.save }),
+    );
+    await waitFor(() => expect(screen.getByLabelText(PRIMARY)).toHaveFocus());
+  });
+
+  it("returns focus to the input after clearing a colour", async () => {
+    render(<BrandingScreen />);
+    typeColor(PRIMARY, "oklch(0.5 0.2 30)");
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: pt.branding.actions.clear.replace("{token}", "Primária"),
+      }),
+    );
+    await waitFor(() => expect(screen.getByLabelText(PRIMARY)).toHaveFocus());
+  });
+
   it("Repor predefinições clears every value but saves nothing until Guardar", async () => {
+    // An empty Brand shows the Default; that is what Repor must return to.
+    const first = render(<BrandingScreen />);
+    const defaultShown = (screen.getByLabelText(PRIMARY) as HTMLInputElement)
+      .value;
+    first.unmount();
     mocks.query.data = saved;
     render(<BrandingScreen />);
-    // The DS redisplays a stored colour through hex, so it is not echoed verbatim.
-    const stored = (screen.getByLabelText(PRIMARY) as HTMLInputElement).value;
 
     fireEvent.click(
       screen.getByRole("button", { name: pt.branding.actions.reset }),
     );
-    expect(screen.getByLabelText(PRIMARY)).not.toHaveValue(stored);
+    expect(screen.getByLabelText(PRIMARY)).toHaveValue(defaultShown);
     expect(mocks.mutation.mutateAsync).not.toHaveBeenCalled();
 
     fireEvent.click(
