@@ -1108,7 +1108,6 @@
     "actions": {
       "save": "Save",
       "saving": "Saving…",
-      "discard": "Discard",
       "reset": "Restore defaults",
       "clear": "Restore the default for {token}"
     },

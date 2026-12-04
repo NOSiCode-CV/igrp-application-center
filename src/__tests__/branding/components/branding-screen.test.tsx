@@ -211,11 +211,16 @@ describe("BrandingScreen", () => {
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
-  it("shows the unsaved notice only once something changes", () => {
+  it("does nothing when Guardar is pressed on a clean form", async () => {
     render(<BrandingScreen />);
     expect(screen.queryByText(DIRTY)).not.toBeInTheDocument();
-    typeColor(PRIMARY, "#990000");
-    expect(screen.getByText(DIRTY)).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: pt.branding.actions.save }),
+    );
+    await new Promise((r) => setTimeout(r, 50));
+    expect(mocks.mutation.mutateAsync).not.toHaveBeenCalled();
+    expect(mocks.refresh).not.toHaveBeenCalled();
+    expect(screen.queryByText(pt.branding.saved)).not.toBeInTheDocument();
   });
 
   it("lists the tokens that no longer apply", () => {

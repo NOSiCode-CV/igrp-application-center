@@ -91,6 +91,8 @@ function BrandingEditor({ saved }: { saved: IGRPBranding | null }) {
   }
 
   async function onValid(values: BrandingFormValues) {
+    // The DS bar never disables Guardar when clean.
+    if (!form.formState.isDirty) return;
     try {
       await save.mutateAsync(values);
       igrpToast({ type: "success", title: t("saved") });

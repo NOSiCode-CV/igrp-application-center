@@ -1108,7 +1108,6 @@
     "actions": {
       "save": "Enregistrer",
       "saving": "Enregistrement…",
-      "discard": "Abandonner",
       "reset": "Rétablir les valeurs par défaut",
       "clear": "Rétablir la valeur par défaut de {token}"
     },
