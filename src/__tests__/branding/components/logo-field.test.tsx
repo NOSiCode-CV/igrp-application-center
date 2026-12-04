@@ -206,6 +206,10 @@ describe("LogoField", () => {
       await screen.findByText("errors.darkWithoutLight"),
     ).toBeInTheDocument();
     expect(screen.getByTestId("submitted")).toHaveTextContent("false");
+    // shouldFocusError reaches the dropzone of the light field (the first one).
+    const dropzone =
+      container.querySelectorAll<HTMLElement>("[role=button]")[0];
+    await waitFor(() => expect(dropzone).toHaveFocus());
   });
 });
 
