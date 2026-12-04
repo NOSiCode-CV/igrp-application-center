@@ -35,11 +35,9 @@ describe("createBrandingSchema", () => {
       tokens: { light: { "--ring": "var(--primary)" } },
       logos: { wide: { light: "https://evil.example/logo.svg" } },
     });
+    expect(values.tokens.light).not.toHaveProperty("--ring");
     expect(issues(values)).toEqual(
-      expect.arrayContaining([
-        ["tokens.light.--ring", "errors.invalidColor"],
-        ["logos.wide.light", "errors.logoHost"],
-      ]),
+      expect.arrayContaining([["logos.wide.light", "errors.logoHost"]]),
     );
   });
 
@@ -73,5 +71,30 @@ describe("createBrandingSchema", () => {
       ["logos.favicon.light", "errors.favicon"],
       ["logos.favicon.dark", "errors.favicon"],
     ]);
+  });
+
+  it("blocks save on a failing pair and on a failing accent", () => {
+    const values = toFormValues(null);
+    values.tokens.light["--app-tile-1"] = "#ffffff";
+    values.tokens.light["--app-tile-1-foreground"] = "#ffffff";
+    values.tokens.light["--primary"] = "#ffff00";
+    expect(issues(values)).toEqual(
+      expect.arrayContaining([
+        ["tokens.light.--app-tile-1", "errors.lowContrast"],
+        ["tokens.light.--primary", "errors.accentContrast"],
+      ]),
+    );
+  });
+
+  it("tells the user to go lighter for a dark --link and darker for a dark --primary", () => {
+    const values = toFormValues(null);
+    values.tokens.dark["--link"] = "#0a1f3a";
+    values.tokens.dark["--primary"] = "#ffff00";
+    expect(issues(values)).toEqual(
+      expect.arrayContaining([
+        ["tokens.dark.--link", "errors.linkContrast"],
+        ["tokens.dark.--primary", "errors.accentContrast"],
+      ]),
+    );
   });
 });

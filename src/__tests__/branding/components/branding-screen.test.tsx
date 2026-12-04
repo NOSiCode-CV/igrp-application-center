@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BRANDING_GROUPS } from "@/features/branding/catalog";
@@ -46,6 +46,14 @@ beforeEach(() => {
   mocks.mutation.mutateAsync.mockResolvedValue(undefined);
 });
 
+const PRIMARY = /^Primária \(/;
+/** The DS value field commits its draft on blur. */
+const typeColor = (label: RegExp, value: string) => {
+  const input = screen.getByLabelText(label);
+  fireEvent.change(input, { target: { value } });
+  fireEvent.blur(input);
+};
+
 const preview = () =>
   screen.getByRole("region", { name: pt.branding.preview.title });
 
@@ -74,17 +82,13 @@ describe("BrandingScreen", () => {
 
   it("previews a draft colour on the panel", () => {
     render(<BrandingScreen />);
-    fireEvent.change(screen.getByLabelText("Primária"), {
-      target: { value: "#ff0000" },
-    });
-    expect(preview().style.getPropertyValue("--primary")).toBe("#ff0000");
+    typeColor(PRIMARY, "#ff0000");
+    expect(preview().style.getPropertyValue("--primary")).toMatch(/^oklch\(/);
   });
 
   it("blocks save on an invalid colour and shows the error", async () => {
     render(<BrandingScreen />);
-    fireEvent.change(screen.getByLabelText("Primária"), {
-      target: { value: "color-mix(in oklch, red, blue)" },
-    });
+    typeColor(PRIMARY, "color-mix(in oklch, red, blue)");
     fireEvent.click(
       screen.getByRole("button", { name: pt.branding.actions.save }),
     );
@@ -99,9 +103,7 @@ describe("BrandingScreen", () => {
     fireEvent.click(
       screen.getByRole("switch", { name: pt.branding.modes.label }),
     );
-    fireEvent.change(screen.getByLabelText("Primária"), {
-      target: { value: "transparent" },
-    });
+    typeColor(PRIMARY, "transparent");
     fireEvent.click(
       screen.getByRole("switch", { name: pt.branding.modes.label }),
     );
@@ -116,11 +118,22 @@ describe("BrandingScreen", () => {
     expect(mocks.mutation.mutateAsync).not.toHaveBeenCalled();
   });
 
+  it("shows the contrast of a pair on its background field", () => {
+    render(<BrandingScreen />);
+    fireEvent.click(screen.getByText(pt.branding.groups.tiles));
+    const field = screen.getByLabelText(
+      new RegExp(`^${pt.branding.tokens.appTile1} [(]`),
+    );
+    expect(
+      document.getElementById(
+        `${field.getAttribute("aria-describedby")?.split(" ").pop()}`,
+      ),
+    ).toHaveTextContent(":1");
+  });
+
   it("saves valid edits and refreshes the page", async () => {
     render(<BrandingScreen />);
-    fireEvent.change(screen.getByLabelText("Primária"), {
-      target: { value: "#ff0000" },
-    });
+    typeColor(PRIMARY, "#990000");
     fireEvent.click(
       screen.getByRole("button", { name: pt.branding.actions.save }),
     );
@@ -129,19 +142,43 @@ describe("BrandingScreen", () => {
     );
     expect(
       mocks.mutation.mutateAsync.mock.calls[0][0].tokens.light["--primary"],
-    ).toBe("#ff0000");
+    ).toMatch(/^oklch\(/);
     await waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
   });
 
+  it("focuses the field that holds an invalid colour after Guardar", async () => {
+    render(<BrandingScreen />);
+    typeColor(PRIMARY, "color-mix(in oklch, red, blue)");
+    fireEvent.click(
+      screen.getByRole("button", { name: pt.branding.actions.save }),
+    );
+    await waitFor(() => expect(screen.getByLabelText(PRIMARY)).toHaveFocus());
+  });
+
+  it("returns focus to the input after clearing a colour", async () => {
+    render(<BrandingScreen />);
+    typeColor(PRIMARY, "oklch(0.5 0.2 30)");
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: pt.branding.actions.clear.replace("{token}", "Primária"),
+      }),
+    );
+    await waitFor(() => expect(screen.getByLabelText(PRIMARY)).toHaveFocus());
+  });
+
   it("Repor predefinições clears every value but saves nothing until Guardar", async () => {
+    // An empty Brand shows the Default; that is what Repor must return to.
+    const first = render(<BrandingScreen />);
+    const defaultShown = (screen.getByLabelText(PRIMARY) as HTMLInputElement)
+      .value;
+    first.unmount();
     mocks.query.data = saved;
     render(<BrandingScreen />);
-    expect(screen.getByLabelText("Primária")).toHaveValue(SAVED_PRIMARY);
 
     fireEvent.click(
       screen.getByRole("button", { name: pt.branding.actions.reset }),
     );
-    expect(screen.getByLabelText("Primária")).toHaveValue("");
+    expect(screen.getByLabelText(PRIMARY)).toHaveValue(defaultShown);
     expect(mocks.mutation.mutateAsync).not.toHaveBeenCalled();
 
     fireEvent.click(
@@ -156,28 +193,122 @@ describe("BrandingScreen", () => {
     expect(values.logos.header.light).toBe("");
   });
 
-  it("Descartar returns unsaved edits to the saved Brand", () => {
+  // The DS bar labels its onCancel button «Cancelar» (DS wins over the board's «Descartar»).
+  const CANCEL = { name: "Cancelar" };
+  const DIRTY = "Alterações por guardar";
+
+  it("Cancelar returns unsaved edits to the saved Brand", () => {
     mocks.query.data = saved;
     render(<BrandingScreen />);
-    fireEvent.change(screen.getByLabelText("Primária"), {
-      target: { value: "#ff0000" },
-    });
-    fireEvent.click(
-      screen.getByRole("button", { name: pt.branding.actions.discard }),
-    );
-    expect(screen.getByLabelText("Primária")).toHaveValue(SAVED_PRIMARY);
-    expect(
-      screen.getByRole("button", { name: pt.branding.actions.save }),
-    ).toBeDisabled();
+    // The DS colour field shows a stored colour through a hex round trip.
+    const savedShown = (screen.getByLabelText(PRIMARY) as HTMLInputElement)
+      .value;
+    typeColor(PRIMARY, "#ff0000");
+    expect(screen.getByLabelText(PRIMARY)).not.toHaveValue(savedShown);
+    expect(screen.getByRole("status")).toHaveTextContent(DIRTY);
+    fireEvent.click(screen.getByRole("button", CANCEL));
+    expect(screen.getByLabelText(PRIMARY)).toHaveValue(savedShown);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
-  it("disables Guardar and Descartar until something changes", () => {
+  it("does nothing when Guardar is pressed on a clean form", async () => {
+    render(<BrandingScreen />);
+    expect(screen.queryByText(DIRTY)).not.toBeInTheDocument();
+    // Async act flushes the submit handler (async validation) before the negative checks.
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: pt.branding.actions.save }),
+      );
+    });
+    expect(mocks.mutation.mutateAsync).not.toHaveBeenCalled();
+    expect(mocks.refresh).not.toHaveBeenCalled();
+    expect(screen.queryByText(pt.branding.saved)).not.toBeInTheDocument();
+  });
+
+  it("lists the tokens that no longer apply", () => {
+    mocks.query.data = {
+      version: 1,
+      tokens: {
+        light: { "--ring": "oklch(0.5 0.1 250)", "--primary": "#ffff00" },
+        dark: { "--chart-1": "oklch(0.5 0.1 250)" },
+      },
+      logos: {},
+    };
+    render(<BrandingScreen />);
+    expect(screen.getByText(pt.branding.legacy.title)).toBeInTheDocument();
+    expect(
+      screen.getByText(/--primary, --ring, --chart-1/),
+    ).toBeInTheDocument();
+  });
+
+  it("cleans a legacy Brand on Guardar even when nothing was edited", async () => {
+    mocks.query.data = {
+      version: 1,
+      tokens: {
+        light: { "--ring": "oklch(0.5 0.1 250)", "--primary": SAVED_PRIMARY },
+        dark: { "--chart-1": "oklch(0.5 0.1 250)" },
+      },
+      logos: {},
+    };
+    render(<BrandingScreen />);
+    fireEvent.click(
+      screen.getByRole("button", { name: pt.branding.actions.save }),
+    );
+    await waitFor(() =>
+      expect(mocks.mutation.mutateAsync).toHaveBeenCalledTimes(1),
+    );
+    const { tokens } = mocks.mutation.mutateAsync.mock.calls[0][0];
+    expect(tokens.light).not.toHaveProperty("--ring");
+    expect(tokens.dark).not.toHaveProperty("--chart-1");
+  });
+
+  it("still blocks Guardar on a clean form when a stored accent fails contrast", async () => {
+    mocks.query.data = {
+      version: 1,
+      tokens: { light: { "--primary": "#ffff00" }, dark: {} },
+      logos: {},
+    };
+    render(<BrandingScreen />);
+    // The notice lists the failing accent, so the clean-form guard lets Guardar through to validation.
+    expect(screen.getByText(pt.branding.legacy.title)).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: pt.branding.actions.save }),
+      );
+    });
+    expect(
+      await screen.findByText(pt.branding.errors.accentContrast),
+    ).toBeInTheDocument();
+    expect(mocks.mutation.mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it("shows no notice when every stored token applies", () => {
+    mocks.query.data = saved;
     render(<BrandingScreen />);
     expect(
+      screen.queryByText(pt.branding.legacy.title),
+    ).not.toBeInTheDocument();
+  });
+
+  it("drops the tokens that no longer apply on save", async () => {
+    mocks.query.data = {
+      version: 1,
+      tokens: {
+        light: { "--ring": "oklch(0.5 0.1 250)", "--primary": SAVED_PRIMARY },
+        dark: { "--chart-1": "oklch(0.5 0.1 250)" },
+      },
+      logos: {},
+    };
+    render(<BrandingScreen />);
+    typeColor(PRIMARY, "#990000");
+    fireEvent.click(
       screen.getByRole("button", { name: pt.branding.actions.save }),
-    ).toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: pt.branding.actions.discard }),
-    ).toBeDisabled();
+    );
+    await waitFor(() =>
+      expect(mocks.mutation.mutateAsync).toHaveBeenCalledTimes(1),
+    );
+    const { tokens } = mocks.mutation.mutateAsync.mock.calls[0][0];
+    expect(tokens.light).not.toHaveProperty("--ring");
+    expect(tokens.dark).not.toHaveProperty("--chart-1");
   });
 });

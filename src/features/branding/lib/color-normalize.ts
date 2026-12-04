@@ -1,5 +1,5 @@
 import { isSafeCssValue } from "@igrp/framework-next-ui";
-import { converter, formatHex, parse } from "culori";
+import { converter, parse } from "culori";
 
 /** Concrete colour syntaxes the editor saves (spec §9, editor rules). */
 const EDITOR_SYNTAX =
@@ -31,10 +31,4 @@ export function normalizeColor(value: string): string | null {
   const c = round(color.c);
   const base = `${round(color.l)} ${c} ${c === 0 ? 0 : round(color.h)}`;
   return alpha < 1 ? `oklch(${base} / ${round(alpha)})` : `oklch(${base})`;
-}
-
-/** Hex for the native colour input, which only takes `#rrggbb`. */
-export function toHex(value: string): string {
-  const color = parse(value.trim());
-  return color ? formatHex(color) : "#000000";
 }

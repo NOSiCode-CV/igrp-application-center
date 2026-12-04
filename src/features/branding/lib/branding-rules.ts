@@ -1,6 +1,8 @@
 import type { IGRPBranding } from "@igrp/framework-next-types";
 import { igrpParseBranding } from "@igrp/framework-next-ui";
 
+import { brandingContrastIssues } from "./branding-contrast";
+
 /* Pure rules shared by the editor (feedback) and saveBranding (enforcement). */
 
 export const MAX_FAVICON_BYTES = 256 * 1024;
@@ -57,6 +59,15 @@ export function checkSavableBranding(
     return null;
   }
   if (!maps.every((map) => Object.values(map).every(isNormalizedOklch))) {
+    return null;
+  }
+
+  if (
+    brandingContrastIssues({
+      light: branding.tokens.light ?? {},
+      dark: branding.tokens.dark ?? {},
+    }).length > 0
+  ) {
     return null;
   }
 

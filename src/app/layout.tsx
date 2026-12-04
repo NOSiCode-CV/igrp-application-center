@@ -11,6 +11,7 @@ import {
 import { IGRP_META_THEME_COLORS } from "@igrp/igrp-framework-react-design-system";
 import { getTranslations } from "next-intl/server";
 
+import { AppBrandingStyle } from "@/features/branding/components/app-branding-style";
 import { createConfig } from "@/igrp.template.config";
 import { getLayoutConfig } from "@/lib/dal";
 
@@ -46,9 +47,11 @@ export default async function RootLayout({
   const config = await createConfig(layoutConfig);
   // Set per request by the middleware; it also goes in the CSP's script-src.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const branding = await igrpResolveRequestBranding(config);
 
   return (
     <IGRPRootLayout config={config} nonce={nonce}>
+      <AppBrandingStyle branding={branding} />
       {children}
     </IGRPRootLayout>
   );

@@ -1,8 +1,12 @@
+import { useState } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@igrp/igrp-framework-react-design-system";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useForm } from "react-hook-form";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { createBrandingSchema } from "@/features/branding/branding-schemas";
 import { LogoField } from "@/features/branding/components/logo-field";
 import { toFormValues } from "@/features/branding/lib/branding-mapper";
 
@@ -78,7 +82,7 @@ function WideHarness() {
 }
 
 describe("LogoField", () => {
-  it("keeps the saved URL on mount (FileUploadField emits null)", () => {
+  it("keeps the saved URL on mount", () => {
     render(<Harness />);
     expect(screen.getByTestId("light")).toHaveTextContent(URL_A);
     expect(screen.getByTestId("dirty")).toHaveTextContent("false");
@@ -101,6 +105,42 @@ describe("LogoField", () => {
       expect(screen.getByTestId("light")).toHaveTextContent(URL_A),
     );
     expect(screen.getByTestId("dirty")).toHaveTextContent("false");
+  });
+
+  it("lists the pick, then returns to the saved image when it is removed", async () => {
+    const { container } = render(<Harness />);
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(["x"], "new.png", { type: "image/png" })] },
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("light")).toHaveTextContent("[object File]"),
+    );
+    expect(screen.getByText("new.png")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remover new.png" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("light")).toHaveTextContent(URL_A),
+    );
+    expect(screen.getByTestId("dirty")).toHaveTextContent("false");
+  });
+
+  it("no longer lists the picked file after a form reset", async () => {
+    const { container } = render(<Harness />);
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(["x"], "new.png", { type: "image/png" })] },
+    });
+    await waitFor(() =>
+      expect(screen.getByText("new.png")).toBeInTheDocument(),
+    );
+    fireEvent.click(screen.getByText("reset"));
+    await waitFor(() =>
+      expect(screen.queryByText("new.png")).not.toBeInTheDocument(),
+    );
   });
 
   it("removes the saved image on request", () => {
@@ -130,4 +170,77 @@ describe("LogoField", () => {
     expect(screen.getByTestId("size")).toHaveTextContent("10x20");
     expect(screen.getByTestId("dirty")).toHaveTextContent("false");
   });
+
+  it("reads width and height of a wide light pick", async () => {
+    const { container } = render(<WideHarness />);
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(["x"], "w.png", { type: "image/png" })] },
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("light")).toHaveTextContent("[object File]"),
+    );
+    sizeRead.resolve({ width: 99, height: 88 });
+    await waitFor(() =>
+      expect(screen.getByTestId("size")).toHaveTextContent("99x88"),
+    );
+  });
+
+  it("saves a light logo without a dark one", async () => {
+    const { container } = render(<RuleHarness />);
+    await pickIn(container, 0);
+    fireEvent.click(screen.getByText("submit"));
+    await waitFor(() =>
+      expect(screen.getByTestId("submitted")).toHaveTextContent("true"),
+    );
+    expect(screen.queryByText("errors.darkWithoutLight")).toBeNull();
+  });
+
+  it("keeps the dark-without-light rule and shows it on the field", async () => {
+    const { container } = render(<RuleHarness />);
+    await pickIn(container, 1);
+    fireEvent.click(screen.getByText("submit"));
+    expect(
+      await screen.findByText("errors.darkWithoutLight"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("submitted")).toHaveTextContent("false");
+    // shouldFocusError reaches the dropzone of the light field (the first one).
+    const dropzone =
+      container.querySelectorAll<HTMLElement>("[role=button]")[0];
+    await waitFor(() => expect(dropzone).toHaveFocus());
+  });
 });
+
+// react-dropzone reads the pick asynchronously: wait until the file is listed.
+async function pickIn(container: HTMLElement, index: number) {
+  const input = container.querySelectorAll('input[type="file"]')[index];
+  fireEvent.change(input, {
+    target: { files: [new File(["x"], "p.png", { type: "image/png" })] },
+  });
+  await screen.findByText("p.png");
+}
+
+function RuleHarness() {
+  const form = useForm({
+    defaultValues: toFormValues(null),
+    resolver: zodResolver(createBrandingSchema((k) => k)) as never,
+  });
+  const [ok, setOk] = useState(false);
+  return (
+    <Form {...form}>
+      <LogoField slot="header" />
+      <button
+        type="button"
+        onClick={form.handleSubmit(
+          () => setOk(true),
+          () => setOk(false),
+        )}
+      >
+        submit
+      </button>
+      <output data-testid="submitted">{String(ok)}</output>
+    </Form>
+  );
+}

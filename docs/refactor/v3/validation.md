@@ -30,11 +30,11 @@
 
 ## SP-Marca · Personalização
 
-- [ ] O editor edita só o que D2 decidir; os 16 testes da marca passam.
-- [ ] Uma marca guardada antes desta mudança abre sem erro e diz o que deixou de se aplicar.
-- [ ] Contraste calculado ao editar: ≥ 4,5:1 passa, 3:1–4,5:1 avisa, < 3:1 bloqueia «Guardar» (T19#1).
-- [ ] A barra fixa nunca tapa o último campo nem o foco (T19#2).
-- [ ] `IGRPInputColor` e `IGRPInputFile` no lugar dos campos locais (T19#3).
+- [x] O editor edita só o que D2 decidir; os 16 testes da marca passam (`162f27c`, suite verde em `608916a`, `2e4fb3f`).
+- [x] Uma marca guardada antes desta mudança abre sem erro e diz o que deixou de se aplicar (`346124c`).
+- [x] Contraste calculado ao editar: ≥ 4,5:1 passa, 3:1–4,5:1 avisa, < 3:1 bloqueia «Guardar» (T19#1) (`4c426be`, `a7e1fa9`, `067dc0d`).
+- [ ] A barra fixa nunca tapa o último campo nem o foco (T19#2). A classe `scroll-mb-24` está no lugar (`608916a`), mas não foi vista num navegador: o modo de pré-visualização não abre o editor sem dados da API; verificar com uma sessão real.
+- [x] `IGRPInputColor` e `IGRPInputFile` no lugar dos campos locais (T19#3) (`067dc0d`, `fbf426b`, `86dbb69`, `176fa6d`, `a3b5107`).
 
 ## SP1 · Componentes partilhados
 
