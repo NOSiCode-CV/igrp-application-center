@@ -15,6 +15,7 @@ export type BrandingSchemaMessage =
   | "errors.image"
   | "errors.darkWithoutLight"
   | "errors.accentContrast"
+  | "errors.linkContrast"
   | "errors.lowContrast";
 
 /** Editor rules (spec §9, marked "editor"). The server re-checks in saveBranding. */
@@ -72,10 +73,13 @@ export function createBrandingSchema(
           ctx.addIssue({
             code: "custom",
             path: [mode, name],
+            // Dark --link sits on the dark card, so it needs a lighter colour.
             message: t(
-              kind === "accent"
-                ? "errors.accentContrast"
-                : "errors.lowContrast",
+              kind === "pair"
+                ? "errors.lowContrast"
+                : mode === "dark" && name === "--link"
+                  ? "errors.linkContrast"
+                  : "errors.accentContrast",
             ),
           });
         }

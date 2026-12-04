@@ -85,4 +85,16 @@ describe("createBrandingSchema", () => {
       ]),
     );
   });
+
+  it("tells the user to go lighter for a dark --link and darker for a dark --primary", () => {
+    const values = toFormValues(null);
+    values.tokens.dark["--link"] = "#0a1f3a";
+    values.tokens.dark["--primary"] = "#ffff00";
+    expect(issues(values)).toEqual(
+      expect.arrayContaining([
+        ["tokens.dark.--link", "errors.linkContrast"],
+        ["tokens.dark.--primary", "errors.accentContrast"],
+      ]),
+    );
+  });
 });

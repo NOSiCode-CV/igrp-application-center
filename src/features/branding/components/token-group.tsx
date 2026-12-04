@@ -106,11 +106,13 @@ export function TokenGroup({
         {tokens.map((token) => {
           const label = t(`tokens.${token.labelKey}`);
           const foreground = pairForeground(token.name);
-          // The DS measures --link against the dark card, --primary against white text.
+          // The DS measures --link against the dark card, --primary against white text (dark) or Papel (light).
           const contrastWith = foreground
             ? effectiveColor(mode, foreground, draft)
             : token.name === "--primary"
-              ? "#ffffff"
+              ? mode === "dark"
+                ? "#ffffff"
+                : "#f7f9fc"
               : token.name === "--link"
                 ? "#0c2240"
                 : undefined;

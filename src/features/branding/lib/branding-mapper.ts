@@ -60,7 +60,11 @@ export function inactiveTokens(
       const failsAccent =
         editable &&
         (name === "--primary" || name === "--link") &&
-        !igrpCheckEntityAccent(mode, name, stored[name]);
+        !igrpCheckEntityAccent(
+          mode,
+          name,
+          normalizeColor(stored[name]) ?? stored[name],
+        );
       if (!editable || failsAccent) out.push({ mode, name });
     }
   }

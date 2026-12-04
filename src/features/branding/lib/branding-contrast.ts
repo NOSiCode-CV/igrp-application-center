@@ -7,7 +7,7 @@ import {
 
 import { editableTokens } from "../catalog";
 import { BRANDING_DEFAULTS } from "../token-defaults";
-import { isEditorColor } from "./color-normalize";
+import { isEditorColor, normalizeColor } from "./color-normalize";
 
 type Tokens = Record<IGRPBrandingMode, Record<string, string>>;
 export type BrandingContrastIssue = {
@@ -64,7 +64,11 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+// Names, lab() and lch() are editor colours the DS cannot parse; measure their OKLCH form.
+const measurable = (v: string) => normalizeColor(v) ?? v;
+
 const toHex = (v: string) => {
+  v = measurable(v);
   const format = detectFormat(v);
   return format ? formatToHex(v, format) : null;
 };
@@ -82,7 +86,11 @@ export function brandingContrastIssues(
       // An invalid colour is already reported as invalidColor.
       if (!editable.includes(name) || !value || !isEditorColor(value)) continue;
       if (
-        !igrpCheckEntityAccent(mode, name, effectiveColor(mode, name, draft))
+        !igrpCheckEntityAccent(
+          mode,
+          name,
+          measurable(effectiveColor(mode, name, draft)),
+        )
       ) {
         issues.push({ mode, name, kind: "accent" });
       }

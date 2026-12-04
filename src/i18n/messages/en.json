@@ -1131,6 +1131,7 @@
       "image": "Use an image (SVG, PNG, JPG, WEBP or GIF).",
       "darkWithoutLight": "Add the light version before the dark one.",
       "accentContrast": "This color does not have enough contrast with white text (minimum 4.5:1). Choose a darker color.",
+      "linkContrast": "The link has too little contrast with the dark background. Choose a lighter color.",
       "lowContrast": "Text on this color is unreadable (below 3:1). Choose a lighter color or darker text.",
       "invalid": "The customization has invalid values. Check the fields and try again.",
       "generic": "Try again. If the problem persists, contact support."

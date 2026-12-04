@@ -40,6 +40,32 @@ describe("brandingContrastIssues", () => {
   });
 });
 
+describe("colours the design system cannot parse", () => {
+  const pair = (bg: string, fg: string) =>
+    brandingContrastIssues({
+      light: { "--app-tile-1": bg, "--app-tile-1-foreground": fg },
+      dark: {},
+    });
+
+  it("measures a named colour and an oklab() value as a pair", () => {
+    expect(pair("darkred", "maroon")).toEqual([
+      { mode: "light", name: "--app-tile-1", kind: "pair" },
+    ]);
+    expect(pair("oklab(0.3 0.05 0.05)", "#4a200b")).toHaveLength(1);
+    expect(pair("darkred", "#ffffff")).toEqual([]);
+  });
+
+  it("measures a named accent instead of calling it a failure", () => {
+    // darkred is 9.5:1 on Papel and 10:1 on white; yellow is 1:1 on both.
+    const accent = (v: string) =>
+      brandingContrastIssues({ light: { "--primary": v }, dark: {} });
+    expect(accent("darkred")).toEqual([]);
+    expect(accent("yellow")).toEqual([
+      { mode: "light", name: "--primary", kind: "accent" },
+    ]);
+  });
+});
+
 describe("contrastRatio", () => {
   it("pins the WCAG formula", () => {
     expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);

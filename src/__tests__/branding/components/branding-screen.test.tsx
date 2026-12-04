@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BRANDING_GROUPS } from "@/features/branding/catalog";
@@ -214,10 +214,12 @@ describe("BrandingScreen", () => {
   it("does nothing when Guardar is pressed on a clean form", async () => {
     render(<BrandingScreen />);
     expect(screen.queryByText(DIRTY)).not.toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole("button", { name: pt.branding.actions.save }),
-    );
-    await new Promise((r) => setTimeout(r, 50));
+    // Async act flushes the submit handler (async validation) before the negative checks.
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: pt.branding.actions.save }),
+      );
+    });
     expect(mocks.mutation.mutateAsync).not.toHaveBeenCalled();
     expect(mocks.refresh).not.toHaveBeenCalled();
     expect(screen.queryByText(pt.branding.saved)).not.toBeInTheDocument();
@@ -237,6 +239,27 @@ describe("BrandingScreen", () => {
     expect(
       screen.getByText(/--primary, --ring, --chart-1/),
     ).toBeInTheDocument();
+  });
+
+  it("cleans a legacy Brand on Guardar even when nothing was edited", async () => {
+    mocks.query.data = {
+      version: 1,
+      tokens: {
+        light: { "--ring": "oklch(0.5 0.1 250)", "--primary": SAVED_PRIMARY },
+        dark: { "--chart-1": "oklch(0.5 0.1 250)" },
+      },
+      logos: {},
+    };
+    render(<BrandingScreen />);
+    fireEvent.click(
+      screen.getByRole("button", { name: pt.branding.actions.save }),
+    );
+    await waitFor(() =>
+      expect(mocks.mutation.mutateAsync).toHaveBeenCalledTimes(1),
+    );
+    const { tokens } = mocks.mutation.mutateAsync.mock.calls[0][0];
+    expect(tokens.light).not.toHaveProperty("--ring");
+    expect(tokens.dark).not.toHaveProperty("--chart-1");
   });
 
   it("shows no notice when every stored token applies", () => {

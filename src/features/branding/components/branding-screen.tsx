@@ -91,8 +91,8 @@ function BrandingEditor({ saved }: { saved: IGRPBranding | null }) {
   }
 
   async function onValid(values: BrandingFormValues) {
-    // The DS bar never disables Guardar when clean.
-    if (!form.formState.isDirty) return;
+    // The DS bar never disables Guardar when clean; a legacy Brand still has something to drop.
+    if (!form.formState.isDirty && inactive.length === 0) return;
     try {
       await save.mutateAsync(values);
       igrpToast({ type: "success", title: t("saved") });
