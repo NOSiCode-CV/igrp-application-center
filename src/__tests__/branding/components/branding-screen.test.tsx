@@ -119,7 +119,7 @@ describe("BrandingScreen", () => {
   it("saves valid edits and refreshes the page", async () => {
     render(<BrandingScreen />);
     fireEvent.change(screen.getByLabelText("Primária"), {
-      target: { value: "#ff0000" },
+      target: { value: "#990000" },
     });
     fireEvent.click(
       screen.getByRole("button", { name: pt.branding.actions.save }),
@@ -129,7 +129,7 @@ describe("BrandingScreen", () => {
     );
     expect(
       mocks.mutation.mutateAsync.mock.calls[0][0].tokens.light["--primary"],
-    ).toBe("#ff0000");
+    ).toBe("#990000");
     await waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
   });
 

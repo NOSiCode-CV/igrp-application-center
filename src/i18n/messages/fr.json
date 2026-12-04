@@ -1130,6 +1130,8 @@
       "favicon": "Utilisez un PNG ou un ICO de 256 Ko au maximum.",
       "image": "Utilisez une image (SVG, PNG, JPG, WEBP ou GIF).",
       "darkWithoutLight": "Ajoutez la version claire avant la sombre.",
+      "accentContrast": "Cette couleur n'a pas assez de contraste avec le texte blanc (minimum 4,5:1). Choisissez une couleur plus foncée.",
+      "lowContrast": "Le texte sur cette couleur est illisible (moins de 3:1). Choisissez une couleur plus claire ou un texte plus foncé.",
       "invalid": "La personnalisation contient des valeurs invalides. Vérifiez les champs et réessayez.",
       "generic": "Réessayez. Si le problème persiste, contactez l’assistance."
     }

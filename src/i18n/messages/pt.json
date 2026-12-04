@@ -1130,6 +1130,8 @@
       "favicon": "Use um PNG ou ICO até 256 KB.",
       "image": "Use uma imagem (SVG, PNG, JPG, WEBP ou GIF).",
       "darkWithoutLight": "Adicione a versão clara antes da escura.",
+      "accentContrast": "Esta cor não tem contraste suficiente com o texto branco (mínimo 4,5:1). Escolha uma cor mais escura.",
+      "lowContrast": "O texto sobre esta cor fica ilegível (menos de 3:1). Escolha uma cor mais clara ou um texto mais escuro.",
       "invalid": "A personalização tem valores inválidos. Reveja os campos e tente novamente.",
       "generic": "Tente novamente. Se o problema persistir, contacte o suporte."
     }

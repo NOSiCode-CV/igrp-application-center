@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { brandingContrastIssues } from "./lib/branding-contrast";
 import {
   isFaviconFile,
   isOnMinioHost,
@@ -12,7 +13,9 @@ export type BrandingSchemaMessage =
   | "errors.logoHost"
   | "errors.favicon"
   | "errors.image"
-  | "errors.darkWithoutLight";
+  | "errors.darkWithoutLight"
+  | "errors.accentContrast"
+  | "errors.lowContrast";
 
 /** Editor rules (spec §9, marked "editor"). The server re-checks in saveBranding. */
 export function createBrandingSchema(
@@ -59,10 +62,24 @@ export function createBrandingSchema(
   const favicon = files(isFaviconFile, t("errors.favicon"));
 
   return z.object({
-    tokens: z.object({
-      light: z.record(z.string(), color),
-      dark: z.record(z.string(), color),
-    }),
+    tokens: z
+      .object({
+        light: z.record(z.string(), color),
+        dark: z.record(z.string(), color),
+      })
+      .superRefine((tokens, ctx) => {
+        for (const { mode, name, kind } of brandingContrastIssues(tokens)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [mode, name],
+            message: t(
+              kind === "accent"
+                ? "errors.accentContrast"
+                : "errors.lowContrast",
+            ),
+          });
+        }
+      }),
     logos: z.object({ header: picture, wide: picture, favicon }),
   });
 }

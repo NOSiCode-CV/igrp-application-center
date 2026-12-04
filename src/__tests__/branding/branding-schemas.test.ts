@@ -72,4 +72,17 @@ describe("createBrandingSchema", () => {
       ["logos.favicon.dark", "errors.favicon"],
     ]);
   });
+
+  it("blocks save on a failing pair and on a failing accent", () => {
+    const values = toFormValues(null);
+    values.tokens.light["--app-tile-1"] = "#ffffff";
+    values.tokens.light["--app-tile-1-foreground"] = "#ffffff";
+    values.tokens.light["--primary"] = "#ffff00";
+    expect(issues(values)).toEqual(
+      expect.arrayContaining([
+        ["tokens.light.--app-tile-1", "errors.lowContrast"],
+        ["tokens.light.--primary", "errors.accentContrast"],
+      ]),
+    );
+  });
 });

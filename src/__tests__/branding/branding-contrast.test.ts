@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+
+import { brandingContrastIssues } from "@/features/branding/lib/branding-contrast";
+
+describe("brandingContrastIssues", () => {
+  it("passes the Defaults", () => {
+    expect(brandingContrastIssues({ light: {}, dark: {} })).toEqual([]);
+  });
+
+  it("blocks an accent the design system would not apply", () => {
+    expect(
+      brandingContrastIssues({ light: { "--primary": "#ffff00" }, dark: {} }),
+    ).toEqual([{ mode: "light", name: "--primary", kind: "accent" }]);
+  });
+
+  it("measures a pair against the Default of the empty side", () => {
+    // Default --app-tile-1 is a pale tint; a near-white text is under 3:1.
+    expect(
+      brandingContrastIssues({
+        light: { "--app-tile-1-foreground": "#ffffff" },
+        dark: {},
+      }),
+    ).toEqual([{ mode: "light", name: "--app-tile-1", kind: "pair" }]);
+  });
+
+  it("only warns between 3:1 and 4.5:1", () => {
+    // #777777 on white is about 4.48:1.
+    expect(
+      brandingContrastIssues({
+        light: {
+          "--app-tile-1": "#ffffff",
+          "--app-tile-1-foreground": "#777777",
+        },
+        dark: {},
+      }),
+    ).toEqual([]);
+  });
+});
