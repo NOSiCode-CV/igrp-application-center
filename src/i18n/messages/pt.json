@@ -1111,8 +1111,7 @@
       "saving": "A guardar…",
       "discard": "Descartar",
       "reset": "Repor predefinições",
-      "clear": "Repor a predefinição de {token}",
-      "pickColor": "Escolher a cor de {token}"
+      "clear": "Repor a predefinição de {token}"
     },
     "unsaved": "Tem alterações por guardar.",
     "legacy": {

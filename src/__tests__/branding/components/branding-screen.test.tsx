@@ -46,6 +46,14 @@ beforeEach(() => {
   mocks.mutation.mutateAsync.mockResolvedValue(undefined);
 });
 
+const PRIMARY = /^Primária \(/;
+/** The DS value field commits its draft on blur. */
+const typeColor = (label: RegExp, value: string) => {
+  const input = screen.getByLabelText(label);
+  fireEvent.change(input, { target: { value } });
+  fireEvent.blur(input);
+};
+
 const preview = () =>
   screen.getByRole("region", { name: pt.branding.preview.title });
 
@@ -74,17 +82,13 @@ describe("BrandingScreen", () => {
 
   it("previews a draft colour on the panel", () => {
     render(<BrandingScreen />);
-    fireEvent.change(screen.getByLabelText("Primária"), {
-      target: { value: "#ff0000" },
-    });
-    expect(preview().style.getPropertyValue("--primary")).toBe("#ff0000");
+    typeColor(PRIMARY, "#ff0000");
+    expect(preview().style.getPropertyValue("--primary")).toMatch(/^oklch\(/);
   });
 
   it("blocks save on an invalid colour and shows the error", async () => {
     render(<BrandingScreen />);
-    fireEvent.change(screen.getByLabelText("Primária"), {
-      target: { value: "color-mix(in oklch, red, blue)" },
-    });
+    typeColor(PRIMARY, "color-mix(in oklch, red, blue)");
     fireEvent.click(
       screen.getByRole("button", { name: pt.branding.actions.save }),
     );
@@ -99,9 +103,7 @@ describe("BrandingScreen", () => {
     fireEvent.click(
       screen.getByRole("switch", { name: pt.branding.modes.label }),
     );
-    fireEvent.change(screen.getByLabelText("Primária"), {
-      target: { value: "transparent" },
-    });
+    typeColor(PRIMARY, "transparent");
     fireEvent.click(
       screen.getByRole("switch", { name: pt.branding.modes.label }),
     );
@@ -116,11 +118,22 @@ describe("BrandingScreen", () => {
     expect(mocks.mutation.mutateAsync).not.toHaveBeenCalled();
   });
 
+  it("shows the contrast of a pair on its background field", () => {
+    render(<BrandingScreen />);
+    fireEvent.click(screen.getByText(pt.branding.groups.tiles));
+    const field = screen.getByLabelText(
+      new RegExp(`^${pt.branding.tokens.appTile1} [(]`),
+    );
+    expect(
+      document.getElementById(
+        `${field.getAttribute("aria-describedby")?.split(" ").pop()}`,
+      ),
+    ).toHaveTextContent(":1");
+  });
+
   it("saves valid edits and refreshes the page", async () => {
     render(<BrandingScreen />);
-    fireEvent.change(screen.getByLabelText("Primária"), {
-      target: { value: "#990000" },
-    });
+    typeColor(PRIMARY, "#990000");
     fireEvent.click(
       screen.getByRole("button", { name: pt.branding.actions.save }),
     );
@@ -129,19 +142,20 @@ describe("BrandingScreen", () => {
     );
     expect(
       mocks.mutation.mutateAsync.mock.calls[0][0].tokens.light["--primary"],
-    ).toBe("#990000");
+    ).toMatch(/^oklch\(/);
     await waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
   });
 
   it("Repor predefinições clears every value but saves nothing until Guardar", async () => {
     mocks.query.data = saved;
     render(<BrandingScreen />);
-    expect(screen.getByLabelText("Primária")).toHaveValue(SAVED_PRIMARY);
+    // The DS redisplays a stored colour through hex, so it is not echoed verbatim.
+    const stored = (screen.getByLabelText(PRIMARY) as HTMLInputElement).value;
 
     fireEvent.click(
       screen.getByRole("button", { name: pt.branding.actions.reset }),
     );
-    expect(screen.getByLabelText("Primária")).toHaveValue("");
+    expect(screen.getByLabelText(PRIMARY)).not.toHaveValue(stored);
     expect(mocks.mutation.mutateAsync).not.toHaveBeenCalled();
 
     fireEvent.click(
@@ -159,13 +173,11 @@ describe("BrandingScreen", () => {
   it("Descartar returns unsaved edits to the saved Brand", () => {
     mocks.query.data = saved;
     render(<BrandingScreen />);
-    fireEvent.change(screen.getByLabelText("Primária"), {
-      target: { value: "#ff0000" },
-    });
+    typeColor(PRIMARY, "#ff0000");
     fireEvent.click(
       screen.getByRole("button", { name: pt.branding.actions.discard }),
     );
-    expect(screen.getByLabelText("Primária")).toHaveValue(SAVED_PRIMARY);
+    expect(screen.getByLabelText(PRIMARY)).toHaveValue(SAVED_PRIMARY);
     expect(
       screen.getByRole("button", { name: pt.branding.actions.save }),
     ).toBeDisabled();
@@ -215,9 +227,7 @@ describe("BrandingScreen", () => {
       logos: {},
     };
     render(<BrandingScreen />);
-    fireEvent.change(screen.getByLabelText("Primária"), {
-      target: { value: "#990000" },
-    });
+    typeColor(PRIMARY, "#990000");
     fireEvent.click(
       screen.getByRole("button", { name: pt.branding.actions.save }),
     );

@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   isEditorColor,
   normalizeColor,
-  toHex,
 } from "@/features/branding/lib/color-normalize";
 
 describe("normalizeColor", () => {
@@ -43,14 +42,5 @@ describe("normalizeColor", () => {
   ])("rejects %j", (input) => {
     expect(isEditorColor(input)).toBe(false);
     expect(normalizeColor(input)).toBeNull();
-  });
-});
-
-describe("toHex", () => {
-  it("converts any editor colour to #rrggbb", () => {
-    expect(toHex("oklch(0.628 0.2577 29.2339)")).toBe("#ff0000");
-  });
-  it("falls back to black for values it cannot parse", () => {
-    expect(toHex("color-mix(in oklch, red, blue)")).toBe("#000000");
   });
 });

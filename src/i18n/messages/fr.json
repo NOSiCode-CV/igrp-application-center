@@ -1111,8 +1111,7 @@
       "saving": "Enregistrement…",
       "discard": "Abandonner",
       "reset": "Rétablir les valeurs par défaut",
-      "clear": "Rétablir la valeur par défaut de {token}",
-      "pickColor": "Choisir la couleur de {token}"
+      "clear": "Rétablir la valeur par défaut de {token}"
     },
     "unsaved": "Vous avez des modifications non enregistrées.",
     "legacy": {
