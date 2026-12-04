@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { brandingContrastIssues } from "@/features/branding/lib/branding-contrast";
+import {
+  brandingContrastIssues,
+  contrastRatio,
+} from "@/features/branding/lib/branding-contrast";
 
 describe("brandingContrastIssues", () => {
   it("passes the Defaults", () => {
@@ -34,5 +37,24 @@ describe("brandingContrastIssues", () => {
         dark: {},
       }),
     ).toEqual([]);
+  });
+});
+
+describe("contrastRatio", () => {
+  it("pins the WCAG formula", () => {
+    expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);
+    expect(contrastRatio("#ffffff", "#ffffff")).toBe(1);
+  });
+
+  it("counts a pair just under 3:1 as a failure", () => {
+    // #959595 on white is about 2.99:1, #949494 about 3.03:1.
+    const pair = (fg: string) =>
+      brandingContrastIssues({
+        light: { "--app-tile-1": "#ffffff", "--app-tile-1-foreground": fg },
+        dark: {},
+      });
+    expect(contrastRatio("#ffffff", "#959595")).toBeLessThan(3);
+    expect(pair("#959595")).toHaveLength(1);
+    expect(pair("#949494")).toEqual([]);
   });
 });

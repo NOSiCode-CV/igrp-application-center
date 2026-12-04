@@ -3,8 +3,6 @@ import { igrpCheckEntityAccent } from "@igrp/framework-next-ui";
 import {
   detectFormat,
   formatToHex,
-  igrpContrastLevel,
-  igrpContrastRatio,
 } from "@igrp/igrp-framework-react-design-system";
 
 import { editableTokens } from "../catalog";
@@ -51,6 +49,21 @@ export function pairForeground(name: string): string | undefined {
   return BRANDING_CONTRAST_PAIRS.find((p) => p.background === name)?.foreground;
 }
 
+// shortcut: local copy because the DS exports igrpContrastRatio from a "use client" module; switch back when it moves to a server-safe module.
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio of two `#rrggbb` colours. */
+export function contrastRatio(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
 const toHex = (v: string) => {
   const format = detectFormat(v);
   return format ? formatToHex(v, format) : null;
@@ -78,7 +91,7 @@ export function brandingContrastIssues(
       const bg = toHex(effectiveColor(mode, background, draft));
       const fg = toHex(effectiveColor(mode, foreground, draft));
       if (!bg || !fg) continue;
-      if (igrpContrastLevel(igrpContrastRatio(bg, fg)) === "fail") {
+      if (contrastRatio(bg, fg) < 3) {
         issues.push({ mode, name: background, kind: "pair" });
       }
     }
