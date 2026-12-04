@@ -180,4 +180,52 @@ describe("BrandingScreen", () => {
       screen.getByRole("button", { name: pt.branding.actions.discard }),
     ).toBeDisabled();
   });
+
+  it("lists the tokens that no longer apply", () => {
+    mocks.query.data = {
+      version: 1,
+      tokens: {
+        light: { "--ring": "oklch(0.5 0.1 250)", "--primary": "#ffff00" },
+        dark: { "--chart-1": "oklch(0.5 0.1 250)" },
+      },
+      logos: {},
+    };
+    render(<BrandingScreen />);
+    expect(screen.getByText(pt.branding.legacy.title)).toBeInTheDocument();
+    expect(
+      screen.getByText(/--primary, --ring, --chart-1/),
+    ).toBeInTheDocument();
+  });
+
+  it("shows no notice when every stored token applies", () => {
+    mocks.query.data = saved;
+    render(<BrandingScreen />);
+    expect(
+      screen.queryByText(pt.branding.legacy.title),
+    ).not.toBeInTheDocument();
+  });
+
+  it("drops the tokens that no longer apply on save", async () => {
+    mocks.query.data = {
+      version: 1,
+      tokens: {
+        light: { "--ring": "oklch(0.5 0.1 250)", "--primary": SAVED_PRIMARY },
+        dark: { "--chart-1": "oklch(0.5 0.1 250)" },
+      },
+      logos: {},
+    };
+    render(<BrandingScreen />);
+    fireEvent.change(screen.getByLabelText("Primária"), {
+      target: { value: "#990000" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: pt.branding.actions.save }),
+    );
+    await waitFor(() =>
+      expect(mocks.mutation.mutateAsync).toHaveBeenCalledTimes(1),
+    );
+    const { tokens } = mocks.mutation.mutateAsync.mock.calls[0][0];
+    expect(tokens.light).not.toHaveProperty("--ring");
+    expect(tokens.dark).not.toHaveProperty("--chart-1");
+  });
 });

@@ -10,6 +10,7 @@ import type {
 } from "@igrp/framework-next-types";
 import {
   Form,
+  IGRPAlert,
   IGRPButton,
   Skeleton,
   Tabs,
@@ -25,6 +26,7 @@ import { createBrandingSchema } from "../branding-schemas";
 import { BRANDING_GROUPS } from "../catalog";
 import {
   type BrandingFormValues,
+  inactiveTokens,
   LOGO_SLOTS,
   toFormValues,
 } from "../lib/branding-mapper";
@@ -55,6 +57,10 @@ function BrandingEditor({ saved }: { saved: IGRPBranding | null }) {
 
   const schema = useMemo(() => createBrandingSchema(t), [t]);
   const defaults = useMemo(() => toFormValues(saved), [saved]);
+  const inactive = useMemo(
+    () => [...new Set(inactiveTokens(saved).map((i) => i.name))],
+    [saved],
+  );
   const form = useForm<BrandingFormValues>({
     resolver: zodResolver(schema) as Resolver<BrandingFormValues>,
     defaultValues: defaults,
@@ -117,6 +123,15 @@ function BrandingEditor({ saved }: { saved: IGRPBranding | null }) {
           <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </header>
+
+        {inactive.length > 0 && (
+          <IGRPAlert variant="tint" color="warning" title={t("legacy.title")}>
+            {t("legacy.body", {
+              count: inactive.length,
+              names: inactive.join(", "),
+            })}
+          </IGRPAlert>
+        )}
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
           <Tabs

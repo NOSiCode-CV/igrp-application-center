@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { editableTokens } from "@/features/branding/catalog";
 import {
+  inactiveTokens,
   toBrandingDocument,
   toFormValues,
 } from "@/features/branding/lib/branding-mapper";
@@ -92,5 +93,31 @@ describe("toBrandingDocument", () => {
     const values = toFormValues(null);
     values.tokens.dark["--primary"] = "color-mix(in oklch, red, blue)";
     expect(() => toBrandingDocument(values as never)).toThrow();
+  });
+});
+
+describe("inactiveTokens", () => {
+  it("lists stored Tokens the editor no longer edits and failing accents", () => {
+    const branding: IGRPBranding = {
+      version: 1,
+      tokens: {
+        light: {
+          "--ring": "oklch(0.5 0.1 250)",
+          "--primary": "#ffff00",
+          "--favorite": "oklch(0.67 0.188 70.08)",
+        },
+        dark: { "--chart-1": "oklch(0.5 0.1 250)" },
+      },
+      logos: {},
+    };
+    expect(inactiveTokens(branding)).toEqual([
+      { mode: "light", name: "--primary" },
+      { mode: "light", name: "--ring" },
+      { mode: "dark", name: "--chart-1" },
+    ]);
+  });
+
+  it("is empty without a stored Brand", () => {
+    expect(inactiveTokens(null)).toEqual([]);
   });
 });
