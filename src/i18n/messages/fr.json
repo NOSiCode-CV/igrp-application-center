@@ -1083,7 +1083,6 @@
       },
       "light": "Version claire",
       "dark": "Version sombre (facultative)",
-      "pick": "Choisir une image",
       "drop": "Glissez l’image ici",
       "current": "Image actuelle",
       "remove": "Retirer"

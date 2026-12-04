@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useMemo } from "react";
+import { useCallback, useRef } from "react";
 
 import {
   Card,
@@ -11,19 +11,35 @@ import {
   CardTitle,
   FormField,
   IGRPButton,
+  IGRPInputFile,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
-import { useFormContext } from "react-hook-form";
-
-import { FileUploadField } from "@/components/file-upload-field";
-import type { FileWithPreview } from "@/features/files/files-schemas";
+import { FormProvider, useForm, useFormContext } from "react-hook-form";
 
 import type { BrandingFormValues, LogoSlotKey } from "../lib/branding-mapper";
 import { FAVICON_ACCEPT } from "../lib/branding-rules";
 import { readImageSize } from "../lib/image-size";
-import { useObjectUrl } from "./use-object-url";
 
 type Variant = "light" | "dark";
+
+// react-dropzone format of FAVICON_ACCEPT: extensions ride on the MIME entries.
+const FAVICON_TYPES: Record<string, string[]> = (() => {
+  const parts = FAVICON_ACCEPT.split(",");
+  const exts = parts.filter((p) => p.startsWith("."));
+  return Object.fromEntries(
+    parts.filter((p) => !p.startsWith(".")).map((m) => [m, exts]),
+  );
+})();
+
+// shortcut: IGRPInputFile binds to the surrounding form by name; drop the wrapper when the DS lets onFilesChange drive it inside a form.
+function LogoDropzone(props: React.ComponentProps<typeof IGRPInputFile>) {
+  const local = useForm();
+  return (
+    <FormProvider {...local}>
+      <IGRPInputFile {...props} name="file" />
+    </FormProvider>
+  );
+}
 
 export function LogoField({ slot }: { slot: LogoSlotKey }) {
   const t = useTranslations("branding.logos");
@@ -53,22 +69,18 @@ function LogoVariant({
     useFormContext<BrandingFormValues>();
   const name = `logos.${slot}.${variant}` as const;
   const value = watch(name);
-  const url = useObjectUrl(value);
 
-  const picked = useMemo<FileWithPreview | null>(
-    () =>
-      value instanceof File
-        ? { id: `${slot}-${variant}`, file: value, preview: url }
-        : null,
-    [value, url, slot, variant],
-  );
+  // New key whenever the value changes to a non-pick (Descartar, Repor, post-save
+  // reset, remove saved): the dropzone keeps its own file list and must restart.
+  const epoch = useRef(0);
+  const last = useRef(value);
+  if (last.current !== value && !(value instanceof File)) epoch.current += 1;
+  last.current = value;
 
-  // FileUploadField calls onChange on every render and with null on mount:
-  // ignore repeats, and only a null after a pick goes back to the saved image.
+  // Only a null after a pick goes back to the saved image; a repeat is ignored.
   const onChange = useCallback(
-    async (next: FileWithPreview | null) => {
+    async (file: File | null) => {
       const current = getValues(name);
-      const file = next?.file instanceof File ? next.file : null;
       if (!file) {
         if (current instanceof File) {
           resetField(name);
@@ -125,17 +137,16 @@ function LogoVariant({
               </IGRPButton>
             </div>
           )}
-          {/* Remount when the value stops being a pick (Descartar, Repor, post-save
-              reset): FileUploadField keeps its own file list and would re-emit it. */}
-          <FileUploadField
-            key={value instanceof File ? "picked" : "saved"}
-            value={picked}
-            onChange={onChange}
+          <LogoDropzone
+            key={epoch.current}
+            variant="dropzone"
+            multiple={false}
+            maxFiles={1}
+            maxSize={slot === "favicon" ? 256 * 1024 : 1024 * 1024}
+            acceptTypes={slot === "favicon" ? FAVICON_TYPES : { "image/*": [] }}
             label={t(variant)}
-            placeholder={t("drop")}
-            btnLabel={t("pick")}
-            accept={slot === "favicon" ? FAVICON_ACCEPT : undefined}
-            maxSizeMB={slot === "favicon" ? 0.25 : 1}
+            dropzoneLabel={t("drop")}
+            onFilesChange={(files) => onChange(files[0] ?? null)}
           />
         </div>
       )}

@@ -78,7 +78,7 @@ function WideHarness() {
 }
 
 describe("LogoField", () => {
-  it("keeps the saved URL on mount (FileUploadField emits null)", () => {
+  it("keeps the saved URL on mount", () => {
     render(<Harness />);
     expect(screen.getByTestId("light")).toHaveTextContent(URL_A);
     expect(screen.getByTestId("dirty")).toHaveTextContent("false");
@@ -101,6 +101,42 @@ describe("LogoField", () => {
       expect(screen.getByTestId("light")).toHaveTextContent(URL_A),
     );
     expect(screen.getByTestId("dirty")).toHaveTextContent("false");
+  });
+
+  it("lists the pick, then returns to the saved image when it is removed", async () => {
+    const { container } = render(<Harness />);
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(["x"], "new.png", { type: "image/png" })] },
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("light")).toHaveTextContent("[object File]"),
+    );
+    expect(screen.getByText("new.png")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remover new.png" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("light")).toHaveTextContent(URL_A),
+    );
+    expect(screen.getByTestId("dirty")).toHaveTextContent("false");
+  });
+
+  it("no longer lists the picked file after a form reset", async () => {
+    const { container } = render(<Harness />);
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(["x"], "new.png", { type: "image/png" })] },
+    });
+    await waitFor(() =>
+      expect(screen.getByText("new.png")).toBeInTheDocument(),
+    );
+    fireEvent.click(screen.getByText("reset"));
+    await waitFor(() =>
+      expect(screen.queryByText("new.png")).not.toBeInTheDocument(),
+    );
   });
 
   it("removes the saved image on request", () => {
@@ -129,5 +165,22 @@ describe("LogoField", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.getByTestId("size")).toHaveTextContent("10x20");
     expect(screen.getByTestId("dirty")).toHaveTextContent("false");
+  });
+
+  it("reads width and height of a wide light pick", async () => {
+    const { container } = render(<WideHarness />);
+    const input = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(["x"], "w.png", { type: "image/png" })] },
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("light")).toHaveTextContent("[object File]"),
+    );
+    sizeRead.resolve({ width: 99, height: 88 });
+    await waitFor(() =>
+      expect(screen.getByTestId("size")).toHaveTextContent("99x88"),
+    );
   });
 });
