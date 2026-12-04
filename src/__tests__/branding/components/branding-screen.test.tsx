@@ -262,6 +262,26 @@ describe("BrandingScreen", () => {
     expect(tokens.dark).not.toHaveProperty("--chart-1");
   });
 
+  it("still blocks Guardar on a clean form when a stored accent fails contrast", async () => {
+    mocks.query.data = {
+      version: 1,
+      tokens: { light: { "--primary": "#ffff00" }, dark: {} },
+      logos: {},
+    };
+    render(<BrandingScreen />);
+    // The notice lists the failing accent, so the clean-form guard lets Guardar through to validation.
+    expect(screen.getByText(pt.branding.legacy.title)).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: pt.branding.actions.save }),
+      );
+    });
+    expect(
+      await screen.findByText(pt.branding.errors.accentContrast),
+    ).toBeInTheDocument();
+    expect(mocks.mutation.mutateAsync).not.toHaveBeenCalled();
+  });
+
   it("shows no notice when every stored token applies", () => {
     mocks.query.data = saved;
     render(<BrandingScreen />);
