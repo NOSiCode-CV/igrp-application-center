@@ -38,7 +38,7 @@ export function canBeChildOf(
 
 const parentOf = (menu: MenuNode) => menu.parentCode ?? null;
 
-function siblingsOf(menus: MenuNode[], parentCode: string | null) {
+export function siblingsOf(menus: MenuNode[], parentCode: string | null) {
   return menus
     .filter((m) => parentOf(m) === parentCode)
     .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));

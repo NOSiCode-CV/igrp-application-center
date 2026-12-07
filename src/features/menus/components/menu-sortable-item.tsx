@@ -21,6 +21,7 @@ import {
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
+import { siblingsOf } from "@/features/menus/menu-hierarchy";
 import { useStatusLabel } from "@/i18n/status";
 import { entityStatus } from "@/lib/utilities";
 
@@ -114,9 +115,7 @@ export function SortableMenuItem({
       return aOrder - bOrder;
     },
   );
-  const siblings = allMenus
-    .filter((m) => (m.parentCode ?? null) === (menu.parentCode ?? null))
-    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const siblings = siblingsOf(allMenus, menu.parentCode ?? null);
   const isFirstSibling = siblings[0]?.code === menu.code;
   const isLastSibling = siblings[siblings.length - 1]?.code === menu.code;
   const childRails = depth === 0 ? [] : [...rails, !isLast];
