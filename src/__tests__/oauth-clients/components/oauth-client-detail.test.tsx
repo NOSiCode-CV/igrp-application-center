@@ -95,6 +95,29 @@ describe("OAuthClientDetail", () => {
     expect(screen.getByLabelText(/^Descrição/)).toHaveValue("Cliente de teste");
   });
 
+  it.each([
+    ["scopes", { scopes: ["openid email"] }],
+    [
+      "redirect URIs",
+      {
+        grantTypes: ["authorization_code"],
+        redirectUris: ["https://a.gov.cv/a b"],
+      },
+    ],
+  ])("blocks saving stored %s with spaces and says why", async (_n, patch) => {
+    renderWith([], { ...client, ...patch });
+    const name = screen.getByLabelText(/^Nome/);
+    await userEvent.clear(name);
+    await userEvent.type(name, "Renamed");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Guardar alterações" }),
+    );
+    expect(
+      await screen.findByText("Sem espaços. Prima Enter depois de cada valor."),
+    ).toBeInTheDocument();
+    expect(updateOAuthClient).not.toHaveBeenCalled();
+  });
+
   it("shows the save bar only when dirty, and saves the full request", async () => {
     vi.mocked(updateOAuthClient).mockResolvedValueOnce({
       success: true,

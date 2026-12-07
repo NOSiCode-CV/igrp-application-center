@@ -54,24 +54,35 @@ export function makeOAuthClientSchemas(t: OAuthClientsValidationTranslator) {
       // IGRPCombobox emits "" when the selected option is picked again.
       applicationCode: z.string().trim().optional(),
       grantTypes: z.array(grantTypeSchema).min(1, t("grantTypesRequired")),
-      redirectUris: z.array(
-        z.string().trim().refine(noSpaces, t("noWhitespace")),
-      ),
-      scopes: z.array(
-        z.string().trim().min(1).refine(noSpaces, t("noWhitespace")),
-      ),
+      redirectUris: z.array(z.string().trim()),
+      scopes: z.array(z.string().trim().min(1)),
       accessTokenTtl: ttlSchema,
       refreshTokenTtl: ttlSchema,
       authorizationCodeTtl: ttlSchema,
       active: z.boolean(),
     })
     .superRefine((v, ctx) => {
+      // Root-level (path = the field) so the message shows under the tag input.
+      if (!v.scopes.every(noSpaces)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["scopes"],
+          message: t("noWhitespace"),
+        });
+      }
       if (!v.grantTypes.includes("authorization_code")) return;
       if (v.redirectUris.length === 0) {
         ctx.addIssue({
           code: "custom",
           path: ["redirectUris"],
           message: t("redirectRequired"),
+        });
+      }
+      if (!v.redirectUris.every(noSpaces)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["redirectUris"],
+          message: t("noWhitespace"),
         });
       }
       for (const uri of v.redirectUris) {
