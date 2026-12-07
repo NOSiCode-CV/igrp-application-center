@@ -47,13 +47,16 @@ const client = {
 };
 
 /** `accounts: "loading"` leaves the SA list query pending (link state unknown). */
-function renderWith(accounts: unknown[] | "loading") {
+function renderWith(
+  accounts: unknown[] | "loading",
+  data: Record<string, unknown> = client,
+) {
   const qc = new QueryClient({
     defaultOptions: {
       queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
     },
   });
-  qc.setQueryData(oauthClientKeys.detail("c1"), client);
+  qc.setQueryData(oauthClientKeys.detail("c1"), data);
   if (accounts === "loading") {
     vi.mocked(listServiceAccounts).mockReturnValue(new Promise(() => {}));
   } else {
@@ -75,6 +78,21 @@ describe("OAuthClientDetail", () => {
     expect(
       screen.getByText("Mostrado apenas uma vez, quando é gerado"),
     ).toBeInTheDocument();
+  });
+
+  it("prefills redirect URIs, scopes and description from the client", () => {
+    renderWith([], {
+      ...client,
+      grantTypes: ["authorization_code"],
+      redirectUris: ["https://a.gov.cv/cb"],
+      scopes: ["openid", "email"],
+      description: "Cliente de teste",
+    });
+    const tags = screen.getAllByRole("listitem").map((li) => li.textContent);
+    expect(tags.join("|")).toContain("https://a.gov.cv/cb");
+    expect(tags.join("|")).toContain("openid");
+    expect(tags.join("|")).toContain("email");
+    expect(screen.getByLabelText(/^Descrição/)).toHaveValue("Cliente de teste");
   });
 
   it("shows the save bar only when dirty, and saves the full request", async () => {

@@ -90,6 +90,38 @@ describe("OAuthClientCreate", () => {
     expect(screen.getByText("https://a.gov.cv/one")).toBeInTheDocument();
   });
 
+  it("rejects a scope with spaces and does not add it", async () => {
+    renderPage();
+    const input = screen.getByRole("textbox", { name: "Scopes" });
+    await userEvent.type(input, "openid email{Enter}");
+    expect(
+      await screen.findByText("Sem espaços. Prima Enter depois de cada valor."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("openid email")).not.toBeInTheDocument();
+  });
+
+  it("rejects a redirect URI with spaces and does not add it", async () => {
+    renderPage();
+    await userEvent.type(
+      screen.getByLabelText(/URIs de redirecionamento/),
+      "https://a.gov.cv/a b{Enter}",
+    );
+    expect(
+      await screen.findByText("Sem espaços. Prima Enter depois de cada valor."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("https://a.gov.cv/a b")).not.toBeInTheDocument();
+  });
+
+  it("hints that Enter adds each value", () => {
+    renderPage();
+    expect(
+      screen.getByText("Prima Enter para acrescentar cada valor."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Prima Enter depois de cada URI/),
+    ).toBeInTheDocument();
+  });
+
   it("puts a 409 on the clientId field", async () => {
     vi.mocked(createOAuthClient).mockResolvedValueOnce({
       success: false,

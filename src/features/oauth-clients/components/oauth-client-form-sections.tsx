@@ -92,6 +92,8 @@ export function OAuthClientFormSections({
   children?: ReactNode;
 }) {
   const t = useTranslations("oauthClients");
+  const rejectSpaces = (text: string) =>
+    /\s/.test(text) ? t("validation.noWhitespace") : undefined;
   const lockHelp = (linked: (name: string) => string) =>
     lockClientCredentials
       ? "accountName" in lockClientCredentials
@@ -338,6 +340,7 @@ export function OAuthClientFormSections({
                 placeholder={t("form.redirectsPlaceholder")}
                 helperText={t("form.redirectsHelp")}
                 error={fieldState.error?.message}
+                validate={rejectSpaces}
               />
             )}
           />
@@ -359,6 +362,8 @@ export function OAuthClientFormSections({
               value={field.value}
               onValueChange={field.onChange}
               placeholder={t("form.scopesPlaceholder")}
+              helperText={t("form.scopesHelp")}
+              validate={rejectSpaces}
               error={fieldState.error?.message}
             />
           )}

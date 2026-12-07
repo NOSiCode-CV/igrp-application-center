@@ -1393,7 +1393,8 @@
       "descriptionMax": "140 caractères maximum.",
       "grantTypesRequired": "Choisissez au moins un grant type.",
       "redirectRequired": "Ajoutez au moins un URI de redirection.",
-      "redirectNotAllowed": "« {uri} » n’est pas autorisé. Utilisez https:// (ou http://localhost)."
+      "redirectNotAllowed": "« {uri} » n’est pas autorisé. Utilisez https:// (ou http://localhost).",
+      "noWhitespace": "Pas d’espaces. Appuyez sur Entrée après chaque valeur."
     },
     "list": {
       "accountsErrorTitle": "Impossible de vérifier les comptes de service.",
@@ -1536,6 +1537,7 @@
       "scopesTitle": "Scopes",
       "scopesDescription": "Informations que le client peut demander.",
       "scopesPlaceholder": "Ajouter un scope…",
+      "scopesHelp": "Appuyez sur Entrée pour ajouter chaque valeur.",
       "ttlTitle": "Durée de vie des jetons",
       "ttlDescription": "Laissez vide pour utiliser les valeurs du serveur.",
       "ttlAccessToken": "Access token",

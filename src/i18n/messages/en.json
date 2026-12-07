@@ -1393,7 +1393,8 @@
       "descriptionMax": "Up to 140 characters.",
       "grantTypesRequired": "Choose at least one grant type.",
       "redirectRequired": "Add at least one redirect URI.",
-      "redirectNotAllowed": "“{uri}” is not allowed. Use https:// (or http://localhost)."
+      "redirectNotAllowed": "“{uri}” is not allowed. Use https:// (or http://localhost).",
+      "noWhitespace": "No spaces. Press Enter after each value."
     },
     "list": {
       "accountsErrorTitle": "Could not check the service accounts.",
@@ -1536,6 +1537,7 @@
       "scopesTitle": "Scopes",
       "scopesDescription": "Information the client can request.",
       "scopesPlaceholder": "Add scope…",
+      "scopesHelp": "Press Enter to add each value.",
       "ttlTitle": "Token lifetime",
       "ttlDescription": "Leave blank to use the server's values.",
       "ttlAccessToken": "Access token",

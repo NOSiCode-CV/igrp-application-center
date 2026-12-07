@@ -27,6 +27,8 @@ export type OAuthClientsValidationTranslator = (
   values?: Record<string, string>,
 ) => string;
 
+const noSpaces = (v: string) => !/\s/.test(v);
+
 /** Validation messages come from the catalog, so the schema is built per translator. */
 export function makeOAuthClientSchemas(t: OAuthClientsValidationTranslator) {
   const ttlSchema = z
@@ -52,8 +54,12 @@ export function makeOAuthClientSchemas(t: OAuthClientsValidationTranslator) {
       // IGRPCombobox emits "" when the selected option is picked again.
       applicationCode: z.string().trim().optional(),
       grantTypes: z.array(grantTypeSchema).min(1, t("grantTypesRequired")),
-      redirectUris: z.array(z.string().trim()),
-      scopes: z.array(z.string().trim().min(1)),
+      redirectUris: z.array(
+        z.string().trim().refine(noSpaces, t("noWhitespace")),
+      ),
+      scopes: z.array(
+        z.string().trim().min(1).refine(noSpaces, t("noWhitespace")),
+      ),
       accessTokenTtl: ttlSchema,
       refreshTokenTtl: ttlSchema,
       authorizationCodeTtl: ttlSchema,
