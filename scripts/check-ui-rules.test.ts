@@ -142,5 +142,14 @@ describe("scanContent", () => {
     );
     expect(multi[0]).toMatchObject({ ruleId: "no-hand-made-search", line: 1 });
     expect(scanContent('<IGRPInputSearch label="x" />')).toHaveLength(0);
+    // `=>` holds a `>` that must not end the tag early.
+    expect(
+      scanContent('<Input onChange={(e) => x(e)} type="search" />'),
+    ).toHaveLength(1);
+    expect(scanContent('<Input type={"search"} />')).toHaveLength(1);
+    expect(scanContent('<Input type = "search" />')).toHaveLength(1);
+    expect(
+      scanContent('<Input onChange={(e) => x(e)} type="text" />'),
+    ).toHaveLength(0);
   });
 });

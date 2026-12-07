@@ -90,7 +90,8 @@ export const RULES = [
     level: "strict",
     multiline: true,
     message: "Use IGRPListToolbarSearch ou IGRPInputSearch.",
-    pattern: () => /<(?:Input|InputGroupInput)\b[^>]*type="search"/g,
+    pattern: () =>
+      /<(?:Input|InputGroupInput)\b(?:[^>]|=>)*?\btype\s*=\s*\{?["']search["']/g,
   },
   {
     id: "no-status-class",
