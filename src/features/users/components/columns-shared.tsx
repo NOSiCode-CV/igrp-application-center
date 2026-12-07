@@ -96,7 +96,7 @@ export function statusColumn<T extends RowData>(
   t: UsersTranslator,
   getBadge: (status: string) => {
     status: IGRPStatus;
-    label: string | undefined;
+    label: string;
   },
 ): ColumnDef<T> {
   return {

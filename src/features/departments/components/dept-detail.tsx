@@ -76,7 +76,7 @@ export function DepartmentDetail({ department, onEdit, onManageApps }: Props) {
               {department.name}
             </h1>
             <IGRPStatusBadge
-              status={entityStatus(department.status ?? "ACTIVE")}
+              status={entityStatus(department.status)}
               label={department.status ? statusLabel(department.status) : "—"}
             />
           </div>

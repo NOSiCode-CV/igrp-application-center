@@ -8,17 +8,19 @@ import pt from "@/i18n/messages/pt.json";
 
 const t = createTranslator({ locale: "pt", messages: pt, namespace: "audit" });
 
-function statusCell(columns: ReturnType<typeof accessColumns>, status: string) {
+function statusCell(columns: readonly object[], status: string) {
   const col = columns.find(
     (c) => "accessorKey" in c && c.accessorKey === "status",
   );
-  const cell = col?.cell as (ctx: unknown) => React.ReactElement;
+  const cell = (col as { cell?: unknown } | undefined)?.cell as (
+    ctx: unknown,
+  ) => React.ReactElement;
   return cell({ row: { original: { status } } });
 }
 
 describe.each([
   ["access", () => accessColumns(t, undefined, vi.fn())],
-  ["settings", () => settingsColumns(t, undefined, vi.fn()) as never],
+  ["settings", () => settingsColumns(t, undefined, vi.fn())],
 ])("%s report status cell", (_name, build) => {
   it("shows the catalog text of a known status", () => {
     render(statusCell(build(), "ACCESS_DENIED"));

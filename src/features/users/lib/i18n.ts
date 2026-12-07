@@ -27,13 +27,10 @@ export function inviteStatusKey(status: string): InviteStatusKey {
   }
 }
 
-/** Translated label of an ACTIVE/INACTIVE status (undefined when unknown). */
-export function userStatusLabel(
-  t: StatusTranslator,
-  status: unknown,
-): string | undefined {
+/** Translated label of a status; the raw code when the catalog does not know it. */
+export function userStatusLabel(t: StatusTranslator, status: unknown): string {
   const key = statusKey(status);
-  return key ? t(key) : undefined;
+  return key ? t(key) : String(status ?? "");
 }
 
 export function inviteStatusLabel(t: UsersTranslator, status: string): string {

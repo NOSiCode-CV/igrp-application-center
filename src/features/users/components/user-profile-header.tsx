@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
 
 import { entityStatus } from "@/lib/utilities";
 
+import { userStatusLabel } from "../lib/i18n";
 import { UserProfileAvatar } from "./user-profile-avatar";
 import { UserProfileEditableName } from "./user-profile-editable-name";
 
@@ -56,11 +57,7 @@ export function UserProfileHeader(props: UserProfileHeaderProps) {
               />
               <IGRPStatusBadge
                 status={entityStatus(user.status)}
-                label={
-                  user.status === "ACTIVE"
-                    ? tStatus("active")
-                    : tStatus("inactive")
-                }
+                label={userStatusLabel(tStatus, user.status)}
               />
               {actions ? <div className="ml-auto">{actions}</div> : null}
             </div>
