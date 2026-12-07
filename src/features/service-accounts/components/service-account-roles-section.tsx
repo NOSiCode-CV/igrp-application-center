@@ -61,13 +61,19 @@ export function ServiceAccountRolesSection({
     });
     if (!result.success) {
       igrpToast({
+        id: "service-accounts.roles-save",
         type: "error",
         title: t("rolesSection.saveError"),
         description: serverError(result.error),
       });
       return false;
     }
-    igrpToast({ type: "success", title: success, description: account.name });
+    igrpToast({
+      id: "service-accounts.roles-save",
+      type: "success",
+      title: success,
+      description: account.name,
+    });
     return true;
   }
 

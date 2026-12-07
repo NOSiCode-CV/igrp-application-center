@@ -85,6 +85,7 @@ export function ServiceAccountIdentityCard({
     });
     if (!result.success) {
       igrpToast({
+        id: "service-accounts.identity-save",
         type: "error",
         title: t("identityCard.saveErrorTitle"),
         description: serverError(result.error),
@@ -92,6 +93,7 @@ export function ServiceAccountIdentityCard({
       return;
     }
     igrpToast({
+      id: "service-accounts.identity-save",
       type: "success",
       title: t("identityCard.savedTitle"),
       description: values.name,

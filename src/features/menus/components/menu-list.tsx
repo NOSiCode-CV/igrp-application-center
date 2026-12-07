@@ -141,6 +141,7 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
     if (!drop.ok) {
       if (drop.reason === "invalidParent") {
         igrpToast({
+          id: "menus.reorder",
           type: "warning",
           title: t("reorder.notAllowedTitle"),
           description: t("reorder.notAllowed"),
@@ -194,6 +195,7 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
       }
 
       igrpToast({
+        id: "menus.reorder",
         type: "success",
         title: t("reorder.updatedTitle"),
         description: t("reorder.updated"),
@@ -202,6 +204,7 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
       console.error("[menus] reorder failed", error);
 
       igrpToast({
+        id: "menus.reorder",
         type: "error",
         title: t("reorder.errorTitle"),
         description:

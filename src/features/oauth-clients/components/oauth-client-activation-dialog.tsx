@@ -54,6 +54,7 @@ export function OAuthClientActivationDialog({
     });
     if (result.success) {
       igrpToast({
+        id: "oauth-clients.activation",
         type: "success",
         title: activate
           ? t("activation.toastActivated")
@@ -76,6 +77,7 @@ export function OAuthClientActivationDialog({
           ? t("activation.errorActivateStep", { step })
           : t("activation.errorDeactivateStep", { step });
     igrpToast({
+      id: "oauth-clients.activation",
       type: "error",
       title: errorTitle,
       description: t("activation.retry", { error: serverError(result.error) }),

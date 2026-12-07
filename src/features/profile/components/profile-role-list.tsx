@@ -46,11 +46,13 @@ export default function ProfileRoleList() {
       }
 
       igrpToast({
+        id: "profile.role-activate",
         type: "success",
         title: t("toasts.activated"),
       });
     } catch (error) {
       igrpToast({
+        id: "profile.role-activate",
         type: "error",
         title: t("toasts.activateFailed"),
         description:

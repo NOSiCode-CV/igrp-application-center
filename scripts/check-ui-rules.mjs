@@ -12,6 +12,8 @@ const COLOR_NAMES =
  * @property {"strict"|"advisory"} level
  * @property {string} message
  * @property {() => RegExp} pattern
+ * @property {boolean} [multiline] Match the whole file, not line by line (for
+ *   patterns that span an object literal).
  * @property {string[]} [exemptPathPrefixes] Path prefixes this rule does not
  *   apply to, forward-slashed. Keep this list short and justified — it is for
  *   vendored code we do not author, not for app code we would rather not fix.
@@ -70,6 +72,19 @@ export const RULES = [
       "Use the `Separator` component instead of <hr> or border-t dividers.",
     pattern: () => /<hr[\s/>]|\bborder-t(?![-\w])/g,
   },
+  {
+    id: "no-sonner-import",
+    level: "strict",
+    message: "Use useIGRPToast() do DS, não o sonner.",
+    pattern: () => /from\s+["']sonner["']/g,
+  },
+  {
+    id: "no-error-toast-duration",
+    level: "strict",
+    multiline: true,
+    message: "Os toasts de erro não fecham sozinhos: tire o duration.",
+    pattern: () => /type:\s*["']error["'][^{}]*?\bduration\b/g,
+  },
 ];
 
 /**
@@ -105,7 +120,7 @@ export function scanContent(content, filePath = "") {
   const lines = content.split("\n");
   lines.forEach((line, i) => {
     for (const rule of RULES) {
-      if (isExempt(rule, filePath)) continue;
+      if (rule.multiline || isExempt(rule, filePath)) continue;
       const re = rule.pattern();
       let m = re.exec(line);
       while (m !== null) {
@@ -120,6 +135,21 @@ export function scanContent(content, filePath = "") {
       }
     }
   });
+  for (const rule of RULES) {
+    if (!rule.multiline || isExempt(rule, filePath)) continue;
+    const re = rule.pattern();
+    let m = re.exec(content);
+    while (m !== null) {
+      out.push({
+        ruleId: rule.id,
+        level: rule.level,
+        line: content.slice(0, m.index).split("\n").length,
+        match: m[0],
+        message: rule.message,
+      });
+      m = re.exec(content);
+    }
+  }
   return out;
 }
 

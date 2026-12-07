@@ -127,11 +127,13 @@ export function ManageResourcesModal({
       });
 
       igrpToast({
+        id: "permissions.resource-add",
         type: "success",
         title: t("toast.addedTitle"),
       });
     } catch (error) {
       igrpToast({
+        id: "permissions.resource-add",
         type: "error",
         title: t("toast.addErrorTitle"),
         description:
@@ -155,6 +157,7 @@ export function ManageResourcesModal({
       });
 
       igrpToast({
+        id: "permissions.resource-remove",
         type: "success",
         title: t("toast.removedTitle"),
       });
@@ -162,6 +165,7 @@ export function ManageResourcesModal({
       setResourceToRemove(null);
     } catch (error) {
       igrpToast({
+        id: "permissions.resource-remove",
         type: "error",
         title: t("toast.removeErrorTitle"),
         description:

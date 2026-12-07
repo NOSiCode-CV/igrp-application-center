@@ -35,6 +35,7 @@ export function DepartmentDeleteDialog({
       }
 
       igrpToast({
+        id: "departments.delete",
         type: "success",
         title: t("delete.toast.successTitle"),
         description: t("delete.toast.successDescription", {
@@ -46,10 +47,10 @@ export function DepartmentDeleteDialog({
       onOpenChange(false);
     } catch (error) {
       igrpToast({
+        id: "departments.delete",
         type: "error",
         title: t("delete.toast.errorTitle"),
         description: serverError((error as Error).message),
-        duration: 4000,
       });
       throw error;
     }

@@ -65,6 +65,7 @@ export function OAuthClientRotateSecretDialog({
     const result = await rotate.mutateAsync(client.id);
     if (!result.success) {
       igrpToast({
+        id: "oauth-clients.rotate-secret",
         type: "error",
         title: t("rotate.errorTitle"),
         description: serverError(result.error),

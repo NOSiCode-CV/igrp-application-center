@@ -134,11 +134,13 @@ export function ManageAppsModal({
       if (!result.success) throw new Error(result.error);
 
       igrpToast({
+        id: "departments.apps-add",
         type: "success",
         title: t("toast.addedTitle"),
       });
     } catch (error) {
       igrpToast({
+        id: "departments.apps-add",
         type: "error",
         title: t("toast.addErrorTitle"),
         description:
@@ -164,6 +166,7 @@ export function ManageAppsModal({
       if (!result.success) throw new Error(result.error);
 
       igrpToast({
+        id: "departments.apps-remove",
         type: "success",
         title: t("toast.removedTitle"),
       });
@@ -171,6 +174,7 @@ export function ManageAppsModal({
       setAppToRemove(null);
     } catch (error) {
       igrpToast({
+        id: "departments.apps-remove",
         type: "error",
         title: t("toast.removeErrorTitle"),
         description:

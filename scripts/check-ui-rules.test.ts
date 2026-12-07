@@ -91,4 +91,37 @@ describe("scanContent", () => {
     const v = scanContent('line1\nline2\n<div className="space-y-2" />');
     expect(v[0].line).toBe(3);
   });
+
+  it("flags a direct sonner import", () => {
+    const v = scanContent('import { toast } from "sonner";');
+    expect(v[0]).toMatchObject({ ruleId: "no-sonner-import", level: "strict" });
+  });
+
+  it("flags duration on an error toast, also across lines", () => {
+    const one = scanContent(
+      'igrpToast({ type: "error", title, duration: 4000 });',
+    );
+    expect(one[0]).toMatchObject({ ruleId: "no-error-toast-duration" });
+    const multi = scanContent(
+      'igrpToast({\n  type: "error",\n  title,\n  duration: 4000,\n});',
+    );
+    expect(multi[0]).toMatchObject({
+      ruleId: "no-error-toast-duration",
+      line: 2,
+    });
+  });
+
+  it("does not flag duration on a success toast or an error without it", () => {
+    expect(
+      scanContent('igrpToast({ type: "success", title, duration: 4000 });'),
+    ).toHaveLength(0);
+    expect(
+      scanContent('igrpToast({ type: "error", id: "a.b", title });'),
+    ).toHaveLength(0);
+    expect(
+      scanContent(
+        'igrpToast({ type: "error", title });\nigrpToast({ type: "success", duration: 1 });',
+      ),
+    ).toHaveLength(0);
+  });
 });

@@ -116,10 +116,10 @@ export function ApplicationDetails({ code }: { code: string }) {
 
     if (!file.type.startsWith("image/")) {
       igrpToast({
+        id: "applications.image-upload",
         type: "error",
         title: t("details.uploadErrorTitle"),
         description: t("details.uploadInvalidType"),
-        duration: 6000,
       });
       return;
     }
@@ -140,6 +140,7 @@ export function ApplicationDetails({ code }: { code: string }) {
 
       setUploadedFilePath(path);
       igrpToast({
+        id: "applications.image-upload",
         type: "success",
         title: t("details.uploadSuccessTitle"),
         duration: 6000,
@@ -147,11 +148,11 @@ export function ApplicationDetails({ code }: { code: string }) {
     } catch (err) {
       console.error("[applications/:code] picture upload failed", err);
       igrpToast({
+        id: "applications.image-upload",
         type: "error",
         title: t("details.uploadErrorTitle"),
         description:
           err instanceof Error ? serverError(err.message) : String(err),
-        duration: 6000,
       });
     }
   };

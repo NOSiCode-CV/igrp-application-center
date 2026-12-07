@@ -53,16 +53,17 @@ export function UserNameEditor({ user }: UserNameEditorProps) {
       await queryClient.invalidateQueries({ queryKey: userKeys.all });
       setEditing(false);
       igrpToast({
+        id: "users.name-update",
         type: "success",
         title: t("nameEditor.toasts.updated"),
         duration: 6000,
       });
     } catch (err) {
       igrpToast({
+        id: "users.name-update",
         type: "error",
         title: t("nameEditor.toasts.updateFailed"),
         description: serverError((err as Error).message),
-        duration: 6000,
       });
     }
   };

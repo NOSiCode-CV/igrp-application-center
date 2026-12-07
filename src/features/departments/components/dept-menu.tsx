@@ -160,6 +160,7 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
 
       if (promises.length === 0) {
         igrpToast({
+          id: "departments.menus-save",
           type: "info",
           title: t("toast.noChangesTitle"),
           description: t("toast.noChangesDescription"),
@@ -175,6 +176,7 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
       }
 
       igrpToast({
+        id: "departments.menus-save",
         type: "success",
         title: t("toast.savedTitle"),
         description: t("toast.savedDescription"),
@@ -183,6 +185,7 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
     } catch (error) {
       console.error("Erro:", error);
       igrpToast({
+        id: "departments.menus-save",
         type: "error",
         title: t("toast.errorTitle"),
         description:

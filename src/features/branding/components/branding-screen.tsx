@@ -95,10 +95,11 @@ function BrandingEditor({ saved }: { saved: IGRPBranding | null }) {
     if (!form.formState.isDirty && inactive.length === 0) return;
     try {
       await save.mutateAsync(values);
-      igrpToast({ type: "success", title: t("saved") });
+      igrpToast({ id: "branding.save", type: "success", title: t("saved") });
       router.refresh();
     } catch (error) {
       igrpToast({
+        id: "branding.save",
         type: "error",
         title: t("errors.saveTitle"),
         description: describe(error),

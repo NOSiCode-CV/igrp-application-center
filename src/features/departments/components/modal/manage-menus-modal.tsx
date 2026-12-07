@@ -184,11 +184,13 @@ export function ManageMenusModal({
       }
 
       igrpToast({
+        id: "departments.menus-add",
         type: "success",
         title: t("toast.addedTitle"),
       });
     } catch (error) {
       igrpToast({
+        id: "departments.menus-add",
         type: "error",
         title: t("toast.addErrorTitle"),
         description:
@@ -217,6 +219,7 @@ export function ManageMenusModal({
       }
 
       igrpToast({
+        id: "departments.menus-remove",
         type: "success",
         title: t("toast.removedTitle"),
       });
@@ -224,6 +227,7 @@ export function ManageMenusModal({
       setMenuToRemove(null);
     } catch (error) {
       igrpToast({
+        id: "departments.menus-remove",
         type: "error",
         title: t("toast.removeErrorTitle"),
         description:

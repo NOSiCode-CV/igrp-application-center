@@ -255,6 +255,7 @@ export function UserRolesDialog({
   async function onSubmit() {
     if (!departmentCode) {
       igrpToast({
+        id: "users.roles-save",
         type: "warning",
         title: t("roleDialog.toasts.selectDepartmentFirst"),
       });
@@ -262,6 +263,7 @@ export function UserRolesDialog({
     }
     if (!hasChanges) {
       igrpToast({
+        id: "users.roles-save",
         type: "info",
         title: t("roleDialog.toasts.noChanges"),
         description: t("roleDialog.toasts.noChangesDescription"),
@@ -282,6 +284,7 @@ export function UserRolesDialog({
       );
 
       igrpToast({
+        id: "users.roles-save",
         type: "success",
         title: t("roleDialog.toasts.updated"),
         description: t("roleDialog.toasts.updatedDescription", {
@@ -294,6 +297,7 @@ export function UserRolesDialog({
       onOpenChange(false);
     } catch (error) {
       igrpToast({
+        id: "users.roles-save",
         type: "error",
         title: t("roleDialog.toasts.updateFailed"),
         description:

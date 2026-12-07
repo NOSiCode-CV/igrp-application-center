@@ -104,6 +104,7 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
           permissionCodes: [permissionName],
         });
         igrpToast({
+          id: `permissions.toggle-${permissionName}`,
           type: "success",
           title: t("toast.addedTitle"),
         });
@@ -113,12 +114,14 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
           permissionCodes: [permissionName],
         });
         igrpToast({
+          id: `permissions.toggle-${permissionName}`,
           type: "success",
           title: t("toast.removedTitle"),
         });
       }
     } catch (error) {
       igrpToast({
+        id: `permissions.toggle-${permissionName}`,
         type: "error",
         title: t("toast.errorTitle"),
         description:

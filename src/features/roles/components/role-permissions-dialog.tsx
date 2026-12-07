@@ -195,6 +195,7 @@ export function RoleDetails({
   async function onSubmit() {
     if (!hasChanges) {
       igrpToast({
+        id: "roles.permissions-save",
         type: "info",
         title: t("toast.noChangesTitle"),
         description: t("toast.noChangesDescription"),
@@ -220,6 +221,7 @@ export function RoleDetails({
       );
 
       igrpToast({
+        id: "roles.permissions-save",
         type: "success",
         title: t("toast.updatedTitle"),
         description: t("toast.updatedDescription", {
@@ -231,6 +233,7 @@ export function RoleDetails({
       onOpenChange(false);
     } catch (error) {
       igrpToast({
+        id: "roles.permissions-save",
         type: "error",
         title: t("toast.errorTitle"),
         description:
@@ -244,6 +247,7 @@ export function RoleDetails({
   useEffect(() => {
     if (errorPermissionsByRole) {
       igrpToast({
+        id: "roles.permissions-load",
         type: "error",
         title: t("toast.loadErrorTitle"),
       });

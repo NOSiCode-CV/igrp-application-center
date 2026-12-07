@@ -52,6 +52,7 @@ export function RoleDeleteDialog({
         throw new Error(result.error);
       }
       igrpToast({
+        id: "roles.delete",
         type: "success",
         title: t("toast.successTitle"),
         description: t("toast.successDescription", { name: roleToDelete }),
@@ -60,10 +61,10 @@ export function RoleDeleteDialog({
     } catch (error) {
       console.log("Erro ao eliminar role:", error);
       igrpToast({
+        id: "roles.delete",
         type: "error",
         title: t("toast.errorTitle"),
         description: serverError((error as Error).message),
-        duration: 4000,
       });
     } finally {
       setTimeout(() => {

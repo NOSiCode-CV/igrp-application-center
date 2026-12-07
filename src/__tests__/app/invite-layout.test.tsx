@@ -18,7 +18,7 @@ vi.mock("@igrp/framework-next-ui", async (importOriginal) => ({
 }));
 vi.mock("@igrp/igrp-framework-react-design-system", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  Toaster: () => null,
+  IGRPToaster: () => null,
 }));
 
 import InviteLayout from "@/app/(invite)/layout";

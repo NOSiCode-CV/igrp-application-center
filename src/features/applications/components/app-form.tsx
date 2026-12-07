@@ -144,6 +144,7 @@ export function ApplicationForm({
         }
 
         igrpToast({
+          id: "applications.update",
           type: "success",
           title: t("toasts.updatedTitle"),
         });
@@ -154,6 +155,7 @@ export function ApplicationForm({
         await createApplication(payload);
 
         igrpToast({
+          id: "applications.create",
           type: "success",
           title: t("toasts.createdTitle"),
         });
@@ -166,6 +168,7 @@ export function ApplicationForm({
       onSuccess();
     } catch (error) {
       igrpToast({
+        id: isEdit ? "applications.update" : "applications.create",
         type: "error",
         title: isEdit ? t("toasts.updateError") : t("toasts.createError"),
         description:

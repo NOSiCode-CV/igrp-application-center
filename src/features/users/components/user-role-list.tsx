@@ -52,11 +52,13 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
         throw new Error(res.error);
       }
       igrpToast({
+        id: `users.role-restore-${role.code}`,
         type: "success",
         title: t("roleList.toasts.restored"),
       });
     } catch (error) {
       igrpToast({
+        id: `users.role-restore-${role.code}`,
         type: "error",
         title: t("roleList.toasts.restoreFailed"),
         description:
@@ -78,6 +80,7 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
         throw new Error(res.error);
       }
       igrpToast({
+        id: `users.role-revoke-${role.code}`,
         type: "success",
         title: t("roleList.toasts.revoked"),
         description: t("roleList.toasts.revokedDescription", {
@@ -95,6 +98,7 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
       });
     } catch (error) {
       igrpToast({
+        id: `users.role-revoke-${role.code}`,
         type: "error",
         title: t("roleList.toasts.removeFailed"),
         description:

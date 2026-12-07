@@ -93,6 +93,7 @@ export function OAuthClientCreate() {
       return;
     }
     igrpToast({
+      id: "oauth-clients.create",
       type: "error",
       title: t("create.errorTitle"),
       description: serverError(result.error),

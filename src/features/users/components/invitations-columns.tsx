@@ -45,14 +45,15 @@ function PendingRowActionsCell({
         await navigator.clipboard.writeText(invitationUrl);
       } catch {
         igrpToast({
+          id: `users.invitation-copy-${row.original.id}`,
           type: "error",
           title: t("toasts.copyFailed"),
           description: t("toasts.copyFailedDescription"),
-          duration: 6000,
         });
         return;
       }
       igrpToast({
+        id: `users.invitation-copy-${row.original.id}`,
         type: "success",
         title: t("toasts.urlCopied"),
         description: t("toasts.urlCopiedDescription"),
@@ -60,10 +61,10 @@ function PendingRowActionsCell({
       });
     } else {
       igrpToast({
+        id: `users.invitation-copy-${row.original.id}`,
         type: "error",
         title: t("toasts.urlUnavailable"),
         description: t("toasts.urlUnavailableDescription"),
-        duration: 6000,
       });
     }
   };
@@ -73,6 +74,7 @@ function PendingRowActionsCell({
       resendMutation.mutate(row.original.id, {
         onSuccess: () => {
           igrpToast({
+            id: `users.invitation-resend-${row.original.id}`,
             type: "success",
             title: t("toasts.resent"),
             duration: 6000,
@@ -80,10 +82,10 @@ function PendingRowActionsCell({
         },
         onError: () => {
           igrpToast({
+            id: `users.invitation-resend-${row.original.id}`,
             type: "error",
             title: t("toasts.resendFailed"),
             description: t("toasts.resendFailedDescription"),
-            duration: 6000,
           });
         },
       });
