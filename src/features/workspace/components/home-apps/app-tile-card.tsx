@@ -7,6 +7,7 @@ import {
   Badge,
   IGRPButton,
   IGRPIcon,
+  IGRPStatusBadge,
 } from "@igrp/igrp-framework-react-design-system";
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
@@ -18,7 +19,7 @@ import {
   isRecentlyAdded,
 } from "@/features/workspace/lib/app-utils";
 import { useStatusLabel } from "@/i18n/status";
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 type Props = {
   app: ApplicationDTO;
@@ -70,9 +71,10 @@ export function AppTileCard({
 
   const statusBadge =
     app.status !== "ACTIVE" ? (
-      <Badge className={statusClass(app.status) as string}>
-        {statusLabel(app.status)}
-      </Badge>
+      <IGRPStatusBadge
+        status={entityStatus(app.status)}
+        label={statusLabel(app.status)}
+      />
     ) : isRecentlyAdded(app.createdDate) ? (
       <Badge className="bg-success-subtle text-success-subtle-foreground">
         {t("new")}

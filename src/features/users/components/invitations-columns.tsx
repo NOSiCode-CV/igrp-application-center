@@ -12,7 +12,7 @@ import type { InvitationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
 import { useResendUserInvitation } from "@/features/users/use-users";
-import { statusInviteClass } from "@/lib/utilities";
+import { inviteStatus } from "@/lib/utilities";
 
 import { inviteStatusLabel, type UsersTranslator } from "../lib/i18n";
 import {
@@ -141,7 +141,7 @@ export function getInvitationColumns(
     },
     dateColumn<InvitationDTO>(t, formatDate, "invitationDate"),
     statusColumn<InvitationDTO>(t, (status) => ({
-      className: statusInviteClass(status),
+      status: inviteStatus(status),
       label: inviteStatusLabel(t, status),
     })),
     actionsColumn<InvitationDTO>(t, (row) => (

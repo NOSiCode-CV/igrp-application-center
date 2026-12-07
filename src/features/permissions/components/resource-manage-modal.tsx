@@ -20,6 +20,7 @@ import {
   DialogTitle,
   IGRPButton,
   IGRPIcon,
+  IGRPStatusBadge,
   Input,
   Skeleton,
   Switch,
@@ -39,7 +40,7 @@ import {
   useRemoveResourcesFromDepartment,
 } from "@/features/departments/use-departments";
 import { useStatusLabel } from "@/i18n/status";
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 interface ManageResourcesModalProps {
   departmentCode: string;
@@ -234,14 +235,11 @@ export function ManageResourcesModal({
                 {resource.type}
               </Badge>
               {resource.status && (
-                <Badge
-                  className={cn(
-                    statusClass(resource.status),
-                    "text-[10px] px-1.5 py-0.5 shrink-0",
-                  )}
-                >
-                  {statusLabel(resource.status)}
-                </Badge>
+                <IGRPStatusBadge
+                  status={entityStatus(resource.status)}
+                  label={statusLabel(resource.status)}
+                  className="shrink-0"
+                />
               )}
             </div>
             {resource.description && (

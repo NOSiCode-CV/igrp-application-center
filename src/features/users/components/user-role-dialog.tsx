@@ -20,6 +20,7 @@ import {
   DialogTitle,
   IGRPButton,
   IGRPIcon,
+  IGRPStatusBadge,
   Input,
   Label,
   Popover,
@@ -56,7 +57,7 @@ import {
   useUserRoles,
 } from "@/features/users/use-users";
 import { useServerErrorMessage } from "@/i18n/server-error";
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 import {
   type StatusTranslator,
@@ -127,9 +128,10 @@ const makeColumns = (
     header: t("roleDialog.columns.status"),
     accessorKey: "status",
     cell: ({ row }) => (
-      <Badge className={cn(statusClass(row.getValue("status")), "capitalize")}>
-        {userStatusLabel(tStatus, row.getValue("status"))}
-      </Badge>
+      <IGRPStatusBadge
+        status={entityStatus(row.getValue("status"))}
+        label={userStatusLabel(tStatus, row.getValue("status"))}
+      />
     ),
     size: 40,
   },

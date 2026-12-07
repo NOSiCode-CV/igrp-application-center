@@ -6,13 +6,13 @@ import { useEffect, useRef, useState } from "react";
 
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
-  Badge,
   cn,
   IGRPButton,
   IGRPCopyTo,
   IGRPIcon,
   IGRPInlineError,
   IGRPLoadingState,
+  IGRPStatusBadge,
   Separator,
   Skeleton,
   useIGRPToast,
@@ -35,7 +35,7 @@ import { getAppTileColor } from "@/features/workspace/lib/app-utils";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { useStatusLabel } from "@/i18n/status";
 import { ROUTES } from "@/lib/constants";
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 import { ApplicationFormDialog } from "./application-form-dialog";
 
@@ -294,9 +294,10 @@ export function ApplicationDetails({ code }: { code: string }) {
               <h1 className="text-2xl font-semibold tracking-tight text-balance">
                 {app.name}
               </h1>
-              <Badge className={statusClass(app.status || "ACTIVE")}>
-                {statusLabel(app.status || "ACTIVE")}
-              </Badge>
+              <IGRPStatusBadge
+                status={entityStatus(app.status || "ACTIVE")}
+                label={statusLabel(app.status || "ACTIVE")}
+              />
             </div>
 
             <div className="flex items-center text-sm text-muted-foreground">

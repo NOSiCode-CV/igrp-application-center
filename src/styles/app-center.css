@@ -125,28 +125,6 @@
   }
 }
 
-/* Status badges of the audit reports, on the `-subtle` pairs above (>= 4.5:1).
- * shortcut: to be replaced by IGRPStatusBadge in phase 1 of the v3 spec. */
-.status-badge {
-  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
-}
-
-.status-active {
-  @apply bg-success-subtle text-success-subtle-foreground;
-}
-
-.status-inactive {
-  @apply bg-muted text-foreground;
-}
-
-.status-pending {
-  @apply bg-warning-subtle text-warning-subtle-foreground;
-}
-
-.status-deleted {
-  @apply bg-destructive-subtle text-destructive-subtle-foreground;
-}
-
 /* Scroll without a visible scrollbar. Only for rails that expose their own
  * affordances (the Recently accessed prev/next buttons). */
 .scrollbar-hidden {

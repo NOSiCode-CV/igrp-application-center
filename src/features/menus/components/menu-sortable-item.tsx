@@ -13,7 +13,6 @@ import type {
   IGRPMenuType,
 } from "@igrp/framework-next-types";
 import {
-  Badge,
   Button,
   cn,
   DropdownMenu,
@@ -22,10 +21,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   IGRPIcon,
+  IGRPStatusBadge,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
 import { useStatusLabel } from "@/i18n/status";
+import { entityStatus } from "@/lib/utilities";
 
 import { useMenuTree } from "./menu-tree-context";
 
@@ -251,9 +252,11 @@ export function SortableMenuItem({
               </span>
             )}
             {isInactive && (
-              <Badge variant="outline" className="shrink-0 text-xs">
-                {statusLabel(menu.status)}
-              </Badge>
+              <IGRPStatusBadge
+                status={entityStatus(menu.status)}
+                label={statusLabel(menu.status)}
+                className="shrink-0"
+              />
             )}
           </div>
         </div>

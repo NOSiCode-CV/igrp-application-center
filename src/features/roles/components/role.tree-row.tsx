@@ -1,5 +1,4 @@
 import {
-  Badge,
   Button,
   cn,
   DropdownMenu,
@@ -9,13 +8,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   IGRPIcon,
+  IGRPStatusBadge,
   TableCell,
   TableRow,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
 import { useStatusLabel } from "@/i18n/status";
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 import { useRoleTree } from "./role-tree-context";
 import type { RoleWithChildren } from "./role-tree-list";
@@ -87,9 +87,10 @@ export function RoleTreeRow({
         <TableCell>{role.description || tl("noDescription")}</TableCell>
 
         <TableCell className="whitespace-nowrap">
-          <Badge className={cn(statusClass(role.status), "capitalize")}>
-            {statusLabel(role.status)}
-          </Badge>
+          <IGRPStatusBadge
+            status={entityStatus(role.status)}
+            label={statusLabel(role.status)}
+          />
         </TableCell>
 
         <TableCell>

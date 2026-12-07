@@ -111,6 +111,12 @@ describe("scanContent", () => {
     });
   });
 
+  it("flags a status-* class but not unrelated status words", () => {
+    const v = scanContent('<Badge className="status-active">');
+    expect(v[0]).toMatchObject({ ruleId: "no-status-class", level: "strict" });
+    expect(scanContent('id: "users.status-change"')).toHaveLength(0);
+  });
+
   it("does not flag duration on a success toast or an error without it", () => {
     expect(
       scanContent('igrpToast({ type: "success", title, duration: 4000 });'),

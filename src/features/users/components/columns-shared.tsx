@@ -3,10 +3,8 @@
 import type { ReactNode } from "react";
 
 import {
-  Badge,
   type Column,
   type ColumnDef,
-  cn,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
@@ -14,6 +12,8 @@ import {
   IGRPDataTableHeaderDefault,
   IGRPDataTableHeaderSortToggle,
   IGRPIcon,
+  type IGRPStatus,
+  IGRPStatusBadge,
   IGRPUserAvatar,
   type Row,
 } from "@igrp/igrp-framework-react-design-system";
@@ -95,8 +95,8 @@ export function dateColumn<T extends RowData>(
 export function statusColumn<T extends RowData>(
   t: UsersTranslator,
   getBadge: (status: string) => {
-    className?: Parameters<typeof cn>[0];
-    label: ReactNode;
+    status: IGRPStatus;
+    label: string | undefined;
   },
 ): ColumnDef<T> {
   return {
@@ -108,12 +108,10 @@ export function statusColumn<T extends RowData>(
     ),
     accessorKey: "status",
     cell: ({ row }: { row: Row<T> }) => {
-      const { className, label } = getBadge(
-        String(row.getValue("status") ?? ""),
-      );
+      const { status, label } = getBadge(String(row.getValue("status") ?? ""));
       return (
         <div className="text-center">
-          <Badge className={cn(className, "capitalize")}>{label}</Badge>
+          <IGRPStatusBadge status={status} label={label} />
         </div>
       );
     },

@@ -11,7 +11,7 @@ import {
 import type { IGRPUserDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 import {
   type StatusTranslator,
@@ -108,7 +108,7 @@ export function getTableColumns(
       cell: ({ row }) => row.getValue("email") || t("notAvailable"),
     },
     statusColumn<IGRPUserDTO>(t, (status) => ({
-      className: statusClass(status),
+      status: entityStatus(status),
       label: userStatusLabel(tStatus, status),
     })),
     actionsColumn<IGRPUserDTO>(t, (row) => (

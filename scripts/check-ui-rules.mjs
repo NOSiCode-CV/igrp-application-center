@@ -85,6 +85,12 @@ export const RULES = [
     message: "Os toasts de erro não fecham sozinhos: tire o duration.",
     pattern: () => /type:\s*["']error["'][^{}]*?\bduration\b/g,
   },
+  {
+    id: "no-status-class",
+    level: "strict",
+    message: "Use IGRPStatusBadge.",
+    pattern: () => /\bstatus-(?:active|inactive|pending|deleted)\b/g,
+  },
 ];
 
 /**

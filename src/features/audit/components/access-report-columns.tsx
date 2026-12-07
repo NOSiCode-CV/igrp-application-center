@@ -3,13 +3,13 @@
 import {
   type ColumnDef,
   IGRPDataTableHeaderDefault,
+  IGRPStatusBadge,
 } from "@igrp/igrp-framework-react-design-system";
 import type { AccessReportRowDTO } from "@igrp/platform-access-management-client-ts";
 
-import type { AuditTranslator } from "../lib/i18n";
+import { type AuditTranslator, statusDisplay } from "../lib/i18n";
 import { DEFAULT_SORT, type ReportSort } from "../lib/report-query";
 import { AuditDateTime } from "./audit-date-time";
-import { AuditStatusBadge } from "./audit-status-badge";
 import { SortableHeader } from "./sortable-header";
 
 const text = (value?: string | null) => value || "—";
@@ -76,7 +76,14 @@ export function accessColumns(
     {
       accessorKey: "status",
       header: sortable(t("fields.status"), "status"),
-      cell: ({ row }) => <AuditStatusBadge status={row.original.status} />,
+      cell: ({ row }) => {
+        const display = statusDisplay(t, row.original.status);
+        return display ? (
+          <IGRPStatusBadge status={display.status} label={display.label} />
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        );
+      },
     },
   ];
 }

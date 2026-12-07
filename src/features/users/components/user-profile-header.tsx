@@ -1,15 +1,14 @@
 "use client";
 
 import {
-  Badge,
   Card,
   CardContent,
-  cn,
+  IGRPStatusBadge,
 } from "@igrp/igrp-framework-react-design-system";
 import type { IGRPUserDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 import { UserProfileAvatar } from "./user-profile-avatar";
 import { UserProfileEditableName } from "./user-profile-editable-name";
@@ -55,11 +54,14 @@ export function UserProfileHeader(props: UserProfileHeaderProps) {
                 fallback={t("notAvailable")}
                 onSave={onSaveName}
               />
-              <Badge className={cn(statusClass(user.status ?? ""))}>
-                {user.status === "ACTIVE"
-                  ? tStatus("active")
-                  : tStatus("inactive")}
-              </Badge>
+              <IGRPStatusBadge
+                status={entityStatus(user.status)}
+                label={
+                  user.status === "ACTIVE"
+                    ? tStatus("active")
+                    : tStatus("inactive")
+                }
+              />
               {actions ? <div className="ml-auto">{actions}</div> : null}
             </div>
             <p className="text-muted-foreground truncate">{user.email}</p>
