@@ -74,6 +74,7 @@ describe("Role dialogs", () => {
         onOpenChange={() => {}}
         departmentCode="DEPT1"
         roleToDelete="ADMIN"
+        roleName="Administrador"
       />,
       { locale: "en" },
     );

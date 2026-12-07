@@ -148,8 +148,7 @@ export function DepartmentFormDialog({
       igrpToast({
         id: department ? "departments.update" : "departments.create",
         type: "success",
-        title: t("toast.successTitle"),
-        description: department ? t("toast.updated") : t("toast.created"),
+        title: department ? t("toast.updated") : t("toast.created"),
       });
 
       if (shouldClose) {

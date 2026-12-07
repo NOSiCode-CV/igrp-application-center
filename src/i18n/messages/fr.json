@@ -421,7 +421,6 @@
         "searchInvitations": "Rechercher des invitations"
       },
       "toasts": {
-        "error": "Erreur",
         "statusChanged": "Statut modifié",
         "statusChangeFailed": "Impossible de modifier le statut de l’utilisateur",
         "invitationCanceled": "Invitation annulée",
@@ -593,7 +592,7 @@
       "selectDepartmentHint": "Sélectionnez un département pour afficher les rôles.",
       "loadingRoles": "Chargement des rôles...",
       "loadRolesError": "Une erreur s’est produite lors du chargement des rôles de l’utilisateur.",
-      "selectedCount": "Sélection : {count}",
+      "selectedCount": "{count, plural, =0 {Aucune sélection} one {# sélectionné} other {# sélectionnés}}",
       "clear": "Effacer",
       "save": "Enregistrer",
       "saving": "Enregistrement...",
@@ -602,7 +601,7 @@
         "noChanges": "Aucune modification",
         "noChangesDescription": "Rien à ajouter ni à retirer.",
         "updated": "Rôles mis à jour",
-        "updatedDescription": "Ajouts : {added}, retraits : {removed}.",
+        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# rôle retiré} other {# rôles retirés}}} other {{added, plural, =0 {} one {# rôle ajouté} other {# rôles ajoutés}}{removed, plural, =0 {} other {, # retirés}}}}.",
         "updateFailed": "Échec de la mise à jour des rôles"
       },
       "departmentScope": "Seuls les rôles du département {department} sont affichés. Les rôles des autres départements ne sont pas modifiés ici.",
@@ -1318,7 +1317,7 @@
       "filterPlaceholder": "Filtrer par nom…",
       "filterLabel": "Filtrer par nom",
       "clearFilter": "Effacer le filtre",
-      "selected": "Sélection : {count}",
+      "selected": "{count, plural, =0 {Aucune sélection} one {# sélectionné} other {# sélectionnés}}",
       "loading": "Chargement des permissions…",
       "rowsPerPage": "Lignes par page",
       "save": "Enregistrer",
@@ -1326,7 +1325,7 @@
         "noChangesTitle": "Aucune modification",
         "noChangesDescription": "Rien à ajouter ou à retirer.",
         "updatedTitle": "Permissions mises à jour",
-        "updatedDescription": "Ajouts : {added}, retraits : {removed}.",
+        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# permission retirée} other {# permissions retirées}}} other {{added, plural, =0 {} one {# permission ajoutée} other {# permissions ajoutées}}{removed, plural, =0 {} other {, # retirées}}}}.",
         "errorTitle": "Échec de la mise à jour des permissions",
         "unknownError": "Une erreur inconnue s’est produite.",
         "loadErrorTitle": "Le rôle a des permissions associées, mais elles n’ont pas pu être chargées."
@@ -1799,9 +1798,8 @@
       "saveAndNew": "Enregistrer et nouveau",
       "save": "Enregistrer",
       "toast": {
-        "successTitle": "Département",
-        "updated": "Le département a été mis à jour.",
-        "created": "Le département a été créé.",
+        "updated": "Département mis à jour",
+        "created": "Département créé",
         "updateErrorTitle": "Impossible de mettre à jour le département.",
         "createErrorTitle": "Impossible de créer le département.",
         "unknownError": "Une erreur inconnue s’est produite."

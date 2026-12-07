@@ -53,6 +53,7 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
   );
   const [parentRoleName, setParentRoleName] = useState<string | null>(null);
   const [roleToDelete, setRoleToDelete] = useState<string | null>(null);
+  const [roleToDeleteName, setRoleToDeleteName] = useState("");
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
   const [expandedRoles, setExpandedRoles] = useState<Set<string>>(new Set());
 
@@ -98,8 +99,9 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
     setOpenFormDialog(true);
   };
 
-  const handleDelete = useCallback((code: string) => {
+  const handleDelete = useCallback((code: string, name: string) => {
     setRoleToDelete(code);
+    setRoleToDeleteName(name);
     setOpenDeleteDialog(true);
   }, []);
 
@@ -338,6 +340,7 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
           open={openDeleteDialog}
           onOpenChange={setOpenDeleteDialog}
           roleToDelete={roleToDelete}
+          roleName={roleToDeleteName}
         />
       )}
     </div>

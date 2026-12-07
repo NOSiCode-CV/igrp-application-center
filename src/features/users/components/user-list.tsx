@@ -179,8 +179,7 @@ export function UserList({
           igrpToast({
             id: "users.status-change",
             type: "error",
-            title: t("list.toasts.error"),
-            description: t("list.toasts.statusChangeFailed"),
+            title: t("list.toasts.statusChangeFailed"),
           });
         },
       },
@@ -203,8 +202,7 @@ export function UserList({
         igrpToast({
           id: "users.invitation-cancel",
           type: "error",
-          title: t("list.toasts.error"),
-          description: t("list.toasts.invitationCancelFailed"),
+          title: t("list.toasts.invitationCancelFailed"),
         });
       },
     });

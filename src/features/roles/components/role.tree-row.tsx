@@ -136,7 +136,7 @@ export function RoleTreeRow({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={() => handleDelete(role.code)}
+                onClick={() => handleDelete(role.code, role.name || role.code)}
                 variant="destructive"
               >
                 <IGRPIcon

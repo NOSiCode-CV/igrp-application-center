@@ -25,6 +25,7 @@ interface RoleDeleteDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   roleToDelete: string;
+  roleName: string;
 }
 
 export function RoleDeleteDialog({
@@ -32,6 +33,7 @@ export function RoleDeleteDialog({
   open,
   onOpenChange,
   roleToDelete,
+  roleName,
 }: RoleDeleteDialogProps) {
   const t = useTranslations("roles.delete");
   const serverError = useServerErrorMessage();
@@ -55,7 +57,7 @@ export function RoleDeleteDialog({
         id: "roles.delete",
         type: "success",
         title: t("toast.successTitle"),
-        description: t("toast.successDescription", { name: roleToDelete }),
+        description: t("toast.successDescription", { name: roleName }),
         duration: 4000,
       });
     } catch (error) {

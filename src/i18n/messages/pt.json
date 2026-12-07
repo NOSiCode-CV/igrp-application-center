@@ -183,7 +183,7 @@
         "rolesEmpty": "Nenhum perfil encontrado.",
         "selectDepartmentFirst": "Selecione um departamento",
         "selectRoles": "Selecionar perfis",
-        "rolesSelected": "{count, plural, one {# perfil selecionado} other {# perfis selecionados}}",
+        "rolesSelected": "{count, plural, =0 {Nenhum perfil selecionado} one {# perfil selecionado} other {# perfis selecionados}}",
         "removeRole": "Remover {name}",
         "submit": "Enviar Convite",
         "submitting": "A enviar...",
@@ -197,16 +197,16 @@
       },
       "accept": {
         "errors": {
-          "emailValidation": "Erro ao validar email",
+          "emailValidation": "Não foi possível validar o email.",
           "invalidCode": "Código inválido"
         },
         "toasts": {
           "resendFailed": "Não foi possível reenviar o código",
           "resendSuccess": "Novo código enviado",
-          "acceptFailed": "Erro ao aceitar convite",
+          "acceptFailed": "Não foi possível aceitar o convite",
           "accepted": "Convite aceite",
           "acceptedDescription": "Tem agora acesso à aplicação.",
-          "rejectFailed": "Erro ao rejeitar convite",
+          "rejectFailed": "Não foi possível rejeitar o convite",
           "autoVerifyFailed": "Verificação automática de email falhou",
           "autoVerifyMismatch": "O email da sua conta não corresponde ao convite.",
           "autoVerifyUnavailable": "Não foi possível verificar o email automaticamente."
@@ -306,7 +306,7 @@
     },
     "detail": {
       "loading": "A carregar...",
-      "loadError": "Erro ao carregar dados",
+      "loadError": "Não foi possível carregar os dados.",
       "tabs": {
         "roles": "Perfis",
         "departments": "Departamentos",
@@ -339,14 +339,14 @@
       }
     },
     "avatar": {
-      "uploadNoPath": "Upload sem caminho",
+      "uploadNoPath": "Não foi possível guardar a fotografia. Tente novamente.",
       "updated": "Foto atualizada",
-      "updateFailed": "Erro ao atualizar foto"
+      "updateFailed": "Não foi possível atualizar a fotografia"
     },
     "deleteDialog": {
-      "deactivated": "Utilizador Desativado",
-      "deactivatedDescription": "O utilizador ''{name}'' foi desativado.",
-      "deactivateFailed": "Erro ao desativar.",
+      "deactivated": "Utilizador desativado",
+      "deactivatedDescription": "{name} foi desativado.",
+      "deactivateFailed": "Não foi possível desativar o utilizador",
       "label": "Nome de utilizador",
       "confirm": "Desativar",
       "title": "Desativar utilizador",
@@ -360,7 +360,7 @@
       "saving": "Gravando...",
       "toasts": {
         "updated": "Perfil atualizado",
-        "updateFailed": "Erro ao atualizar perfil",
+        "updateFailed": "Não foi possível atualizar o perfil do utilizador",
         "unknownError": "Erro desconhecido"
       }
     },
@@ -421,7 +421,6 @@
         "searchInvitations": "Pesquisar convites"
       },
       "toasts": {
-        "error": "Erro",
         "statusChanged": "Estado alterado",
         "statusChangeFailed": "Não foi possível alterar o estado do utilizador",
         "invitationCanceled": "Convite cancelado",
@@ -471,7 +470,7 @@
       },
       "toasts": {
         "killed": "Sessão terminada",
-        "killFailed": "Erro ao terminar sessão"
+        "killFailed": "Não foi possível terminar a sessão"
       },
       "loading": "A carregar sessões do utilizador..."
     },
@@ -482,16 +481,16 @@
       "clickToUpload": "Clique para carregar",
       "hint": "PNG, JPG até 5MB",
       "toasts": {
-        "loadFailed": "Erro ao carregar assinatura",
+        "loadFailed": "Não foi possível carregar a assinatura",
         "updated": "Assinatura atualizada",
-        "updateFailed": "Erro ao atualizar assinatura"
+        "updateFailed": "Não foi possível atualizar a assinatura"
       }
     },
     "profile": {
       "avatar": {
-        "loadFailed": "Erro ao carregar avatar",
+        "loadFailed": "Não foi possível carregar o avatar",
         "updated": "Avatar atualizado",
-        "updateFailed": "Erro ao atualizar avatar",
+        "updateFailed": "Não foi possível atualizar o avatar",
         "invalid": "Avatar inválido",
         "change": "Alterar avatar",
         "fallbackAlt": "Utilizador"
@@ -499,7 +498,7 @@
       "toasts": {
         "activated": "Utilizador ativado",
         "deactivated": "Utilizador desativado",
-        "statusChangeFailed": "Erro ao alterar estado"
+        "statusChangeFailed": "Não foi possível alterar o estado"
       },
       "form": {
         "loading": "A carregar perfil...",
@@ -555,17 +554,17 @@
       "save": "Guardar",
       "toasts": {
         "updated": "Metadados atualizados",
-        "updateFailed": "Erro ao atualizar metadados"
+        "updateFailed": "Não foi possível atualizar os metadados"
       }
     },
     "nameEditor": {
       "save": "Guardar nome",
       "cancel": "Cancelar edição",
       "edit": "Editar nome",
-      "saveFailed": "Erro ao guardar",
+      "saveFailed": "Não foi possível guardar o nome",
       "toasts": {
         "updated": "Nome atualizado",
-        "updateFailed": "Erro ao atualizar nome"
+        "updateFailed": "Não foi possível atualizar o nome"
       }
     },
     "unknownError": "Ocorreu um erro desconhecido.",
@@ -583,7 +582,7 @@
       "clearFilter": "Limpar filtro",
       "departments": {
         "loading": "A carregar departamentos...",
-        "loadError": "Erro ao carregar departamentos",
+        "loadError": "Não foi possível carregar os departamentos",
         "empty": "Sem departamentos",
         "placeholder": "Selecionar departamento",
         "search": "Procurar departamento...",
@@ -593,7 +592,7 @@
       "selectDepartmentHint": "Selecione um departamento para listar os perfis.",
       "loadingRoles": "A carregar perfis...",
       "loadRolesError": "Ocorreu um erro a carregar perfis do utilizador.",
-      "selectedCount": "{count} selecionado(s)",
+      "selectedCount": "{count, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}",
       "clear": "Limpar",
       "save": "Guardar",
       "saving": "Guardando...",
@@ -602,8 +601,8 @@
         "noChanges": "Sem alterações",
         "noChangesDescription": "Nada para adicionar ou remover.",
         "updated": "Perfis atualizados",
-        "updatedDescription": "+{added} adicionada(s), -{removed} removida(s).",
-        "updateFailed": "Falha ao atualizar perfis"
+        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# perfil removido} other {# perfis removidos}}} other {{added, plural, =0 {} one {# perfil atribuído} other {# perfis atribuídos}}{removed, plural, =0 {} one {, # removido} other {, # removidos}}}}.",
+        "updateFailed": "Não foi possível atualizar os perfis"
       },
       "departmentScope": "A mostrar apenas os perfis do departamento {department}. Os perfis de outros departamentos não são alterados aqui.",
       "pickDepartment": "Escolha um departamento para ver os perfis que pode atribuir."
@@ -636,7 +635,7 @@
     },
     "rolesList": {
       "loading": "A carregar...",
-      "loadError": "Erro ao carregar perfis",
+      "loadError": "Não foi possível carregar os perfis",
       "empty": "Sem perfis atribuídos",
       "emptyDescription": "Este utilizador ainda não tem perfis atribuídos."
     }
@@ -809,7 +808,7 @@
       "uploadingImage": "A carregar imagem...",
       "loadingImage": "A obter imagem...",
       "uploadSuccessTitle": "Imagem carregada",
-      "uploadErrorTitle": "Erro no upload.",
+      "uploadErrorTitle": "Não foi possível carregar a imagem. Tente novamente.",
       "backToList": "Todas as aplicações",
       "openApp": "Abrir aplicação",
       "noDescription": "Ainda sem descrição. Adicione uma em Editar.",
@@ -851,8 +850,8 @@
       "toasts": {
         "createdTitle": "Aplicação criada",
         "updatedTitle": "Aplicação atualizada",
-        "createError": "Erro ao criar",
-        "updateError": "Erro ao atualizar"
+        "createError": "Não foi possível criar a aplicação",
+        "updateError": "Não foi possível atualizar a aplicação"
       }
     },
     "validation": {
@@ -891,8 +890,8 @@
       "notAllowed": "Um grupo fica no nível principal, uma pasta fica no nível principal ou dentro de um grupo, e uma página fica no nível principal, dentro de um grupo ou dentro de uma pasta.",
       "updatedTitle": "Ordem atualizada",
       "updated": "A ordem dos menus foi reorganizada.",
-      "errorTitle": "Erro ao guardar",
-      "error": "Não foi possível guardar a ordem dos menus."
+      "errorTitle": "Não foi possível guardar a ordem dos menus",
+      "error": "Tente novamente."
     },
     "item": {
       "drag": "Arrastar para reordenar",
@@ -998,9 +997,9 @@
     "delete": {
       "description": "Deixa de aparecer na navegação da aplicação. Não é possível anular.",
       "nameLabel": "Para confirmar, escreva <highlight>{name}</highlight>",
-      "successTitle": "Menu Eliminado",
-      "success": "O menu \"{name}\" foi eliminado.",
-      "errorTitle": "Erro ao eliminar.",
+      "successTitle": "Menu eliminado",
+      "success": "{name} foi eliminado.",
+      "errorTitle": "Não foi possível eliminar o menu",
       "deleting": "A eliminar...",
       "titleGroup": "Eliminar este grupo?",
       "titleFolder": "Eliminar esta pasta?",
@@ -1185,9 +1184,9 @@
       "addLabel": "Adicionar recurso {name}",
       "toast": {
         "addedTitle": "Recurso adicionado",
-        "addErrorTitle": "Erro ao adicionar",
+        "addErrorTitle": "Não foi possível adicionar o recurso",
         "removedTitle": "Recurso removido",
-        "removeErrorTitle": "Erro ao remover",
+        "removeErrorTitle": "Não foi possível remover o recurso",
         "unknownError": "Erro desconhecido"
       },
       "remove": {
@@ -1215,7 +1214,7 @@
       "emptyDescription": "Ainda não tem perfis atribuídos.",
       "toasts": {
         "activated": "Perfil ativado.",
-        "activateFailed": "Erro ao ativar perfil.",
+        "activateFailed": "Não foi possível ativar o perfil",
         "unknownError": "Erro desconhecido."
       }
     }
@@ -1304,8 +1303,8 @@
       "pending": "Aguarde…",
       "toast": {
         "successTitle": "Perfil eliminado",
-        "successDescription": "O perfil ''{name}'' foi eliminado.",
-        "errorTitle": "Erro ao eliminar."
+        "successDescription": "{name} foi eliminado.",
+        "errorTitle": "Não foi possível eliminar o perfil"
       }
     },
     "permissions": {
@@ -1318,7 +1317,7 @@
       "filterPlaceholder": "Filtrar por nome…",
       "filterLabel": "Filtrar por nome",
       "clearFilter": "Limpar filtro",
-      "selected": "{count} selecionado(s)",
+      "selected": "{count, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}",
       "loading": "A carregar permissões…",
       "rowsPerPage": "Registos por página",
       "save": "Guardar",
@@ -1326,10 +1325,10 @@
         "noChangesTitle": "Sem alterações",
         "noChangesDescription": "Nada para adicionar ou remover.",
         "updatedTitle": "Permissões atualizadas",
-        "updatedDescription": "+{added} adicionada(s), -{removed} removida(s).",
-        "errorTitle": "Falha ao atualizar permissões",
+        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# permissão removida} other {# permissões removidas}}} other {{added, plural, =0 {} one {# permissão atribuída} other {# permissões atribuídas}}{removed, plural, =0 {} one {, # removida} other {, # removidas}}}}.",
+        "errorTitle": "Não foi possível atualizar as permissões",
         "unknownError": "Ocorreu um erro desconhecido.",
-        "loadErrorTitle": "Perfil tem permissões associadas, mas não foram carregadas."
+        "loadErrorTitle": "Não foi possível carregar as permissões deste perfil. Feche o diálogo e tente novamente."
       }
     }
   },
@@ -1799,11 +1798,10 @@
       "saveAndNew": "Guardar e Novo",
       "save": "Guardar",
       "toast": {
-        "successTitle": "Departamento",
-        "updated": "O departamento foi atualizado.",
-        "created": "O departamento foi criado.",
-        "updateErrorTitle": "Não foi possível atualizar departamento.",
-        "createErrorTitle": "Não foi possível criar departamento.",
+        "updated": "Departamento atualizado",
+        "created": "Departamento criado",
+        "updateErrorTitle": "Não foi possível atualizar o departamento",
+        "createErrorTitle": "Não foi possível criar o departamento",
         "unknownError": "Ocorreu um erro desconhecido."
       }
     },
@@ -1812,9 +1810,9 @@
       "description": "Esta ação é irreversível. O departamento é eliminado, juntamente com os perfis, permissões e menus que lhe estão associados.",
       "label": "Nome do departamento",
       "toast": {
-        "successTitle": "Departamento Eliminado",
-        "successDescription": "O departamento ''{name}'' foi eliminado.",
-        "errorTitle": "Erro ao eliminar."
+        "successTitle": "Departamento eliminado",
+        "successDescription": "{name} foi eliminado.",
+        "errorTitle": "Não foi possível eliminar o departamento"
       }
     },
     "simple": {
@@ -1848,7 +1846,7 @@
         "noChangesDescription": "Nenhuma mudança foi detectada.",
         "savedTitle": "Permissões salvas",
         "savedDescription": "Os perfis foram atribuídos aos menus.",
-        "errorTitle": "Erro ao salvar"
+        "errorTitle": "Não foi possível guardar as permissões"
       },
       "unsaved": {
         "title": "Alterações por guardar",
@@ -1875,9 +1873,9 @@
       "removeDescription": "Tem a certeza de que deseja remover a aplicação <b>{name}</b> deste departamento? Esta ação não pode ser desfeita.",
       "toast": {
         "addedTitle": "Aplicação adicionada",
-        "addErrorTitle": "Erro ao adicionar",
+        "addErrorTitle": "Não foi possível adicionar a aplicação",
         "removedTitle": "Aplicação removida",
-        "removeErrorTitle": "Erro ao remover"
+        "removeErrorTitle": "Não foi possível remover a aplicação"
       }
     },
     "manageMenus": {
@@ -1902,9 +1900,9 @@
       "removeDescription": "Tem a certeza de que deseja remover o menu <b>{name}</b> deste departamento? Esta ação não pode ser desfeita.",
       "toast": {
         "addedTitle": "Menu adicionado",
-        "addErrorTitle": "Erro ao adicionar",
+        "addErrorTitle": "Não foi possível adicionar o menu",
         "removedTitle": "Menu removido",
-        "removeErrorTitle": "Erro ao remover"
+        "removeErrorTitle": "Não foi possível remover o menu"
       }
     }
   },

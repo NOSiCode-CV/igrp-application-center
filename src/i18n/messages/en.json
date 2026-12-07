@@ -421,7 +421,6 @@
         "searchInvitations": "Search invitations"
       },
       "toasts": {
-        "error": "Error",
         "statusChanged": "Status changed",
         "statusChangeFailed": "The user status could not be changed",
         "invitationCanceled": "Invitation canceled",
@@ -593,7 +592,7 @@
       "selectDepartmentHint": "Select a department to list the roles.",
       "loadingRoles": "Loading roles...",
       "loadRolesError": "An error occurred while loading the user's roles.",
-      "selectedCount": "{count} selected",
+      "selectedCount": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
       "clear": "Clear",
       "save": "Save",
       "saving": "Saving...",
@@ -602,7 +601,7 @@
         "noChanges": "No changes",
         "noChangesDescription": "Nothing to add or remove.",
         "updated": "Roles updated",
-        "updatedDescription": "+{added} added, -{removed} removed.",
+        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# role removed} other {# roles removed}}} other {{added, plural, =0 {} one {# role added} other {# roles added}}{removed, plural, =0 {} other {, # removed}}}}.",
         "updateFailed": "Failed to update roles"
       },
       "departmentScope": "Showing only the roles of the {department} department. Roles in other departments are not changed here.",
@@ -1318,7 +1317,7 @@
       "filterPlaceholder": "Filter by name…",
       "filterLabel": "Filter by name",
       "clearFilter": "Clear filter",
-      "selected": "{count} selected",
+      "selected": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
       "loading": "Loading permissions…",
       "rowsPerPage": "Rows per page",
       "save": "Save",
@@ -1326,7 +1325,7 @@
         "noChangesTitle": "No changes",
         "noChangesDescription": "Nothing to add or remove.",
         "updatedTitle": "Permissions updated",
-        "updatedDescription": "+{added} added, -{removed} removed.",
+        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# permission removed} other {# permissions removed}}} other {{added, plural, =0 {} one {# permission added} other {# permissions added}}{removed, plural, =0 {} other {, # removed}}}}.",
         "errorTitle": "Failed to update permissions",
         "unknownError": "An unknown error occurred.",
         "loadErrorTitle": "The role has associated permissions, but they could not be loaded."
@@ -1799,9 +1798,8 @@
       "saveAndNew": "Save and new",
       "save": "Save",
       "toast": {
-        "successTitle": "Department",
-        "updated": "The department was updated.",
-        "created": "The department was created.",
+        "updated": "Department updated",
+        "created": "Department created",
         "updateErrorTitle": "Could not update the department.",
         "createErrorTitle": "Could not create the department.",
         "unknownError": "An unknown error occurred."
