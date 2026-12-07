@@ -62,6 +62,34 @@ describe("OAuthClientCreate", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("adds a redirect URI on Enter and sends it with the form", async () => {
+    vi.mocked(createOAuthClient).mockReturnValueOnce(new Promise(() => {}));
+    renderPage();
+    await fillValidWebClient();
+    // DS IGRPTagInput renders its tags as a list.
+    expect(
+      screen
+        .getAllByRole("listitem")
+        .some((li) => li.textContent?.includes("https://a.gov.cv/cb")),
+    ).toBe(true);
+    await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+    await waitFor(() => expect(createOAuthClient).toHaveBeenCalled());
+    expect(vi.mocked(createOAuthClient).mock.calls[0][0].redirectUris).toEqual([
+      "https://a.gov.cv/cb",
+    ]);
+  });
+
+  it("removes the last redirect URI on Backspace in an empty field", async () => {
+    renderPage();
+    const input = screen.getByLabelText(/URIs de redirecionamento/);
+    await userEvent.type(input, "https://a.gov.cv/one{Enter}");
+    await userEvent.type(input, "https://a.gov.cv/two{Enter}");
+    expect(screen.getByText("https://a.gov.cv/two")).toBeInTheDocument();
+    await userEvent.type(input, "{Backspace}");
+    expect(screen.queryByText("https://a.gov.cv/two")).not.toBeInTheDocument();
+    expect(screen.getByText("https://a.gov.cv/one")).toBeInTheDocument();
+  });
+
   it("puts a 409 on the clientId field", async () => {
     vi.mocked(createOAuthClient).mockResolvedValueOnce({
       success: false,

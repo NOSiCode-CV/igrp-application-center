@@ -14,6 +14,7 @@ import {
   FormMessage,
   IGRPButton,
   IGRPCombobox,
+  IGRPTextarea,
   Input,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
@@ -21,7 +22,6 @@ import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts"
 import { useTranslations } from "next-intl";
 import { type Resolver, useForm } from "react-hook-form";
 
-import { LimitedTextareaField } from "@/components/limited-textarea-field";
 import {
   type ApplicationFormValues,
   appTypeCrud,
@@ -325,10 +325,11 @@ export function ApplicationForm({
             />
           )}
 
-          <LimitedTextareaField
-            id="description"
+          <IGRPTextarea
+            name="description"
             label={t("description")}
             maxLength={255}
+            showCounter
             rows={3}
             placeholder={t("descriptionPlaceholder")}
             className="resize-none"

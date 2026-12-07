@@ -55,9 +55,6 @@
       "copy": "Copiar para a área de transferência",
       "clickToCopy": "Clique para copiar"
     },
-    "textarea": {
-      "charsUsed": "Caracteres utilizados: {length} de {max}"
-    },
     "fileUpload": {
       "placeholder": "Arraste a sua imagem",
       "pick": "Selecionar imagem",
@@ -79,11 +76,6 @@
       "show": "Mostrar",
       "copy": "Copiar",
       "hint": "Oculto por defeito, para não aparecer em partilhas de ecrã. Copiar copia sempre o valor completo."
-    },
-    "chipInput": {
-      "placeholder": "Adicionar…",
-      "added": "{chip} adicionado",
-      "remove": "Remover {chip}"
     },
     "multiSelect": {
       "placeholder": "Selecione as opções",

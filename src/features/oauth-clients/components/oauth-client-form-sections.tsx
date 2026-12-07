@@ -13,14 +13,14 @@ import {
   FormMessage,
   IGRPCombobox,
   IGRPIcon,
+  IGRPTagInput,
+  IGRPTextarea,
   Input,
   useFormField,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
-import { useFormContext, useWatch } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 
-import { ChipInput } from "@/components/chip-input";
-import { LimitedTextareaField } from "@/components/limited-textarea-field";
 import { useApplications } from "@/features/applications/use-applications";
 
 import { formatSeconds, GRANT_TYPES } from "../lib/oauth-client-utils";
@@ -199,10 +199,11 @@ export function OAuthClientFormSections({
             </p>
           </div>
         ) : null}
-        <LimitedTextareaField
-          id="description"
+        <IGRPTextarea
+          name="description"
           label={t("form.description")}
           maxLength={140}
+          showCounter
         />
         <fieldset
           ref={applicationFieldRef}
@@ -325,23 +326,19 @@ export function OAuthClientFormSections({
             mono: (chunks) => <span className="font-mono">{chunks}</span>,
           })}
         >
-          <FormField
+          <Controller
             control={form.control}
             name="redirectUris"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("form.redirectsLabel")}</FormLabel>
-                <FormControl>
-                  <ChipInput
-                    mono
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder={t("form.redirectsPlaceholder")}
-                  />
-                </FormControl>
-                <FormDescription>{t("form.redirectsHelp")}</FormDescription>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <IGRPTagInput
+                name="redirectUris"
+                label={t("form.redirectsLabel")}
+                value={field.value}
+                onValueChange={field.onChange}
+                placeholder={t("form.redirectsPlaceholder")}
+                helperText={t("form.redirectsHelp")}
+                error={fieldState.error?.message}
+              />
             )}
           />
         </FormSection>
@@ -352,22 +349,18 @@ export function OAuthClientFormSections({
         title={t("form.scopesTitle")}
         description={t("form.scopesDescription")}
       >
-        <FormField
+        <Controller
           control={form.control}
           name="scopes"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("form.scopesTitle")}</FormLabel>
-              <FormControl>
-                <ChipInput
-                  mono
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder={t("form.scopesPlaceholder")}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          render={({ field, fieldState }) => (
+            <IGRPTagInput
+              name="scopes"
+              label={t("form.scopesTitle")}
+              value={field.value}
+              onValueChange={field.onChange}
+              placeholder={t("form.scopesPlaceholder")}
+              error={fieldState.error?.message}
+            />
           )}
         />
       </FormSection>

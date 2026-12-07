@@ -55,9 +55,6 @@
       "copy": "Copy to the clipboard",
       "clickToCopy": "Click to copy"
     },
-    "textarea": {
-      "charsUsed": "Characters used: {length} of {max}"
-    },
     "fileUpload": {
       "placeholder": "Drag your image here",
       "pick": "Choose image",
@@ -79,11 +76,6 @@
       "show": "Show",
       "copy": "Copy",
       "hint": "Hidden by default so it does not show up in screen shares. Copy always copies the full value."
-    },
-    "chipInput": {
-      "placeholder": "Add…",
-      "added": "{chip} added",
-      "remove": "Remove {chip}"
     },
     "multiSelect": {
       "placeholder": "Select options",

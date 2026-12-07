@@ -55,9 +55,6 @@
       "copy": "Copier dans le presse-papiers",
       "clickToCopy": "Cliquez pour copier"
     },
-    "textarea": {
-      "charsUsed": "Caractères utilisés : {length} sur {max}"
-    },
     "fileUpload": {
       "placeholder": "Glissez votre image ici",
       "pick": "Choisir une image",
@@ -79,11 +76,6 @@
       "show": "Afficher",
       "copy": "Copier",
       "hint": "Masquée par défaut pour ne pas apparaître lors des partages d’écran. Copier copie toujours la valeur complète."
-    },
-    "chipInput": {
-      "placeholder": "Ajouter…",
-      "added": "{chip} ajouté",
-      "remove": "Retirer {chip}"
     },
     "multiSelect": {
       "placeholder": "Sélectionnez les options",
