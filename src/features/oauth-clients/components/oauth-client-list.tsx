@@ -6,11 +6,8 @@ import { useCallback, useMemo, useState } from "react";
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
   Button,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
   IGRPDataTable,
+  IGRPEmptyState,
   IGRPIcon,
   IGRPInlineError,
 } from "@igrp/igrp-framework-react-design-system";
@@ -152,18 +149,19 @@ export function OAuthClientList() {
       ) : null}
 
       {rows.length === 0 ? (
-        <Empty className="rounded-xl border border-border">
-          <EmptyHeader>
-            <EmptyTitle>{t("list.emptyTitle")}</EmptyTitle>
-            <EmptyDescription>{t("list.emptyDescription")}</EmptyDescription>
-          </EmptyHeader>
-          <Button asChild>
-            <Link href={ROUTES.OAUTH_CLIENT_NEW}>
-              <IGRPIcon iconName="Plus" aria-hidden="true" />
-              {t("list.emptyAction")}
-            </Link>
-          </Button>
-        </Empty>
+        <IGRPEmptyState
+          kind="first-time"
+          title={t("list.emptyTitle")}
+          description={t("list.emptyDescription")}
+          action={
+            <Button asChild>
+              <Link href={ROUTES.OAUTH_CLIENT_NEW}>
+                <IGRPIcon iconName="Plus" aria-hidden="true" />
+                {t("list.emptyAction")}
+              </Link>
+            </Button>
+          }
+        />
       ) : (
         <IGRPDataTable<ClientRow, unknown>
           showPagination

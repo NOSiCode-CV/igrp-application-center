@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import {
+  IGRPEmptyState,
   IGRPIcon,
   IGRPLoadingState,
   Input,
@@ -64,9 +65,10 @@ export default function UserApplications({ user }: { user?: IGRPUserDTO }) {
       {loading ? (
         <IGRPLoadingState label={t("loading")} showLabel />
       ) : filtered.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {search.trim() ? t("noResults") : t("empty")}
-        </p>
+        <IGRPEmptyState
+          kind={search.trim() ? "no-results" : "no-data"}
+          title={search.trim() ? t("noResults") : t("empty")}
+        />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((app: ApplicationDTO) => (

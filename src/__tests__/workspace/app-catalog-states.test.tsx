@@ -296,6 +296,10 @@ describe("AppCatalog empty and error states", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Favoritos" }));
     expect(screen.getByText(/ainda sem favoritos/i)).toBeInTheDocument();
+    expect(document.querySelector("[data-kind]")).toHaveAttribute(
+      "data-kind",
+      "no-data",
+    );
 
     // With a search ALSO active, the search is the real cause — telling the
     // user to click a star would send them after the wrong thing.

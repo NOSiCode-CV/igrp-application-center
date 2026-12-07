@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   IGRPAlertDialog,
+  IGRPEmptyState,
   IGRPIcon,
   IGRPLoadingState,
   useIGRPToast,
@@ -228,22 +229,17 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3 p-6 text-center border border-dashed rounded-lg">
-          <IGRPIcon
-            iconName="ShieldOff"
-            className="size-8 text-muted-foreground"
-          />
-          <div>
-            <p className="font-medium text-sm">{t("roleList.empty")}</p>
-            <p className="text-xs text-muted-foreground">
-              {t("roleList.emptyDescription")}
-            </p>
-          </div>
-          <Button size="sm" onClick={() => setAssignDialogOpen(true)}>
-            <IGRPIcon iconName="Plus" />
-            {t("roleList.assign")}
-          </Button>
-        </div>
+        <IGRPEmptyState
+          kind="first-time"
+          title={t("roleList.empty")}
+          description={t("roleList.emptyDescription")}
+          action={
+            <Button size="sm" onClick={() => setAssignDialogOpen(true)}>
+              <IGRPIcon iconName="Plus" />
+              {t("roleList.assign")}
+            </Button>
+          }
+        />
       )}
 
       {assignDialogOpen && (

@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import {
   IGRPButton,
+  IGRPEmptyState,
   IGRPInlineError,
   IGRPPageHeader,
 } from "@igrp/igrp-framework-react-design-system";
@@ -69,20 +70,21 @@ export function ApplicationList() {
   };
 
   const emptyState = (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-6 py-10 text-center">
-      <p className="font-medium text-foreground">{t("emptyTitle")}</p>
-      <p className="text-sm text-muted-foreground max-w-md">
-        {t("emptyDescription")}
-      </p>
-      <IGRPButton
-        variant="outline"
-        showIcon
-        iconName="Grid2x2Plus"
-        onClick={openCreate}
-      >
-        {t("new")}
-      </IGRPButton>
-    </div>
+    <IGRPEmptyState
+      kind="first-time"
+      title={t("emptyTitle")}
+      description={t("emptyDescription")}
+      action={
+        <IGRPButton
+          variant="outline"
+          showIcon
+          iconName="Grid2x2Plus"
+          onClick={openCreate}
+        >
+          {t("new")}
+        </IGRPButton>
+      }
+    />
   );
 
   return (
@@ -106,9 +108,11 @@ export function ApplicationList() {
         urlBackButton="/settings"
       >
         <div className={PAGE_HEADER_ACTIONS_CLASS}>
-          <IGRPButton showIcon iconName="Grid2x2Plus" onClick={openCreate}>
-            {t("new")}
-          </IGRPButton>
+          {!appEmpty && (
+            <IGRPButton showIcon iconName="Grid2x2Plus" onClick={openCreate}>
+              {t("new")}
+            </IGRPButton>
+          )}
         </div>
       </IGRPPageHeader>
 

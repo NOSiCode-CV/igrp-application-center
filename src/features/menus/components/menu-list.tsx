@@ -19,7 +19,7 @@ import {
 import type { IGRPMenuItemArgs } from "@igrp/framework-next-types";
 import {
   IGRPButton,
-  IGRPIcon,
+  IGRPEmptyState,
   IGRPLoadingState,
   Separator,
   useIGRPToast,
@@ -318,31 +318,22 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
 
       <div className="overflow-hidden rounded-md border">
         {menuEmpty ? (
-          <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
-            <span className="mb-2 flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-              <IGRPIcon
-                iconName="ListTree"
-                className="size-6"
-                strokeWidth={1.75}
-              />
-            </span>
-            <h3 className="font-semibold">{t("list.emptyTitle")}</h3>
-            <p className="max-w-sm text-sm text-muted-foreground text-pretty">
-              {canEdit
+          <IGRPEmptyState
+            kind={canEdit ? "first-time" : "no-data"}
+            title={t("list.emptyTitle")}
+            description={
+              canEdit
                 ? t("list.emptyDescription")
-                : t("list.systemEmptyDescription")}
-            </p>
-            {canEdit && (
-              <IGRPButton
-                showIcon
-                iconName="Plus"
-                className="mt-4"
-                onClick={openCreate}
-              >
-                {t("list.createFirst")}
-              </IGRPButton>
-            )}
-          </div>
+                : t("list.systemEmptyDescription")
+            }
+            action={
+              canEdit ? (
+                <IGRPButton showIcon iconName="Plus" onClick={openCreate}>
+                  {t("list.createFirst")}
+                </IGRPButton>
+              ) : undefined
+            }
+          />
         ) : (
           <DndContext
             sensors={sensors}

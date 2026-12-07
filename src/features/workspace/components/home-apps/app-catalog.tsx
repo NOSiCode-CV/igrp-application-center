@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   IGRPButton,
   IGRPCombobox,
+  IGRPEmptyState,
   IGRPIcon,
   IGRPInlineError,
   IGRPLabel,
@@ -270,39 +271,31 @@ export function AppCatalog() {
           onRetry={() => refetch()}
         />
       ) : apps.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-muted py-12 px-6 text-center">
-          <p className="text-sm font-medium text-secondary-foreground">
-            {t("emptyTitle")}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("emptyDescription")}
-          </p>
-        </div>
+        <IGRPEmptyState
+          kind="no-data"
+          title={t("emptyTitle")}
+          description={t("emptyDescription")}
+        />
       ) : showFavoritesOnly && !search.trim() && filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-warning-subtle bg-warning-subtle py-12 text-center">
-          <IGRPIcon
-            iconName="Star"
-            size={24}
-            className="mx-auto text-warning-subtle-foreground mb-3"
-          />
-          <p className="text-sm font-medium text-warning-subtle-foreground">
-            {t("noFavoritesTitle")}
-          </p>
-          <p className="text-xs text-warning-subtle-foreground mt-1">
-            {t("noFavoritesDescription")}
-          </p>
-        </div>
+        <IGRPEmptyState
+          kind="no-data"
+          title={t("noFavoritesTitle")}
+          description={t("noFavoritesDescription")}
+        />
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-muted py-12 px-6 text-center">
-          <p className="text-sm text-muted-foreground">
-            {showFavoritesOnly
+        <IGRPEmptyState
+          kind="no-results"
+          title={
+            showFavoritesOnly
               ? t("noFavoriteMatch", { query: search.trim() })
-              : t("noMatch", { query: search.trim() })}
-          </p>
-          <IGRPButton variant="outline" size="sm" onClick={clearFilters}>
-            {t("clearFilters")}
-          </IGRPButton>
-        </div>
+              : t("noMatch", { query: search.trim() })
+          }
+          action={
+            <IGRPButton variant="outline" size="sm" onClick={clearFilters}>
+              {t("clearFilters")}
+            </IGRPButton>
+          }
+        />
       ) : viewMode === "list" ? (
         <div key={viewMode} className="animate-fadeIn">
           <AppTable
