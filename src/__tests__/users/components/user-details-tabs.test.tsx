@@ -33,73 +33,9 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
-import { IntlWrapper } from "../../helpers/intl";
-
-vi.mock("@igrp/igrp-framework-react-design-system", async () => {
-  const React = await import("react");
-  const TabsContext = React.createContext<{
-    value: string;
-    setValue: (v: string) => void;
-  }>({ value: "", setValue: () => {} });
-  return {
-    ...(await vi.importActual<object>(
-      "@igrp/igrp-framework-react-design-system",
-    )),
-    IGRPButton: ({
-      children,
-      onClick,
-    }: {
-      children?: React.ReactNode;
-      onClick?: () => void;
-    }) => (
-      <button type="button" onClick={onClick}>
-        {children}
-      </button>
-    ),
-    Tabs: ({
-      value,
-      onValueChange,
-      children,
-    }: {
-      value: string;
-      onValueChange: (v: string) => void;
-      children?: React.ReactNode;
-    }) => (
-      <TabsContext.Provider value={{ value, setValue: onValueChange }}>
-        <div>{children}</div>
-      </TabsContext.Provider>
-    ),
-    TabsList: ({ children }: { children?: React.ReactNode }) => (
-      <div role="tablist">{children}</div>
-    ),
-    TabsTrigger: ({
-      value,
-      children,
-    }: {
-      value: string;
-      children?: React.ReactNode;
-    }) => {
-      const ctx = React.useContext(TabsContext);
-      return (
-        <button type="button" role="tab" onClick={() => ctx.setValue(value)}>
-          {children}
-        </button>
-      );
-    },
-    TabsContent: ({
-      value,
-      children,
-    }: {
-      value: string;
-      children?: React.ReactNode;
-    }) => {
-      const ctx = React.useContext(TabsContext);
-      return ctx.value === value ? <div role="tabpanel">{children}</div> : null;
-    },
-  };
-});
-
 import { UserDetailsTabs } from "@/features/users/components/user-details-tabs";
+
+import { IntlWrapper } from "../../helpers/intl";
 
 vi.mock("@/features/users/components/user-role-list", () => ({
   default: () => <div data-testid="role-list" />,
@@ -146,10 +82,29 @@ describe("UserDetailsTabs lazy mounting", () => {
     expect(screen.queryByTestId("metadata")).not.toBeInTheDocument();
   });
 
-  it("mounts a tab when it is clicked", async () => {
+  it("links each tab to ?tab=<value>", () => {
     render(<UserDetailsTabs user={user} />, { wrapper });
-    await userEvent.click(screen.getByRole("tab", { name: /auditoria/i }));
-    expect(screen.getByTestId("audit")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /auditoria/i })).toHaveAttribute(
+      "href",
+      "?tab=audit",
+    );
+    expect(screen.getByRole("link", { name: /metadados/i })).toHaveAttribute(
+      "href",
+      "?tab=metadata",
+    );
+  });
+
+  it("marks only the requested tab current", () => {
+    searchParamsStore.current = new URLSearchParams("tab=metadata");
+    render(<UserDetailsTabs user={user} />, { wrapper });
+    expect(screen.getByRole("link", { name: /metadados/i })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(
+      screen.getByRole("link", { name: /auditoria/i }),
+    ).not.toHaveAttribute("aria-current");
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
   it("opens the tab named in the URL", () => {

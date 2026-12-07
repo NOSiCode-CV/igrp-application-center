@@ -308,6 +308,7 @@
       "loading": "Chargement...",
       "loadError": "Erreur lors du chargement des données",
       "tabs": {
+        "label": "Sections de l'utilisateur",
         "roles": "Rôles",
         "departments": "Départements",
         "applications": "Applications",

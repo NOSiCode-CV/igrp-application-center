@@ -1,15 +1,12 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
 import {
   IGRPButton,
+  IGRPTabs,
   Skeleton,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
 } from "@igrp/igrp-framework-react-design-system";
 import type { IGRPUserDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
@@ -83,89 +80,37 @@ const TAB_VALUES: TabValue[] = [
 ];
 
 export function UserDetailsTabs({ user }: UserDetailsTabsProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("users.detail.tabs");
 
-  // Tab lives in the URL so the view is linkable and survives a round trip to
-  // the list, matching the departments surface.
+  // Tab lives in the URL so the view is linkable. The links are `?tab=<value>`,
+  // so following one drops any other query param (none is used on this page).
   const requested = searchParams.get("tab") as TabValue | null;
   const active: TabValue =
     requested && TAB_VALUES.includes(requested) ? requested : "roles";
 
-  const handleTabChange = (next: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("tab", next);
-    router.replace(`?${params.toString()}`, { scroll: false });
+  const panels: Record<TabValue, React.ReactNode> = {
+    roles: <UserRoleList user={user} />,
+    departments: <DepartmentListSimple user={user} />,
+    applications: <UserApplications user={user} />,
+    signature: <UserSignature user={user} />,
+    sessions: user.id ? <UserSessionsTab username={user.id} /> : null,
+    audit: <UserAuditLogTab userId={String(user.id)} />,
+    metadata: <UserMetadataPanel userId={user.id} />,
   };
-  const t = useTranslations("users.detail.tabs");
 
+  // The DS mounts only the current item's content, which keeps panels lazy.
   return (
-    <Tabs value={active} onValueChange={handleTabChange}>
-      <TabsList>
-        <TabsTrigger value="roles">{t("roles")}</TabsTrigger>
-        <TabsTrigger value="departments">{t("departments")}</TabsTrigger>
-        <TabsTrigger value="applications">{t("applications")}</TabsTrigger>
-        <TabsTrigger value="signature">{t("signature")}</TabsTrigger>
-        <TabsTrigger value="sessions">{t("sessions")}</TabsTrigger>
-        <TabsTrigger value="audit">{t("audit")}</TabsTrigger>
-        <TabsTrigger value="metadata">{t("metadata")}</TabsTrigger>
-      </TabsList>
-
-      <TabsContent value="roles">
-        {active === "roles" && (
-          <TabPanel>
-            <UserRoleList user={user} />
-          </TabPanel>
-        )}
-      </TabsContent>
-
-      <TabsContent value="departments">
-        {active === "departments" && (
-          <TabPanel>
-            <DepartmentListSimple user={user} />
-          </TabPanel>
-        )}
-      </TabsContent>
-
-      <TabsContent value="applications">
-        {active === "applications" && (
-          <TabPanel>
-            <UserApplications user={user} />
-          </TabPanel>
-        )}
-      </TabsContent>
-
-      <TabsContent value="signature">
-        {active === "signature" && (
-          <TabPanel>
-            <UserSignature user={user} />
-          </TabPanel>
-        )}
-      </TabsContent>
-
-      <TabsContent value="sessions">
-        {active === "sessions" && user.id && (
-          <TabPanel>
-            <UserSessionsTab username={user.id} />
-          </TabPanel>
-        )}
-      </TabsContent>
-
-      <TabsContent value="audit">
-        {active === "audit" && (
-          <TabPanel>
-            <UserAuditLogTab userId={String(user.id)} />
-          </TabPanel>
-        )}
-      </TabsContent>
-
-      <TabsContent value="metadata">
-        {active === "metadata" && (
-          <TabPanel>
-            <UserMetadataPanel userId={user.id} />
-          </TabPanel>
-        )}
-      </TabsContent>
-    </Tabs>
+    <IGRPTabs
+      as="nav"
+      aria-label={t("label")}
+      value={active}
+      items={TAB_VALUES.map((value) => ({
+        value,
+        href: `?tab=${value}`,
+        label: t(value),
+        content: <TabPanel>{panels[value]}</TabPanel>,
+      }))}
+    />
   );
 }

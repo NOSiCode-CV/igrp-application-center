@@ -308,6 +308,7 @@
       "loading": "A carregar...",
       "loadError": "Não foi possível carregar os dados.",
       "tabs": {
+        "label": "Secções do utilizador",
         "roles": "Perfis",
         "departments": "Departamentos",
         "applications": "Aplicações",
