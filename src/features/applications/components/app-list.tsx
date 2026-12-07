@@ -107,13 +107,13 @@ export function ApplicationList() {
         showBackButton
         urlBackButton="/settings"
       >
-        <div className={PAGE_HEADER_ACTIONS_CLASS}>
-          {!appEmpty && (
+        {!appEmpty && (
+          <div className={PAGE_HEADER_ACTIONS_CLASS}>
             <IGRPButton showIcon iconName="Grid2x2Plus" onClick={openCreate}>
               {t("new")}
             </IGRPButton>
-          )}
-        </div>
+          </div>
+        )}
       </IGRPPageHeader>
 
       <div className="flex flex-col gap-4">

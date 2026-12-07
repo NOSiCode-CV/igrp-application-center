@@ -1,5 +1,5 @@
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -267,6 +267,11 @@ describe("AppCatalog empty and error states", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByText(/corresponde/i)).not.toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole("status")
+        .some((el) => el.getAttribute("data-kind") === "no-data"),
+    ).toBe(true);
   });
 
   it("offers a filter reset when a search hides everything", async () => {
@@ -279,6 +284,15 @@ describe("AppCatalog empty and error states", () => {
     );
     expect(
       screen.getByText(/nenhuma aplicação corresponde/i),
+    ).toBeInTheDocument();
+    const noMatch = screen
+      .getAllByRole("status")
+      .find((el) => el.getAttribute("data-kind") === "no-results");
+    expect(noMatch).toBeDefined();
+    expect(
+      within(noMatch as HTMLElement).getByRole("button", {
+        name: /limpar filtros/i,
+      }),
     ).toBeInTheDocument();
 
     await userEvent.click(
@@ -296,10 +310,11 @@ describe("AppCatalog empty and error states", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Favoritos" }));
     expect(screen.getByText(/ainda sem favoritos/i)).toBeInTheDocument();
-    expect(document.querySelector("[data-kind]")).toHaveAttribute(
-      "data-kind",
-      "no-data",
-    );
+    expect(
+      screen
+        .getAllByRole("status")
+        .some((el) => el.getAttribute("data-kind") === "no-data"),
+    ).toBe(true);
 
     // With a search ALSO active, the search is the real cause — telling the
     // user to click a star would send them after the wrong thing.

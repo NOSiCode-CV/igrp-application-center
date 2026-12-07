@@ -165,7 +165,7 @@ export function RecentlyAccessed() {
         />
       ) : recent.length === 0 ? (
         <IGRPEmptyState
-          kind="first-time"
+          kind="no-data"
           title={t("recent.empty")}
           action={
             <IGRPButton size="sm" onClick={scrollToCatalog}>

@@ -141,6 +141,18 @@ describe("ServiceAccountList", () => {
     ).toHaveAttribute("href", "/settings/accounts/services/new");
   });
 
+  it("shows a first-time state carrying the only create link", () => {
+    renderList([]);
+    const state = screen.getByRole("status");
+    expect(state).toHaveAttribute("data-kind", "first-time");
+    expect(
+      within(state).getByRole("link", {
+        name: "Criar a primeira conta de serviço",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /criar/i })).toHaveLength(1);
+  });
+
   it("offers the row actions", async () => {
     renderList(accounts);
     await userEvent.click(

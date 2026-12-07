@@ -74,13 +74,13 @@ const accounts = [
   { id: "sa1", name: "Nightly Invoice", oauthClientId: "c1", active: true },
 ];
 
-function renderList() {
+function renderList(list: typeof clients = clients) {
   const qc = new QueryClient({
     defaultOptions: {
       queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
     },
   });
-  qc.setQueryData(oauthClientKeys.list(), clients);
+  qc.setQueryData(oauthClientKeys.list(), list);
   qc.setQueryData(serviceAccountKeys.list(), accounts);
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={qc}>{children}</QueryClientProvider>
@@ -129,5 +129,17 @@ describe("OAuthClientList", () => {
       screen.getByRole("button", { name: "Copiar client ID etl-runner-m2m" }),
     );
     expect(copy).toHaveBeenCalledWith("etl-runner-m2m");
+  });
+});
+
+describe("OAuthClientList empty", () => {
+  it("shows a first-time state carrying the only create link", () => {
+    renderList([]);
+    const state = screen.getByRole("status");
+    expect(state).toHaveAttribute("data-kind", "first-time");
+    expect(
+      within(state).getByRole("link", { name: "Registar o primeiro cliente" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /registar/i })).toHaveLength(1);
   });
 });
