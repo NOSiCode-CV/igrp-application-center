@@ -86,6 +86,13 @@ export const RULES = [
     pattern: () => /type:\s*["']error["'][^{}]*?\bduration\b/g,
   },
   {
+    id: "no-hand-made-search",
+    level: "strict",
+    multiline: true,
+    message: "Use IGRPListToolbarSearch ou IGRPInputSearch.",
+    pattern: () => /<(?:Input|InputGroupInput)\b[^>]*type="search"/g,
+  },
+  {
     id: "no-status-class",
     level: "strict",
     message: "Use IGRPStatusBadge.",

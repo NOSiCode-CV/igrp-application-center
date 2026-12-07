@@ -580,7 +580,6 @@
       },
       "filterPlaceholder": "Filtar por nome...",
       "filterLabel": "Filtar por nome",
-      "clearFilter": "Limpar filtro",
       "departments": {
         "loading": "A carregar departamentos...",
         "loadError": "Não foi possível carregar os departamentos",

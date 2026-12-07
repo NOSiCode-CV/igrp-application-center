@@ -304,6 +304,21 @@ describe("AppCatalog empty and error states", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows every item again when the search is cleared", async () => {
+    appsQuery.data = APPS;
+    render(<AppCatalog />);
+    const search = screen.getByRole("searchbox", {
+      name: /procurar aplicações/i,
+    });
+
+    await userEvent.type(search, "alp");
+    expect(screen.queryByText("Beta")).not.toBeInTheDocument();
+
+    await userEvent.clear(search);
+    expect(screen.getByText("Alpha")).toBeInTheDocument();
+    expect(screen.getByText("Beta")).toBeInTheDocument();
+  });
+
   it("teaches the favourites gesture only when no search is hiding results", async () => {
     appsQuery.data = APPS;
     render(<AppCatalog />);

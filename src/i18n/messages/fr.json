@@ -580,7 +580,6 @@
       },
       "filterPlaceholder": "Filtrer par nom...",
       "filterLabel": "Filtrer par nom",
-      "clearFilter": "Effacer le filtre",
       "departments": {
         "loading": "Chargement des départements...",
         "loadError": "Erreur lors du chargement des départements",

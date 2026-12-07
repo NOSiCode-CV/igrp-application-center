@@ -130,4 +130,17 @@ describe("scanContent", () => {
       ),
     ).toHaveLength(0);
   });
+
+  it("flags a hand-made search input, also across lines, but not IGRPInputSearch", () => {
+    expect(scanContent('<Input type="search" />')[0]).toMatchObject({
+      ruleId: "no-hand-made-search",
+      level: "strict",
+    });
+    expect(scanContent('<InputGroupInput type="search" />')).toHaveLength(1);
+    const multi = scanContent(
+      '<InputGroupInput\n  ref={r}\n  type="search"\n/>',
+    );
+    expect(multi[0]).toMatchObject({ ruleId: "no-hand-made-search", line: 1 });
+    expect(scanContent('<IGRPInputSearch label="x" />')).toHaveLength(0);
+  });
 });

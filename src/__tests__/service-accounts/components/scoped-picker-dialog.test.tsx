@@ -55,6 +55,31 @@ describe("ScopedPickerDialog", () => {
     });
   });
 
+  it("shows every item again when the filter is cleared", async () => {
+    render(
+      <ScopedPickerDialog
+        open
+        onOpenChange={() => {}}
+        title="t"
+        description="d"
+        departmentCode="INV"
+        onDepartmentChange={() => {}}
+        items={ITEMS}
+        isLoading={false}
+        isError={false}
+        selectedIds={[]}
+        onConfirm={() => {}}
+        isSaving={false}
+        confirmLabel="Guardar"
+      />,
+    );
+    const filter = screen.getByLabelText("Filtrar");
+    await userEvent.type(filter, "exp");
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    await userEvent.clear(filter);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+  });
+
   it("keeps a tick after a rerender with the same items/selectedIds references", async () => {
     const STABLE_SELECTED_IDS: number[] = [1];
     const props = {

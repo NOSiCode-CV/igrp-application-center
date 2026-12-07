@@ -580,7 +580,6 @@
       },
       "filterPlaceholder": "Filter by name...",
       "filterLabel": "Filter by name",
-      "clearFilter": "Clear filter",
       "departments": {
         "loading": "Loading departments...",
         "loadError": "Error loading departments",

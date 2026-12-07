@@ -4,9 +4,8 @@ import { useMemo, useState } from "react";
 
 import {
   IGRPEmptyState,
-  IGRPIcon,
+  IGRPInputSearch,
   IGRPLoadingState,
-  Input,
 } from "@igrp/igrp-framework-react-design-system";
 import type {
   ApplicationDTO,
@@ -43,24 +42,15 @@ export default function UserApplications({ user }: { user?: IGRPUserDTO }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative w-full max-w-sm">
-        <IGRPIcon
-          iconName="Search"
-          aria-hidden="true"
-          className="absolute left-2.5 top-2.5 size-4 text-muted-foreground"
-          strokeWidth={2}
-        />
-        <Input
-          type="search"
-          aria-label={t("searchLabel")}
-          spellCheck={false}
-          placeholder={t("searchPlaceholder")}
-          className="w-full bg-background pl-8"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          disabled={loading}
-        />
-      </div>
+      <IGRPInputSearch
+        aria-label={t("searchLabel")}
+        placeholder={t("searchPlaceholder")}
+        className="w-full max-w-sm"
+        value={search}
+        setValueChange={setSearch}
+        submit={false}
+        disabled={loading}
+      />
 
       {loading ? (
         <IGRPLoadingState label={t("loading")} showLabel />

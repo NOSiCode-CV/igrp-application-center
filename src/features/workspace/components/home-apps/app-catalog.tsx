@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   IGRPButton,
@@ -8,10 +8,8 @@ import {
   IGRPEmptyState,
   IGRPIcon,
   IGRPInlineError,
+  IGRPInputSearch,
   IGRPLabel,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
   Toggle,
   ToggleGroup,
   ToggleGroupItem,
@@ -31,6 +29,7 @@ import { AppTable } from "./app-table";
 import { AppTileCard } from "./app-tile-card";
 
 const HEADING_ID = "app-catalog-heading";
+const SEARCH_ID = "app-catalog-search";
 
 type ViewMode = "grid" | "list";
 type SortBy = "default" | "recent" | "name-asc" | "name-desc";
@@ -58,7 +57,6 @@ export function AppCatalog() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [sortBy, setSortBy] = useState<SortBy>("default");
-  const searchRef = useRef<HTMLInputElement>(null);
   const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
@@ -77,7 +75,7 @@ export function AppCatalog() {
         return;
       }
       event.preventDefault();
-      searchRef.current?.focus();
+      document.getElementById(SEARCH_ID)?.focus();
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -181,26 +179,15 @@ export function AppCatalog() {
       </p>
 
       <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <InputGroup className="h-10 w-full sm:w-80 sm:max-w-full">
-          <InputGroupAddon>
-            <IGRPIcon iconName="Search" size={15} />
-          </InputGroupAddon>
-          <InputGroupInput
-            ref={searchRef}
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t("search")}
-            aria-label={t("search")}
-          />
-          {!search && (
-            <InputGroupAddon align="inline-end">
-              <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block">
-                /
-              </kbd>
-            </InputGroupAddon>
-          )}
-        </InputGroup>
+        <IGRPInputSearch
+          id={SEARCH_ID}
+          value={search}
+          setValueChange={setSearch}
+          submit={false}
+          placeholder={t("search")}
+          aria-label={t("search")}
+          className="w-full sm:w-80 sm:max-w-full"
+        />
 
         <Toggle
           variant="outline"

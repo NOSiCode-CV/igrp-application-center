@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
 import {
   Badge,
@@ -20,6 +20,7 @@ import {
   DialogTitle,
   IGRPButton,
   IGRPIcon,
+  IGRPInputSearch,
   IGRPStatusBadge,
   Input,
   Label,
@@ -160,7 +161,6 @@ export function UserRolesDialog({
   id,
 }: UserRolesDialogProps) {
   const idValue = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
   const { igrpToast } = useIGRPToast();
   const t = useTranslations("users");
   const serverError = useServerErrorMessage();
@@ -333,43 +333,23 @@ export function UserRolesDialog({
           <section className="flex flex-col gap-8 max-w-full">
             <div className="flex flex-col gap-4">
               <div className="flex gap-2 ">
-                <div className="relative flex-1">
-                  <Input
+                <div className="flex-1">
+                  {/* shortcut: sem botão de limpar nem Escape no DS (pedido D4 em plan.md §3), repor quando o IGRPListToolbarSearch/IGRPInputSearch os tiver. */}
+                  <IGRPInputSearch
                     id={`${idValue}-input`}
-                    ref={inputRef}
-                    className={cn(
-                      "peer ps-9 border-foreground/30 focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:border-foreground/30",
-                      Boolean(table.getColumn("name")?.getFilterValue()) &&
-                        "pe-9",
-                    )}
                     value={
                       (table.getColumn("name")?.getFilterValue() ??
                         "") as string
                     }
-                    onChange={(e) =>
-                      table.getColumn("name")?.setFilterValue(e.target.value)
+                    setValueChange={(v) =>
+                      table.getColumn("name")?.setFilterValue(v)
                     }
+                    submit={false}
                     placeholder={t("roleDialog.filterPlaceholder")}
-                    type="text"
                     aria-label={t("roleDialog.filterLabel")}
                     disabled={!departmentCode}
+                    disabledReason={t("roleDialog.selectDepartmentHint")}
                   />
-                  <div className="text-muted-foreground/80 pointer-events-none absolute inset-y-0 start-2 flex items-center justify-center ps-3 peer-disabled:opacity-50">
-                    <IGRPIcon iconName="ListFilter" />
-                  </div>
-                  {Boolean(table.getColumn("name")?.getFilterValue()) && (
-                    <button
-                      type="button"
-                      className="text-muted-foreground/80 hover:text-foreground absolute inset-y-0 end-2 flex h-full w-9 items-center justify-center rounded-e-md transition-[color,box-shadow] outline-none focus:z-10 focus-visible:focus-ring"
-                      aria-label={t("roleDialog.clearFilter")}
-                      onClick={() => {
-                        table.getColumn("name")?.setFilterValue("");
-                        inputRef.current?.focus();
-                      }}
-                    >
-                      <IGRPIcon iconName="CircleX" />
-                    </button>
-                  )}
                 </div>
 
                 <div className="flex flex-col gap-2">
