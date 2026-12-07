@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 // Built once: unstable mocked query data makes vitest run out of memory.
 const available = { data: [], isLoading: false };
+const state = { assigned: null as unknown };
 const assigned = {
   data: [{ id: 1, name: "read_users", description: "Read users" }],
   isLoading: false,
@@ -11,7 +12,7 @@ const mutation = { mutateAsync: vi.fn() };
 
 vi.mock("@/features/departments/use-departments", () => ({
   useAvailablePermissions: () => available,
-  useDepartmentPermissions: () => assigned,
+  useDepartmentPermissions: () => state.assigned ?? assigned,
   useAddPermissionsToDepartment: () => mutation,
   useRemovePermissionsFromDepartment: () => mutation,
 }));
@@ -21,6 +22,7 @@ vi.mock("@/features/permissions/components/resource-manage-modal", () => ({
 }));
 
 import { PermissionList } from "@/features/permissions/components/permission-list";
+import en from "@/i18n/messages/en.json";
 
 import { renderWithIntl } from "../helpers/intl";
 
@@ -40,5 +42,18 @@ describe("PermissionList", () => {
     expect(screen.getByText("Permissions")).toBeTruthy();
     expect(screen.getByText("Manage resources")).toBeTruthy();
     expect(screen.getByLabelText("Remove permission read_users")).toBeTruthy();
+  });
+
+  it("shows an empty state when the department has no permissions", () => {
+    state.assigned = { data: [], isLoading: false };
+    try {
+      renderWithIntl(<PermissionList departmentCode="DEPT1" />, {
+        locale: "en",
+      });
+    } finally {
+      state.assigned = null;
+    }
+    const status = screen.getByRole("status");
+    expect(status.textContent).toContain(en.permissions.list.emptyTitle);
   });
 });

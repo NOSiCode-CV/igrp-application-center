@@ -3,13 +3,13 @@
 import {
   Button,
   cn,
+  IGRPEmptyState,
   IGRPIcon,
   Input,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
 import type { DepartmentWithChildren } from "../dept-tree-utils";
-import { DepartmentEmptyState } from "./dept-empty-state";
 import DepartmentTreeItem from "./dept-tree-item";
 
 interface Props {
@@ -93,8 +93,14 @@ export function DepartmentSidebarContent({
         )}
       >
         {filtered.length === 0 ? (
-          <DepartmentEmptyState
-            variant={searchTerm ? "sidebar-no-results" : "sidebar-empty"}
+          <IGRPEmptyState
+            kind={searchTerm ? "no-results" : "no-data"}
+            title={t(
+              `empty.${searchTerm ? "sidebarNoResults" : "sidebarEmpty"}.title`,
+            )}
+            description={t(
+              `empty.${searchTerm ? "sidebarNoResults" : "sidebarEmpty"}.body`,
+            )}
           />
         ) : (
           filtered.map((dept) => (

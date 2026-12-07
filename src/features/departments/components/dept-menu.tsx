@@ -14,6 +14,7 @@ import {
   Badge,
   Button,
   cn,
+  IGRPEmptyState,
   IGRPIcon,
   IGRPLoadingState,
   Input,
@@ -311,18 +312,11 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
         {loading || isLoadingRoles ? (
           <IGRPLoadingState label={t("loading")} showLabel />
         ) : menuTree.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-muted-foreground border rounded-lg">
-            <IGRPIcon
-              iconName="Menu"
-              aria-hidden
-              className="size-16 mb-4 opacity-30"
-              strokeWidth={1.5}
-            />
-            <p className="text-lg font-medium mb-2">{t("emptyTitle")}</p>
-            <p className="text-sm mb-4">
-              {searchTerm ? t("emptySearch") : t("emptySetup")}
-            </p>
-            <div className="flex gap-2">
+          <IGRPEmptyState
+            kind={searchTerm ? "no-results" : "first-time"}
+            title={t("emptyTitle")}
+            description={searchTerm ? t("emptySearch") : t("emptySetup")}
+            action={
               <Button
                 variant="outline"
                 onClick={() => setShowMenusModal(true)}
@@ -336,8 +330,8 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
                 />
                 {t("manage")}
               </Button>
-            </div>
-          </div>
+            }
+          />
         ) : (
           <>
             {selectedApp && (

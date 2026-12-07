@@ -20,6 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
   IGRPButton,
+  IGRPEmptyState,
   IGRPIcon,
   Input,
   Select,
@@ -489,20 +490,13 @@ export function ManageMenusModal({
                 ))}
               </div>
             ) : menuTree.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                <IGRPIcon
-                  iconName="Menu"
-                  aria-hidden
-                  className="size-16 mb-4 opacity-20"
-                  strokeWidth={1.5}
-                />
-                <p className="font-semibold text-lg">{t("emptyTitle")}</p>
-                <p className="text-sm mt-1">
-                  {searchTerm || selectedApp
-                    ? t("emptyFilters")
-                    : t("emptyNone")}
-                </p>
-              </div>
+              <IGRPEmptyState
+                kind={searchTerm || selectedApp ? "no-results" : "no-data"}
+                title={t("emptyTitle")}
+                description={
+                  searchTerm || selectedApp ? t("emptyFilters") : t("emptyNone")
+                }
+              />
             ) : (
               <div className="flex flex-col gap-2">
                 {menuTree.map((menu) => renderMenuTreeItem(menu))}

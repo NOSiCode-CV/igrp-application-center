@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  IGRPEmptyState,
   IGRPIcon,
   IGRPLoadingState,
   Input,
@@ -171,6 +172,7 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
 
   const roleTree = filteredRoles ? buildRoleTree(filteredRoles) : [];
   const roleEmpty = roles && roles.length === 0;
+  const noMatches = !!roles && !roleEmpty && roleTree.length === 0;
 
   return (
     <div className="flex flex-col gap-3 overflow-hidden animate-fade-in">
@@ -264,30 +266,25 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
 
         {isLoading ? (
           <IGRPLoadingState label={t("loading")} showLabel />
-        ) : roleEmpty ? (
-          <div className="flex flex-col items-center justify-center py-12 text-muted-foreground border rounded-lg">
-            <IGRPIcon
-              iconName="UserLock"
-              aria-hidden
-              className="size-16 mb-4 opacity-30"
-              strokeWidth={1.5}
-            />
-            <p className="text-lg font-medium mb-2">{t("emptyTitle")}</p>
-            <p className="text-sm mb-4">{t("emptyDescription")}</p>
-            {searchTerm ? (
-              t("adjustSearch")
-            ) : (
-              <Button onClick={handleNewRole}>
-                <IGRPIcon
-                  iconName="UserLock"
-                  aria-hidden
-                  className="size-4"
-                  strokeWidth={2}
-                />
-                {t("newRole")}
-              </Button>
-            )}
-          </div>
+        ) : roleEmpty || noMatches ? (
+          <IGRPEmptyState
+            kind={noMatches ? "no-results" : "first-time"}
+            title={t("emptyTitle")}
+            description={noMatches ? t("adjustSearch") : t("emptyDescription")}
+            action={
+              noMatches ? undefined : (
+                <Button onClick={handleNewRole}>
+                  <IGRPIcon
+                    iconName="UserLock"
+                    aria-hidden
+                    className="size-4"
+                    strokeWidth={2}
+                  />
+                  {t("newRole")}
+                </Button>
+              )
+            }
+          />
         ) : (
           <div className="rounded-md border">
             <Table>

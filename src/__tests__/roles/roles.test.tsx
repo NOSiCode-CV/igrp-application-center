@@ -1,4 +1,4 @@
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // Built once: unstable mocked query data makes vitest run out of memory.
@@ -29,6 +29,7 @@ vi.mock("@/features/departments/use-departments", () => ({
 import { RoleDeleteDialog } from "@/features/roles/components/role-delete-dialog";
 import { RoleFormDialog } from "@/features/roles/components/role-form-dialog";
 import { RolesListTree } from "@/features/roles/components/role-tree-list";
+import en from "@/i18n/messages/en.json";
 
 import { renderWithIntl } from "../helpers/intl";
 
@@ -49,6 +50,18 @@ describe("RolesListTree", () => {
     expect(screen.getByText("New role")).toBeTruthy();
     expect(screen.getByText("Active")).toBeTruthy();
     expect(screen.getByText("N/A")).toBeTruthy();
+  });
+});
+
+describe("RolesListTree empty", () => {
+  it("shows a no-results empty state when the search matches nothing", () => {
+    renderWithIntl(<RolesListTree departmentCode="DEPT1" />, { locale: "en" });
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "zzz-no-match" },
+    });
+    const status = screen.getByRole("status");
+    expect(status.getAttribute("data-kind")).toBe("no-results");
+    expect(status.textContent).toContain(en.roles.list.emptyTitle);
   });
 });
 

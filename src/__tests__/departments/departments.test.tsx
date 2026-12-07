@@ -18,6 +18,7 @@ const departments = {
 };
 const mutation = { mutateAsync: vi.fn(), isPending: false };
 const emptyQuery = { data: [], isLoading: false, error: null };
+const state = { current: departments };
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
@@ -25,7 +26,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/features/departments/use-departments", () => ({
-  useDepartments: () => departments,
+  useDepartments: () => state.current,
   useCreateDepartment: () => mutation,
   useUpdateDepartment: () => mutation,
   useDeleteDepartment: () => mutation,
@@ -77,6 +78,25 @@ describe("DepartmentListTree", () => {
     expect(screen.getByText("No description.")).toBeTruthy();
     expect(screen.getByText("Manage applications")).toBeTruthy();
     expect(screen.getByText("Active")).toBeTruthy();
+  });
+});
+
+describe("DepartmentListTree empty", () => {
+  it("shows the first-time empty state with the create button", () => {
+    state.current = emptyQuery as never;
+    try {
+      renderWithIntl(<DepartmentListTree />, { locale: "en" });
+    } finally {
+      state.current = departments;
+    }
+    const main = screen
+      .getAllByRole("status")
+      .find((el) => el.getAttribute("data-kind") === "first-time");
+    expect(main).toBeTruthy();
+    expect(main?.textContent).toContain(en.departments.empty.main.title);
+    expect(main?.querySelector("button")?.textContent).toContain(
+      en.departments.actions.newDepartment,
+    );
   });
 });
 

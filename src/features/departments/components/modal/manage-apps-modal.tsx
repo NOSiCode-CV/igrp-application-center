@@ -20,6 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
   IGRPButton,
+  IGRPEmptyState,
   IGRPIcon,
   Input,
   Skeleton,
@@ -235,18 +236,11 @@ export function ManageAppsModal({
                 ))}
               </div>
             ) : filteredApps.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                <IGRPIcon
-                  iconName="AppWindow"
-                  aria-hidden
-                  className="size-16 mb-4 opacity-20"
-                  strokeWidth={1.5}
-                />
-                <p className="font-semibold text-lg">{t("emptyTitle")}</p>
-                <p className="text-sm mt-1">
-                  {searchTerm ? t("emptySearch") : t("emptyNone")}
-                </p>
-              </div>
+              <IGRPEmptyState
+                kind={searchTerm ? "no-results" : "no-data"}
+                title={t("emptyTitle")}
+                description={searchTerm ? t("emptySearch") : t("emptyNone")}
+              />
             ) : (
               <div className="flex flex-col gap-2">
                 {filteredApps.map((app) => (

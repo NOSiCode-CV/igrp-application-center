@@ -19,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
   IGRPButton,
+  IGRPEmptyState,
   IGRPIcon,
   IGRPStatusBadge,
   Input,
@@ -348,18 +349,11 @@ export function ManageResourcesModal({
                 ))}
               </div>
             ) : filteredResources.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                <IGRPIcon
-                  iconName="Shield"
-                  aria-hidden
-                  className="size-16 mb-4 opacity-20"
-                  strokeWidth={1.5}
-                />
-                <p className="font-semibold text-lg">{t("emptyTitle")}</p>
-                <p className="text-sm mt-1">
-                  {searchTerm ? t("emptyFiltered") : t("emptyNone")}
-                </p>
-              </div>
+              <IGRPEmptyState
+                kind={searchTerm ? "no-results" : "no-data"}
+                title={t("emptyTitle")}
+                description={searchTerm ? t("emptyFiltered") : t("emptyNone")}
+              />
             ) : (
               <div className="flex flex-col gap-2">
                 {filteredResources.map(renderResourceItem)}

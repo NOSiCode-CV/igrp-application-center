@@ -7,6 +7,7 @@ import {
   Button,
   cn,
   IGRPAlertDialog,
+  IGRPEmptyState,
   IGRPIcon,
   IGRPLoadingState,
   Input,
@@ -191,16 +192,11 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
           </div>
 
           {permissionEmpty ? (
-            <div className="flex flex-col items-center justify-center py-12 text-muted-foreground border rounded-lg">
-              <IGRPIcon
-                iconName="ShieldOff"
-                aria-hidden
-                className="size-16 mb-4 opacity-30"
-                strokeWidth={1.5}
-              />
-              <p className="text-lg font-medium mb-2">{t("list.emptyTitle")}</p>
-              <p className="text-sm mb-4">{t("list.emptyDescription")}</p>
-            </div>
+            <IGRPEmptyState
+              kind="no-data"
+              title={t("list.emptyTitle")}
+              description={t("list.emptyDescription")}
+            />
           ) : (
             <div className="w-full min-w-0">
               <div className="rounded-md border overflow-x-auto">
