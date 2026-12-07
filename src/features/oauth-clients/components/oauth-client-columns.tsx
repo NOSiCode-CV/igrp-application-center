@@ -67,6 +67,7 @@ export function OAuthClientRowActions({
           iconName: "Copy",
           onSelect: () => onCopy(row.clientId),
         },
+        // shortcut: DS IGRPRowActions skips disabled items in arrow-key focus, so keyboard users miss disabledReason; upgrade when the DS item stays focusable with aria-disabled.
         {
           id: "toggle-active",
           label: row.active ? t("actions.deactivate") : t("actions.activate"),

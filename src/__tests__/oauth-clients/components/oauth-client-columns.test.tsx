@@ -64,7 +64,9 @@ describe("OAuthClientRowActions", () => {
     expect(handlers.onDelete).toHaveBeenCalled();
   });
 
-  it("blocks activation while the link state is unknown", async () => {
+  // Known DS gap: Radix skips disabled items in arrow-key focus, so keyboard-only
+  // users do not reach this item or hear the reason (shortcut in the columns file).
+  it("blocks activation while the link state is unknown (keyboard reach is a known DS gap)", async () => {
     render(<OAuthClientRowActions row={base} {...handlers} linkUnknown />);
     await userEvent.click(
       screen.getByRole("button", { name: "Ações para Nightly ETL" }),
