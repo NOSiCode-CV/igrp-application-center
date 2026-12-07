@@ -61,21 +61,28 @@ const MENUS = [
   },
 ] as IGRPMenuItemArgs[];
 
-function renderTree(locale: "en" | "pt" = "en", onEdit = () => {}) {
+function renderTree(
+  locale: "en" | "pt" = "en",
+  onEdit = () => {},
+  moves: { onMoveUp?: () => void; onMoveDown?: () => void } = {},
+  menu: IGRPMenuItemArgs = MENUS[0],
+  appType = "INTERNAL",
+) {
   const noop = () => {};
   return renderWithIntl(
     <DndContext>
       <MenuTreeContext
         value={{
-          app: { code: "APP", type: "INTERNAL" } as ApplicationDTO,
+          app: { code: "APP", type: appType } as ApplicationDTO,
           allMenus: MENUS,
           onView: noop,
           onEdit,
           onAddInternalPage: noop,
           onAddExternalPage: noop,
+          ...moves,
         }}
       >
-        <SortableMenuItem menu={MENUS[0]} />
+        <SortableMenuItem menu={menu} />
       </MenuTreeContext>
     </DndContext>,
     { locale },
@@ -139,5 +146,42 @@ describe("SortableMenuItem", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+  });
+
+  async function openActions(name: string) {
+    await userEvent.click(
+      screen.getByRole("button", { name: `Ações para ${name}` }),
+    );
+  }
+  const MOVES = { onMoveUp: vi.fn(), onMoveDown: vi.fn() };
+
+  it("offers only «Mover para baixo» on the first menu of a level", async () => {
+    renderTree("pt", undefined, MOVES, MENUS[1]);
+    await openActions("Menu 1");
+    expect(
+      screen.queryByRole("menuitem", { name: "Mover para cima" }),
+    ).toBeNull();
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Mover para baixo" }),
+    );
+    expect(MOVES.onMoveDown).toHaveBeenCalledWith(MENUS[1]);
+  });
+
+  it("offers only «Mover para cima» on the last menu of a level", async () => {
+    renderTree("pt", undefined, MOVES, MENUS[2]);
+    await openActions("Menu 2");
+    expect(
+      screen.queryByRole("menuitem", { name: "Mover para baixo" }),
+    ).toBeNull();
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Mover para cima" }),
+    );
+    expect(MOVES.onMoveUp).toHaveBeenCalledWith(MENUS[2]);
+  });
+
+  it("offers no move action when the list passes no handlers", async () => {
+    renderTree("pt", undefined, {}, MENUS[2]);
+    await openActions("Menu 2");
+    expect(screen.queryByRole("menuitem", { name: /Mover para/ })).toBeNull();
   });
 });

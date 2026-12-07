@@ -67,6 +67,8 @@ export function SortableMenuItem({
     onView,
     onEdit,
     onDelete,
+    onMoveUp,
+    onMoveDown,
     onAddChild,
     onAddInternalPage,
   } = useMenuTree();
@@ -112,6 +114,11 @@ export function SortableMenuItem({
       return aOrder - bOrder;
     },
   );
+  const siblings = allMenus
+    .filter((m) => (m.parentCode ?? null) === (menu.parentCode ?? null))
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const isFirstSibling = siblings[0]?.code === menu.code;
+  const isLastSibling = siblings[siblings.length - 1]?.code === menu.code;
   const childRails = depth === 0 ? [] : [...rails, !isLast];
   const route = isContainer ? "" : pageRoute(menu);
 
@@ -274,6 +281,20 @@ export function SortableMenuItem({
                 iconName: "Pencil",
                 hidden: isSystemApp,
                 onSelect: () => onEdit(menu),
+              },
+              {
+                id: "move-up",
+                label: t("moveUp"),
+                iconName: "ArrowUp",
+                hidden: !onMoveUp || isFirstSibling,
+                onSelect: () => onMoveUp?.(menu),
+              },
+              {
+                id: "move-down",
+                label: t("moveDown"),
+                iconName: "ArrowDown",
+                hidden: !onMoveDown || isLastSibling,
+                onSelect: () => onMoveDown?.(menu),
               },
               {
                 id: "add-folder",

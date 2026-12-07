@@ -36,7 +36,11 @@ import {
   useMenus,
   useUpdateMenu,
 } from "@/features/applications/use-applications";
-import { resolveMenuDrop } from "@/features/menus/menu-hierarchy";
+import type { MenuMove } from "@/features/menus/menu-hierarchy";
+import {
+  resolveMenuDrop,
+  resolveMenuStep,
+} from "@/features/menus/menu-hierarchy";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { statusSchema } from "@/schemas/global";
 
@@ -150,7 +154,20 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
       return;
     }
 
-    const changedMenus = drop.changes.flatMap((change) => {
+    await applyMenuChanges(drop.changes);
+  }
+
+  async function moveMenu(menuCode: string, direction: "up" | "down") {
+    const liveMenus = menus.filter(
+      (m) => m.status !== statusSchema.enum.DELETED,
+    );
+    const step = resolveMenuStep(liveMenus, menuCode, direction);
+    if (step.ok) await applyMenuChanges(step.changes);
+  }
+
+  // Shared by the drag end and the move up / down actions.
+  async function applyMenuChanges(changes: MenuMove[]) {
+    const changedMenus = changes.flatMap((change) => {
       const menu = menus.find((m) => m.code === change.code);
       return menu ? [{ menu, change }] : [];
     });
@@ -352,6 +369,10 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
                   onEdit: handleEdit,
                   onAddChild: handleAddChild,
                   onDelete: handleDelete,
+                  onMoveUp: canEdit ? (m) => moveMenu(m.code, "up") : undefined,
+                  onMoveDown: canEdit
+                    ? (m) => moveMenu(m.code, "down")
+                    : undefined,
                   onAddInternalPage: handleAddInternalPage,
                   onAddExternalPage: handleAddExternalPage,
                 }}

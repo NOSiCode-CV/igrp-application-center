@@ -899,6 +899,8 @@
       "childCount": "{count, plural, =0 {Vide} one {# élément} other {# éléments}}",
       "view": "Voir",
       "edit": "Modifier le menu",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
       "addFolder": "Ajouter un dossier",
       "addPage": "Ajouter une page",
       "delete": "Supprimer le menu"
