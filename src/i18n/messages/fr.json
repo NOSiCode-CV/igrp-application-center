@@ -1142,7 +1142,6 @@
       "title": "Permissions",
       "subtitle": "Gérer et réorganiser les permissions.",
       "manageResources": "Gérer les ressources",
-      "searchLabel": "Rechercher des permissions",
       "searchPlaceholder": "Rechercher des permissions…",
       "loading": "Chargement des permissions…",
       "emptyTitle": "Aucune permission disponible",
@@ -1170,7 +1169,6 @@
     "resources": {
       "title": "Gérer les ressources",
       "description": "Ajoutez ou retirez les ressources du département en un clic.",
-      "searchLabel": "Rechercher des ressources par nom, type ou description",
       "searchPlaceholder": "Rechercher par nom, type ou description…",
       "emptyTitle": "Aucune ressource trouvée",
       "emptyFiltered": "Essayez d’ajuster les filtres de recherche",
@@ -1247,7 +1245,6 @@
       "title": "Rôles",
       "subtitle": "Gérer et réorganiser les rôles.",
       "newRole": "Nouveau rôle",
-      "searchLabel": "Rechercher un rôle",
       "searchPlaceholder": "Rechercher un rôle…",
       "statusFilter": "Statut",
       "loadError": "Une erreur s’est produite lors du chargement des rôles.",
@@ -1317,8 +1314,6 @@
       "columnDescription": "Description",
       "noDescription": "N/D",
       "filterPlaceholder": "Filtrer par nom…",
-      "filterLabel": "Filtrer par nom",
-      "clearFilter": "Effacer le filtre",
       "selected": "{count, plural, =0 {Aucune sélection} one {# sélectionné} other {# sélectionnés}}",
       "loading": "Chargement des permissions…",
       "rowsPerPage": "Lignes par page",
@@ -1745,7 +1740,6 @@
       "title": "Gestion des départements",
       "summaryWithInactive": "{active} actifs · {inactive} inactifs",
       "summary": "{count, plural, one {# département} other {# départements}}",
-      "searchLabel": "Rechercher un département",
       "searchPlaceholder": "Rechercher un département…",
       "filtering": "Filtrage en cours…",
       "openList": "Ouvrir la liste des départements",
@@ -1819,7 +1813,6 @@
     },
     "simple": {
       "loading": "Chargement des départements…",
-      "searchLabel": "Rechercher un département",
       "searchPlaceholder": "Rechercher un département…",
       "none": "Aucun département"
     },
@@ -1828,7 +1821,6 @@
       "subtitle": "Gérez les applications, menus et rôles du département.",
       "manage": "Gérer les menus",
       "allApps": "Toutes les applications",
-      "searchLabel": "Rechercher un menu",
       "searchPlaceholder": "Rechercher un menu…",
       "loading": "Chargement des menus…",
       "emptyTitle": "Aucun menu trouvé",
@@ -1860,7 +1852,6 @@
     "manageApps": {
       "title": "Gérer les applications",
       "description": "Ajoutez ou retirez des applications du département en un clic.",
-      "searchLabel": "Rechercher une application",
       "searchPlaceholder": "Rechercher par nom, code ou description…",
       "emptyTitle": "Aucune application trouvée",
       "emptySearch": "Essayez d’ajuster les termes de recherche",
@@ -1883,7 +1874,6 @@
     "manageMenus": {
       "title": "Gérer les menus",
       "description": "Ajoutez ou retirez des menus du département en un clic.",
-      "searchLabel": "Rechercher un menu",
       "searchPlaceholder": "Rechercher par nom, code ou URL…",
       "allApps": "Toutes les applications",
       "loading": "Chargement…",

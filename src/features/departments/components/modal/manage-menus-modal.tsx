@@ -22,7 +22,7 @@ import {
   IGRPButton,
   IGRPEmptyState,
   IGRPIcon,
-  Input,
+  IGRPListToolbarSearch,
   Select,
   SelectContent,
   SelectItem,
@@ -436,19 +436,10 @@ export function ManageMenusModal({
 
           <div className="flex flex-col sm:flex-row gap-3 pb-4">
             <div className="flex-1 relative">
-              <IGRPIcon
-                iconName="Search"
-                aria-hidden
-                className="absolute left-2.5 top-2.5 size-4 text-muted-foreground"
-              />
-              <Input
-                type="search"
-                aria-label={t("searchLabel")}
-                autoComplete="off"
-                placeholder={t("searchPlaceholder")}
-                className="pl-8"
+              <IGRPListToolbarSearch
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onValueChange={setSearchTerm}
+                placeholder={t("searchPlaceholder")}
               />
             </div>
             <div className="">

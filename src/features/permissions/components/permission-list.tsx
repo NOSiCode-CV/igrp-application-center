@@ -9,8 +9,8 @@ import {
   IGRPAlertDialog,
   IGRPEmptyState,
   IGRPIcon,
+  IGRPListToolbarSearch,
   IGRPLoadingState,
-  Input,
   Switch,
   Table,
   TableBody,
@@ -176,19 +176,10 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
         <div className="flex flex-col gap-6">
           <div className="flex flex-col sm:flex-row items-start gap-4 w-full min-w-0">
             <div className="relative w-full max-w-full">
-              <IGRPIcon
-                iconName="Search"
-                aria-hidden
-                className="absolute left-2.5 top-2.5 size-4 text-muted-foreground"
-              />
-              <Input
-                type="search"
-                aria-label={t("list.searchLabel")}
-                autoComplete="off"
-                placeholder={t("list.searchPlaceholder")}
-                className="pl-8"
+              <IGRPListToolbarSearch
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onValueChange={setSearchTerm}
+                placeholder={t("list.searchPlaceholder")}
               />
             </div>
           </div>

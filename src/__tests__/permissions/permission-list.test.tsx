@@ -1,4 +1,4 @@
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // Built once: unstable mocked query data makes vitest run out of memory.
@@ -61,5 +61,33 @@ describe("PermissionList", () => {
     });
     expect(buttons.length).toBe(1);
     expect(status.contains(buttons[0])).toBe(true);
+  });
+});
+
+describe("PermissionList search", () => {
+  it("shows every item again when the search is cleared", () => {
+    state.assigned = {
+      data: [
+        { id: 1, name: "read_users", description: "Read users" },
+        { id: 2, name: "write_roles", description: "Write roles" },
+      ],
+      isLoading: false,
+    };
+    try {
+      renderWithIntl(<PermissionList departmentCode="DEPT1" />, {
+        locale: "en",
+      });
+      const search = screen.getByRole("searchbox", {
+        name: en.permissions.list.searchPlaceholder,
+      });
+      fireEvent.change(search, { target: { value: "write" } });
+      expect(screen.queryByText("read_users")).toBeNull();
+      expect(screen.getByText("write_roles")).toBeTruthy();
+      fireEvent.change(search, { target: { value: "" } });
+      expect(screen.getByText("read_users")).toBeTruthy();
+      expect(screen.getByText("write_roles")).toBeTruthy();
+    } finally {
+      state.assigned = null;
+    }
   });
 });

@@ -81,6 +81,34 @@ describe("RolesListTree empty", () => {
   });
 });
 
+describe("RolesListTree search", () => {
+  it("shows every item again when the search is cleared", () => {
+    state.current = {
+      ...roles,
+      data: [
+        roles.data[0],
+        { ...roles.data[0], id: 2, code: "EDITOR", name: "Editor" },
+      ],
+    };
+    try {
+      renderWithIntl(<RolesListTree departmentCode="DEPT1" />, {
+        locale: "en",
+      });
+      const search = screen.getByRole("searchbox", {
+        name: en.roles.list.searchPlaceholder,
+      });
+      fireEvent.change(search, { target: { value: "edit" } });
+      expect(screen.queryByText("Admin")).toBeNull();
+      expect(screen.getByText("Editor")).toBeTruthy();
+      fireEvent.change(search, { target: { value: "" } });
+      expect(screen.getByText("Admin")).toBeTruthy();
+      expect(screen.getByText("Editor")).toBeTruthy();
+    } finally {
+      state.current = roles;
+    }
+  });
+});
+
 describe("Role dialogs", () => {
   it("renders the form in English", () => {
     renderWithIntl(

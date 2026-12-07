@@ -12,8 +12,8 @@ import {
   DropdownMenuTrigger,
   IGRPEmptyState,
   IGRPIcon,
+  IGRPListToolbarSearch,
   IGRPLoadingState,
-  Input,
   Table,
   TableBody,
   TableHead,
@@ -201,19 +201,10 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row items-start gap-4 w-full min-w-0">
           <div className="relative w-full max-w-sm">
-            <IGRPIcon
-              iconName="Search"
-              aria-hidden
-              className="absolute left-2.5 top-2.5 size-4 text-muted-foreground"
-            />
-            <Input
-              type="search"
-              aria-label={t("searchLabel")}
-              autoComplete="off"
-              placeholder={t("searchPlaceholder")}
-              className="pl-8"
+            <IGRPListToolbarSearch
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onValueChange={setSearchTerm}
+              placeholder={t("searchPlaceholder")}
             />
           </div>
           <div className="flex flex-wrap gap-2 flex-shrink-0">

@@ -1142,7 +1142,6 @@
       "title": "Permissões",
       "subtitle": "Gerir e reorganizar as permissões.",
       "manageResources": "Gerir Recursos",
-      "searchLabel": "Pesquisar permissões",
       "searchPlaceholder": "Pesquisar permissões…",
       "loading": "A carregar permissões…",
       "emptyTitle": "Nenhuma permissão disponível",
@@ -1170,7 +1169,6 @@
     "resources": {
       "title": "Gerir Recursos",
       "description": "Adicione ou remova recursos do departamento com um clique.",
-      "searchLabel": "Pesquisar recursos por nome, tipo ou descrição",
       "searchPlaceholder": "Pesquisar por nome, tipo ou descrição…",
       "emptyTitle": "Nenhum recurso encontrado",
       "emptyFiltered": "Tente ajustar os filtros de pesquisa",
@@ -1247,7 +1245,6 @@
       "title": "Perfis",
       "subtitle": "Gerir e reorganizar os perfis.",
       "newRole": "Novo Perfil",
-      "searchLabel": "Pesquisar perfil",
       "searchPlaceholder": "Pesquisar perfil…",
       "statusFilter": "Estado",
       "loadError": "Ocorreu um erro ao carregar perfis.",
@@ -1317,8 +1314,6 @@
       "columnDescription": "Descrição",
       "noDescription": "N/A",
       "filterPlaceholder": "Filtrar por nome…",
-      "filterLabel": "Filtrar por nome",
-      "clearFilter": "Limpar filtro",
       "selected": "{count, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}",
       "loading": "A carregar permissões…",
       "rowsPerPage": "Registos por página",
@@ -1745,7 +1740,6 @@
       "title": "Gestão de Departamentos",
       "summaryWithInactive": "{active} ativos · {inactive} inativos",
       "summary": "{count, plural, =1 {# departamento} other {# departamentos}}",
-      "searchLabel": "Pesquisar departamento",
       "searchPlaceholder": "Pesquisar departamento…",
       "filtering": "A filtrar…",
       "openList": "Abrir lista de departamentos",
@@ -1819,7 +1813,6 @@
     },
     "simple": {
       "loading": "A carregar departamentos…",
-      "searchLabel": "Pesquisar departamento",
       "searchPlaceholder": "Pesquisar departamento…",
       "none": "Nenhum departamento"
     },
@@ -1828,7 +1821,6 @@
       "subtitle": "Faça a gestão de aplicações, menus e perfis do departamento.",
       "manage": "Gerir Menus",
       "allApps": "Todas as aplicações",
-      "searchLabel": "Pesquisar menu",
       "searchPlaceholder": "Pesquisar menu…",
       "loading": "A carregar menus…",
       "emptyTitle": "Nenhum menu encontrado",
@@ -1860,7 +1852,6 @@
     "manageApps": {
       "title": "Gerir Aplicações",
       "description": "Adicione ou remova aplicações do departamento com um clique.",
-      "searchLabel": "Pesquisar aplicação",
       "searchPlaceholder": "Pesquisar por nome, código ou descrição…",
       "emptyTitle": "Nenhuma aplicação encontrada",
       "emptySearch": "Tente ajustar os termos de pesquisa",
@@ -1883,7 +1874,6 @@
     "manageMenus": {
       "title": "Gerir Menus",
       "description": "Adicione ou remova menus do departamento com um clique.",
-      "searchLabel": "Pesquisar menu",
       "searchPlaceholder": "Pesquisar por nome, código ou URL…",
       "allApps": "Todas aplicações",
       "loading": "A carregar…",

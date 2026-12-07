@@ -1142,7 +1142,6 @@
       "title": "Permissions",
       "subtitle": "Manage and reorganize permissions.",
       "manageResources": "Manage resources",
-      "searchLabel": "Search permissions",
       "searchPlaceholder": "Search permissions…",
       "loading": "Loading permissions…",
       "emptyTitle": "No permissions available",
@@ -1170,7 +1169,6 @@
     "resources": {
       "title": "Manage resources",
       "description": "Add or remove the department's resources with one click.",
-      "searchLabel": "Search resources by name, type or description",
       "searchPlaceholder": "Search by name, type or description…",
       "emptyTitle": "No resources found",
       "emptyFiltered": "Try adjusting the search filters",
@@ -1247,7 +1245,6 @@
       "title": "Roles",
       "subtitle": "Manage and reorganize the roles.",
       "newRole": "New role",
-      "searchLabel": "Search role",
       "searchPlaceholder": "Search role…",
       "statusFilter": "Status",
       "loadError": "An error occurred while loading roles.",
@@ -1317,8 +1314,6 @@
       "columnDescription": "Description",
       "noDescription": "N/A",
       "filterPlaceholder": "Filter by name…",
-      "filterLabel": "Filter by name",
-      "clearFilter": "Clear filter",
       "selected": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
       "loading": "Loading permissions…",
       "rowsPerPage": "Rows per page",
@@ -1745,7 +1740,6 @@
       "title": "Department management",
       "summaryWithInactive": "{active} active · {inactive} inactive",
       "summary": "{count, plural, =1 {# department} other {# departments}}",
-      "searchLabel": "Search department",
       "searchPlaceholder": "Search department…",
       "filtering": "Filtering…",
       "openList": "Open department list",
@@ -1819,7 +1813,6 @@
     },
     "simple": {
       "loading": "Loading departments…",
-      "searchLabel": "Search department",
       "searchPlaceholder": "Search department…",
       "none": "No departments"
     },
@@ -1828,7 +1821,6 @@
       "subtitle": "Manage the department's applications, menus and roles.",
       "manage": "Manage menus",
       "allApps": "All applications",
-      "searchLabel": "Search menu",
       "searchPlaceholder": "Search menu…",
       "loading": "Loading menus…",
       "emptyTitle": "No menus found",
@@ -1860,7 +1852,6 @@
     "manageApps": {
       "title": "Manage applications",
       "description": "Add or remove the department's applications with one click.",
-      "searchLabel": "Search application",
       "searchPlaceholder": "Search by name, code or description…",
       "emptyTitle": "No applications found",
       "emptySearch": "Try adjusting your search terms",
@@ -1883,7 +1874,6 @@
     "manageMenus": {
       "title": "Manage menus",
       "description": "Add or remove the department's menus with one click.",
-      "searchLabel": "Search menu",
       "searchPlaceholder": "Search by name, code or URL…",
       "allApps": "All applications",
       "loading": "Loading…",

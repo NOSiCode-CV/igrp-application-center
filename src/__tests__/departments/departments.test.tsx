@@ -159,3 +159,32 @@ describe("makeDepartmentSchema", () => {
     expect(messages).toContain(en.departments.validation.nameMin);
   });
 });
+
+describe("DepartmentListTree search", () => {
+  it("shows every item again when the search is cleared", async () => {
+    state.current = {
+      ...departments,
+      data: [
+        departments.data[0],
+        { ...departments.data[0], id: 2, code: "DEPT2", name: "Marketing" },
+      ],
+    };
+    try {
+      renderWithIntl(<DepartmentListTree />, { locale: "en" });
+      const search = screen.getByRole("searchbox", {
+        name: en.departments.sidebar.searchPlaceholder,
+      });
+      // The detail pane keeps showing the selected department, so count.
+      const finance = () => screen.getAllByText("Finance").length;
+      const before = finance();
+      fireEvent.change(search, { target: { value: "market" } });
+      await waitFor(() => expect(finance()).toBeLessThan(before));
+      expect(screen.getAllByText("Marketing").length).toBeGreaterThan(0);
+      fireEvent.change(search, { target: { value: "" } });
+      await waitFor(() => expect(finance()).toBe(before));
+      expect(screen.getAllByText("Marketing").length).toBeGreaterThan(0);
+    } finally {
+      state.current = departments;
+    }
+  });
+});
