@@ -101,7 +101,9 @@ export function UserDetailsTabs({ user }: UserDetailsTabsProps) {
 
   // The DS mounts only the current item's content, which keeps panels lazy.
   return (
+    // shortcut: DS IGRPTabs nav never clears its pending state (stale on Back); remove the key when the DS clears pending on value change.
     <IGRPTabs
+      key={active}
       as="nav"
       aria-label={t("label")}
       value={active}

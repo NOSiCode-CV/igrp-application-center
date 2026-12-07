@@ -1,11 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The tab lives in the URL (so the view is linkable), which the global
-// next/navigation stub cannot model — its replace() is a no-op and its
-// searchParams are frozen empty. Drive a real query string here instead.
+// next/navigation stub cannot model (searchParams frozen empty). Drive a real
+// query string here instead.
 const searchParamsStore = { current: new URLSearchParams() };
 const subscribers = new Set<() => void>();
 
@@ -22,15 +22,6 @@ vi.mock("next/navigation", () => ({
       () => searchParamsStore.current,
     );
   },
-  useRouter: () => ({
-    push: vi.fn(),
-    replace: (url: string) => {
-      searchParamsStore.current = new URLSearchParams(
-        url.startsWith("?") ? url.slice(1) : url,
-      );
-      for (const cb of subscribers) cb();
-    },
-  }),
 }));
 
 import { UserDetailsTabs } from "@/features/users/components/user-details-tabs";
@@ -105,6 +96,29 @@ describe("UserDetailsTabs lazy mounting", () => {
       screen.getByRole("link", { name: /auditoria/i }),
     ).not.toHaveAttribute("aria-current");
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Secções do utilizador" }),
+    ).toBeVisible();
+  });
+
+  it("shows no stale pending state after a click and Back", async () => {
+    const setTab = (q: string) =>
+      act(() => {
+        searchParamsStore.current = new URLSearchParams(q);
+        for (const cb of subscribers) cb();
+      });
+    render(<UserDetailsTabs user={user} />, { wrapper });
+    await userEvent.click(screen.getByRole("link", { name: /auditoria/i }));
+    await setTab("tab=audit"); // URL follows the click
+    await setTab(""); // browser Back
+    expect(screen.getByRole("link", { name: /perfis/i })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(
+      screen.getByRole("link", { name: /auditoria/i }),
+    ).not.toHaveAttribute("aria-current");
+    expect(screen.getByTestId("role-list")).toBeInTheDocument();
   });
 
   it("opens the tab named in the URL", () => {

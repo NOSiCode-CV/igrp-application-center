@@ -26,7 +26,9 @@ export function AccountsTabs({ children }: { children?: React.ReactNode }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* shortcut: DS IGRPTabs nav never clears its pending state (stale on Back); remove the key when the DS clears pending on value change. */}
       <IGRPTabs
+        key={current}
         as="nav"
         aria-label={t("label")}
         value={current}

@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 const pathname = vi.hoisted(() => ({ value: "/settings/accounts/clients" }));
@@ -29,6 +30,48 @@ describe("AccountsTabs", () => {
     expect(
       screen.getByRole("link", { name: "Clientes OAuth" }),
     ).not.toHaveAttribute("aria-current");
+  });
+
+  it("links to the two account routes", () => {
+    pathname.value = "/settings/accounts/clients";
+    renderWithIntl(<AccountsTabs />);
+    expect(
+      screen.getByRole("link", { name: "Clientes OAuth" }),
+    ).toHaveAttribute("href", "/settings/accounts/clients");
+    expect(
+      screen.getByRole("link", { name: "Contas de Serviço" }),
+    ).toHaveAttribute("href", "/settings/accounts/services");
+  });
+
+  it("shows no stale pending state after a click and Back", async () => {
+    pathname.value = "/settings/accounts/clients";
+    const { rerender } = renderWithIntl(
+      <AccountsTabs>
+        <p>conteudo</p>
+      </AccountsTabs>,
+    );
+    await userEvent.click(
+      screen.getByRole("link", { name: "Contas de Serviço" }),
+    );
+    pathname.value = "/settings/accounts/services";
+    rerender(
+      <AccountsTabs>
+        <p>conteudo</p>
+      </AccountsTabs>,
+    );
+    pathname.value = "/settings/accounts/clients";
+    rerender(
+      <AccountsTabs>
+        <p>conteudo</p>
+      </AccountsTabs>,
+    );
+    expect(
+      screen.getByRole("link", { name: "Clientes OAuth" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      screen.getByRole("link", { name: "Contas de Serviço" }),
+    ).not.toHaveAttribute("aria-current");
+    expect(screen.queryByText(/a carregar/i)).not.toBeInTheDocument();
   });
 
   it("is a named navigation landmark, not a tablist", () => {
