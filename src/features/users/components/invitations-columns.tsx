@@ -2,9 +2,7 @@
 
 import {
   type ColumnDef,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  IGRPIcon,
+  IGRPRowActions,
   type Row,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
@@ -19,7 +17,6 @@ import {
   actionsColumn,
   dateColumn,
   IdentityCell,
-  RowActionsMenu,
   sortableHeader,
   statusColumn,
 } from "./columns-shared";
@@ -92,37 +89,33 @@ function PendingRowActionsCell({
     }
   };
 
+  if (isTerminalInviteStatus(String(row.original.status))) return null;
+
   return (
-    <>
-      {!isTerminalInviteStatus(String(row.original.status)) && (
-        <RowActionsMenu
-          ariaLabel={t("actionsFor", {
-            identifier: row.original.identifierValue,
-          })}
-        >
-          <DropdownMenuItem onSelect={handleCopyUrl}>
-            <IGRPIcon iconName="Copy" />
-            {t("actions.copyUrl")}
-          </DropdownMenuItem>
-
-          <DropdownMenuItem onSelect={handleResend}>
-            <IGRPIcon iconName="Mail" />
-            {t("actions.resend")}
-          </DropdownMenuItem>
-
-          <DropdownMenuSeparator />
-
-          <DropdownMenuItem
-            className="text-destructive focus:text-destructive"
-            variant="destructive"
-            onSelect={() => onCancelClick(row.original)}
-          >
-            <IGRPIcon iconName="Trash2" />
-            {t("actions.cancel")}
-          </DropdownMenuItem>
-        </RowActionsMenu>
-      )}
-    </>
+    <IGRPRowActions
+      itemLabel={row.original.identifierValue}
+      actions={[
+        {
+          id: "copy-url",
+          label: t("actions.copyUrl"),
+          iconName: "Copy",
+          onSelect: handleCopyUrl,
+        },
+        {
+          id: "resend",
+          label: t("actions.resend"),
+          iconName: "Mail",
+          onSelect: handleResend,
+        },
+        {
+          id: "cancel",
+          label: t("actions.cancel"),
+          iconName: "Trash2",
+          tone: "destructive",
+          onSelect: () => onCancelClick(row.original),
+        },
+      ]}
+    />
   );
 }
 

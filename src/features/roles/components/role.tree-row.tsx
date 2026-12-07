@@ -1,13 +1,7 @@
 import {
-  Button,
   cn,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
   IGRPIcon,
+  IGRPRowActions,
   IGRPStatusBadge,
   TableCell,
   TableRow,
@@ -94,62 +88,36 @@ export function RoleTreeRow({
         </TableCell>
 
         <TableCell>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="size-8 p-0">
-                <span className="sr-only">{t("openMenu")}</span>
-                <IGRPIcon
-                  iconName="Ellipsis"
-                  aria-hidden
-                  className="size-4"
-                  strokeWidth={2}
-                />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{t("actions")}</DropdownMenuLabel>
-              <DropdownMenuItem onSelect={() => handleEdit(role)}>
-                <IGRPIcon
-                  iconName="Pencil"
-                  aria-hidden
-                  className="mr-2 size-4"
-                  strokeWidth={2}
-                />
-                {t("edit")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => handleNewSubRole(role)}>
-                <IGRPIcon
-                  iconName="Plus"
-                  aria-hidden
-                  className="mr-2 size-4"
-                  strokeWidth={2}
-                />
-                {t("createSubRole")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => handlePermissions(role)}>
-                <IGRPIcon
-                  iconName="ShieldCheck"
-                  aria-hidden
-                  className="mr-2 size-4"
-                  strokeWidth={2}
-                />
-                {t("permissions")}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => handleDelete(role.code, role.name || role.code)}
-                variant="destructive"
-              >
-                <IGRPIcon
-                  iconName="Trash"
-                  aria-hidden
-                  className="mr-2 size-4"
-                  strokeWidth={2}
-                />
-                {t("delete")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <IGRPRowActions
+            itemLabel={role.name || role.code}
+            actions={[
+              {
+                id: "edit",
+                label: t("edit"),
+                iconName: "Pencil",
+                onSelect: () => handleEdit(role),
+              },
+              {
+                id: "create-sub-role",
+                label: t("createSubRole"),
+                iconName: "Plus",
+                onSelect: () => handleNewSubRole(role),
+              },
+              {
+                id: "permissions",
+                label: t("permissions"),
+                iconName: "ShieldCheck",
+                onSelect: () => handlePermissions(role),
+              },
+              {
+                id: "delete",
+                label: t("delete"),
+                iconName: "Trash",
+                tone: "destructive",
+                onSelect: () => handleDelete(role.code, role.name || role.code),
+              },
+            ]}
+          />
         </TableCell>
       </TableRow>
 

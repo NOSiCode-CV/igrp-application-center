@@ -377,10 +377,9 @@
       "invitationDate": "Data do Convite",
       "status": "Estado",
       "actions": "Ações",
-      "activate": "Ativar",
-      "deactivate": "Desativar",
-      "manage": "Gerir",
-      "actionsFor": "Ações para {name}"
+      "activate": "Ativar utilizador",
+      "deactivate": "Desativar utilizador",
+      "manage": "Gerir"
     },
     "invitations": {
       "actions": {
@@ -398,8 +397,7 @@
         "resendFailedDescription": "Não foi possível reenviar o convite.",
         "copyFailed": "Não foi possível copiar",
         "copyFailedDescription": "O browser bloqueou o acesso à área de transferência. Copie o URL manualmente."
-      },
-      "actionsFor": "Ações para o convite de {identifier}"
+      }
     },
     "list": {
       "title": "Gestão de Utilizadores",
@@ -899,12 +897,11 @@
       "expand": "Expandir",
       "noUrl": "Sem URL",
       "childCount": "{count, plural, =0 {Vazio} one {# item} other {# itens}}",
-      "openActions": "Abrir ações do menu",
       "view": "Ver",
-      "edit": "Editar",
+      "edit": "Editar menu",
       "addFolder": "Adicionar Pasta",
       "addPage": "Adicionar Página",
-      "delete": "Eliminar"
+      "delete": "Eliminar menu"
     },
     "types": {
       "group": "Grupo",
@@ -1260,8 +1257,6 @@
     "row": {
       "collapse": "Recolher perfil",
       "expand": "Expandir perfil",
-      "openMenu": "Abrir Menu",
-      "actions": "Ações",
       "edit": "Editar",
       "createSubRole": "Criar sub perfil",
       "permissions": "Permissões",
@@ -1430,7 +1425,6 @@
       "application": "Aplicação",
       "status": "Estado",
       "actions": "Ações",
-      "rowActions": "Ações para {name}",
       "toVerify": "Por verificar",
       "noAccount": "Sem conta"
     },
@@ -1748,7 +1742,6 @@
       "collapse": "Recolher departamento",
       "expand": "Expandir departamento",
       "inactive": "Inativo:",
-      "openMenu": "Abrir menu",
       "createSub": "Criar Sub-departamento",
       "delete": "Eliminar"
     },
@@ -1973,7 +1966,6 @@
       "access": "Acesso",
       "status": "Estado",
       "actions": "Ações",
-      "rowActions": "Ações para {name}",
       "viewDetails": "Ver detalhes",
       "rolesPopover": "Perfis"
     },

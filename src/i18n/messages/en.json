@@ -377,10 +377,9 @@
       "invitationDate": "Invitation date",
       "status": "Status",
       "actions": "Actions",
-      "activate": "Activate",
-      "deactivate": "Deactivate",
-      "manage": "Manage",
-      "actionsFor": "Actions for {name}"
+      "activate": "Activate user",
+      "deactivate": "Deactivate user",
+      "manage": "Manage"
     },
     "invitations": {
       "actions": {
@@ -398,8 +397,7 @@
         "resendFailedDescription": "The invitation could not be resent.",
         "copyFailed": "Could not copy",
         "copyFailedDescription": "The browser blocked access to the clipboard. Copy the URL manually."
-      },
-      "actionsFor": "Actions for the invitation to {identifier}"
+      }
     },
     "list": {
       "title": "User management",
@@ -899,12 +897,11 @@
       "expand": "Expand",
       "noUrl": "No URL",
       "childCount": "{count, plural, =0 {Empty} one {# item} other {# items}}",
-      "openActions": "Open menu actions",
       "view": "View",
-      "edit": "Edit",
+      "edit": "Edit menu",
       "addFolder": "Add folder",
       "addPage": "Add page",
-      "delete": "Delete"
+      "delete": "Delete menu"
     },
     "types": {
       "group": "Group",
@@ -1260,8 +1257,6 @@
     "row": {
       "collapse": "Collapse role",
       "expand": "Expand role",
-      "openMenu": "Open menu",
-      "actions": "Actions",
       "edit": "Edit",
       "createSubRole": "Create sub-role",
       "permissions": "Permissions",
@@ -1430,7 +1425,6 @@
       "application": "Application",
       "status": "Status",
       "actions": "Actions",
-      "rowActions": "Actions for {name}",
       "toVerify": "To be checked",
       "noAccount": "No account"
     },
@@ -1748,7 +1742,6 @@
       "collapse": "Collapse department",
       "expand": "Expand department",
       "inactive": "Inactive:",
-      "openMenu": "Open menu",
       "createSub": "Create sub-department",
       "delete": "Delete"
     },
@@ -1973,7 +1966,6 @@
       "access": "Access",
       "status": "Status",
       "actions": "Actions",
-      "rowActions": "Actions for {name}",
       "viewDetails": "View details",
       "rolesPopover": "Roles"
     },

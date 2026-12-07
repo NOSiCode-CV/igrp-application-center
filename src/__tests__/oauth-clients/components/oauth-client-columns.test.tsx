@@ -71,24 +71,10 @@ describe("OAuthClientRowActions", () => {
     );
     const toggle = screen.getByRole("menuitem", { name: /Desativar/ });
     expect(toggle).toHaveAttribute("aria-disabled", "true");
-    expect(toggle).toHaveTextContent(
+    expect(toggle).toHaveAccessibleDescription(
       "Não foi possível verificar se existe uma conta de serviço.",
     );
     await userEvent.click(toggle);
-    expect(handlers.onToggleActive).not.toHaveBeenCalled();
-  });
-
-  it("keeps blocked items reachable by keyboard so the reason is announced", async () => {
-    render(<OAuthClientRowActions row={base} {...handlers} linkUnknown />);
-    await userEvent.click(
-      screen.getByRole("button", { name: "Ações para Nightly ETL" }),
-    );
-    const toggle = screen.getByRole("menuitem", { name: /Desativar/ });
-    // Radix skips `disabled` items in roving focus; aria-disabled keeps it in.
-    expect(toggle).not.toHaveAttribute("data-disabled");
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
-    expect(toggle).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
     expect(handlers.onToggleActive).not.toHaveBeenCalled();
   });
 

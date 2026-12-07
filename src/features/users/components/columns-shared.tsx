@@ -5,13 +5,9 @@ import type { ReactNode } from "react";
 import {
   type Column,
   type ColumnDef,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
   IGRPDataTableFacetedFilterFn,
   IGRPDataTableHeaderDefault,
   IGRPDataTableHeaderSortToggle,
-  IGRPIcon,
   type IGRPStatus,
   IGRPStatusBadge,
   IGRPUserAvatar,
@@ -45,29 +41,6 @@ export function IdentityCell({
         )}
       </div>
     </div>
-  );
-}
-
-export function RowActionsMenu({
-  ariaLabel,
-  children,
-}: {
-  ariaLabel: string;
-  children: ReactNode;
-}) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        className="inline-flex size-9 items-center justify-center rounded-sm hover:bg-accent focus-visible:focus-ring"
-        aria-label={ariaLabel}
-      >
-        <IGRPIcon iconName="Ellipsis" aria-hidden="true" />
-      </DropdownMenuTrigger>
-
-      <DropdownMenuContent align="end" className="min-w-44">
-        {children}
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }
 

@@ -29,16 +29,12 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => {
     IGRPIcon: () => null,
     Badge: box("span"),
     Button: box("button"),
-    DropdownMenu: box("div"),
-    DropdownMenuTrigger: box("div"),
-    DropdownMenuContent: () => null,
-    DropdownMenuItem: box("div"),
-    DropdownMenuSeparator: () => null,
   };
 });
 
 import { DndContext } from "@dnd-kit/core";
 import { cleanup, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { SortableMenuItem } from "@/features/menus/components/menu-sortable-item";
 import { MenuTreeContext } from "@/features/menus/components/menu-tree-context";
@@ -65,7 +61,7 @@ const MENUS = [
   },
 ] as IGRPMenuItemArgs[];
 
-function renderTree(locale: "en" | "pt" = "en") {
+function renderTree(locale: "en" | "pt" = "en", onEdit = () => {}) {
   const noop = () => {};
   return renderWithIntl(
     <DndContext>
@@ -74,7 +70,7 @@ function renderTree(locale: "en" | "pt" = "en") {
           app: { code: "APP", type: "INTERNAL" } as ApplicationDTO,
           allMenus: MENUS,
           onView: noop,
-          onEdit: noop,
+          onEdit,
           onAddInternalPage: noop,
           onAddExternalPage: noop,
         }}
@@ -116,5 +112,32 @@ describe("SortableMenuItem", () => {
     };
     expect(rails("Menu 1").some((c) => c.includes("h-full"))).toBe(true);
     expect(rails("Menu 2").some((c) => c.includes("h-1/2"))).toBe(true);
+  });
+
+  it("opens and runs a row action with the keyboard", async () => {
+    const onEdit = vi.fn();
+    renderTree("pt", onEdit);
+    const trigger = screen.getByRole("button", {
+      name: "Ações para Pasta Menu",
+    });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(screen.getByRole("menuitem", { name: "Editar menu" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(onEdit).toHaveBeenCalledWith(MENUS[0]);
+  });
+
+  it("closes the menu with Escape and returns focus to the trigger", async () => {
+    renderTree("pt");
+    const trigger = screen.getByRole("button", {
+      name: "Ações para Pasta Menu",
+    });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
   });
 });

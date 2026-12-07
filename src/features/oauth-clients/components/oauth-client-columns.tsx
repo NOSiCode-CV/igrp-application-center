@@ -1,17 +1,10 @@
 "use client";
 
-import Link from "next/link";
-
 import {
   type ColumnDef,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
   IGRPDataTableHeaderDefault,
   IGRPDataTableHeaderSortToggle,
-  IGRPIcon,
+  IGRPRowActions,
 } from "@igrp/igrp-framework-react-design-system";
 import type {
   OAuthClientDTO,
@@ -48,24 +41,6 @@ interface RowHandlers {
   linkUnknown?: boolean;
 }
 
-/**
- * A blocked menu item that stays in the keyboard order (Radix skips `disabled`
- * items, which would hide the reason from keyboard and screen-reader users).
- * Selecting it does nothing and keeps the menu open.
- */
-function BlockedMenuItem({ label, reason }: { label: string; reason: string }) {
-  return (
-    <DropdownMenuItem
-      aria-disabled="true"
-      onSelect={(event) => event.preventDefault()}
-      className="cursor-not-allowed flex-col items-start gap-0.5 opacity-50"
-    >
-      <span>{label}</span>
-      <span className="text-xs text-muted-foreground">{reason}</span>
-    </DropdownMenuItem>
-  );
-}
-
 export function OAuthClientRowActions({
   row,
   onToggleActive,
@@ -74,63 +49,45 @@ export function OAuthClientRowActions({
   linkUnknown,
 }: { row: ClientRow } & RowHandlers) {
   const t = useTranslations("oauthClients");
-  const name = row.clientName || row.clientId;
+  const blocked = linkUnknown && !row.linkedAccount;
   const canDelete = !getDeleteBlockedReason(t, row.linkedAccount, linkUnknown);
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        className="inline-flex size-9 items-center justify-center rounded-sm hover:bg-accent focus-visible:focus-ring"
-        aria-label={t("columns.rowActions", { name })}
-      >
-        <IGRPIcon iconName="Ellipsis" aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-max max-w-64">
-        <DropdownMenuItem asChild>
-          <Link
-            href={`${ROUTES.OAUTH_CLIENTS}/${row.id}`}
-            className="flex gap-2"
-          >
-            <IGRPIcon iconName="Settings2" aria-hidden="true" />
-            {t("actions.viewDetails")}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => onCopy(row.clientId)}>
-          <IGRPIcon iconName="Copy" aria-hidden="true" />
-          {t("actions.copyClientId")}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        {linkUnknown && !row.linkedAccount ? (
-          <BlockedMenuItem
-            label={row.active ? t("actions.deactivate") : t("actions.activate")}
-            reason={t("linkUnknown")}
-          />
-        ) : row.active ? (
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={() => onToggleActive(row)}
-          >
-            <IGRPIcon iconName="CircleOff" aria-hidden="true" />
-            {t("actions.deactivate")}
-          </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem onSelect={() => onToggleActive(row)}>
-            <IGRPIcon iconName="CircleCheck" aria-hidden="true" />
-            {t("actions.activate")}
-          </DropdownMenuItem>
-        )}
-        {/* Only offered when it can succeed: a linked service account (or an
-            unknown link state) leaves nothing to delete from here. */}
-        {canDelete ? (
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={() => onDelete(row)}
-          >
-            <IGRPIcon iconName="Trash" aria-hidden="true" />
-            {t("actions.delete")}
-          </DropdownMenuItem>
-        ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <IGRPRowActions
+      itemLabel={row.clientName || row.clientId}
+      actions={[
+        {
+          id: "view",
+          label: t("actions.viewDetails"),
+          iconName: "Settings2",
+          href: `${ROUTES.OAUTH_CLIENTS}/${row.id}`,
+        },
+        {
+          id: "copy-client-id",
+          label: t("actions.copyClientId"),
+          iconName: "Copy",
+          onSelect: () => onCopy(row.clientId),
+        },
+        {
+          id: "toggle-active",
+          label: row.active ? t("actions.deactivate") : t("actions.activate"),
+          iconName: row.active ? "CircleOff" : "CircleCheck",
+          tone: row.active ? "destructive" : "default",
+          disabled: blocked,
+          disabledReason: blocked ? t("linkUnknown") : undefined,
+          onSelect: () => onToggleActive(row),
+        },
+        // Only offered when it can succeed: a linked service account (or an
+        // unknown link state) leaves nothing to delete from here.
+        {
+          id: "delete",
+          label: t("actions.delete"),
+          iconName: "Trash",
+          tone: "destructive",
+          hidden: !canDelete,
+          onSelect: () => onDelete(row),
+        },
+      ]}
+    />
   );
 }
 
