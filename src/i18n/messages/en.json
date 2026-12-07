@@ -424,7 +424,8 @@
         "statusChanged": "Status changed",
         "statusChangeFailed": "The user status could not be changed",
         "invitationCanceled": "Invitation canceled",
-        "invitationCancelFailed": "The invitation could not be canceled"
+        "invitationCancelFailed": "The invitation could not be canceled",
+        "tryAgain": "Try again."
       },
       "statusDialog": {
         "activateTitle": "Activate user",
@@ -1800,8 +1801,8 @@
       "toast": {
         "updated": "Department updated",
         "created": "Department created",
-        "updateErrorTitle": "Could not update the department.",
-        "createErrorTitle": "Could not create the department.",
+        "updateErrorTitle": "Could not update the department",
+        "createErrorTitle": "Could not create the department",
         "unknownError": "An unknown error occurred."
       }
     },

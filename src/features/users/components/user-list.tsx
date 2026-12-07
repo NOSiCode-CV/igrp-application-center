@@ -180,6 +180,7 @@ export function UserList({
             id: "users.status-change",
             type: "error",
             title: t("list.toasts.statusChangeFailed"),
+            description: t("list.toasts.tryAgain"),
           });
         },
       },
@@ -203,6 +204,7 @@ export function UserList({
           id: "users.invitation-cancel",
           type: "error",
           title: t("list.toasts.invitationCancelFailed"),
+          description: t("list.toasts.tryAgain"),
         });
       },
     });

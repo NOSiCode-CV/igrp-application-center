@@ -90,6 +90,18 @@ describe("toast copy (Toasts board)", () => {
     expect(bad).toEqual([]);
   });
 
+  it("holds no Brazilian or vague failure copy", () => {
+    const bad = Object.entries(ptFlat)
+      .filter(
+        ([, v]) =>
+          v.startsWith("Falha ao") ||
+          v === "Erro desconhecido" ||
+          /salv|detectad/i.test(v),
+      )
+      .map(([k, v]) => `${k}: ${v}`);
+    expect(bad).toEqual([]);
+  });
+
   it("has no toast text that is only 'Erro' or only an entity name", () => {
     const entities = ["Erro", "Departamento", "Perfil", "Aplicação", "Menu"];
     const bad = Object.entries(ptFlat)

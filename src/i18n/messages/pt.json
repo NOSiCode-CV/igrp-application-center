@@ -46,7 +46,7 @@
       "temporary": "Temporário",
       "deleted": "Eliminado"
     },
-    "unknownError": "Ocorreu um erro desconhecido.",
+    "unknownError": "Ocorreu um erro. Tente novamente.",
     "serverError": "Ocorreu um erro. Tente novamente.",
     "copy": {
       "copied": "Copiado para a área de transferência",
@@ -188,8 +188,8 @@
         "submit": "Enviar Convite",
         "submitting": "A enviar...",
         "toasts": {
-          "inviteFailed": "Falha ao convidar",
-          "inviteFailedWithReason": "Falha ao convidar: {reason}",
+          "inviteFailed": "Não foi possível convidar o utilizador",
+          "inviteFailedWithReason": "{reason}",
           "inviteSent": "Convite enviado"
         },
         "rolesNoneInDepartment": "Este departamento ainda não tem perfis.",
@@ -207,7 +207,7 @@
           "accepted": "Convite aceite",
           "acceptedDescription": "Tem agora acesso à aplicação.",
           "rejectFailed": "Não foi possível rejeitar o convite",
-          "autoVerifyFailed": "Verificação automática de email falhou",
+          "autoVerifyFailed": "Não foi possível verificar o email automaticamente",
           "autoVerifyMismatch": "O email da sua conta não corresponde ao convite.",
           "autoVerifyUnavailable": "Não foi possível verificar o email automaticamente."
         },
@@ -356,12 +356,12 @@
       "fullName": "Nome Completo",
       "status": "Estado",
       "statusPlaceholder": "Selecionar estado",
-      "save": "Gravar",
-      "saving": "Gravando...",
+      "save": "Guardar",
+      "saving": "A guardar...",
       "toasts": {
         "updated": "Perfil atualizado",
         "updateFailed": "Não foi possível atualizar o perfil do utilizador",
-        "unknownError": "Erro desconhecido"
+        "unknownError": "Ocorreu um erro. Tente novamente."
       }
     },
     "validation": {
@@ -424,7 +424,8 @@
         "statusChanged": "Estado alterado",
         "statusChangeFailed": "Não foi possível alterar o estado do utilizador",
         "invitationCanceled": "Convite cancelado",
-        "invitationCancelFailed": "Não foi possível cancelar o convite"
+        "invitationCancelFailed": "Não foi possível cancelar o convite",
+        "tryAgain": "Tente novamente."
       },
       "statusDialog": {
         "activateTitle": "Ativar Utilizador",
@@ -567,7 +568,7 @@
         "updateFailed": "Não foi possível atualizar o nome"
       }
     },
-    "unknownError": "Ocorreu um erro desconhecido.",
+    "unknownError": "Ocorreu um erro. Tente novamente.",
     "roleDialog": {
       "title": "Adicionar ou Remover Perfis",
       "selectAll": "Selecionar tudo",
@@ -1157,7 +1158,7 @@
       "addedTitle": "Permissão adicionada",
       "removedTitle": "Permissão removida",
       "errorTitle": "Não foi possível alterar a permissão",
-      "unknownError": "Erro desconhecido"
+      "unknownError": "Ocorreu um erro. Tente novamente."
     },
     "revoke": {
       "title": "Remover permissão",
@@ -1187,7 +1188,7 @@
         "addErrorTitle": "Não foi possível adicionar o recurso",
         "removedTitle": "Recurso removido",
         "removeErrorTitle": "Não foi possível remover o recurso",
-        "unknownError": "Erro desconhecido"
+        "unknownError": "Ocorreu um erro. Tente novamente."
       },
       "remove": {
         "title": "Remover Recurso",
@@ -1215,7 +1216,7 @@
       "toasts": {
         "activated": "Perfil ativado.",
         "activateFailed": "Não foi possível ativar o perfil",
-        "unknownError": "Erro desconhecido."
+        "unknownError": "Ocorreu um erro. Tente novamente."
       }
     }
   },
@@ -1327,7 +1328,7 @@
         "updatedTitle": "Permissões atualizadas",
         "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# permissão removida} other {# permissões removidas}}} other {{added, plural, =0 {} one {# permissão atribuída} other {# permissões atribuídas}}{removed, plural, =0 {} one {, # removida} other {, # removidas}}}}.",
         "errorTitle": "Não foi possível atualizar as permissões",
-        "unknownError": "Ocorreu um erro desconhecido.",
+        "unknownError": "Ocorreu um erro. Tente novamente.",
         "loadErrorTitle": "Não foi possível carregar as permissões deste perfil. Feche o diálogo e tente novamente."
       }
     }
@@ -1728,7 +1729,7 @@
       "nameMin": "Nome é obrigatório (min 2 carateres)",
       "namePattern": "O nome não pode conter caracteres especiais"
     },
-    "unknownError": "Erro desconhecido",
+    "unknownError": "Ocorreu um erro. Tente novamente.",
     "actions": {
       "newDepartment": "Novo Departamento",
       "edit": "Editar",
@@ -1802,7 +1803,7 @@
         "created": "Departamento criado",
         "updateErrorTitle": "Não foi possível atualizar o departamento",
         "createErrorTitle": "Não foi possível criar o departamento",
-        "unknownError": "Ocorreu um erro desconhecido."
+        "unknownError": "Ocorreu um erro. Tente novamente."
       }
     },
     "delete": {
@@ -1843,8 +1844,8 @@
       "savePermissions": "Guardar Permissões",
       "toast": {
         "noChangesTitle": "Sem alterações",
-        "noChangesDescription": "Nenhuma mudança foi detectada.",
-        "savedTitle": "Permissões salvas",
+        "noChangesDescription": "Nenhuma alteração detetada.",
+        "savedTitle": "Permissões guardadas",
         "savedDescription": "Os perfis foram atribuídos aos menus.",
         "errorTitle": "Não foi possível guardar as permissões"
       },

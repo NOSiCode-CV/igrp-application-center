@@ -424,7 +424,8 @@
         "statusChanged": "Statut modifié",
         "statusChangeFailed": "Impossible de modifier le statut de l’utilisateur",
         "invitationCanceled": "Invitation annulée",
-        "invitationCancelFailed": "Impossible d’annuler l’invitation"
+        "invitationCancelFailed": "Impossible d’annuler l’invitation",
+        "tryAgain": "Veuillez réessayer."
       },
       "statusDialog": {
         "activateTitle": "Activer l’utilisateur",
@@ -1800,8 +1801,8 @@
       "toast": {
         "updated": "Département mis à jour",
         "created": "Département créé",
-        "updateErrorTitle": "Impossible de mettre à jour le département.",
-        "createErrorTitle": "Impossible de créer le département.",
+        "updateErrorTitle": "Impossible de mettre à jour le département",
+        "createErrorTitle": "Impossible de créer le département",
         "unknownError": "Une erreur inconnue s’est produite."
       }
     },
