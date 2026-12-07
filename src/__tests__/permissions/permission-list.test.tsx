@@ -54,6 +54,12 @@ describe("PermissionList", () => {
       state.assigned = null;
     }
     const status = screen.getByRole("status");
+    expect(status.getAttribute("data-kind")).toBe("first-time");
     expect(status.textContent).toContain(en.permissions.list.emptyTitle);
+    const buttons = screen.getAllByRole("button", {
+      name: en.permissions.list.manageResources,
+    });
+    expect(buttons.length).toBe(1);
+    expect(status.contains(buttons[0])).toBe(true);
   });
 });

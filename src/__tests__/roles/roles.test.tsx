@@ -17,10 +17,11 @@ const roles = {
   isLoading: false,
   error: null,
 };
+const state = { current: roles };
 const mutation = { mutateAsync: vi.fn(), isPending: false };
 
 vi.mock("@/features/departments/use-departments", () => ({
-  useRoles: () => roles,
+  useRoles: () => state.current,
   useCreateRole: () => mutation,
   useUpdateRole: () => mutation,
   useDeleteRole: () => mutation,
@@ -61,7 +62,22 @@ describe("RolesListTree empty", () => {
     });
     const status = screen.getByRole("status");
     expect(status.getAttribute("data-kind")).toBe("no-results");
+    expect(status.textContent).toContain(en.roles.list.noResultsTitle);
+  });
+
+  it("shows a first-time empty state with the create button", () => {
+    state.current = { ...roles, data: [] };
+    try {
+      renderWithIntl(<RolesListTree departmentCode="DEPT1" />, {
+        locale: "en",
+      });
+    } finally {
+      state.current = roles;
+    }
+    const status = screen.getByRole("status");
+    expect(status.getAttribute("data-kind")).toBe("first-time");
     expect(status.textContent).toContain(en.roles.list.emptyTitle);
+    expect(status.textContent).toContain(en.roles.list.newRole);
   });
 });
 

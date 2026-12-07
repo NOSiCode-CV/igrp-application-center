@@ -154,20 +154,22 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
                 {t("list.subtitle")}
               </div>
             </div>
-            <div className="flex justify-end shrink-0">
-              <Button
-                variant="outline"
-                onClick={() => setOpenManageResources(true)}
-              >
-                <IGRPIcon
-                  iconName="Shield"
-                  aria-hidden
-                  className="size-4"
-                  strokeWidth={2}
-                />
-                {t("list.manageResources")}
-              </Button>
-            </div>
+            {!permissionEmpty && (
+              <div className="flex justify-end shrink-0">
+                <Button
+                  variant="outline"
+                  onClick={() => setOpenManageResources(true)}
+                >
+                  <IGRPIcon
+                    iconName="Shield"
+                    aria-hidden
+                    className="size-4"
+                    strokeWidth={2}
+                  />
+                  {t("list.manageResources")}
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -193,9 +195,23 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
 
           {permissionEmpty ? (
             <IGRPEmptyState
-              kind="no-data"
+              kind="first-time"
               title={t("list.emptyTitle")}
               description={t("list.emptyDescription")}
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() => setOpenManageResources(true)}
+                >
+                  <IGRPIcon
+                    iconName="Shield"
+                    aria-hidden
+                    className="size-4"
+                    strokeWidth={2}
+                  />
+                  {t("list.manageResources")}
+                </Button>
+              }
             />
           ) : (
             <div className="w-full min-w-0">

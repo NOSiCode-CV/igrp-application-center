@@ -269,7 +269,7 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
         ) : roleEmpty || noMatches ? (
           <IGRPEmptyState
             kind={noMatches ? "no-results" : "first-time"}
-            title={t("emptyTitle")}
+            title={noMatches ? t("noResultsTitle") : t("emptyTitle")}
             description={noMatches ? t("adjustSearch") : t("emptyDescription")}
             action={
               noMatches ? undefined : (

@@ -30,6 +30,7 @@ export function DepartmentSidebarContent({
   counts,
 }: Props) {
   const t = useTranslations("departments");
+  const emptyKey = searchTerm ? "sidebarNoResults" : "sidebarEmpty";
   return (
     <div className="flex flex-col h-full min-w-0">
       <div className="flex flex-col min-w-0">
@@ -98,9 +99,7 @@ export function DepartmentSidebarContent({
             title={t(
               `empty.${searchTerm ? "sidebarNoResults" : "sidebarEmpty"}.title`,
             )}
-            description={t(
-              `empty.${searchTerm ? "sidebarNoResults" : "sidebarEmpty"}.body`,
-            )}
+            description={t(`empty.${emptyKey}.body`)}
           />
         ) : (
           filtered.map((dept) => (
