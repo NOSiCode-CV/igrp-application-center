@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { igrpAssertAuthorize } from "@igrp/framework-next";
-import { IGRPBreadcrumb } from "@igrp/igrp-framework-react-design-system";
+import { IGRPPageBreadcrumbs } from "@igrp/framework-next-ui";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getTranslations } from "next-intl/server";
 
@@ -45,11 +45,11 @@ export default async function OAuthClientDetailPage({
     : t("meta.detailFallback");
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <IGRPBreadcrumb
+      <IGRPPageBreadcrumbs
         items={[
           { label: t("detail.breadcrumbSettings"), href: "/settings" },
           { label: t("detail.breadcrumbAccounts"), href: ROUTES.OAUTH_CLIENTS },
-          { label: name },
+          { label: name, href: `${ROUTES.OAUTH_CLIENTS}/${id}` },
         ]}
       />
       <OAuthClientDetail id={id} />
