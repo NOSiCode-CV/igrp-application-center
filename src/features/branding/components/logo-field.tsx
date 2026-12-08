@@ -27,13 +27,12 @@ const FAVICON_TYPES: Record<string, string[]> = {
   "image/x-icon": [".ico"],
   "image/vnd.microsoft.icon": [".ico"],
 };
-// The schema takes any image/*; the hint lists the formats the app promises.
+// Keep in step with the allowlist in features/files/upload-rules (no SVG).
 const LOGO_TYPES: Record<string, string[]> = {
   "image/png": [".png"],
   "image/jpeg": [".jpg", ".jpeg"],
   "image/gif": [".gif"],
   "image/webp": [".webp"],
-  "image/svg+xml": [".svg"],
 };
 
 // shortcut: IGRPInputFile binds to the surrounding form by name; drop the wrapper when the DS lets onFilesChange drive it inside a form.

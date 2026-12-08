@@ -9,6 +9,7 @@ import { getTranslations } from "next-intl/server";
 import {
   imageUploadProblem,
   MAX_IMAGE_UPLOAD_BYTES,
+  readImageType,
 } from "@/features/files/upload-rules";
 import { toActionError } from "@/lib/utilities";
 
@@ -40,8 +41,11 @@ export async function uploadPublicFile(
   }
 
   // The browser checks this too, but an action can be called directly.
-  const problem = imageUploadProblem(file);
-  if (problem) {
+  // The declared type is the browser's guess from the file name: trust the bytes.
+  const declared = imageUploadProblem(file);
+  const contentType = declared ? null : await readImageType(file);
+  if (!contentType) {
+    const problem = declared ?? "notImage";
     const t = await getTranslations("common.fileUpload");
     return {
       success: false,
@@ -57,7 +61,7 @@ export async function uploadPublicFile(
     const result = await client.files.uploadPublicFile(
       file,
       options,
-      file.type,
+      contentType,
     );
     return { success: true, data: result.data };
   } catch (error) {

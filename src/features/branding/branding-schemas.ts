@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isAllowedImageType } from "@/features/files/upload-rules";
+
 import { brandingContrastIssues } from "./lib/branding-contrast";
 import {
   isFaviconFile,
@@ -59,7 +61,7 @@ export function createBrandingSchema(
         }
       }
     });
-  const picture = files((f) => f.type.startsWith("image/"), t("errors.image"));
+  const picture = files(isAllowedImageType, t("errors.image"));
   const favicon = files(isFaviconFile, t("errors.favicon"));
 
   return z.object({

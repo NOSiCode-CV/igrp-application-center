@@ -716,7 +716,7 @@
       "backToList": "All applications",
       "openApp": "Open application",
       "noDescription": "No description yet. Add one with Edit.",
-      "uploadInvalidType": "Choose an image file (PNG, JPG, SVG or WebP).",
+      "uploadInvalidType": "Choose an image file (PNG, JPG or WebP).",
       "uploadSaveError": "The image was uploaded but could not be saved on the application.",
       "facts": {
         "type": "Type",
@@ -1028,7 +1028,7 @@
       "invalidColor": "Use a concrete color: hex, rgb, hsl, oklch, oklab, lab, lch or a color name.",
       "logoHost": "Only images uploaded here are accepted.",
       "favicon": "Use a PNG or ICO up to 256 KB.",
-      "image": "Use an image (SVG, PNG, JPG, WEBP or GIF).",
+      "image": "Use an image (PNG, JPG, WEBP or GIF).",
       "darkWithoutLight": "Add the light version before the dark one.",
       "accentContrast": "This color does not have enough contrast with white text (minimum 4.5:1). Choose a darker color.",
       "linkContrast": "The link has too little contrast with the dark background. Choose a lighter color.",
