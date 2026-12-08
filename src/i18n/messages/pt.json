@@ -337,8 +337,8 @@
     "invitations": {
       "actions": {
         "copyUrl": "Copiar URL",
-        "resend": "Reenviar Convite",
-        "cancel": "Cancelar Convite"
+        "resend": "Reenviar convite",
+        "cancel": "Cancelar convite"
       },
       "toasts": {
         "urlCopied": "URL copiado",
@@ -517,7 +517,7 @@
       "selectedCount": "{count, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}",
       "clear": "Limpar",
       "save": "Guardar",
-      "saving": "Guardando...",
+      "saving": "A guardar…",
       "toasts": {
         "selectDepartmentFirst": "Selecione um departamento primeiro.",
         "noChanges": "Sem alterações",
@@ -807,8 +807,8 @@
       "edit": "Editar menu",
       "moveUp": "Mover para cima",
       "moveDown": "Mover para baixo",
-      "addFolder": "Adicionar Pasta",
-      "addPage": "Adicionar Página",
+      "addFolder": "Adicionar pasta",
+      "addPage": "Adicionar página",
       "delete": "Eliminar menu"
     },
     "types": {

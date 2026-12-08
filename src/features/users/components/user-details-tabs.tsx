@@ -101,7 +101,7 @@ export function UserDetailsTabs({ user }: UserDetailsTabsProps) {
 
   // The DS mounts only the current item's content, which keeps panels lazy.
   return (
-    // shortcut: DS IGRPTabs nav never clears its pending state (stale on Back); remove the key when the DS clears pending on value change.
+    // shortcut: DS IGRPTabs nav never clears its pending state (stale on Back); remove the key when the DS clears pending on value change. Known cost: the remount drops keyboard focus to <body> after a tab link is activated.
     <IGRPTabs
       key={active}
       as="nav"

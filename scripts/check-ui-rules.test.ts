@@ -111,6 +111,28 @@ describe("scanContent", () => {
     });
   });
 
+  it("flags an error toast with duration across ICU braces or duration first", () => {
+    expect(
+      scanContent(
+        'igrpToast({ type: "error", title: t("x", { name }), duration: 4000 });',
+      )[0],
+    ).toMatchObject({ ruleId: "no-error-toast-duration" });
+    expect(
+      scanContent('igrpToast({ duration: 4000, type: "error", title });')[0],
+    ).toMatchObject({ ruleId: "no-error-toast-duration" });
+    expect(
+      scanContent(
+        'igrpToast({ title: t("x", { name }), duration: 4000, type: "error" });',
+      ),
+    ).toHaveLength(1);
+    // success toast with nested braces and duration, then an error without it
+    expect(
+      scanContent(
+        'igrpToast({ type: "success", title: t("x", { name }), duration: 4000 });\nigrpToast({ type: "error", title });',
+      ),
+    ).toHaveLength(0);
+  });
+
   it("flags a status-* class but not unrelated status words", () => {
     const v = scanContent('<Badge className="status-active">');
     expect(v[0]).toMatchObject({ ruleId: "no-status-class", level: "strict" });
@@ -137,6 +159,10 @@ describe("scanContent", () => {
       level: "strict",
     });
     expect(scanContent('<InputGroupInput type="search" />')).toHaveLength(1);
+    expect(scanContent('<input className="x" type="search" />')).toHaveLength(
+      1,
+    );
+    expect(scanContent('<input type="text" />')).toHaveLength(0);
     const multi = scanContent(
       '<InputGroupInput\n  ref={r}\n  type="search"\n/>',
     );

@@ -168,7 +168,7 @@ export function UserList({
       {
         onSuccess: () => {
           igrpToast({
-            id: "users.status-change",
+            id: `users.status-${dialog.user.id}`,
             type: "success",
             title: t("list.toasts.statusChanged"),
             duration: 6000,
@@ -177,7 +177,7 @@ export function UserList({
         },
         onError: () => {
           igrpToast({
-            id: "users.status-change",
+            id: `users.status-${dialog.user.id}`,
             type: "error",
             title: t("list.toasts.statusChangeFailed"),
             description: t("list.toasts.tryAgain"),

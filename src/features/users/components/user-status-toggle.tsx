@@ -34,14 +34,14 @@ export function UserStatusToggle({ user }: UserStatusToggleProps) {
       if (!res.success) throw new Error(res.error);
       setOpen(false);
       igrpToast({
-        id: "users.status-toggle",
+        id: `users.status-${user.id}`,
         type: "success",
         title: isActive ? t("toasts.deactivated") : t("toasts.activated"),
         duration: 4000,
       });
     } catch (err) {
       igrpToast({
-        id: "users.status-toggle",
+        id: `users.status-${user.id}`,
         type: "error",
         title: t("toasts.statusChangeFailed"),
         description: serverError((err as Error).message),

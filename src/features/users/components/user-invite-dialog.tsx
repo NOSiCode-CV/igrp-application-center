@@ -158,7 +158,7 @@ export function UserInviteDialog({
           igrpToast({
             id: "users.invite",
             type: "success",
-            description: t("toasts.inviteSent"),
+            title: t("toasts.inviteSent"),
           });
           form.reset({
             email: "",

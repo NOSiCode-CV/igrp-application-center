@@ -83,7 +83,9 @@ export const RULES = [
     level: "strict",
     multiline: true,
     message: "Os toasts de erro não fecham sozinhos: tire o duration.",
-    pattern: () => /type:\s*["']error["'][^{}]*?\bduration\b/g,
+    // One brace level (ICU args) is allowed; the call's own `}` ends the match.
+    pattern: () =>
+      /type:\s*["']error["'](?:[^{}]|\{[^{}]*\})*?\bduration\b|\bduration\b(?:[^{}]|\{[^{}]*\})*?type:\s*["']error["']/g,
   },
   {
     id: "no-hand-made-search",
@@ -91,7 +93,7 @@ export const RULES = [
     multiline: true,
     message: "Use IGRPListToolbarSearch ou IGRPInputSearch.",
     pattern: () =>
-      /<(?:Input|InputGroupInput)\b(?:[^>]|=>)*?\btype\s*=\s*\{?["']search["']/g,
+      /<(?:Input|InputGroupInput|input)\b(?:[^>]|=>)*?\btype\s*=\s*\{?["']search["']/g,
   },
   {
     id: "no-status-class",

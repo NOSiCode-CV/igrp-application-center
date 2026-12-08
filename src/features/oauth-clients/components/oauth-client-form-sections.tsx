@@ -332,6 +332,7 @@ export function OAuthClientFormSections({
             control={form.control}
             name="redirectUris"
             render={({ field, fieldState }) => (
+              // shortcut: IGRPTagInput has no commitOnBlur (typed text lost on submit) and no paste split; drop the Enter hint when the DS adds them.
               <IGRPTagInput
                 name="redirectUris"
                 label={t("form.redirectsLabel")}
@@ -356,6 +357,7 @@ export function OAuthClientFormSections({
           control={form.control}
           name="scopes"
           render={({ field, fieldState }) => (
+            // shortcut: IGRPTagInput has no commitOnBlur (typed text lost on submit) and no paste split; drop the Enter hint when the DS adds them.
             <IGRPTagInput
               name="scopes"
               label={t("form.scopesTitle")}

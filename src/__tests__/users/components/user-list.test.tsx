@@ -5,8 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 // Mock the DS surface inline — the real package has heavy transitive imports
 // (server-only, IGRP framework wiring) that break under vitest/jsdom.
-// We only need light stand-ins that render children so the row action menu
-// items are visible without dropdown interaction.
+// Only Badge and the data table are stubbed; the row menu is the real DS one.
 vi.mock("@igrp/igrp-framework-react-design-system", async (importOriginal) => {
   const Passthrough = ({ children }: { children?: React.ReactNode }) => (
     <>{children}</>
@@ -14,24 +13,6 @@ vi.mock("@igrp/igrp-framework-react-design-system", async (importOriginal) => {
   return {
     ...(await importOriginal<object>()),
     Badge: Passthrough,
-    DropdownMenu: Passthrough,
-    DropdownMenuContent: Passthrough,
-    DropdownMenuItem: ({
-      children,
-      onSelect,
-    }: {
-      children?: React.ReactNode;
-      onSelect?: () => void;
-    }) => (
-      <button type="button" onClick={onSelect}>
-        {children}
-      </button>
-    ),
-    DropdownMenuTrigger: ({ children }: { children?: React.ReactNode }) => (
-      <button type="button" aria-label="row-actions">
-        {children}
-      </button>
-    ),
     // biome-ignore lint/suspicious/noExplicitAny: <any is not recommmend to use>
     IGRPDataTable: ({ columns, data }: { columns: any[]; data: any[] }) => (
       <table>
@@ -158,7 +139,7 @@ describe("UserList row menus", () => {
       screen.getByRole("button", { name: "Ações para pending@x.cv" }),
     );
     expect(
-      screen.getByRole("menuitem", { name: /Reenviar Convite/ }),
+      screen.getByRole("menuitem", { name: /Reenviar convite/ }),
     ).toBeInTheDocument();
   });
 

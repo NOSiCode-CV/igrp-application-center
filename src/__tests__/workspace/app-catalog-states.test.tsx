@@ -45,6 +45,11 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
     </button>
   ),
   IGRPIcon: () => null,
+  IGRPStatusBadge: ({ status, label }: { status: string; label: string }) => (
+    <span data-testid="status-badge" data-status={status}>
+      {label}
+    </span>
+  ),
   Badge: ({ children }: { children?: React.ReactNode }) => (
     <span>{children}</span>
   ),
@@ -426,6 +431,20 @@ describe("AppCatalog view modes", () => {
     // The old compact row omitted this, so a dead app looked launchable. The
     // table carries it in the Estado column, in the same words.
     expect(screen.getByText(/sem url definido/i)).toBeInTheDocument();
+  });
+
+  it("draws the list status with IGRPStatusBadge, warning when there is no URL", async () => {
+    appsQuery.data = MIXED;
+    render(<AppCatalog />);
+    await userEvent.click(
+      screen.getByRole("button", { name: /vista em lista/i }),
+    );
+    const badges = screen.getAllByTestId("status-badge");
+    expect(badges.length).toBeGreaterThan(0);
+    const noUrl = badges.find((b) =>
+      /sem url definido/i.test(b.textContent ?? ""),
+    );
+    expect(noUrl).toHaveAttribute("data-status", "pending");
   });
 });
 

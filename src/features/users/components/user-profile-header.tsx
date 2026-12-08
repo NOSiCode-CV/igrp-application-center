@@ -57,7 +57,9 @@ export function UserProfileHeader(props: UserProfileHeaderProps) {
               />
               <IGRPStatusBadge
                 status={entityStatus(user.status)}
-                label={userStatusLabel(tStatus, user.status)}
+                label={
+                  user.status ? userStatusLabel(tStatus, user.status) : "—"
+                }
               />
               {actions ? <div className="ml-auto">{actions}</div> : null}
             </div>

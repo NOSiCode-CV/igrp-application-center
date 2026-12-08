@@ -26,7 +26,7 @@ export function AccountsTabs({ children }: { children?: React.ReactNode }) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* shortcut: DS IGRPTabs nav never clears its pending state (stale on Back); remove the key when the DS clears pending on value change. */}
+      {/* shortcut: DS IGRPTabs nav never clears its pending state (stale on Back); remove the key when the DS clears pending on value change. Known cost: the remount drops keyboard focus to <body> after a tab link is activated. */}
       <IGRPTabs
         key={current}
         as="nav"
