@@ -237,6 +237,24 @@ describe("ServiceAccountWizard — new client", () => {
       expect(push).not.toHaveBeenCalled();
     });
 
+    it("keeps one h1 and asks before its back link leaves the new secret", async () => {
+      await createWithSecret();
+      expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+      expect(
+        screen.getByRole("heading", {
+          level: 2,
+          name: "Conta de serviço criada",
+        }),
+      ).toBeInTheDocument();
+      await userEvent.click(
+        screen.getByRole("link", { name: "Contas de serviço" }),
+      );
+      expect(
+        await screen.findByRole("alertdialog", { name: "Sair sem guardar?" }),
+      ).toBeInTheDocument();
+      expect(push).not.toHaveBeenCalled();
+    });
+
     it("moves focus to the result title and keeps the secret out of the query cache", async () => {
       const qc = await createWithSecret();
       expect(
@@ -364,5 +382,40 @@ describe("ServiceAccountWizard — new client", () => {
       "aria-invalid",
       "true",
     );
+    await waitFor(() =>
+      expect(screen.getByLabelText(/Client ID/)).toHaveFocus(),
+    );
+  });
+
+  it("sends API field errors back to step 1, on their field", async () => {
+    vi.mocked(createServiceAccountWithNewClient).mockResolvedValueOnce({
+      success: false,
+      failedStep: "client",
+      status: 400,
+      error: "clientName: demasiado longo",
+      fieldSummary: "Erros de validação",
+      fieldErrors: { clientName: "demasiado longo" },
+    });
+    await fillNewClientAndIdentity();
+    await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
+    expect(await screen.findByText("demasiado longo")).toBeInTheDocument();
+    const name = screen.getByLabelText("Nome *");
+    expect(name).toHaveValue("Nightly ETL client");
+    expect(name).toHaveAttribute("aria-invalid", "true");
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: "Erros de validação" }),
+    );
+  });
+
+  it("has one h1 and one way back", () => {
+    renderWizard();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Nova conta de serviço" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Contas de serviço" }),
+    ).toHaveAttribute("href", "/settings/accounts/services");
   });
 });

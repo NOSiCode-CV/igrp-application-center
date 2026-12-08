@@ -9,6 +9,8 @@ import {
   Form,
   IGRPFormPage,
   IGRPIcon,
+  IGRPLink,
+  IGRPPageHeader,
   useIGRPLeaveGuard,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
@@ -95,13 +97,26 @@ export function OAuthClientCreate() {
   }
 
   if (created) {
+    // Same h1 and way back as the form; CreatedResult's guard catches the link.
     return (
-      <CreatedResult
-        client={created}
-        confirmed={confirmed}
-        onConfirmedChange={setConfirmed}
-        onDone={() => router.push(`${ROUTES.OAUTH_CLIENTS}/${created.id}`)}
-      />
+      <div className="flex flex-col gap-4">
+        <IGRPLink
+          href={ROUTES.OAUTH_CLIENTS}
+          iconName="ArrowLeft"
+          size="sm"
+          underline="none"
+          className="self-start text-muted-foreground"
+        >
+          {t("create.back")}
+        </IGRPLink>
+        <IGRPPageHeader title={t("create.title")} />
+        <CreatedResult
+          client={created}
+          confirmed={confirmed}
+          onConfirmedChange={setConfirmed}
+          onDone={() => router.push(`${ROUTES.OAUTH_CLIENTS}/${created.id}`)}
+        />
+      </div>
     );
   }
 

@@ -506,6 +506,21 @@ describe("OAuthClientCreate", () => {
       expect(screen.getByDisplayValue(/^•+$|s3cret/)).toBeInTheDocument();
     });
 
+    it("keeps one h1 and asks before its back link leaves the new secret", async () => {
+      await registerWithSecret();
+      expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+      expect(
+        screen.getByRole("heading", { level: 2, name: "Cliente registado" }),
+      ).toBeInTheDocument();
+      await userEvent.click(
+        screen.getByRole("link", { name: "Clientes OAuth" }),
+      );
+      expect(
+        await screen.findByRole("alertdialog", { name: "Sair sem guardar?" }),
+      ).toBeInTheDocument();
+      expect(push).not.toHaveBeenCalled();
+    });
+
     it("moves focus to the result title", async () => {
       await registerWithSecret();
       expect(

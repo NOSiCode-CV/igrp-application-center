@@ -61,7 +61,7 @@ export function WizardResult({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1.5">
-        <h3
+        <h2
           ref={titleRef}
           tabIndex={-1}
           className="text-lg font-semibold outline-none"
@@ -69,7 +69,7 @@ export function WizardResult({
           {outcome.kind === "created"
             ? t("wizard.createdTitle")
             : t("result.clientRegisteredTitle")}
-        </h3>
+        </h2>
         <p className="text-sm text-muted-foreground">
           {t.rich("result.registered", {
             clientId: outcome.client.clientId,

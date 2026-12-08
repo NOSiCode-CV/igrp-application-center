@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -9,12 +9,14 @@ import {
   AlertDescription,
   cn,
   IGRPIcon,
+  IGRPLink,
+  IGRPPageHeader,
   IGRPWizard,
   useIGRPLeaveGuard,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
-import { type Resolver, useForm } from "react-hook-form";
+import { type Path, type Resolver, useForm } from "react-hook-form";
 
 import { useApplications } from "@/features/applications/use-applications";
 import {
@@ -102,6 +104,18 @@ export function ServiceAccountWizard({
     mode: "onTouched",
   });
   const createWithClient = useCreateServiceAccountWithNewClient();
+  // A client error sends the wizard back to step 1, which is not mounted yet
+  // when setError runs, so its shouldFocus misses: focus once step 1 renders.
+  const focusClientError = useRef(false);
+  useEffect(() => {
+    if (state.step !== 1 || !focusClientError.current) return;
+    focusClientError.current = false;
+    // getFieldState reads live errors; formState.errors is a render snapshot.
+    const first = (
+      Object.keys(clientForm.getValues()) as Path<OAuthClientFormValues>[]
+    ).find((name) => clientForm.getFieldState(name).invalid);
+    if (first) clientForm.setFocus(first);
+  }, [state.step, clientForm]);
 
   // Anything the admin entered beyond the defaults (a preselected client from
   // ?oauthClientId counts as a default) makes Cancelar ask first. The steps
@@ -239,12 +253,9 @@ export function ServiceAccountWizard({
     }
     if (result.status === 409) {
       setClientMode("new");
+      focusClientError.current = true;
       dispatch({ type: "goTo", step: 1 });
-      clientForm.setError(
-        "clientId",
-        { message: tClient("create.conflict") },
-        { shouldFocus: true },
-      );
+      clientForm.setError("clientId", { message: tClient("create.conflict") });
       return;
     }
     const marked = applyFieldErrors(
@@ -254,6 +265,7 @@ export function ServiceAccountWizard({
     );
     if (marked) {
       setClientMode("new");
+      focusClientError.current = true;
       dispatch({ type: "goTo", step: 1 });
     }
     igrpToast({
@@ -326,21 +338,41 @@ export function ServiceAccountWizard({
     return nextRef.current?.();
   }
 
+  // The page's one h1 and way back; the leave guards catch the link click.
+  const header = (
+    <>
+      <IGRPLink
+        href={ROUTES.SERVICE_ACCOUNTS}
+        iconName="ArrowLeft"
+        size="sm"
+        underline="none"
+        className="self-start text-muted-foreground"
+      >
+        {t("detail.back")}
+      </IGRPLink>
+      <IGRPPageHeader title={t("meta.newTitle")} />
+    </>
+  );
+
   if (outcome) {
     return (
-      <div className="rounded-xl border border-border bg-card p-6">
-        <WizardResult
-          outcome={outcome}
-          onRetry={retryAccount}
-          isRetrying={create.isPending}
-          onDone={(id) => router.push(`${ROUTES.SERVICE_ACCOUNTS}/${id}`)}
-        />
+      <div className="flex flex-col gap-4">
+        {header}
+        <div className="rounded-xl border border-border bg-card p-6">
+          <WizardResult
+            outcome={outcome}
+            onRetry={retryAccount}
+            isRetrying={create.isPending}
+            onDone={(id) => router.push(`${ROUTES.SERVICE_ACCOUNTS}/${id}`)}
+          />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
+      {header}
       <p
         role="note"
         className={cn(
