@@ -50,15 +50,17 @@
 
 Para cada board do subprojeto:
 
-- [ ] Estrutura do template indicado em [plan.md](plan.md) §1.
-- [ ] Textos e comportamento iguais aos do board, salvo onde D1 ou D3 mandam seguir o DS (diferença registada no MR).
+- [x] Estrutura do template indicado em [plan.md](plan.md) §1. SP2 (T12–T17, M12–M17), com desvios: as listas ficam no layout partilhado das contas em vez de `IGRPListPage`; o «Continuar» do wizard (T16) não pode ficar desativado (`footer.next` do `IGRPWizard` não tem `disabled`), por isso aparece um alerta; o título do passo é o `h2` do DS e o `IGRPCombobox` descarta os `aria-*` (usa-se etiqueta `sr-only`).
+- [x] Textos e comportamento iguais aos do board, salvo onde D1 ou D3 mandam seguir o DS (diferença registada no MR). SP2: no diálogo de rodar o segredo (M14), a lista de consequências fica por baixo de uma descrição de uma só frase, em vez de dentro dela (`<ul>` dentro de `<p>` é DOM inválido).
 - [ ] Estados vazio, sem resultados, a carregar e erro presentes e distintos; o carregamento tem `role="status"` (R14).
 - [ ] A 375 px: sem scroll horizontal, estado visível, alvos de 44 px, ação primária em cima nos diálogos.
 - [ ] Em claro e escuro, o ecrã coincide com o board.
 - [ ] `<title>` «{página} · Centro de Aplicações»; breadcrumb em PT com o nome da entidade, nunca um código ou UUID (R25, R28).
 - [ ] Um só `h1` e um só retorno nos detalhes (R24).
-- [ ] Cada linha do «Foco de revisão» do subprojeto tem um teste.
+- [x] Cada linha do «Foco de revisão» do subprojeto tem um teste. SP2: as 7 linhas de [plan SP2](plans/2026-12-08-sp2-oauth-contas-servico.md) têm teste; a da rotação do segredo (linha 5) está em `oauth-client-rotate-secret-dialog.test.tsx` («shows the new secret once…», «asks before closing an unconfirmed secret»), com nomes diferentes dos do plano.
 - [ ] Os achados do board marcados «código» em `design/briefing/cobertura.md`.
+
+> SP2: a verificação visual a 1440 px e a 375 px em pré-visualização não foi feita. Em pré-visualização todas as chamadas à API devolvem 401 e o layout da home mostra «Não autorizado»; os ecrãs com dados precisam de uma sessão iniciada.
 
 ## SP7 · Auditoria v3
 
