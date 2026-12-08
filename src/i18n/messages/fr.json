@@ -1390,7 +1390,6 @@
     },
     "detail": {
       "back": "Clients OAuth",
-      "clientId": "Client ID",
       "duplicateAccounts": "Ce client a plus d’un compte de service associé. Cela ne devrait pas arriver. Contactez l’assistance.",
       "saveErrorTitle": "Impossible d’enregistrer",
       "savedTitle": "Modifications enregistrées",
@@ -1402,7 +1401,15 @@
       "rotateDescription": "Le secret actuel cesse de fonctionner immédiatement. Utilisez cette action si le secret a été exposé ou perdu.",
       "deactivateLinked": "Désactive aussi le compte de service « {name} ». L’identité ne peut plus s’authentifier.",
       "deleteTitle": "Supprimer le client",
-      "deleteDescription": "Supprime l’enregistrement. Les identifiants cessent de fonctionner immédiatement et il est impossible de le récupérer."
+      "deleteDescription": "Supprime l’enregistrement. Les identifiants cessent de fonctionner immédiatement et il est impossible de le récupérer.",
+      "secretTerm": "Client secret",
+      "secretDescription": "Affiché une seule fois, à l’enregistrement ou à la génération d’un nouveau secret.",
+      "breadcrumbSettings": "Paramètres",
+      "breadcrumbAccounts": "Comptes et services",
+      "loading": "Chargement du client OAuth…",
+      "notFoundTitle": "Client introuvable",
+      "notFoundDescription": "Ce client OAuth n’existe pas ou a été supprimé. Retournez à la liste pour en choisir un autre.",
+      "loadError": "Impossible de charger le client OAuth."
     },
     "serviceAccount": {
       "title": "Compte de service",
@@ -1414,13 +1421,9 @@
     "form": {
       "basicTitle": "Informations de base",
       "basicDescription": "Comment le client est identifié sur le serveur d’autorisation.",
-      "clientId": "Client ID",
       "clientIdRequired": "Client ID *",
       "clientIdHelpCreate": "Minuscules, chiffres et traits d’union. Ne peut pas être modifié par la suite.",
-      "clientIdHelpEdit": "Défini à l’enregistrement. Ne peut pas être modifié.",
       "name": "Nom *",
-      "secretHidden": "Affiché une seule fois, lors de sa génération",
-      "secretHelp": "Le serveur ne conserve qu’une version chiffrée, donc personne ne peut le relire. S’il a été exposé, générez-en un nouveau dans la zone de danger.",
       "description": "Description",
       "application": "Application",
       "applicationPlaceholder": "Sélectionner une application",

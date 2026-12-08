@@ -48,7 +48,7 @@ export function CopyClientIdButton({
     <Button
       type="button"
       variant="ghost"
-      size="icon-xs"
+      size="icon-sm"
       className="shrink-0 text-muted-foreground"
       aria-label={t("copyClientId", { clientId })}
       onClick={() => onCopy(clientId)}

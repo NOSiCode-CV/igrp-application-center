@@ -1390,7 +1390,6 @@
     },
     "detail": {
       "back": "OAuth clients",
-      "clientId": "Client ID",
       "duplicateAccounts": "This client has more than one linked service account. This should not happen. Contact support.",
       "saveErrorTitle": "Could not save",
       "savedTitle": "Changes saved",
@@ -1402,7 +1401,15 @@
       "rotateDescription": "The current secret stops working immediately. Use it if the secret was exposed or lost.",
       "deactivateLinked": "Also deactivates the service account “{name}”. The identity can no longer authenticate.",
       "deleteTitle": "Delete client",
-      "deleteDescription": "Removes the record. The credentials stop working immediately and it cannot be recovered."
+      "deleteDescription": "Removes the record. The credentials stop working immediately and it cannot be recovered.",
+      "secretTerm": "Client secret",
+      "secretDescription": "Shown only once, when you register the client or generate a new secret.",
+      "breadcrumbSettings": "Settings",
+      "breadcrumbAccounts": "Accounts and services",
+      "loading": "Loading the OAuth client…",
+      "notFoundTitle": "Client not found",
+      "notFoundDescription": "This OAuth client does not exist or was deleted. Go back to the list to pick another.",
+      "loadError": "Could not load the OAuth client."
     },
     "serviceAccount": {
       "title": "Service account",
@@ -1414,13 +1421,9 @@
     "form": {
       "basicTitle": "Basic information",
       "basicDescription": "How the client is identified on the authorization server.",
-      "clientId": "Client ID",
       "clientIdRequired": "Client ID *",
       "clientIdHelpCreate": "Lowercase letters, numbers and hyphens. It cannot be changed later.",
-      "clientIdHelpEdit": "Set at registration. It cannot be changed.",
       "name": "Name *",
-      "secretHidden": "Shown only once, when it is generated",
-      "secretHelp": "The server stores only an encrypted version, so nobody can read it again. If it was exposed, generate a new one in the danger zone.",
       "description": "Description",
       "application": "Application",
       "applicationPlaceholder": "Select application",

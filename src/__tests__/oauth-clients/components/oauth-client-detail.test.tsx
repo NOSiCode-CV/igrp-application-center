@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { updateOAuthClient } from "@/actions/oauth-clients";
 import { listServiceAccounts } from "@/actions/service-accounts";
@@ -70,13 +70,43 @@ function renderWith(
 }
 
 beforeEach(() => vi.clearAllMocks());
+// A dirty page's leave guard undoes its history trap with an async back() on
+// unmount; let it land so the next test's guard does not read it as a user Back.
+afterEach(async () => {
+  cleanup();
+  await new Promise((r) => setTimeout(r, 50));
+});
 
 describe("OAuthClientDetail", () => {
+  it("shows the client ID once, in the header, with a copy button", () => {
+    renderWith([]);
+    expect(screen.getAllByText("etl-runner-m2m")).toHaveLength(1);
+    expect(
+      screen.getByRole("button", { name: /Copiar Client ID/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("describes the secret as text, not as a field", () => {
+    renderWith([]);
+    expect(screen.getAllByRole("term").map((t) => t.textContent)).toContain(
+      "Client secret",
+    );
+    expect(screen.queryByRole("textbox", { name: "Client secret" })).toBeNull();
+  });
+
+  it("has one h1 and one way back", () => {
+    renderWith([]);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(
+      screen.getAllByRole("link", { name: /Voltar|Clientes OAuth/ }),
+    ).toHaveLength(1);
+  });
+
   it("shows humanised TTLs and the locked secret", () => {
     renderWith([]);
     expect(screen.getByText("= 3 minutos")).toBeInTheDocument();
     expect(
-      screen.getByText("Mostrado apenas uma vez, quando é gerado"),
+      screen.getByText(/Mostrado apenas uma vez, ao registar/),
     ).toBeInTheDocument();
   });
 
@@ -245,14 +275,11 @@ describe("OAuthClientDetail", () => {
     expect(screen.getByRole("combobox", { name: "Aplicação" })).toBeDisabled();
   });
 
-  it("shows a back link, a copy button for the client ID and the record timestamps", () => {
+  it("shows a back link and the record timestamps", () => {
     renderWith([]);
     expect(
       screen.getByRole("link", { name: /Clientes OAuth/ }),
     ).toHaveAttribute("href", "/settings/accounts/clients");
-    expect(
-      screen.getByRole("button", { name: "Copiar client ID" }),
-    ).toBeInTheDocument();
     const record = screen.getByRole("region", { name: "Registo" });
     expect(record).toHaveTextContent("Criado em");
     expect(record).toHaveTextContent("2026");

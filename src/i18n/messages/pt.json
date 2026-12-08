@@ -1390,7 +1390,6 @@
     },
     "detail": {
       "back": "Clientes OAuth",
-      "clientId": "Client ID",
       "duplicateAccounts": "Este cliente tem mais do que uma conta de serviço associada. Isto não devia acontecer. Contacte o suporte.",
       "saveErrorTitle": "Não foi possível guardar",
       "savedTitle": "Alterações guardadas",
@@ -1402,7 +1401,15 @@
       "rotateDescription": "O segredo atual deixa de funcionar de imediato. Use-o se o segredo foi exposto ou perdido.",
       "deactivateLinked": "Desativa também a conta de serviço «{name}». A identidade deixa de conseguir autenticar.",
       "deleteTitle": "Eliminar cliente",
-      "deleteDescription": "Remove o registo. As credenciais deixam de funcionar de imediato e não é possível recuperá-lo."
+      "deleteDescription": "Remove o registo. As credenciais deixam de funcionar de imediato e não é possível recuperá-lo.",
+      "secretTerm": "Client secret",
+      "secretDescription": "Mostrado apenas uma vez, ao registar ou ao gerar um novo segredo.",
+      "breadcrumbSettings": "Definições",
+      "breadcrumbAccounts": "Contas e serviços",
+      "loading": "A carregar o cliente OAuth…",
+      "notFoundTitle": "Cliente não encontrado",
+      "notFoundDescription": "Este cliente OAuth não existe ou foi eliminado. Volte à lista para escolher outro.",
+      "loadError": "Não foi possível carregar o cliente OAuth."
     },
     "serviceAccount": {
       "title": "Conta de serviço",
@@ -1414,13 +1421,9 @@
     "form": {
       "basicTitle": "Informação básica",
       "basicDescription": "Como o cliente é identificado no servidor de autorização.",
-      "clientId": "Client ID",
       "clientIdRequired": "Client ID *",
       "clientIdHelpCreate": "Minúsculas, números e hífenes. Não pode ser alterado depois.",
-      "clientIdHelpEdit": "Definido no registo. Não pode ser alterado.",
       "name": "Nome *",
-      "secretHidden": "Mostrado apenas uma vez, quando é gerado",
-      "secretHelp": "O servidor guarda só uma versão cifrada, por isso ninguém o pode voltar a ler. Se foi exposto, gere um novo na zona de perigo.",
       "description": "Descrição",
       "application": "Aplicação",
       "applicationPlaceholder": "Selecionar aplicação",
