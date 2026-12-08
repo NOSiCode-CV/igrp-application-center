@@ -46,7 +46,9 @@ describe("uploadPublicFile", () => {
 
   it("recusa SVG declarado", async () => {
     const svg = new File(["<svg/>"], "logo.svg", { type: "image/svg+xml" });
-    expect(await uploadPublicFile(svg, {})).toMatchObject({ success: false });
+    expect(await uploadPublicFile(svg, { folder: "branding" })).toMatchObject({
+      success: false,
+    });
     expect(upload).not.toHaveBeenCalled();
   });
 });
