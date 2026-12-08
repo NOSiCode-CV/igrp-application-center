@@ -92,7 +92,7 @@ describe("OAuthClientCreate", () => {
 
   it("rejects a scope with spaces and does not add it", async () => {
     renderPage();
-    const input = screen.getByRole("textbox", { name: "Scopes" });
+    const input = screen.getByRole("textbox", { name: /^Scopes/ });
     await userEvent.type(input, "openid email{Enter}");
     expect(
       await screen.findByText("Sem espaços. Prima Enter depois de cada valor."),
@@ -120,6 +120,26 @@ describe("OAuthClientCreate", () => {
     expect(
       screen.getByText(/Prima Enter depois de cada URI/),
     ).toBeInTheDocument();
+  });
+
+  it("does not send a machine client without scopes", async () => {
+    renderPage();
+    await userEvent.type(screen.getByLabelText(/^Client ID/), "svc");
+    await userEvent.type(screen.getByLabelText(/^Nome/), "Svc");
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /authorization_code/ }),
+    );
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /refresh_token/ }),
+    );
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /client_credentials/ }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+    expect(
+      await screen.findByText("Indique pelo menos um scope."),
+    ).toBeInTheDocument();
+    expect(createOAuthClient).not.toHaveBeenCalled();
   });
 
   it("puts a 409 on the clientId field", async () => {

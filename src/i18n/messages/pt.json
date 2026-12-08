@@ -1302,6 +1302,7 @@
       "descriptionMax": "Até 140 caracteres.",
       "grantTypesRequired": "Escolha pelo menos um grant type.",
       "redirectRequired": "Adicione pelo menos um URI de redirecionamento.",
+      "scopesRequired": "Indique pelo menos um scope.",
       "redirectNotAllowed": "«{uri}» não é permitido. Use https:// (ou http://localhost).",
       "noWhitespace": "Sem espaços. Prima Enter depois de cada valor."
     },
@@ -1442,6 +1443,7 @@
       "scopesDescription": "Informação que o cliente pode pedir.",
       "scopesPlaceholder": "Adicionar scope…",
       "scopesHelp": "Prima Enter para acrescentar cada valor.",
+      "scopesHelpMachine": "Um cliente de máquina precisa de pelo menos um scope, por exemplo o nome da API a que acede.",
       "ttlTitle": "Duração dos tokens",
       "ttlDescription": "Deixe em branco para usar os valores do servidor.",
       "ttlAccessToken": "Access token",

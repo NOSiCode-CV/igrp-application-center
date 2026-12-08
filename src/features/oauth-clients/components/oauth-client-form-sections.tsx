@@ -364,7 +364,13 @@ export function OAuthClientFormSections({
               value={field.value}
               onValueChange={field.onChange}
               placeholder={t("form.scopesPlaceholder")}
-              helperText={t("form.scopesHelp")}
+              helperText={
+                grantTypes.length === 1 &&
+                grantTypes[0] === "client_credentials"
+                  ? t("form.scopesHelpMachine")
+                  : t("form.scopesHelp")
+              }
+              required
               validate={rejectSpaces}
               error={fieldState.error?.message}
             />

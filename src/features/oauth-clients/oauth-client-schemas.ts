@@ -55,7 +55,7 @@ export function makeOAuthClientSchemas(t: OAuthClientsValidationTranslator) {
       applicationCode: z.string().trim().optional(),
       grantTypes: z.array(grantTypeSchema).min(1, t("grantTypesRequired")),
       redirectUris: z.array(z.string().trim()),
-      scopes: z.array(z.string().trim().min(1)),
+      scopes: z.array(z.string().trim().min(1)).min(1, t("scopesRequired")),
       accessTokenTtl: ttlSchema,
       refreshTokenTtl: ttlSchema,
       authorizationCodeTtl: ttlSchema,

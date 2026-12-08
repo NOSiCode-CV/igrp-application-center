@@ -1302,6 +1302,7 @@
       "descriptionMax": "140 caractères maximum.",
       "grantTypesRequired": "Choisissez au moins un grant type.",
       "redirectRequired": "Ajoutez au moins un URI de redirection.",
+      "scopesRequired": "Indiquez au moins un scope.",
       "redirectNotAllowed": "« {uri} » n’est pas autorisé. Utilisez https:// (ou http://localhost).",
       "noWhitespace": "Pas d’espaces. Appuyez sur Entrée après chaque valeur."
     },
@@ -1442,6 +1443,7 @@
       "scopesDescription": "Informations que le client peut demander.",
       "scopesPlaceholder": "Ajouter un scope…",
       "scopesHelp": "Appuyez sur Entrée pour ajouter chaque valeur.",
+      "scopesHelpMachine": "Un client machine a besoin d'au moins un scope, par exemple le nom de l'API à laquelle il accède.",
       "ttlTitle": "Durée de vie des jetons",
       "ttlDescription": "Laissez vide pour utiliser les valeurs du serveur.",
       "ttlAccessToken": "Access token",

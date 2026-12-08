@@ -39,7 +39,7 @@ const client = {
   accessTokenTtl: 180,
   refreshTokenTtl: 86400,
   authorizationCodeTtl: 60,
-  scopes: [],
+  scopes: ["api.read"],
   redirectUris: [],
   postLogoutRedirectUris: ["https://keep.me/"],
   grantTypes: ["client_credentials"],

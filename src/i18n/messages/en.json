@@ -1302,6 +1302,7 @@
       "descriptionMax": "Up to 140 characters.",
       "grantTypesRequired": "Choose at least one grant type.",
       "redirectRequired": "Add at least one redirect URI.",
+      "scopesRequired": "Enter at least one scope.",
       "redirectNotAllowed": "“{uri}” is not allowed. Use https:// (or http://localhost).",
       "noWhitespace": "No spaces. Press Enter after each value."
     },
@@ -1442,6 +1443,7 @@
       "scopesDescription": "Information the client can request.",
       "scopesPlaceholder": "Add scope…",
       "scopesHelp": "Press Enter to add each value.",
+      "scopesHelpMachine": "A machine client needs at least one scope, for example the name of the API it accesses.",
       "ttlTitle": "Token lifetime",
       "ttlDescription": "Leave blank to use the server's values.",
       "ttlAccessToken": "Access token",

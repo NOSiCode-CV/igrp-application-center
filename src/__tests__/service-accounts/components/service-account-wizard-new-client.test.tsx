@@ -103,6 +103,10 @@ async function fillNewClientAndIdentity({ inactive = false } = {}) {
   );
   await userEvent.type(screen.getByLabelText(/Client ID/), "nightly-etl-m2m");
   await userEvent.type(screen.getByLabelText("Nome *"), "Nightly ETL client");
+  await userEvent.type(
+    screen.getByRole("textbox", { name: /^Scopes/ }),
+    "api.read{Enter}",
+  );
   await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
   await userEvent.type(screen.getByLabelText("Nome *"), "Nightly Invoice ETL");
   if (inactive) {
