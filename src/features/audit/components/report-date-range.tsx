@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl";
 import {
   isRangePreset,
   localDateToYmd,
+  presetToInstants,
   todayYmd,
   ymdToLocalDate,
 } from "../lib/platform-time";
@@ -43,21 +44,20 @@ export function ReportDateRange({
     ],
     [t],
   );
-  /* "Personalizado" chosen but not yet applied: the URL still holds the old
-     preset until "Aplicar período". Cleared once the URL catches up. */
-  const [pendingCustom, setPendingCustom] = useState(false);
-
-  useEffect(() => {
-    if (range.preset === "custom") setPendingCustom(false);
-  }, [range.preset]);
-
-  const isCustom = range.preset === "custom" || pendingCustom;
-
   const handlePreset = (value: string | string[]) => {
     if (value === "custom") {
-      if (range.preset !== "custom") setPendingCustom(true);
+      if (range.preset === "custom") return;
+      // Switch at once to the window the preset covers, so label and data agree.
+      const now = new Date();
+      onChange({
+        preset: "custom",
+        from: todayYmd(
+          new Date(presetToInstants(range.preset, now).startDate),
+          timeZone,
+        ),
+        to: todayYmd(now, timeZone),
+      });
     } else if (isRangePreset(value)) {
-      setPendingCustom(false);
       onChange({ preset: value });
     }
     // "" (the current option picked again) keeps the current range.
@@ -84,29 +84,24 @@ export function ReportDateRange({
           label={t("label")}
           variant="single"
           options={presetOptions}
-          value={isCustom ? "custom" : range.preset}
+          value={range.preset}
           selectLabel={t("noResults")}
           onChange={handlePreset}
         />
       </div>
-      {isCustom && (
+      {range.preset === "custom" && (
         <div className="w-full md:w-72 md:shrink-0">
           <IGRPDatePickerRange
             id="report-dates"
             confirm
             numberOfMonths={2}
-            placeholder={t("pickDates")}
             disabledDays={{
               after: ymdToLocalDate(todayYmd(new Date(), timeZone)),
             }}
-            date={
-              range.preset === "custom"
-                ? {
-                    from: ymdToLocalDate(range.from),
-                    to: ymdToLocalDate(range.to),
-                  }
-                : undefined
-            }
+            date={{
+              from: ymdToLocalDate(range.from),
+              to: ymdToLocalDate(range.to),
+            }}
             onDateChange={apply}
           />
         </div>

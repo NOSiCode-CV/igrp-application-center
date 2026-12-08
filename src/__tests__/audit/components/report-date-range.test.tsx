@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -27,6 +29,20 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
 }));
 
 import { ReportDateRange } from "@/features/audit/components/report-date-range";
+import type { DateRangeSelection } from "@/features/audit/lib/report-query";
+
+function Harness({ onChange }: { onChange: (r: DateRangeSelection) => void }) {
+  const [range, setRange] = useState<DateRangeSelection>({ preset: "7d" });
+  return (
+    <ReportDateRange
+      range={range}
+      onChange={(next) => {
+        onChange(next);
+        setRange(next);
+      }}
+    />
+  );
+}
 
 const custom = {
   preset: "custom",
@@ -50,14 +66,19 @@ describe("ReportDateRange", () => {
     expect(onChange).toHaveBeenCalledWith({ preset: "24h" });
   });
 
-  it("shows no search on 'Personalizado' until the period is applied", async () => {
+  it("switches to the preset's window at once on 'Personalizado'", async () => {
     const onChange = vi.fn();
-    render(<ReportDateRange range={{ preset: "7d" }} onChange={onChange} />);
+    render(<Harness onChange={onChange} />);
     await userEvent.click(
       screen.getByRole("button", { name: "Personalizado" }),
     );
-    expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByText("Escolher datas")).toBeInTheDocument();
+    // 7 days back from 23 Sept (CV), both ends in the platform zone
+    expect(onChange).toHaveBeenCalledWith({
+      preset: "custom",
+      from: "2026-09-16",
+      to: "2026-09-23",
+    });
+    expect(screen.getByText("16/09/2026 - 23/09/2026")).toBeInTheDocument();
   });
 
   it("shows the chosen days in the trigger and the time zone", () => {
@@ -122,5 +143,51 @@ describe("ReportDateRange", () => {
     expect(
       within(sept).getByRole("button", { name: /, 24 de setembro/ }),
     ).toBeDisabled();
+  });
+
+  it("applies a single picked day as from === to", async () => {
+    const onChange = vi.fn();
+    render(
+      <ReportDateRange
+        range={{ preset: "custom", from: "2026-09-10", to: "2026-09-12" }}
+        onChange={onChange}
+      />,
+    );
+    await userEvent.click(screen.getByText("10/09/2026 - 12/09/2026"));
+    const [sept] = screen.getAllByRole("grid");
+    await userEvent.click(
+      within(sept).getByRole("button", { name: /, 1 de setembro/ }),
+    );
+    await userEvent.click(
+      within(sept).getByRole("button", { name: /, 1 de setembro/ }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Aplicar período" }),
+    );
+    expect(onChange).toHaveBeenCalledWith({
+      preset: "custom",
+      from: "2026-09-01",
+      to: "2026-09-01",
+    });
+  });
+
+  it("does not search when the draft was cleared", async () => {
+    const onChange = vi.fn();
+    render(
+      <ReportDateRange
+        range={{ preset: "custom", from: "2026-09-10", to: "2026-09-10" }}
+        onChange={onChange}
+      />,
+    );
+    await userEvent.click(screen.getByText("10/09/2026 - 10/09/2026"));
+    const [sept] = screen.getAllByRole("grid");
+    // clicking the only selected day clears the draft
+    await userEvent.click(
+      within(sept).getByRole("button", { name: /, 10 de setembro/ }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Aplicar período" }),
+    );
+    expect(onChange).not.toHaveBeenCalled();
   });
 });
