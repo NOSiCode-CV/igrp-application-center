@@ -62,20 +62,26 @@ describe("OAuthClientRotateSecretDialog", () => {
 
   it("lists the consequences of a new secret", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     renderDialog();
-    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
     // A list inside the description <p> is invalid HTML.
     const described = document.getElementById(
       screen.getByRole("alertdialog").getAttribute("aria-describedby") ?? "",
     );
+    expect(described).toHaveTextContent(
+      "O segredo atual deixa de funcionar de imediato.",
+    );
     expect(described?.querySelector("ul") ?? null).toBeNull();
     expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
     error.mockRestore();
+    warn.mockRestore();
   });
 
   it("asks first, naming the linked service account", () => {
     renderDialog("Faturação batch");
-    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(
       screen.getByText(
         /Também deixa de funcionar para a conta de serviço Faturação batch\./,
