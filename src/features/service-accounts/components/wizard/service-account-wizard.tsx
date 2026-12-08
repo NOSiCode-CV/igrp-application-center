@@ -363,8 +363,9 @@ export function ServiceAccountWizard({
           dispatch({ type: "goTo", step: Number(id) as WizardStep })
         }
         footer={{
+          // Not offered mid-submit: leaving then would lose the new secret.
           back:
-            state.step === 1
+            state.step === 1 || submitting
               ? undefined
               : {
                   label: tCommon("back"),
@@ -374,12 +375,15 @@ export function ServiceAccountWizard({
                       step: (state.step - 1) as WizardStep,
                     }),
                 },
-          cancel: {
-            label: t("shared.cancel"),
-            onClick: async () => {
-              if (await confirmLeave()) router.push(ROUTES.SERVICE_ACCOUNTS);
-            },
-          },
+          cancel: submitting
+            ? undefined
+            : {
+                label: t("shared.cancel"),
+                onClick: async () => {
+                  if (await confirmLeave())
+                    router.push(ROUTES.SERVICE_ACCOUNTS);
+                },
+              },
           next:
             state.step === 3
               ? {

@@ -278,6 +278,32 @@ describe("ServiceAccountWizard — Cancelar", () => {
   });
 });
 
+describe("ServiceAccountWizard — while creating", () => {
+  it("offers neither Voltar nor Cancelar until the create call settles", async () => {
+    let finish: (v: never) => void = () => {};
+    vi.mocked(createServiceAccount).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve as never;
+      }),
+    );
+    renderWizard("c1");
+    await userEvent.type(screen.getByLabelText("Nome *"), "Nightly");
+    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(screen.getByRole("button", { name: "Voltar" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Voltar" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(
+      screen.queryByRole("button", { name: "Cancelar" }),
+    ).not.toBeInTheDocument();
+    finish({ success: true, data: { id: "sa-new" } } as never);
+    await waitFor(() => expect(push).toHaveBeenCalled());
+  });
+});
+
 describe("ServiceAccountWizard — step 1", () => {
   it("names the client radio group", () => {
     renderWizard();
@@ -321,7 +347,7 @@ describe("ServiceAccountWizard — step 1", () => {
   });
 
   it('shows the load error instead of "no clients", and retries', async () => {
-    vi.mocked(listOAuthClients).mockRejectedValue(new Error("boom"));
+    vi.mocked(listOAuthClients).mockRejectedValueOnce(new Error("boom"));
     renderWizard(undefined, null);
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Não foi possível carregar os clientes OAuth.",
