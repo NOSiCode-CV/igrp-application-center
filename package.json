@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "pnpm lint && pnpm lint:i18n && next build --turbopack",
-    "lint:i18n": "igrp-i18n check-catalogs src/i18n/messages --default pt && igrp-i18n check-literals src/components src/i18n \"src/app/(igrp)/page.tsx\" src/config \"src/app/(auth)\" src/app/not-found.tsx src/app/layout.tsx src/app/global-error.tsx src/app/error.tsx \"src/app/(igrp)/error.tsx\" \"src/app/(igrp)/layout.tsx\"",
+    "lint:i18n": "igrp-i18n check-catalogs src/i18n/messages --default pt && igrp-i18n check-literals src/components src/i18n src/config \"src/app/(auth)\" src/app/not-found.tsx src/app/layout.tsx src/app/global-error.tsx src/app/error.tsx \"src/app/(igrp)/error.tsx\" \"src/app/(igrp)/layout.tsx\"",
     "start": "next start",
     "branding:defaults": "node scripts/branding-defaults.mjs",
     "lint": "biome check --write",

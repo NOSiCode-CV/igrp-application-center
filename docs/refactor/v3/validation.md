@@ -39,12 +39,12 @@
 ## SP1 · Componentes partilhados
 
 - [x] `confirmation-modal`, `dialog-delete`, `inline-error`, `loading`, `search-input`, `faceted-filter`, `copy-to-clipboard` e `unsaved-changes-bar` apagados (`b1c7819`).
-- [ ] Os componentes de [plan.md](plan.md) §2 marcados SP1 trocados e apagados.
-- [ ] As 13 pesquisas feitas à mão usam o componente do DS (S18).
-- [ ] Estado de entidade só com `IGRPStatusBadge`; vazios com `IGRPEmptyState`; menus ⋯ com `IGRPRowActions` e o nome da linha no rótulo (R23).
-- [ ] Separadores entre rotas com `IGRPTabs as="nav"` e `aria-current="page"`, sem `role="tab"`.
-- [ ] Nenhum `from "sonner"`; cada ação que pode falhar passa um `id` fixo ao toast.
-- [ ] Chaves de i18n sem uso apagadas dos três catálogos.
+- [x] Os componentes de [plan.md](plan.md) §2 marcados SP1 trocados e apagados (`7797d9b`, `8db3fae`, `afca701`, `43192d0`, `fdcd44f`, `13c7523`, `6cab500`; código morto no commit de fecho).
+- [x] As 13 pesquisas feitas à mão usam o componente do DS (S18) (`3d7421a`, `afca701`, `3e8307c`; regra `check:ui`).
+- [x] Estado de entidade só com `IGRPStatusBadge` (`7797d9b`); vazios com `IGRPEmptyState` (`8db3fae`); menus ⋯ com `IGRPRowActions` e o nome da linha no rótulo (R23) (`43192d0`, `34b2e73`).
+- [ ] Separadores entre rotas com `IGRPTabs as="nav"` e `aria-current="page"`, sem `role="tab"` (`7f23f9a`, `8811ca2`; testes verdes, sem `role="tab"` no código) — verificação no browser pendente (controlador).
+- [x] Nenhum `from "sonner"`; cada ação que pode falhar passa um `id` fixo ao toast (`56506c9`, `428e6c6`, `97cac18`).
+- [x] Chaves de i18n sem uso apagadas dos três catálogos (commit de fecho do SP1).
 
 ## SP2 a SP6 · Por board
 

@@ -56,13 +56,6 @@
       "clickToCopy": "Click to copy"
     },
     "fileUpload": {
-      "placeholder": "Drag your image here",
-      "pick": "Choose image",
-      "imageFormats": "SVG, PNG, JPG, GIF or WEBP",
-      "otherFormats": "Choose a file",
-      "maxSize": "(max. {size} MB)",
-      "previewAlt": "Image preview",
-      "remove": "Remove file",
       "tooLarge": "The file is larger than the {size} MB limit.",
       "notImage": "Invalid file. Choose an image."
     },
@@ -335,27 +328,6 @@
       "uploadNoPath": "Upload returned no path",
       "updated": "Photo updated",
       "updateFailed": "Error updating photo"
-    },
-    "deleteDialog": {
-      "deactivated": "User deactivated",
-      "deactivatedDescription": "User ''{name}'' was deactivated.",
-      "deactivateFailed": "Error deactivating.",
-      "label": "Username",
-      "confirm": "Deactivate",
-      "title": "Deactivate user",
-      "description": "The user will no longer be able to sign in to the platform. Role assignments are kept and the account can be reactivated later."
-    },
-    "editForm": {
-      "fullName": "Full name",
-      "status": "Status",
-      "statusPlaceholder": "Select status",
-      "save": "Save",
-      "saving": "Saving...",
-      "toasts": {
-        "updated": "Profile updated",
-        "updateFailed": "Error updating profile",
-        "unknownError": "Unknown error"
-      }
     },
     "validation": {
       "nameMin": "Name must be at least 3 characters",

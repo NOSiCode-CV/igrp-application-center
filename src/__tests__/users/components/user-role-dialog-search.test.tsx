@@ -35,7 +35,7 @@ vi.mock("@/features/users/use-users", () => ({
 import { UserRolesDialog } from "@/features/users/components/user-role-dialog";
 
 const searchbox = () =>
-  screen.getByRole("searchbox", { name: /filtar por nome/i });
+  screen.getByRole("searchbox", { name: /filtrar por nome/i });
 
 beforeEach(() => {
   departments.data = [{ code: "INV", name: "Faturação" }];

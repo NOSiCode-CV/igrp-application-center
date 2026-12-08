@@ -56,13 +56,6 @@
       "clickToCopy": "Clique para copiar"
     },
     "fileUpload": {
-      "placeholder": "Arraste a sua imagem",
-      "pick": "Selecionar imagem",
-      "imageFormats": "SVG, PNG, JPG, GIF ou WEBP",
-      "otherFormats": "Selecionar ficheiro",
-      "maxSize": "(máx. {size} MB)",
-      "previewAlt": "Pré-visualização da imagem",
-      "remove": "Remover ficheiro",
       "tooLarge": "O ficheiro excede o tamanho máximo de {size} MB.",
       "notImage": "Ficheiro inválido. Selecione uma imagem."
     },
@@ -336,27 +329,6 @@
       "updated": "Foto atualizada",
       "updateFailed": "Não foi possível atualizar a fotografia"
     },
-    "deleteDialog": {
-      "deactivated": "Utilizador desativado",
-      "deactivatedDescription": "{name} foi desativado.",
-      "deactivateFailed": "Não foi possível desativar o utilizador",
-      "label": "Nome de utilizador",
-      "confirm": "Desativar",
-      "title": "Desativar utilizador",
-      "description": "O utilizador deixa de poder entrar na plataforma. As atribuições de perfil são mantidas e a conta pode ser reativada mais tarde."
-    },
-    "editForm": {
-      "fullName": "Nome Completo",
-      "status": "Estado",
-      "statusPlaceholder": "Selecionar estado",
-      "save": "Guardar",
-      "saving": "A guardar...",
-      "toasts": {
-        "updated": "Perfil atualizado",
-        "updateFailed": "Não foi possível atualizar o perfil do utilizador",
-        "unknownError": "Ocorreu um erro. Tente novamente."
-      }
-    },
     "validation": {
       "nameMin": "Nome deve ter mínimo 3 caracteres",
       "emailInvalid": "Email inválido",
@@ -569,8 +541,8 @@
         "description": "Descrição",
         "status": "Estado"
       },
-      "filterPlaceholder": "Filtar por nome...",
-      "filterLabel": "Filtar por nome",
+      "filterPlaceholder": "Filtrar por nome...",
+      "filterLabel": "Filtrar por nome",
       "departments": {
         "loading": "A carregar departamentos...",
         "loadError": "Não foi possível carregar os departamentos",

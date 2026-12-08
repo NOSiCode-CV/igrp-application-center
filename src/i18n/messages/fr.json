@@ -56,13 +56,6 @@
       "clickToCopy": "Cliquez pour copier"
     },
     "fileUpload": {
-      "placeholder": "Glissez votre image ici",
-      "pick": "Choisir une image",
-      "imageFormats": "SVG, PNG, JPG, GIF ou WEBP",
-      "otherFormats": "Choisir un fichier",
-      "maxSize": "(max. {size} Mo)",
-      "previewAlt": "Aperçu de l’image",
-      "remove": "Retirer le fichier",
       "tooLarge": "Le fichier dépasse la limite de {size} Mo.",
       "notImage": "Fichier invalide. Choisissez une image."
     },
@@ -335,27 +328,6 @@
       "uploadNoPath": "Téléversement sans chemin",
       "updated": "Photo mise à jour",
       "updateFailed": "Erreur lors de la mise à jour de la photo"
-    },
-    "deleteDialog": {
-      "deactivated": "Utilisateur désactivé",
-      "deactivatedDescription": "L’utilisateur « {name} » a été désactivé.",
-      "deactivateFailed": "Erreur lors de la désactivation.",
-      "label": "Nom d’utilisateur",
-      "confirm": "Désactiver",
-      "title": "Désactiver l’utilisateur",
-      "description": "L’utilisateur ne pourra plus se connecter à la plateforme. Les attributions de rôles sont conservées et le compte pourra être réactivé ultérieurement."
-    },
-    "editForm": {
-      "fullName": "Nom complet",
-      "status": "Statut",
-      "statusPlaceholder": "Sélectionner un statut",
-      "save": "Enregistrer",
-      "saving": "Enregistrement...",
-      "toasts": {
-        "updated": "Profil mis à jour",
-        "updateFailed": "Erreur lors de la mise à jour du profil",
-        "unknownError": "Erreur inconnue"
-      }
     },
     "validation": {
       "nameMin": "Le nom doit contenir au moins 3 caractères",
