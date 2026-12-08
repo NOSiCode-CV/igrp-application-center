@@ -193,3 +193,8 @@ export function toUpdateRequest(
     clientId: dto.clientId, // immutable
   };
 }
+
+/** API request field name -> form field name, where they differ. */
+export const CLIENT_FIELD_RENAME = {
+  applicationId: "applicationCode",
+} as const;

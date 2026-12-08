@@ -23,8 +23,10 @@ import { type Resolver, useForm } from "react-hook-form";
 import { SensitiveValueDisclosure } from "@/components/sensitive-value-disclosure";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { ROUTES } from "@/lib/constants";
+import { applyFieldErrors } from "@/lib/form-errors";
 
 import {
+  CLIENT_FIELD_RENAME,
   emptyOAuthClientFormValues,
   makeOAuthClientSchemas,
   type OAuthClientFormValues,
@@ -92,6 +94,7 @@ export function OAuthClientCreate() {
       );
       return;
     }
+    applyFieldErrors(form, result.fieldErrors, CLIENT_FIELD_RENAME);
     igrpToast({
       id: "oauth-clients.create",
       type: "error",

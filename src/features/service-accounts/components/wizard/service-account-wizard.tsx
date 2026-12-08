@@ -19,6 +19,7 @@ import { type Resolver, useForm } from "react-hook-form";
 
 import { useApplications } from "@/features/applications/use-applications";
 import {
+  CLIENT_FIELD_RENAME,
   makeOAuthClientSchemas,
   type OAuthClientFormValues,
   toCreateRequest,
@@ -26,6 +27,7 @@ import {
 import { useOAuthClients } from "@/features/oauth-clients/use-oauth-clients";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { ROUTES } from "@/lib/constants";
+import { applyFieldErrors } from "@/lib/form-errors";
 
 import {
   canGoTo,
@@ -246,6 +248,10 @@ export function ServiceAccountWizard({
         { shouldFocus: true },
       );
       return;
+    }
+    if (applyFieldErrors(clientForm, result.fieldErrors, CLIENT_FIELD_RENAME)) {
+      setClientMode("new");
+      dispatch({ type: "goTo", step: 1 });
     }
     igrpToast({
       id: "service-accounts.create",

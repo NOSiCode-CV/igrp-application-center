@@ -8,7 +8,12 @@ import type { getClientAccess } from "./access-client";
  */
 export type ActionResult<T> =
   | { success: true; data: T }
-  | { success: false; error: string; status?: number };
+  | {
+      success: false;
+      error: string;
+      status?: number;
+      fieldErrors?: Record<string, string>;
+    };
 
 /**
  * Narrows an `ActionResult` inside a TanStack `queryFn`: returns `data` on

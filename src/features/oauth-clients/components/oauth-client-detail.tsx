@@ -21,9 +21,11 @@ import { type Resolver, useForm } from "react-hook-form";
 import { useLinkedServiceAccount } from "@/features/service-accounts/use-service-accounts";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { ROUTES } from "@/lib/constants";
+import { applyFieldErrors } from "@/lib/form-errors";
 
 import { getDeleteBlockedReason } from "../lib/oauth-client-utils";
 import {
+  CLIENT_FIELD_RENAME,
   makeOAuthClientSchemas,
   type OAuthClientFormValues,
   toFormValues,
@@ -111,6 +113,7 @@ export function OAuthClientDetail({ id }: { id: string }) {
       request: toUpdateRequest(client, values),
     });
     if (!result.success) {
+      applyFieldErrors(form, result.fieldErrors, CLIENT_FIELD_RENAME);
       igrpToast({
         id: "oauth-clients.update",
         type: "error",

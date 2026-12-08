@@ -78,7 +78,11 @@ interface ApiErrorLike {
   message?: string;
   title?: string;
   /** RFC-7807 body parsed by the SDK (`ApiClientError.problemDetail`). */
-  problemDetail?: { detail?: unknown };
+  problemDetail?: {
+    detail?: unknown;
+    title?: unknown;
+    errors?: unknown;
+  };
 }
 
 export function extractApiError(error: unknown): string {
@@ -217,13 +221,42 @@ export function isDefaultApiErrorMessage(message: string): boolean {
  * Builds the failure payload for `ActionResult`: the human message from
  * `extractApiError` plus the raw HTTP status when the SDK error carries one.
  */
+/** Field -> message map from a 400 (`problemDetail.errors` or the old JSON `details.errors`). */
+export function extractFieldErrors(
+  error: unknown,
+): Record<string, string> | undefined {
+  const e = (error ?? {}) as ApiErrorLike;
+  let errors: unknown = e.problemDetail?.errors;
+  if (!errors && typeof e.details === "string") {
+    try {
+      errors = (JSON.parse(e.details) as { errors?: unknown }).errors;
+    } catch {
+      // not JSON: no field errors
+    }
+  }
+  if (!errors || typeof errors !== "object") return undefined;
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(errors)) {
+    if (typeof v === "string") out[k] = v;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 export function toActionError(error: unknown): {
   error: string;
   status?: number;
+  fieldErrors?: Record<string, string>;
 } {
   const e = (error ?? {}) as ApiErrorLike;
+  const fieldErrors = extractFieldErrors(error);
+  const title = e.problemDetail?.title;
   return {
-    error: extractApiError(error),
+    // With field errors the toast shows only the summary, not the joined messages.
+    error:
+      fieldErrors && typeof title === "string" && title
+        ? title
+        : extractApiError(error),
     status: typeof e.status === "number" ? e.status : undefined,
+    ...(fieldErrors && { fieldErrors }),
   };
 }

@@ -7,6 +7,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createOAuthClient } from "@/actions/oauth-clients";
 
+const { toast } = vi.hoisted(() => ({ toast: vi.fn() }));
+vi.mock("@igrp/igrp-framework-react-design-system", async (orig) => ({
+  ...(await orig<object>()),
+  useIGRPToast: () => ({ igrpToast: toast }),
+}));
+
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
@@ -154,6 +160,22 @@ describe("OAuthClientCreate", () => {
     expect(
       await screen.findByText("Já existe um cliente com este client ID."),
     ).toBeInTheDocument();
+  });
+
+  it("puts each API field error on its field", async () => {
+    vi.mocked(createOAuthClient).mockResolvedValueOnce({
+      success: false,
+      status: 400,
+      error: "Erros de validação",
+      fieldErrors: { redirectUris: "URI inválido" },
+    });
+    renderPage();
+    await fillValidWebClient();
+    await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+    expect(await screen.findByText("URI inválido")).toBeInTheDocument();
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: "Erros de validação" }),
+    );
   });
 
   it("shows the secret once, with Concluir disabled until confirmed", async () => {
