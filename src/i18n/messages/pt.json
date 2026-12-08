@@ -1373,7 +1373,6 @@
     },
     "create": {
       "noteInfo": "O segredo é mostrado uma única vez, no fim do registo.",
-      "noteCreated": "O cliente OAuth já foi registado. Guarde o segredo antes de sair desta página.",
       "title": "Registar cliente OAuth",
       "submit": "Registar cliente",
       "submitting": "A registar…",
@@ -1979,10 +1978,7 @@
       "alsoClientHint": "Sem a conta, o cliente continua a conseguir autenticar."
     },
     "wizard": {
-      "stepsLabel": "Passos",
       "stepAccess": "Perfis e permissões",
-      "stepCurrent": ", passo atual",
-      "stepDone": ", concluído",
       "noteInfo": "Nada é criado até confirmar no último passo.",
       "unavailable": "Este cliente não pode receber uma conta de serviço: já tem uma, ou não usa client_credentials. Escolha outro no passo 1.",
       "newSummary": "Novo: {clientId}",
@@ -1991,10 +1987,7 @@
       "failedTitle": "Não foi possível criar a conta",
       "alreadyHasAccount": "Este cliente OAuth já tem uma conta de serviço. Escolha outro cliente no passo 1.",
       "createdTitle": "Conta de serviço criada",
-      "leaveTitle": "Sair sem criar a conta?",
-      "leaveDescription": "Os dados que preencheu ainda não foram guardados. Se sair agora, vai perdê-los.",
-      "leaveCancel": "Continuar a preencher",
-      "leaveAction": "Sair e descartar"
+      "leaveDescription": "Os dados que preencheu ainda não foram guardados. Se sair agora, vai perdê-los."
     },
     "clientStep": {
       "description": "A conta autentica como este cliente. Só aparecem clientes client_credentials sem conta de serviço.",
@@ -2003,7 +1996,8 @@
       "placeholder": "Selecionar cliente",
       "search": "Pesquisar cliente…",
       "empty": "Nenhum cliente encontrado.",
-      "none": "Não há clientes disponíveis. Registe um novo cliente."
+      "loadError": "Não foi possível carregar os clientes OAuth.",
+      "noneReason": "Não há clientes do tipo máquina sem conta de serviço. Registe um novo."
     },
     "identityStep": {
       "description": "Como esta conta aparece aos administradores.",
@@ -2023,7 +2017,7 @@
       "missingSecret": "O servidor não devolveu o segredo. Desative este cliente e registe um novo.",
       "accountFailed": "A conta de serviço não foi criada: {error} O cliente já existe; pode tentar criar a conta novamente com os mesmos dados.",
       "retry": "Tentar criar a conta novamente",
-      "finish": "Concluir — ver conta"
+      "finish": "Ver conta de serviço"
     }
   }
 }

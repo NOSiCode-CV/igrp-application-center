@@ -5,6 +5,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { listOAuthClients } from "@/actions/oauth-clients";
 import { createServiceAccount } from "@/actions/service-accounts";
 import { oauthClientKeys } from "@/features/oauth-clients/query-keys";
 import { serviceAccountKeys } from "@/features/service-accounts/query-keys";
@@ -79,13 +80,17 @@ const clients = [
   },
 ];
 
-function renderWizard(initialOAuthClientId?: string) {
+// `list`: the cached clients; `null` leaves the cache empty so the list is fetched.
+function renderWizard(
+  initialOAuthClientId?: string,
+  list: typeof clients | null = clients,
+) {
   const qc = new QueryClient({
     defaultOptions: {
       queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
     },
   });
-  qc.setQueryData(oauthClientKeys.list(), clients);
+  if (list) qc.setQueryData(oauthClientKeys.list(), list);
   qc.setQueryData(serviceAccountKeys.list(), [
     { id: "x", oauthClientId: "c2" },
   ]);
@@ -232,13 +237,13 @@ describe("ServiceAccountWizard — existing client", () => {
 });
 
 describe("ServiceAccountWizard — Cancelar", () => {
-  const cancel = () => screen.getByRole("link", { name: "Cancelar" });
+  const cancel = () => screen.getByRole("button", { name: "Cancelar" });
 
   it("leaves straight away while only the defaults are set", async () => {
     renderWizard("c1"); // a deep-linked client is a default, not input
-    cancel().addEventListener("click", (e) => e.preventDefault()); // no router in jsdom
     await userEvent.click(cancel());
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(push).toHaveBeenCalledWith("/settings/accounts/services");
   });
 
   it("asks before leaving with a client picked but not confirmed", async () => {
@@ -250,13 +255,13 @@ describe("ServiceAccountWizard — Cancelar", () => {
     await userEvent.click(cancel());
 
     const dialog = await screen.findByRole("alertdialog", {
-      name: "Sair sem criar a conta?",
+      name: "Sair sem guardar?",
     });
     expect(dialog).toHaveTextContent(
       "Os dados que preencheu ainda não foram guardados. Se sair agora, vai perdê-los.",
     );
     await userEvent.click(
-      screen.getByRole("button", { name: "Continuar a preencher" }),
+      screen.getByRole("button", { name: "Continuar a editar" }),
     );
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
@@ -267,8 +272,69 @@ describe("ServiceAccountWizard — Cancelar", () => {
     await userEvent.type(screen.getByLabelText("Nome *"), "Nightly");
     await userEvent.click(cancel());
     await userEvent.click(
-      await screen.findByRole("button", { name: "Sair e descartar" }),
+      await screen.findByRole("button", { name: "Sair sem guardar" }),
     );
     expect(push).toHaveBeenCalledWith("/settings/accounts/services");
+  });
+});
+
+describe("ServiceAccountWizard — step 1", () => {
+  it("names the client radio group", () => {
+    renderWizard();
+    expect(
+      screen.getByRole("radiogroup", { name: "Cliente OAuth" }),
+    ).toBeInTheDocument();
+  });
+
+  it("moves focus to the new step title", async () => {
+    renderWizard("c1");
+    await userEvent.type(screen.getByLabelText("Nome *"), "Nightly");
+    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(
+      screen.getByRole("heading", { name: "Perfis e permissões" }),
+    ).toHaveFocus();
+  });
+
+  it("starts on a new client when none is available", () => {
+    renderWizard(undefined, []);
+    expect(
+      screen.getByRole("radio", { name: "Registar um novo cliente OAuth" }),
+    ).toBeChecked();
+  });
+
+  it("explains why nothing can be picked when switching to existing with none", async () => {
+    renderWizard(undefined, []);
+    await userEvent.click(
+      screen.getByRole("radio", { name: "Usar um cliente OAuth existente" }),
+    );
+    expect(
+      screen.getByText(
+        "Não há clientes do tipo máquina sem conta de serviço. Registe um novo.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("says a pick is needed when Continuar is pressed with none", async () => {
+    renderWizard();
+    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Selecionar cliente");
+  });
+
+  it('shows the load error instead of "no clients", and retries', async () => {
+    vi.mocked(listOAuthClients).mockRejectedValue(new Error("boom"));
+    renderWizard(undefined, null);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar os clientes OAuth.",
+    );
+    expect(screen.queryByText(/Não há clientes do tipo máquina/)).toBeNull();
+    const calls = vi.mocked(listOAuthClients).mock.calls.length;
+    await userEvent.click(
+      screen.getByRole("button", { name: "Tentar novamente" }),
+    );
+    await waitFor(() =>
+      expect(vi.mocked(listOAuthClients).mock.calls.length).toBeGreaterThan(
+        calls,
+      ),
+    );
   });
 });

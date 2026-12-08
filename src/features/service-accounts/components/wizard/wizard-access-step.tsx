@@ -19,19 +19,14 @@ import { RolePickerDialog } from "../role-picker-dialog";
 export function WizardAccessStep({
   state,
   dispatch,
-  onSubmit,
-  isSubmitting,
   submitNote,
 }: {
   state: WizardState;
   dispatch: Dispatch<WizardAction>;
-  onSubmit: () => void;
-  isSubmitting: boolean;
   /** What "Criar conta" will do, stated before the click (spec §5.4). */
   submitNote: string;
 }) {
   const t = useTranslations("serviceAccounts");
-  const tCommon = useTranslations("common.actions");
   const [picker, setPicker] = useState<"none" | "roles" | "permissions">(
     "none",
   );
@@ -51,13 +46,6 @@ export function WizardAccessStep({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1.5">
-        <h3 className="text-lg font-semibold">{t("wizard.stepAccess")}</h3>
-        <p className="text-sm text-muted-foreground">
-          {t("accessStep.description")}
-        </p>
-      </div>
-
       <section aria-labelledby="wz-roles" className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <h4 id="wz-roles" className="font-medium">
@@ -156,25 +144,7 @@ export function WizardAccessStep({
         onRetry={roleDetails.refetch}
       />
 
-      <div className="flex flex-col gap-3 border-border sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted-foreground">{submitNote}</p>
-        <div className="flex gap-2">
-          {/* Roles and permissions live in the wizard state, so going back
-              keeps them. */}
-          <Button
-            variant="secondary"
-            onClick={() => dispatch({ type: "goTo", step: 2 })}
-            disabled={isSubmitting}
-          >
-            <IGRPIcon iconName="ArrowLeft" aria-hidden="true" />
-            {tCommon("back")}
-          </Button>
-          <Button onClick={onSubmit} disabled={isSubmitting}>
-            <IGRPIcon iconName="Save" aria-hidden="true" />
-            {isSubmitting ? t("shared.creating") : t("accessStep.submit")}
-          </Button>
-        </div>
-      </div>
+      <p className="text-sm text-muted-foreground">{submitNote}</p>
 
       {picker === "roles" ? (
         <RolePickerDialog

@@ -22,7 +22,7 @@ describe("WizardResult", () => {
     expect(screen.getByText(/não devolveu o segredo/)).toBeVisible();
     expect(screen.queryByLabelText("Client secret")).not.toBeInTheDocument();
     await userEvent.click(
-      screen.getByRole("button", { name: "Concluir — ver conta" }),
+      screen.getByRole("button", { name: "Ver conta de serviço" }),
     );
     expect(onDone).toHaveBeenCalledWith("a1");
   });

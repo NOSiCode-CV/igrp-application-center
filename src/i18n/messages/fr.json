@@ -1373,7 +1373,6 @@
     },
     "create": {
       "noteInfo": "Le secret n’est affiché qu’une seule fois, à la fin de l’enregistrement.",
-      "noteCreated": "Le client OAuth a été enregistré. Conservez le secret avant de quitter cette page.",
       "title": "Enregistrer un client OAuth",
       "submit": "Enregistrer le client",
       "submitting": "Enregistrement…",
@@ -1979,10 +1978,7 @@
       "alsoClientHint": "Sans le compte, le client peut toujours s’authentifier."
     },
     "wizard": {
-      "stepsLabel": "Étapes",
       "stepAccess": "Rôles et permissions",
-      "stepCurrent": ", étape actuelle",
-      "stepDone": ", terminée",
       "noteInfo": "Rien n’est créé avant la confirmation à la dernière étape.",
       "unavailable": "Ce client ne peut pas recevoir de compte de service : il en a déjà un, ou n’utilise pas client_credentials. Choisissez-en un autre à l’étape 1.",
       "newSummary": "Nouveau : {clientId}",
@@ -1991,10 +1987,7 @@
       "failedTitle": "Impossible de créer le compte",
       "alreadyHasAccount": "Ce client OAuth a déjà un compte de service. Choisissez un autre client à l’étape 1.",
       "createdTitle": "Compte de service créé",
-      "leaveTitle": "Quitter sans créer le compte ?",
-      "leaveDescription": "Les données saisies n’ont pas encore été enregistrées. Si vous quittez maintenant, vous les perdrez.",
-      "leaveCancel": "Continuer à remplir",
-      "leaveAction": "Quitter et abandonner"
+      "leaveDescription": "Les données saisies n’ont pas encore été enregistrées. Si vous quittez maintenant, vous les perdrez."
     },
     "clientStep": {
       "description": "Le compte s’authentifie en tant que ce client. Seuls les clients client_credentials sans compte de service apparaissent.",
@@ -2003,7 +1996,8 @@
       "placeholder": "Sélectionner un client",
       "search": "Rechercher un client…",
       "empty": "Aucun client trouvé.",
-      "none": "Aucun client disponible. Enregistrez un nouveau client."
+      "loadError": "Impossible de charger les clients OAuth.",
+      "noneReason": "Il n’y a aucun client machine sans compte de service. Enregistrez-en un nouveau."
     },
     "identityStep": {
       "description": "Comment ce compte apparaît aux administrateurs.",
@@ -2023,7 +2017,7 @@
       "missingSecret": "Le serveur n’a pas renvoyé le secret. Désactivez ce client et enregistrez-en un nouveau.",
       "accountFailed": "Le compte de service n’a pas été créé : {error} Le client existe déjà ; vous pouvez réessayer de créer le compte avec les mêmes données.",
       "retry": "Réessayer de créer le compte",
-      "finish": "Terminer — voir le compte"
+      "finish": "Voir le compte de service"
     }
   }
 }
