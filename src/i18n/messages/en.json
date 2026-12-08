@@ -61,7 +61,7 @@
       "hide": "Hide",
       "show": "Show",
       "copy": "Copy",
-      "hint": "Hidden by default so it does not show up in screen shares. Copy always copies the full value."
+      "hint": "The value is hidden so it does not show up in screen shares. The Copy button always copies the full value."
     },
     "multiSelect": {
       "placeholder": "Select options",
@@ -1374,21 +1374,19 @@
     "create": {
       "noteInfo": "The secret is shown only once, at the end of the registration.",
       "noteCreated": "The OAuth client has been registered. Save the secret before leaving this page.",
-      "title": "Register OAuth2 client",
-      "submit": "Register",
+      "title": "Register OAuth client",
+      "submit": "Register client",
       "submitting": "Registering…",
       "conflict": "A client with this client ID already exists.",
       "errorTitle": "Could not register the client",
-      "leaveTitle": "Leave without registering the client?",
       "leaveDescription": "The data you filled in has not been saved. If you leave now, you will lose it.",
-      "leaveCancel": "Keep editing",
-      "leaveAction": "Leave and discard",
       "doneTitle": "Client registered",
       "doneWithSecret": "The client <id>{clientId}</id> can now request tokens. Save the credentials before leaving.",
-      "doneWithoutSecret": "The client <id>{clientId}</id> was created, but without usable credentials.",
+      "doneWithoutSecret": "The client <id>{clientId}</id> was registered, but the server did not return the secret. Generate a new secret in the client details before using it.",
       "rotateHint": "If the secret is exposed, generate a new one in the client details.",
-      "finish": "Done — view details",
-      "missingAlert": "The server did not return the secret. Generate a new one in the client details."
+      "finish": "View client",
+      "back": "OAuth clients",
+      "secretLeave": "The secret is not shown again. If you did not save it, you will have to generate another one."
     },
     "detail": {
       "back": "OAuth clients",

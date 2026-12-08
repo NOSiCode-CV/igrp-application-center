@@ -61,7 +61,7 @@
       "hide": "Masquer",
       "show": "Afficher",
       "copy": "Copier",
-      "hint": "Masquée par défaut pour ne pas apparaître lors des partages d’écran. Copier copie toujours la valeur complète."
+      "hint": "La valeur est masquée pour ne pas apparaître dans les partages d'écran. Le bouton Copier copie toujours la valeur complète."
     },
     "multiSelect": {
       "placeholder": "Sélectionnez les options",
@@ -1374,21 +1374,19 @@
     "create": {
       "noteInfo": "Le secret n’est affiché qu’une seule fois, à la fin de l’enregistrement.",
       "noteCreated": "Le client OAuth a été enregistré. Conservez le secret avant de quitter cette page.",
-      "title": "Enregistrer un client OAuth2",
-      "submit": "Enregistrer",
+      "title": "Enregistrer un client OAuth",
+      "submit": "Enregistrer le client",
       "submitting": "Enregistrement…",
       "conflict": "Un client avec ce client ID existe déjà.",
       "errorTitle": "Impossible d’enregistrer le client",
-      "leaveTitle": "Quitter sans enregistrer le client ?",
       "leaveDescription": "Les données saisies n’ont pas encore été enregistrées. Si vous quittez maintenant, vous les perdrez.",
-      "leaveCancel": "Continuer la saisie",
-      "leaveAction": "Quitter et abandonner",
       "doneTitle": "Client enregistré",
       "doneWithSecret": "Le client <id>{clientId}</id> peut désormais demander des jetons. Conservez les identifiants avant de quitter.",
-      "doneWithoutSecret": "Le client <id>{clientId}</id> a été créé, mais sans identifiants utilisables.",
+      "doneWithoutSecret": "Le client <id>{clientId}</id> a été enregistré, mais le serveur n'a pas renvoyé le secret. Générez un nouveau secret dans les détails du client avant de l'utiliser.",
       "rotateHint": "Si le secret est exposé, générez-en un nouveau dans les détails du client.",
-      "finish": "Terminer — voir les détails",
-      "missingAlert": "Le serveur n’a pas renvoyé le secret. Générez-en un nouveau dans les détails du client."
+      "finish": "Voir le client",
+      "back": "Clients OAuth",
+      "secretLeave": "Le secret ne sera plus affiché. Si vous ne l'avez pas enregistré, vous devrez en générer un autre."
     },
     "detail": {
       "back": "Clients OAuth",

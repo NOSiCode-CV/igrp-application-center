@@ -1,19 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Alert,
-  AlertDescription,
   Button,
-  cn,
   Form,
-  IGRPAlertDialog,
+  IGRPFormPage,
   IGRPIcon,
-  Separator,
+  useIGRPLeaveGuard,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import type { OAuthClientDTO } from "@igrp/platform-access-management-client-ts";
@@ -34,6 +30,8 @@ import {
 } from "../oauth-client-schemas";
 import { useCreateOAuthClient } from "../use-oauth-clients";
 import { OAuthClientFormSections } from "./oauth-client-form-sections";
+
+const FORM_ID = "oauth-client-create-form";
 
 export function OAuthClientCreate() {
   const t = useTranslations("oauthClients");
@@ -62,21 +60,8 @@ export function OAuthClientCreate() {
   });
 
   // Defaults don't count: isDirty compares against them, so only real input
-  // asks before leaving. Read during render so the form tracks it.
+  // asks before leaving. IGRPFormPage guards links, Back and unload while dirty.
   const isDirty = form.formState.isDirty;
-  const [confirmLeave, setConfirmLeave] = useState(false);
-
-  // Reloading or closing the tab before confirming would lose the secret.
-  const holdingSecret = !!created?.clientSecret && !confirmed;
-  useEffect(() => {
-    if (!holdingSecret) return;
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [holdingSecret]);
 
   async function onSubmit(values: OAuthClientFormValues) {
     const result = await create.mutateAsync(toCreateRequest(values));
@@ -109,91 +94,41 @@ export function OAuthClientCreate() {
     });
   }
 
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-3">
-        {created ? null : submitting ? (
-          <Button variant="secondary" disabled>
-            <IGRPIcon iconName="X" aria-hidden="true" />
-            {t("actions.cancel")}
-          </Button>
-        ) : (
-          <Button asChild variant="secondary">
-            <Link
-              href={ROUTES.OAUTH_CLIENTS}
-              onClick={(e) => {
-                if (!isDirty) return;
-                e.preventDefault();
-                setConfirmLeave(true);
-              }}
-            >
-              <IGRPIcon iconName="X" aria-hidden="true" />
-              {t("actions.cancel")}
-            </Link>
-          </Button>
-        )}
-        {/* Same note as the service-account wizard's top bar: info before
-            registering, warning once the one-time secret is on screen. */}
-        <p
-          role="note"
-          className={cn(
-            "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium",
-            created
-              ? "bg-warning-subtle text-warning-subtle-foreground"
-              : "bg-info-subtle text-info-subtle-foreground",
-          )}
-        >
-          <IGRPIcon
-            iconName={created ? "TriangleAlert" : "Info"}
-            className="size-4 shrink-0"
-            aria-hidden="true"
-          />
-          {created ? t("create.noteCreated") : t("create.noteInfo")}
-        </p>
-      </div>
-
-      {created ? (
-        <CreatedResult
-          client={created}
-          confirmed={confirmed}
-          onConfirmedChange={setConfirmed}
-          onDone={() => router.push(`${ROUTES.OAUTH_CLIENTS}/${created.id}`)}
-        />
-      ) : (
-        <>
-          <h2 className="text-2xl font-semibold tracking-tight">
-            {t("create.title")}
-          </h2>
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              noValidate
-              className="rounded-xl border border-border bg-card"
-            >
-              <OAuthClientFormSections mode="create" />
-              <Separator />
-              <div className="flex justify-end p-4">
-                <Button type="submit" disabled={submitting}>
-                  <IGRPIcon iconName="Save" aria-hidden="true" />
-                  {submitting ? t("create.submitting") : t("create.submit")}
-                </Button>
-              </div>
-            </form>
-          </Form>
-        </>
-      )}
-
-      <IGRPAlertDialog
-        open={confirmLeave}
-        onOpenChange={setConfirmLeave}
-        variant="destructive"
-        title={t("create.leaveTitle")}
-        description={t("create.leaveDescription")}
-        cancelLabel={t("create.leaveCancel")}
-        actionLabel={t("create.leaveAction")}
-        onAction={() => router.push(ROUTES.OAUTH_CLIENTS)}
+  if (created) {
+    return (
+      <CreatedResult
+        client={created}
+        confirmed={confirmed}
+        onConfirmedChange={setConfirmed}
+        onDone={() => router.push(`${ROUTES.OAUTH_CLIENTS}/${created.id}`)}
       />
-    </div>
+    );
+  }
+
+  return (
+    <IGRPFormPage
+      title={t("create.title")}
+      description={t("create.noteInfo")}
+      back={{ href: ROUTES.OAUTH_CLIENTS, label: t("create.back") }}
+      formId={FORM_ID}
+      dirty={isDirty}
+      pending={submitting}
+      submitLabel={t("create.submit")}
+      pendingLabel={t("create.submitting")}
+      onCancel={() => router.push(ROUTES.OAUTH_CLIENTS)}
+      leaveDescription={t("create.leaveDescription")}
+    >
+      <Form {...form}>
+        <form
+          id={FORM_ID}
+          onSubmit={form.handleSubmit(onSubmit)}
+          noValidate
+          className="rounded-xl border border-border bg-card"
+        >
+          <OAuthClientFormSections mode="create" />
+        </form>
+      </Form>
+    </IGRPFormPage>
   );
 }
 
@@ -210,6 +145,22 @@ function CreatedResult({
 }) {
   const t = useTranslations("oauthClients");
   const secret = client.clientSecret;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => titleRef.current?.focus(), []);
+  // The form page's guard undoes its history trap with an async back() when it
+  // unmounts. A guard armed before that popstate would read it as the user
+  // pressing Back, so arm only after it has fired.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!window.history.state?.__igrpLeaveGuard) return setSettled(true);
+    const arm = () => setSettled(true);
+    window.addEventListener("popstate", arm, { once: true });
+    return () => window.removeEventListener("popstate", arm);
+  }, []);
+  // In-app links, Back and unload would lose the one-time secret.
+  const { dialog } = useIGRPLeaveGuard(settled && !!secret && !confirmed, {
+    description: t("create.secretLeave"),
+  });
   const rich = {
     id: (chunks: ReactNode) => (
       <span className="font-mono text-foreground">{chunks}</span>
@@ -218,7 +169,13 @@ function CreatedResult({
   return (
     <div className="flex flex-col gap-6 rounded-xl border border-border bg-card p-6">
       <div className="flex flex-col gap-1.5">
-        <h2 className="text-lg font-semibold">{t("create.doneTitle")}</h2>
+        <h2
+          ref={titleRef}
+          tabIndex={-1}
+          className="text-lg font-semibold outline-none"
+        >
+          {t("create.doneTitle")}
+        </h2>
         <p className="text-sm text-muted-foreground">
           {t.rich(
             secret ? "create.doneWithSecret" : "create.doneWithoutSecret",
@@ -263,18 +220,13 @@ function CreatedResult({
           </div>
         </>
       ) : (
-        <>
-          <Alert variant="destructive">
-            <IGRPIcon iconName="TriangleAlert" aria-hidden="true" />
-            <AlertDescription>{t("create.missingAlert")}</AlertDescription>
-          </Alert>
-          <div className="flex justify-end">
-            <Button type="button" onClick={onDone}>
-              {t("actions.viewDetails")}
-            </Button>
-          </div>
-        </>
+        <div className="flex justify-end">
+          <Button type="button" onClick={onDone}>
+            {t("actions.viewDetails")}
+          </Button>
+        </div>
       )}
+      {dialog}
     </div>
   );
 }

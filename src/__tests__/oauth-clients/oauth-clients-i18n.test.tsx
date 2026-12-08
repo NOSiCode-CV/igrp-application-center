@@ -79,7 +79,7 @@ describe("oauth-clients in English", () => {
       </QueryClientProvider>,
       { locale: "en" },
     );
-    expect(screen.getByText("Register OAuth2 client")).toBeInTheDocument();
+    expect(screen.getByText("Register OAuth client")).toBeInTheDocument();
     expect(screen.getByText("Basic information")).toBeInTheDocument();
     expect(
       screen.getByText("Users sign in through the browser."),

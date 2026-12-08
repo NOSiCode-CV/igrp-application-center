@@ -61,7 +61,7 @@
       "hide": "Ocultar",
       "show": "Mostrar",
       "copy": "Copiar",
-      "hint": "Oculto por defeito, para não aparecer em partilhas de ecrã. Copiar copia sempre o valor completo."
+      "hint": "O valor fica oculto para não aparecer em partilhas de ecrã. O botão Copiar copia sempre o valor completo."
     },
     "multiSelect": {
       "placeholder": "Selecione as opções",
@@ -1374,21 +1374,19 @@
     "create": {
       "noteInfo": "O segredo é mostrado uma única vez, no fim do registo.",
       "noteCreated": "O cliente OAuth já foi registado. Guarde o segredo antes de sair desta página.",
-      "title": "Registar cliente OAuth2",
-      "submit": "Registar",
+      "title": "Registar cliente OAuth",
+      "submit": "Registar cliente",
       "submitting": "A registar…",
       "conflict": "Já existe um cliente com este client ID.",
       "errorTitle": "Não foi possível registar o cliente",
-      "leaveTitle": "Sair sem registar o cliente?",
       "leaveDescription": "Os dados que preencheu ainda não foram guardados. Se sair agora, vai perdê-los.",
-      "leaveCancel": "Continuar a preencher",
-      "leaveAction": "Sair e descartar",
       "doneTitle": "Cliente registado",
       "doneWithSecret": "O cliente <id>{clientId}</id> já pode pedir tokens. Guarde as credenciais antes de sair.",
-      "doneWithoutSecret": "O cliente <id>{clientId}</id> foi criado, mas sem credenciais utilizáveis.",
+      "doneWithoutSecret": "O cliente <id>{clientId}</id> foi registado, mas o servidor não devolveu o segredo. Gere um novo segredo nos detalhes do cliente antes de o usar.",
       "rotateHint": "Se o segredo for exposto, gere um novo nos detalhes do cliente.",
-      "finish": "Concluir — ver detalhes",
-      "missingAlert": "O servidor não devolveu o segredo. Gere um novo nos detalhes do cliente."
+      "finish": "Ver cliente",
+      "back": "Clientes OAuth",
+      "secretLeave": "O segredo não volta a ser mostrado. Se não o guardou, terá de gerar outro."
     },
     "detail": {
       "back": "Clientes OAuth",
