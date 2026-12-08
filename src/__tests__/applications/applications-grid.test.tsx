@@ -28,10 +28,6 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
 
 vi.mock("next/image", () => ({ default: () => null }));
 
-vi.mock("@/components/button-link-tooltip", () => ({
-  ButtonLinkTooltip: () => null,
-}));
-
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 
 import {

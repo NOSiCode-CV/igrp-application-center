@@ -8,7 +8,9 @@ import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
   cn,
   IGRPButton,
+  IGRPButtonLink,
   IGRPCopyTo,
+  IGRPEmptyState,
   IGRPIcon,
   IGRPInlineError,
   IGRPLoadingState,
@@ -21,8 +23,6 @@ import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts"
 import { useNow, useTranslations } from "next-intl";
 
 import { BackButton } from "@/components/back-button";
-import { ButtonLink } from "@/components/button-link";
-import { AppCenterNotFound } from "@/components/not-found";
 import { formatSlug, isSystemApp } from "@/features/applications/app-utils";
 import {
   useApplicationByCode,
@@ -97,7 +97,11 @@ export function ApplicationDetails({ code }: { code: string }) {
 
   if (!app) {
     return (
-      <AppCenterNotFound iconName="AppWindow" title={t("details.notFound")} />
+      <IGRPEmptyState
+        kind="no-results"
+        level={2}
+        title={t("details.notFound")}
+      />
     );
   }
 
@@ -201,11 +205,11 @@ export function ApplicationDetails({ code }: { code: string }) {
           />
           <div className="flex items-center gap-2">
             {address && (
-              <ButtonLink
+              <IGRPButtonLink
                 href={address as Route}
                 target={app.url && !app.slug ? "_blank" : undefined}
                 rel={app.url && !app.slug ? "noreferrer" : undefined}
-                icon="ExternalLink"
+                iconName="ExternalLink"
                 label={t("details.openApp")}
                 variant="ghost"
                 size="sm"

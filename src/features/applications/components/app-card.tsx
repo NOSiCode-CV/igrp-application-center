@@ -6,6 +6,7 @@ import Image from "next/image";
 import {
   cn,
   IGRPButton,
+  IGRPButtonLink,
   IGRPStatusBadge,
   Separator,
   Tooltip,
@@ -15,7 +16,6 @@ import {
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { ButtonLinkTooltip } from "@/components/button-link-tooltip";
 import { formatSlug, isSystemApp } from "@/features/applications/app-utils";
 import { publicFileUrl } from "@/features/files/public-file-url";
 import { getAppTileColor } from "@/features/workspace/lib/app-utils";
@@ -99,13 +99,14 @@ export function ApplicationCard({ app, onEdit }: ApplicationCardProps) {
         />
 
         <div className="flex items-center gap-1">
-          <ButtonLinkTooltip
+          <IGRPButtonLink
             href={`${ROUTES.APPLICATIONS}/${code}` as Route}
-            icon="Eye"
+            iconName="Eye"
             label={t("view", { name })}
             size="icon"
             variant="ghost"
-            btnClassName={ACTION_BUTTON_HOVER}
+            showPendingIndicator={false}
+            className={ACTION_BUTTON_HOVER}
           />
 
           {!isSystem && onEdit && (
@@ -126,13 +127,14 @@ export function ApplicationCard({ app, onEdit }: ApplicationCardProps) {
           )}
 
           {href && (
-            <ButtonLinkTooltip
+            <IGRPButtonLink
               href={href as Route}
-              icon="ExternalLink"
+              iconName="ExternalLink"
               label={t("open", { name })}
               size="icon"
               variant="ghost"
-              btnClassName={ACTION_BUTTON_HOVER}
+              showPendingIndicator={false}
+              className={ACTION_BUTTON_HOVER}
             />
           )}
         </div>

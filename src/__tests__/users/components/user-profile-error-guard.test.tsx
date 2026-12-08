@@ -1,6 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { vi } from "vitest";
+
+const query = vi.hoisted(() => ({
+  state: { data: undefined, isLoading: false, error: new Error("boom") } as {
+    data: undefined;
+    isLoading: boolean;
+    error: Error | null;
+  },
+}));
 
 import { IntlWrapper } from "../../helpers/intl";
 
@@ -42,9 +50,6 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
   useIGRPToast: () => ({ igrpToast: vi.fn() }),
 }));
 
-vi.mock("@/components/not-found", () => ({
-  AppCenterNotFound: () => <div>not-found</div>,
-}));
 vi.mock("@/features/departments/components/dept-list-simple-container", () => ({
   DepartmentListSimple: () => <div />,
 }));
@@ -59,12 +64,7 @@ vi.mock("@/features/users/components/user-signature", () => ({
 }));
 
 vi.mock("@/features/users/use-users", () => ({
-  useCurrentUser: () => ({
-    data: undefined,
-    isLoading: false,
-    error: new Error("boom"),
-    refetch: vi.fn(),
-  }),
+  useCurrentUser: () => ({ ...query.state, refetch: vi.fn() }),
   useUpdateUser: () => ({ mutateAsync: vi.fn() }),
 }));
 vi.mock("@/features/files/use-files", () => ({
@@ -89,4 +89,20 @@ it("throws when the current-user query errors", () => {
     ),
   ).toThrow("boom");
   spy.mockRestore();
+});
+
+it("shows a not-found status when there is no user", () => {
+  query.state = { data: undefined, isLoading: false, error: null };
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <IntlWrapper>
+        <UserProfile />
+      </IntlWrapper>
+    </QueryClientProvider>,
+  );
+  const status = screen.getByRole("status");
+  expect(status).toHaveTextContent("Nenhum utilizador encontrado.");
+  expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+    "Nenhum utilizador encontrado.",
+  );
 });
