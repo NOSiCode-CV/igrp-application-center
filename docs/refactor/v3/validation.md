@@ -42,7 +42,7 @@
 - [x] Os componentes de [plan.md](plan.md) §2 marcados SP1 trocados e apagados (`7797d9b`, `8db3fae`, `afca701`, `43192d0`, `fdcd44f`, `13c7523`, `6cab500`; código morto em `1f402f1`).
 - [x] As 13 pesquisas feitas à mão usam o componente do DS (S18) (`3d7421a`, `afca701`, `3e8307c`; regra `check:ui`).
 - [x] Estado de entidade só com `IGRPStatusBadge` (`7797d9b`); vazios com `IGRPEmptyState` (`8db3fae`); menus ⋯ com `IGRPRowActions` e o nome da linha no rótulo (R23) (`43192d0`, `34b2e73`).
-- [ ] Separadores entre rotas com `IGRPTabs as="nav"` e `aria-current="page"`, sem `role="tab"` (`7f23f9a`, `8811ca2`; testes verdes, sem `role="tab"` no código) — não confirmado no browser: em pré-visualização o HomeLayout falha com 401 sem API (anterior ao SP1); coberto por testes com o DS real (aria-current, sem role=tab).
+- [x] Separadores entre rotas com `IGRPTabs as="nav"` e `aria-current="page"`, sem `role="tab"` (`7f23f9a`, `8811ca2`). Confirmado no browser em 2026-12-08, com sessão: contas e detalhe de utilizador. Ao ativar por teclado o foco cai para `body` (I4, pendente antes do MR para `development`).
 - [x] Nenhum `from "sonner"`; cada ação que pode falhar passa um `id` fixo ao toast (`56506c9`, `428e6c6`, `97cac18`).
 - [x] Chaves de i18n sem uso apagadas dos três catálogos (`1f402f1` e a segunda varredura de chaves em `e223bce`).
 

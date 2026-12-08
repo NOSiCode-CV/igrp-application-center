@@ -32,11 +32,8 @@ export const i18n = igrpDefineI18n({
   locales,
   formatLocales: igrpParseFormatLocales(process.env.IGRP_FORMAT_LOCALES),
   timeZone: resolveTimeZone(process.env.IGRP_TIME_ZONE),
-  // Only these message namespaces reach the browser (plus the framework's
-  // `i18n`); the rest stay on the server. A Client Component that calls
-  // `useTranslations("<ns>")` for any other namespace gets a MISSING_MESSAGE
-  // error, so add its namespace here, or pass the strings down as props.
-  clientNamespaces: ["auth", "errors"],
+  // No `clientNamespaces`: Client Components read 17 of the 20 namespaces, so
+  // the browser gets the whole catalog (client-namespaces.test.ts guards it).
   getSessionLocale: async () => {
     // Cached per request alongside the root layout's own read. The preview
     // stub session carries no locale, so this is undefined under bypass.
