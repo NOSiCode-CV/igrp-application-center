@@ -417,7 +417,7 @@ export function ManageResourcesModal({
             <IGRPButton
               onClick={handleConfirmRemove}
               disabled={processingResource !== null}
-              className="bg-destructive hover:bg-destructive/90 text-white gap-2"
+              variant="destructive"
             >
               {processingResource ? (
                 <>
