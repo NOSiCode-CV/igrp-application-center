@@ -256,7 +256,9 @@ describe("OAuthClientDetail", () => {
       await screen.findByRole("alertdialog", { name: "Gerar novo segredo" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/também para a conta de serviço «ETL batch»/),
+      screen.getByText(
+        /Também deixa de funcionar para a conta de serviço ETL batch/,
+      ),
     ).toBeInTheDocument();
   });
 

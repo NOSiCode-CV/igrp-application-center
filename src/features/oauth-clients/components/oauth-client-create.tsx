@@ -226,7 +226,7 @@ function CreatedResult({
       ) : (
         <div className="flex justify-end">
           <Button type="button" onClick={onDone}>
-            {t("actions.viewDetails")}
+            {t("create.finish")}
           </Button>
         </div>
       )}

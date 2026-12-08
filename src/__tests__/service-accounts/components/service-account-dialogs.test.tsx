@@ -113,7 +113,12 @@ describe("ServiceAccountActivationDialog", () => {
       />,
     );
     expect(screen.getByText(/etl-runner-m2m/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Desativar" }));
+    expect(
+      screen.getByRole("heading", { name: "Desativar Nightly ETL?" }),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Desativar conta" }),
+    );
     await waitFor(() =>
       expect(setServiceAccountActive).toHaveBeenCalledWith("sa1", false),
     );

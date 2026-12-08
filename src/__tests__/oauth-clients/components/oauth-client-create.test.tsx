@@ -362,7 +362,7 @@ describe("OAuthClientCreate", () => {
         /mas o servidor não devolveu o segredo\. Gere um novo segredo nos detalhes/,
       ),
     ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Ver detalhes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Ver cliente" }));
     expect(push).toHaveBeenCalledWith("/settings/accounts/clients/u1");
   });
 

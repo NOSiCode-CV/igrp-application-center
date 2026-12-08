@@ -123,7 +123,7 @@ export function WizardClientStep({
               </p>
             ) : tried && !oauthClientId ? (
               <p role="alert" className="text-sm text-destructive">
-                {t("clientStep.placeholder")}
+                {t("clientStep.pickRequired")}
               </p>
             ) : null}
           </div>

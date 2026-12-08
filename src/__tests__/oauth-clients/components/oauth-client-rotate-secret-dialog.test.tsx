@@ -60,10 +60,18 @@ const confirmButton = () =>
 describe("OAuthClientRotateSecretDialog", () => {
   beforeEach(() => vi.mocked(rotateOAuthClientSecret).mockReset());
 
+  it("lists the consequences of a new secret", () => {
+    renderDialog();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  });
+
   it("asks first, naming the linked service account", () => {
     renderDialog("Faturação batch");
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
     expect(
-      screen.getByText(/também para a conta de serviço «Faturação batch»/),
+      screen.getByText(
+        /Também deixa de funcionar para a conta de serviço Faturação batch\./,
+      ),
     ).toBeInTheDocument();
     expect(rotateOAuthClientSecret).not.toHaveBeenCalled();
   });
@@ -102,9 +110,16 @@ describe("OAuthClientRotateSecretDialog", () => {
     await userEvent.keyboard("{Escape}");
 
     expect(
-      await screen.findByText("Fechar sem confirmar?"),
+      await screen.findByText("Fechar sem guardar o segredo?"),
     ).toBeInTheDocument();
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    expect(
+      screen.getByRole("button", { name: "Fechar mesmo assim" }),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Voltar ao segredo" }),
+    );
+    expect(screen.getByLabelText("Client secret")).toBeInTheDocument();
   });
 
   it("says so when the server returns no secret", async () => {

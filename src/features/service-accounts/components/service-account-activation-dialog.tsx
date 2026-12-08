@@ -70,14 +70,16 @@ export function ServiceAccountActivationDialog({
       title={
         activate
           ? t("activation.titleActivate")
-          : t("activation.titleDeactivate")
+          : t("activation.titleDeactivate", { name: account.name })
       }
       description={t(
         activate ? "activation.descActivate" : "activation.descDeactivate",
         { name: account.name, clientId: account.clientId },
       )}
       onAction={confirm}
-      actionLabel={activate ? t("shared.activate") : t("shared.deactivate")}
+      actionLabel={
+        activate ? t("shared.activate") : t("activation.confirmDeactivate")
+      }
       cancelLabel={t("shared.cancel")}
       iconName={activate ? "CircleCheck" : "Lock"}
       variant="primary"

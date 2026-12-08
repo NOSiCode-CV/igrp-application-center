@@ -92,11 +92,15 @@ export function OAuthClientActivationDialog({
       title={
         activate
           ? t("activation.titleActivate")
-          : t("activation.titleDeactivate")
+          : t("activation.titleDeactivate", {
+              name: client.clientName || client.clientId,
+            })
       }
       description={description}
       onAction={confirm}
-      actionLabel={activate ? t("actions.activate") : t("actions.deactivate")}
+      actionLabel={
+        activate ? t("actions.activate") : t("activation.confirmDeactivate")
+      }
       cancelLabel={t("actions.cancel")}
       iconName={activate ? "CircleCheck" : "Lock"}
       variant="primary"

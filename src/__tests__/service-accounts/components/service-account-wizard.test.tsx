@@ -343,7 +343,9 @@ describe("ServiceAccountWizard — step 1", () => {
   it("says a pick is needed when Continuar is pressed with none", async () => {
     renderWizard();
     await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Selecionar cliente");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Escolha um cliente para continuar.",
+    );
   });
 
   it('shows the load error instead of "no clients", and retries', async () => {

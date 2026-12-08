@@ -95,9 +95,16 @@ export function OAuthClientRotateSecretDialog({
         }}
         title={t("rotate.confirmTitle")}
         description={
-          linkedAccountName
-            ? t("rotate.descriptionLinked", { name: linkedAccountName })
-            : t("rotate.description")
+          <ul className="flex list-disc flex-col gap-1 pl-5">
+            <li>{t("rotate.consequences.secret")}</li>
+            {linkedAccountName ? (
+              <li>
+                {t("rotate.consequenceLinked", { name: linkedAccountName })}
+              </li>
+            ) : null}
+            <li>{t("rotate.consequences.tokens")}</li>
+            <li>{t("rotate.consequences.clientId")}</li>
+          </ul>
         }
         onAction={confirmRotate}
         actionLabel={t("actions.rotateSecret")}
@@ -190,7 +197,7 @@ export function OAuthClientRotateSecretDialog({
           <AlertDialogFooter>
             <AlertDialogCancel>{t("rotate.closeBack")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => onOpenChange(false)}>
-              {t("rotate.closeAnyway")}
+              {t("rotate.closeConfirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

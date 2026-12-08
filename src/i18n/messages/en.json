@@ -1335,7 +1335,7 @@
     },
     "activation": {
       "titleActivate": "Activate client",
-      "titleDeactivate": "Deactivate client",
+      "titleDeactivate": "Deactivate {name}?",
       "descActivateLinked": "The client and the service account “{name}” can authenticate again.",
       "descActivate": "The client can request tokens again.",
       "descDeactivateLinked": "The client and the service account “{name}” can no longer authenticate until they are reactivated.",
@@ -1348,7 +1348,8 @@
       "errorDeactivateStep": "Could not deactivate (failed: {step})",
       "retry": "{error} Try again.",
       "stepClient": "OAuth client",
-      "stepServiceAccount": "service account"
+      "stepServiceAccount": "service account",
+      "confirmDeactivate": "Deactivate client"
     },
     "delete": {
       "errorTitle": "Could not delete",
@@ -1359,17 +1360,21 @@
     },
     "rotate": {
       "confirmTitle": "Generate new secret",
-      "description": "The current secret stops working immediately. Tokens already issued remain valid until they expire. The client ID does not change: only the secret has to be distributed again.",
-      "descriptionLinked": "The current secret stops working immediately, for the service account “{name}” too. Tokens already issued remain valid until they expire. The client ID does not change: only the secret has to be distributed again.",
       "errorTitle": "Could not generate a new secret",
       "doneTitle": "New secret generated",
       "doneWithSecret": "The previous secret of <id>{clientId}</id> no longer works. Update the applications that use this client.",
       "doneWithoutSecret": "The previous secret of <id>{clientId}</id> no longer works. The server did not return the new secret.",
       "missingAlert": "Generate another secret. Until then, no application can authenticate with this client.",
-      "closeTitle": "Close without confirming?",
-      "closeDescription": "You will not be able to see this secret again. Close anyway?",
-      "closeBack": "Back",
-      "closeAnyway": "Close anyway"
+      "closeTitle": "Close without saving the secret?",
+      "closeDescription": "The new secret will not be shown again. If you did not save it, you will have to generate another.",
+      "closeBack": "Back to the secret",
+      "closeConfirm": "Close anyway",
+      "consequences": {
+        "secret": "The current secret stops working immediately.",
+        "tokens": "Tokens already issued remain valid until they expire.",
+        "clientId": "The client ID does not change."
+      },
+      "consequenceLinked": "It also stops working for the service account {name}."
     },
     "create": {
       "noteInfo": "The secret is shown only once, at the end of the registration.",
@@ -1792,7 +1797,7 @@
   "serviceAccounts": {
     "meta": {
       "listTitle": "Service accounts",
-      "listDescription": "Machine identities that authenticate through client_credentials.",
+      "listDescription": "Systems that reach the APIs without a user.",
       "newTitle": "New service account",
       "detailTitle": "{name} · Service accounts",
       "detailFallback": "Service account"
@@ -1843,7 +1848,7 @@
     },
     "list": {
       "emptyTitle": "There are no service accounts yet",
-      "emptyDescription": "A service account wraps a client_credentials OAuth client and gives it roles and permissions, so a system can reach the APIs without a user.",
+      "emptyDescription": "A service account gives roles and permissions to a system that reaches the APIs without a user. It uses a machine-type OAuth client.",
       "emptyAction": "Create the first service account",
       "noMatches": "No account matches the filters."
     },
@@ -1952,7 +1957,7 @@
     },
     "activation": {
       "titleActivate": "Activate service account",
-      "titleDeactivate": "Deactivate service account",
+      "titleDeactivate": "Deactivate {name}?",
       "descActivate": "The account “{name}” and the OAuth client {clientId} can authenticate again.",
       "descDeactivate": "The account “{name}” and the OAuth client {clientId} can no longer authenticate until they are reactivated.",
       "toastActivated": "Account activated",
@@ -1961,7 +1966,8 @@
       "errorDeactivate": "Could not deactivate (failed: {step})",
       "retry": "{error} Try again.",
       "stepClient": "OAuth client",
-      "stepServiceAccount": "service account"
+      "stepServiceAccount": "service account",
+      "confirmDeactivate": "Deactivate account"
     },
     "delete": {
       "successBoth": "Account and client deleted",
@@ -1975,7 +1981,7 @@
       "buttonBoth": "Delete account and client",
       "buttonAccount": "Delete account",
       "alsoClient": "Also delete the OAuth client <mono>{clientId}</mono>",
-      "alsoClientHint": "Without the account, the client can still authenticate."
+      "alsoClientHint": "If you leave it unchecked, the OAuth client stays active and can still authenticate without the account."
     },
     "wizard": {
       "stepAccess": "Roles and permissions",
@@ -1990,14 +1996,15 @@
       "leaveDescription": "The data you entered has not been saved yet. If you leave now, you will lose it."
     },
     "clientStep": {
-      "description": "The account authenticates as this client. Only client_credentials clients without a service account are listed.",
+      "description": "The account authenticates with this client. Only machine-type clients that do not have a service account yet are listed.",
       "modeExisting": "Use an existing OAuth client",
       "modeNew": "Register a new OAuth client",
       "placeholder": "Select a client",
       "search": "Search client…",
       "empty": "No client found.",
       "loadError": "Could not load the OAuth clients.",
-      "noneReason": "There are no machine clients without a service account. Register a new one."
+      "noneReason": "There are no machine clients without a service account. Register a new one.",
+      "pickRequired": "Choose a client to continue."
     },
     "identityStep": {
       "description": "How this account appears to administrators.",
