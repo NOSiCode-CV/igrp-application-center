@@ -25,6 +25,7 @@ interface RoleDeleteDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   roleToDelete: string;
+  roleName: string;
 }
 
 export function RoleDeleteDialog({
@@ -32,6 +33,7 @@ export function RoleDeleteDialog({
   open,
   onOpenChange,
   roleToDelete,
+  roleName,
 }: RoleDeleteDialogProps) {
   const t = useTranslations("roles.delete");
   const serverError = useServerErrorMessage();
@@ -52,18 +54,19 @@ export function RoleDeleteDialog({
         throw new Error(result.error);
       }
       igrpToast({
+        id: "roles.delete",
         type: "success",
         title: t("toast.successTitle"),
-        description: t("toast.successDescription", { name: roleToDelete }),
+        description: t("toast.successDescription", { name: roleName }),
         duration: 4000,
       });
     } catch (error) {
       console.log("Erro ao eliminar role:", error);
       igrpToast({
+        id: "roles.delete",
         type: "error",
         title: t("toast.errorTitle"),
         description: serverError((error as Error).message),
-        duration: 4000,
       });
     } finally {
       setTimeout(() => {

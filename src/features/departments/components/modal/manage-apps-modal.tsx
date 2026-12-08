@@ -20,8 +20,9 @@ import {
   DialogHeader,
   DialogTitle,
   IGRPButton,
+  IGRPEmptyState,
   IGRPIcon,
-  Input,
+  IGRPListToolbarSearch,
   Skeleton,
   Switch,
   useIGRPToast,
@@ -134,11 +135,13 @@ export function ManageAppsModal({
       if (!result.success) throw new Error(result.error);
 
       igrpToast({
+        id: "departments.apps-add",
         type: "success",
         title: t("toast.addedTitle"),
       });
     } catch (error) {
       igrpToast({
+        id: "departments.apps-add",
         type: "error",
         title: t("toast.addErrorTitle"),
         description:
@@ -164,6 +167,7 @@ export function ManageAppsModal({
       if (!result.success) throw new Error(result.error);
 
       igrpToast({
+        id: "departments.apps-remove",
         type: "success",
         title: t("toast.removedTitle"),
       });
@@ -171,6 +175,7 @@ export function ManageAppsModal({
       setAppToRemove(null);
     } catch (error) {
       igrpToast({
+        id: "departments.apps-remove",
         type: "error",
         title: t("toast.removeErrorTitle"),
         description:
@@ -205,19 +210,10 @@ export function ManageAppsModal({
 
           <div className="pb-4">
             <div className="relative">
-              <IGRPIcon
-                iconName="Search"
-                aria-hidden
-                className="absolute left-2.5 top-2.5 size-4 text-muted-foreground"
-              />
-              <Input
-                type="search"
-                aria-label={t("searchLabel")}
-                autoComplete="off"
-                placeholder={t("searchPlaceholder")}
-                className="pl-8"
+              <IGRPListToolbarSearch
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onValueChange={setSearchTerm}
+                placeholder={t("searchPlaceholder")}
               />
             </div>
           </div>
@@ -231,18 +227,11 @@ export function ManageAppsModal({
                 ))}
               </div>
             ) : filteredApps.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                <IGRPIcon
-                  iconName="AppWindow"
-                  aria-hidden
-                  className="size-16 mb-4 opacity-20"
-                  strokeWidth={1.5}
-                />
-                <p className="font-semibold text-lg">{t("emptyTitle")}</p>
-                <p className="text-sm mt-1">
-                  {searchTerm ? t("emptySearch") : t("emptyNone")}
-                </p>
-              </div>
+              <IGRPEmptyState
+                kind={searchTerm ? "no-results" : "no-data"}
+                title={t("emptyTitle")}
+                description={searchTerm ? t("emptySearch") : t("emptyNone")}
+              />
             ) : (
               <div className="flex flex-col gap-2">
                 {filteredApps.map((app) => (

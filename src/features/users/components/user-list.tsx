@@ -168,6 +168,7 @@ export function UserList({
       {
         onSuccess: () => {
           igrpToast({
+            id: `users.status-${dialog.user.id}`,
             type: "success",
             title: t("list.toasts.statusChanged"),
             duration: 6000,
@@ -176,10 +177,10 @@ export function UserList({
         },
         onError: () => {
           igrpToast({
+            id: `users.status-${dialog.user.id}`,
             type: "error",
-            title: t("list.toasts.error"),
-            description: t("list.toasts.statusChangeFailed"),
-            duration: 6000,
+            title: t("list.toasts.statusChangeFailed"),
+            description: t("list.toasts.tryAgain"),
           });
         },
       },
@@ -191,6 +192,7 @@ export function UserList({
     cancelUserInvitationMutation.mutate(dialog.invitation.id, {
       onSuccess: () => {
         igrpToast({
+          id: "users.invitation-cancel",
           type: "success",
           title: t("list.toasts.invitationCanceled"),
           duration: 6000,
@@ -199,10 +201,10 @@ export function UserList({
       },
       onError: () => {
         igrpToast({
+          id: "users.invitation-cancel",
           type: "error",
-          title: t("list.toasts.error"),
-          description: t("list.toasts.invitationCancelFailed"),
-          duration: 6000,
+          title: t("list.toasts.invitationCancelFailed"),
+          description: t("list.toasts.tryAgain"),
         });
       },
     });

@@ -1,3 +1,4 @@
+import type { IGRPStatus } from "@igrp/igrp-framework-react-design-system";
 import {
   AuditStatus,
   SettingsArea,
@@ -11,8 +12,6 @@ import {
    so a value is never named two ways. Filtering always sends the raw enum
    value. */
 
-export type BadgeColor = "success" | "destructive" | "warning" | "secondary";
-
 export type AuditStatusKey =
   | "success"
   | "accessDenied"
@@ -22,14 +21,22 @@ export type AuditStatusKey =
 
 export const AUDIT_STATUS: Record<
   AuditStatus,
-  { key: AuditStatusKey; color: BadgeColor }
+  { key: AuditStatusKey; status: IGRPStatus }
 > = {
-  [AuditStatus.SUCCESS]: { key: "success", color: "success" },
-  [AuditStatus.ACCESS_DENIED]: { key: "accessDenied", color: "destructive" },
-  [AuditStatus.UNUSUAL_IP]: { key: "unusualIp", color: "warning" },
-  [AuditStatus.PENDING]: { key: "pending", color: "secondary" },
-  [AuditStatus.ERROR]: { key: "error", color: "destructive" },
+  [AuditStatus.SUCCESS]: { key: "success", status: "success" },
+  [AuditStatus.ACCESS_DENIED]: { key: "accessDenied", status: "error" },
+  [AuditStatus.UNUSUAL_IP]: { key: "unusualIp", status: "warning" },
+  [AuditStatus.PENDING]: { key: "pending", status: "pending" },
+  [AuditStatus.ERROR]: { key: "error", status: "error" },
 };
+
+/** The badge tone of an audit status; a code the SDK added since reads inactive. */
+export function auditStatus(status: string): IGRPStatus {
+  return (
+    (AUDIT_STATUS as Record<string, { status: IGRPStatus }>)[status]?.status ??
+    "inactive"
+  );
+}
 
 /** Statuses the Access Report can return (guide §3.4). */
 export const ACCESS_REPORT_STATUSES = [

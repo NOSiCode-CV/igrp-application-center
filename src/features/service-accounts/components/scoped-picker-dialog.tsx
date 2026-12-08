@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
   IGRPCombobox,
-  IGRPInputText,
+  IGRPInputSearch,
   Label,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
@@ -131,17 +131,13 @@ export function ScopedPickerDialog({
             searchText={t("scopedPicker.departmentSearch")}
             selectLabel={t("scopedPicker.departmentEmpty")}
           />
-          <IGRPInputText
+          <IGRPInputSearch
             id={`${id}-filter`}
             label={t("scopedPicker.filter")}
             placeholder={t("scopedPicker.filterPlaceholder")}
-            showIcon
-            iconName="Search"
-            iconPlacement="start"
             value={filter}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setFilter(e.target.value)
-            }
+            setValueChange={setFilter}
+            submit={false}
             disabled={!departmentCode}
           />
         </div>

@@ -3,13 +3,13 @@
 import {
   Button,
   cn,
+  IGRPEmptyState,
   IGRPIcon,
-  Input,
+  IGRPListToolbarSearch,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
 import type { DepartmentWithChildren } from "../dept-tree-utils";
-import { DepartmentEmptyState } from "./dept-empty-state";
 import DepartmentTreeItem from "./dept-tree-item";
 
 interface Props {
@@ -30,6 +30,7 @@ export function DepartmentSidebarContent({
   counts,
 }: Props) {
   const t = useTranslations("departments");
+  const emptyKey = searchTerm ? "sidebarNoResults" : "sidebarEmpty";
   return (
     <div className="flex flex-col h-full min-w-0">
       <div className="flex flex-col min-w-0">
@@ -57,26 +58,17 @@ export function DepartmentSidebarContent({
 
       <div className="mt-4">
         <div className="relative">
-          <IGRPIcon
-            iconName="Search"
-            aria-hidden
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 size-4 text-muted-foreground"
-          />
-          <Input
-            type="search"
-            aria-label={t("sidebar.searchLabel")}
-            autoComplete="off"
-            placeholder={t("sidebar.searchPlaceholder")}
+          <IGRPListToolbarSearch
             value={searchTerm}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full bg-background pl-8 pr-8"
+            onValueChange={onSearchChange}
+            placeholder={t("sidebar.searchPlaceholder")}
           />
           {isFiltering && (
             <>
               <IGRPIcon
                 iconName="LoaderCircle"
                 aria-hidden
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 size-4 text-muted-foreground animate-spin motion-reduce:animate-none"
+                className="absolute right-9 top-1/2 transform -translate-y-1/2 size-4 text-muted-foreground animate-spin motion-reduce:animate-none"
               />
               <span role="status" aria-live="polite" className="sr-only">
                 {t("sidebar.filtering")}
@@ -93,8 +85,12 @@ export function DepartmentSidebarContent({
         )}
       >
         {filtered.length === 0 ? (
-          <DepartmentEmptyState
-            variant={searchTerm ? "sidebar-no-results" : "sidebar-empty"}
+          <IGRPEmptyState
+            kind={searchTerm ? "no-results" : "no-data"}
+            title={t(
+              `empty.${searchTerm ? "sidebarNoResults" : "sidebarEmpty"}.title`,
+            )}
+            description={t(`empty.${emptyKey}.body`)}
           />
         ) : (
           filtered.map((dept) => (

@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 
 import {
-  IGRPIcon,
+  IGRPEmptyState,
+  IGRPInputSearch,
   IGRPLoadingState,
-  Input,
 } from "@igrp/igrp-framework-react-design-system";
 import type {
   ApplicationDTO,
@@ -42,31 +42,23 @@ export default function UserApplications({ user }: { user?: IGRPUserDTO }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative w-full max-w-sm">
-        <IGRPIcon
-          iconName="Search"
-          aria-hidden="true"
-          className="absolute left-2.5 top-2.5 size-4 text-muted-foreground"
-          strokeWidth={2}
-        />
-        <Input
-          type="search"
-          aria-label={t("searchLabel")}
-          spellCheck={false}
-          placeholder={t("searchPlaceholder")}
-          className="w-full bg-background pl-8"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          disabled={loading}
-        />
-      </div>
+      <IGRPInputSearch
+        aria-label={t("searchLabel")}
+        placeholder={t("searchPlaceholder")}
+        className="w-full max-w-sm"
+        value={search}
+        setValueChange={setSearch}
+        submit={false}
+        disabled={loading}
+      />
 
       {loading ? (
         <IGRPLoadingState label={t("loading")} showLabel />
       ) : filtered.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {search.trim() ? t("noResults") : t("empty")}
-        </p>
+        <IGRPEmptyState
+          kind={search.trim() ? "no-results" : "no-data"}
+          title={search.trim() ? t("noResults") : t("empty")}
+        />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((app: ApplicationDTO) => (

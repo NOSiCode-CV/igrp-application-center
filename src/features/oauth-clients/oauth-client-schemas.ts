@@ -27,6 +27,8 @@ export type OAuthClientsValidationTranslator = (
   values?: Record<string, string>,
 ) => string;
 
+const noSpaces = (v: string) => !/\s/.test(v);
+
 /** Validation messages come from the catalog, so the schema is built per translator. */
 export function makeOAuthClientSchemas(t: OAuthClientsValidationTranslator) {
   const ttlSchema = z
@@ -60,12 +62,27 @@ export function makeOAuthClientSchemas(t: OAuthClientsValidationTranslator) {
       active: z.boolean(),
     })
     .superRefine((v, ctx) => {
+      // Root-level (path = the field) so the message shows under the tag input.
+      if (!v.scopes.every(noSpaces)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["scopes"],
+          message: t("noWhitespace"),
+        });
+      }
       if (!v.grantTypes.includes("authorization_code")) return;
       if (v.redirectUris.length === 0) {
         ctx.addIssue({
           code: "custom",
           path: ["redirectUris"],
           message: t("redirectRequired"),
+        });
+      }
+      if (!v.redirectUris.every(noSpaces)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["redirectUris"],
+          message: t("noWhitespace"),
         });
       }
       for (const uri of v.redirectUris) {

@@ -1,14 +1,7 @@
-import type { MouseEvent } from "react";
-
 import {
-  Button,
   cn,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
   IGRPIcon,
+  IGRPRowActions,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
@@ -102,57 +95,30 @@ const DepartmentTreeItem = ({ dept, level = 0, ancestorCodes }: Props) => {
         </button>
 
         <div className="opacity-70 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity motion-reduce:transition-none">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="size-8 p-0"
-                onClick={(e: MouseEvent) => e.stopPropagation()}
-                aria-label={t("tree.openMenu")}
-              >
-                <IGRPIcon
-                  iconName="EllipsisVertical"
-                  aria-hidden
-                  className="size-4"
-                  strokeWidth={2}
-                />
-              </Button>
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => onEdit(dept)}>
-                <IGRPIcon
-                  iconName="Pencil"
-                  aria-hidden
-                  className="size-4 mr-2"
-                  strokeWidth={2}
-                />
-                {t("actions.edit")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => onCreateSub(dept)}>
-                <IGRPIcon
-                  iconName="FolderPlus"
-                  aria-hidden
-                  className="size-4 mr-2"
-                  strokeWidth={2}
-                />
-                {t("tree.createSub")}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                onSelect={() => onDelete(dept.code, dept.name)}
-              >
-                <IGRPIcon
-                  iconName="Trash"
-                  aria-hidden
-                  className="size-4 mr-2"
-                  strokeWidth={2}
-                />
-                {t("tree.delete")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <IGRPRowActions
+            itemLabel={dept.name || dept.code}
+            actions={[
+              {
+                id: "edit",
+                label: t("actions.edit"),
+                iconName: "Pencil",
+                onSelect: () => onEdit(dept),
+              },
+              {
+                id: "create-sub",
+                label: t("tree.createSub"),
+                iconName: "FolderPlus",
+                onSelect: () => onCreateSub(dept),
+              },
+              {
+                id: "delete",
+                label: t("tree.delete"),
+                iconName: "Trash",
+                tone: "destructive",
+                onSelect: () => onDelete(dept.code, dept.name),
+              },
+            ]}
+          />
         </div>
       </div>
 

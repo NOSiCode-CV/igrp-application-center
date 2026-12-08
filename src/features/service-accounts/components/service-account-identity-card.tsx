@@ -12,6 +12,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  IGRPTextarea,
   Input,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
@@ -19,7 +20,6 @@ import type { ServiceAccountDTO } from "@igrp/platform-access-management-client-
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 
-import { LimitedTextareaField } from "@/components/limited-textarea-field";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import {
@@ -85,6 +85,7 @@ export function ServiceAccountIdentityCard({
     });
     if (!result.success) {
       igrpToast({
+        id: "service-accounts.identity-save",
         type: "error",
         title: t("identityCard.saveErrorTitle"),
         description: serverError(result.error),
@@ -92,6 +93,7 @@ export function ServiceAccountIdentityCard({
       return;
     }
     igrpToast({
+      id: "service-accounts.identity-save",
       type: "success",
       title: t("identityCard.savedTitle"),
       description: values.name,
@@ -139,10 +141,11 @@ export function ServiceAccountIdentityCard({
                 </FormItem>
               )}
             />
-            <LimitedTextareaField
-              id="description"
+            <IGRPTextarea
+              name="description"
               label={t("shared.description")}
               maxLength={SERVICE_ACCOUNT_DESCRIPTION_MAX}
+              showCounter
             />
             <div className="flex justify-end gap-2">
               <Button

@@ -137,6 +137,7 @@ export function RoleFormDialog({
         }
 
         igrpToast({
+          id: "roles.update",
           type: "success",
           title: t("toast.updatedTitle"),
         });
@@ -149,6 +150,7 @@ export function RoleFormDialog({
         }
 
         igrpToast({
+          id: "roles.create",
           type: "success",
           title: t("toast.createdTitle"),
         });
@@ -162,6 +164,7 @@ export function RoleFormDialog({
     } catch (error) {
       console.error("Falha ao adicionar perfil:", error);
       igrpToast({
+        id: isEdit ? "roles.update" : "roles.create",
         type: "error",
         title: t("toast.errorTitle"),
         description: t("toast.errorDescription", {

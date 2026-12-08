@@ -112,6 +112,7 @@ export function OAuthClientDetail({ id }: { id: string }) {
     });
     if (!result.success) {
       igrpToast({
+        id: "oauth-clients.update",
         type: "error",
         title: t("detail.saveErrorTitle"),
         description: serverError(result.error),
@@ -123,6 +124,7 @@ export function OAuthClientDetail({ id }: { id: string }) {
     // waiting on the invalidated query to land.
     form.reset(toFormValues(result.data));
     igrpToast({
+      id: "oauth-clients.update",
       type: "success",
       title: t("detail.savedTitle"),
       description: result.data.clientName || result.data.clientId,

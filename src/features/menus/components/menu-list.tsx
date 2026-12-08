@@ -19,7 +19,7 @@ import {
 import type { IGRPMenuItemArgs } from "@igrp/framework-next-types";
 import {
   IGRPButton,
-  IGRPIcon,
+  IGRPEmptyState,
   IGRPLoadingState,
   Separator,
   useIGRPToast,
@@ -36,7 +36,11 @@ import {
   useMenus,
   useUpdateMenu,
 } from "@/features/applications/use-applications";
-import { resolveMenuDrop } from "@/features/menus/menu-hierarchy";
+import type { MenuMove } from "@/features/menus/menu-hierarchy";
+import {
+  resolveMenuDrop,
+  resolveMenuStep,
+} from "@/features/menus/menu-hierarchy";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { statusSchema } from "@/schemas/global";
 
@@ -141,6 +145,7 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
     if (!drop.ok) {
       if (drop.reason === "invalidParent") {
         igrpToast({
+          id: "menus.reorder",
           type: "warning",
           title: t("reorder.notAllowedTitle"),
           description: t("reorder.notAllowed"),
@@ -149,7 +154,20 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
       return;
     }
 
-    const changedMenus = drop.changes.flatMap((change) => {
+    await applyMenuChanges(drop.changes);
+  }
+
+  async function moveMenu(menuCode: string, direction: "up" | "down") {
+    const liveMenus = menus.filter(
+      (m) => m.status !== statusSchema.enum.DELETED,
+    );
+    const step = resolveMenuStep(liveMenus, menuCode, direction);
+    if (step.ok) await applyMenuChanges(step.changes);
+  }
+
+  // Shared by the drag end and the move up / down actions.
+  async function applyMenuChanges(changes: MenuMove[]) {
+    const changedMenus = changes.flatMap((change) => {
       const menu = menus.find((m) => m.code === change.code);
       return menu ? [{ menu, change }] : [];
     });
@@ -194,6 +212,7 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
       }
 
       igrpToast({
+        id: "menus.reorder",
         type: "success",
         title: t("reorder.updatedTitle"),
         description: t("reorder.updated"),
@@ -202,6 +221,7 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
       console.error("[menus] reorder failed", error);
 
       igrpToast({
+        id: "menus.reorder",
         type: "error",
         title: t("reorder.errorTitle"),
         description:
@@ -315,31 +335,22 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
 
       <div className="overflow-hidden rounded-md border">
         {menuEmpty ? (
-          <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
-            <span className="mb-2 flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-              <IGRPIcon
-                iconName="ListTree"
-                className="size-6"
-                strokeWidth={1.75}
-              />
-            </span>
-            <h3 className="font-semibold">{t("list.emptyTitle")}</h3>
-            <p className="max-w-sm text-sm text-muted-foreground text-pretty">
-              {canEdit
+          <IGRPEmptyState
+            kind={canEdit ? "first-time" : "no-data"}
+            title={t("list.emptyTitle")}
+            description={
+              canEdit
                 ? t("list.emptyDescription")
-                : t("list.systemEmptyDescription")}
-            </p>
-            {canEdit && (
-              <IGRPButton
-                showIcon
-                iconName="Plus"
-                className="mt-4"
-                onClick={openCreate}
-              >
-                {t("list.createFirst")}
-              </IGRPButton>
-            )}
-          </div>
+                : t("list.systemEmptyDescription")
+            }
+            action={
+              canEdit ? (
+                <IGRPButton showIcon iconName="Plus" onClick={openCreate}>
+                  {t("list.createFirst")}
+                </IGRPButton>
+              ) : undefined
+            }
+          />
         ) : (
           <DndContext
             sensors={sensors}
@@ -358,6 +369,10 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
                   onEdit: handleEdit,
                   onAddChild: handleAddChild,
                   onDelete: handleDelete,
+                  onMoveUp: canEdit ? (m) => moveMenu(m.code, "up") : undefined,
+                  onMoveDown: canEdit
+                    ? (m) => moveMenu(m.code, "down")
+                    : undefined,
                   onAddInternalPage: handleAddInternalPage,
                   onAddExternalPage: handleAddExternalPage,
                 }}

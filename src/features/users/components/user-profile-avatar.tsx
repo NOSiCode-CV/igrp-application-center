@@ -49,10 +49,10 @@ export function UserProfileAvatar({
     const validationError = validateImageUpload(file);
     if (validationError) {
       igrpToast({
+        id: "users.avatar-upload",
         type: "error",
         title: t("invalid"),
         description: validationError,
-        duration: 4000,
       });
       if (inputRef.current) inputRef.current.value = "";
       return;

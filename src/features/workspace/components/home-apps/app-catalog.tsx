@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   IGRPButton,
   IGRPCombobox,
+  IGRPEmptyState,
   IGRPIcon,
   IGRPInlineError,
+  IGRPInputSearch,
   IGRPLabel,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
   Toggle,
   ToggleGroup,
   ToggleGroupItem,
@@ -30,6 +29,7 @@ import { AppTable } from "./app-table";
 import { AppTileCard } from "./app-tile-card";
 
 const HEADING_ID = "app-catalog-heading";
+const SEARCH_ID = "app-catalog-search";
 
 type ViewMode = "grid" | "list";
 type SortBy = "default" | "recent" | "name-asc" | "name-desc";
@@ -57,7 +57,6 @@ export function AppCatalog() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [sortBy, setSortBy] = useState<SortBy>("default");
-  const searchRef = useRef<HTMLInputElement>(null);
   const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
@@ -76,7 +75,7 @@ export function AppCatalog() {
         return;
       }
       event.preventDefault();
-      searchRef.current?.focus();
+      document.getElementById(SEARCH_ID)?.focus();
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -180,26 +179,15 @@ export function AppCatalog() {
       </p>
 
       <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <InputGroup className="h-10 w-full sm:w-80 sm:max-w-full">
-          <InputGroupAddon>
-            <IGRPIcon iconName="Search" size={15} />
-          </InputGroupAddon>
-          <InputGroupInput
-            ref={searchRef}
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t("search")}
-            aria-label={t("search")}
-          />
-          {!search && (
-            <InputGroupAddon align="inline-end">
-              <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block">
-                /
-              </kbd>
-            </InputGroupAddon>
-          )}
-        </InputGroup>
+        <IGRPInputSearch
+          id={SEARCH_ID}
+          value={search}
+          setValueChange={setSearch}
+          submit={false}
+          placeholder={t("search")}
+          aria-label={t("search")}
+          className="w-full sm:w-80 sm:max-w-full"
+        />
 
         <Toggle
           variant="outline"
@@ -270,39 +258,31 @@ export function AppCatalog() {
           onRetry={() => refetch()}
         />
       ) : apps.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-muted py-12 px-6 text-center">
-          <p className="text-sm font-medium text-secondary-foreground">
-            {t("emptyTitle")}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("emptyDescription")}
-          </p>
-        </div>
+        <IGRPEmptyState
+          kind="no-data"
+          title={t("emptyTitle")}
+          description={t("emptyDescription")}
+        />
       ) : showFavoritesOnly && !search.trim() && filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-warning-subtle bg-warning-subtle py-12 text-center">
-          <IGRPIcon
-            iconName="Star"
-            size={24}
-            className="mx-auto text-warning-subtle-foreground mb-3"
-          />
-          <p className="text-sm font-medium text-warning-subtle-foreground">
-            {t("noFavoritesTitle")}
-          </p>
-          <p className="text-xs text-warning-subtle-foreground mt-1">
-            {t("noFavoritesDescription")}
-          </p>
-        </div>
+        <IGRPEmptyState
+          kind="no-data"
+          title={t("noFavoritesTitle")}
+          description={t("noFavoritesDescription")}
+        />
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-muted py-12 px-6 text-center">
-          <p className="text-sm text-muted-foreground">
-            {showFavoritesOnly
+        <IGRPEmptyState
+          kind="no-results"
+          title={
+            showFavoritesOnly
               ? t("noFavoriteMatch", { query: search.trim() })
-              : t("noMatch", { query: search.trim() })}
-          </p>
-          <IGRPButton variant="outline" size="sm" onClick={clearFilters}>
-            {t("clearFilters")}
-          </IGRPButton>
-        </div>
+              : t("noMatch", { query: search.trim() })
+          }
+          action={
+            <IGRPButton variant="outline" size="sm" onClick={clearFilters}>
+              {t("clearFilters")}
+            </IGRPButton>
+          }
+        />
       ) : viewMode === "list" ? (
         <div key={viewMode} className="animate-fadeIn">
           <AppTable

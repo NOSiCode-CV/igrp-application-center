@@ -3,10 +3,12 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 
-import { IGRPIcon } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPIcon,
+  useIGRPToast,
+} from "@igrp/igrp-framework-react-design-system";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 
 import {
   useCurrentUser,
@@ -51,6 +53,7 @@ export function AcceptInvitePage() {
   const token = searchParams.get("token");
   const t = useTranslations("users.invite.accept");
   const serverError = useServerErrorMessage();
+  const { igrpToast } = useIGRPToast();
 
   const { data: session, status: sessionStatus } = useSession({
     required: true,
@@ -211,13 +214,20 @@ export function AcceptInvitePage() {
               dispatch({ type: "token-expired", message: result.error });
               return;
             }
-            toast.error(t("toasts.resendFailed"), {
+            igrpToast({
+              type: "error",
+              id: "invite.resend",
+              title: t("toasts.resendFailed"),
               description: serverError(result.error),
             });
             return;
           }
           dispatch({ type: "resend-sent" });
-          toast.success(t("toasts.resendSuccess"));
+          igrpToast({
+            type: "success",
+            id: "invite.resend",
+            title: t("toasts.resendSuccess"),
+          });
         },
         onError: (err) => {
           const message = (err as Error).message;
@@ -225,13 +235,16 @@ export function AcceptInvitePage() {
             dispatch({ type: "token-expired", message });
             return;
           }
-          toast.error(t("toasts.resendFailed"), {
+          igrpToast({
+            type: "error",
+            id: "invite.resend",
+            title: t("toasts.resendFailed"),
             description: serverError(message),
           });
         },
       },
     );
-  }, [step, token, validateEmail, t, serverError]);
+  }, [step, token, validateEmail, t, serverError, igrpToast]);
 
   const handleChangeEmail = useCallback(
     () => dispatch({ type: "change-email" }),
@@ -245,23 +258,32 @@ export function AcceptInvitePage() {
       {
         onSuccess: (result) => {
           if (!result.success) {
-            toast.error(t("toasts.acceptFailed"), {
+            igrpToast({
+              type: "error",
+              id: "invite.accept",
+              title: t("toasts.acceptFailed"),
               description: serverError(result.error),
             });
             return;
           }
-          toast.success(t("toasts.accepted"), {
+          igrpToast({
+            type: "success",
+            id: "invite.accept",
+            title: t("toasts.accepted"),
             description: t("toasts.acceptedDescription"),
           });
           window.location.assign("/");
         },
         onError: (err) =>
-          toast.error(t("toasts.acceptFailed"), {
+          igrpToast({
+            type: "error",
+            id: "invite.accept",
+            title: t("toasts.acceptFailed"),
             description: serverError((err as Error).message),
           }),
       },
     );
-  }, [token, invitation, respond, t, serverError]);
+  }, [token, invitation, respond, t, serverError, igrpToast]);
 
   const handleReject = useCallback(() => {
     if (!token || !invitation) return;
@@ -270,7 +292,10 @@ export function AcceptInvitePage() {
       {
         onSuccess: (result) => {
           if (!result.success) {
-            toast.error(t("toasts.rejectFailed"), {
+            igrpToast({
+              type: "error",
+              id: "invite.reject",
+              title: t("toasts.rejectFailed"),
               description: serverError(result.error),
             });
             return;
@@ -278,12 +303,15 @@ export function AcceptInvitePage() {
           dispatch({ type: "rejected" });
         },
         onError: (err) =>
-          toast.error(t("toasts.rejectFailed"), {
+          igrpToast({
+            type: "error",
+            id: "invite.reject",
+            title: t("toasts.rejectFailed"),
             description: serverError((err as Error).message),
           }),
       },
     );
-  }, [token, invitation, respond, t, serverError]);
+  }, [token, invitation, respond, t, serverError, igrpToast]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: validateEmail mutation ref is stable
   useEffect(() => {
@@ -306,7 +334,10 @@ export function AcceptInvitePage() {
               dispatch({ type: "token-expired", message: result.error });
               return;
             }
-            toast.error(t("toasts.autoVerifyFailed"), {
+            igrpToast({
+              type: "error",
+              id: "invite.auto-verify",
+              title: t("toasts.autoVerifyFailed"),
               description: result.error
                 ? serverError(result.error)
                 : t("toasts.autoVerifyMismatch"),
@@ -323,7 +354,10 @@ export function AcceptInvitePage() {
             dispatch({ type: "token-expired", message });
             return;
           }
-          toast.error(t("toasts.autoVerifyFailed"), {
+          igrpToast({
+            type: "error",
+            id: "invite.auto-verify",
+            title: t("toasts.autoVerifyFailed"),
             description: message ?? t("toasts.autoVerifyUnavailable"),
           });
           dispatch({ type: "auto-submit-failed" });

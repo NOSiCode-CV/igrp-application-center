@@ -2,9 +2,7 @@
 
 import {
   type ColumnDef,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  IGRPIcon,
+  IGRPRowActions,
   type Row,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
@@ -12,14 +10,13 @@ import type { InvitationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
 import { useResendUserInvitation } from "@/features/users/use-users";
-import { statusInviteClass } from "@/lib/utilities";
+import { inviteStatus } from "@/lib/utilities";
 
 import { inviteStatusLabel, type UsersTranslator } from "../lib/i18n";
 import {
   actionsColumn,
   dateColumn,
   IdentityCell,
-  RowActionsMenu,
   sortableHeader,
   statusColumn,
 } from "./columns-shared";
@@ -45,14 +42,15 @@ function PendingRowActionsCell({
         await navigator.clipboard.writeText(invitationUrl);
       } catch {
         igrpToast({
+          id: `users.invitation-copy-${row.original.id}`,
           type: "error",
           title: t("toasts.copyFailed"),
           description: t("toasts.copyFailedDescription"),
-          duration: 6000,
         });
         return;
       }
       igrpToast({
+        id: `users.invitation-copy-${row.original.id}`,
         type: "success",
         title: t("toasts.urlCopied"),
         description: t("toasts.urlCopiedDescription"),
@@ -60,10 +58,10 @@ function PendingRowActionsCell({
       });
     } else {
       igrpToast({
+        id: `users.invitation-copy-${row.original.id}`,
         type: "error",
         title: t("toasts.urlUnavailable"),
         description: t("toasts.urlUnavailableDescription"),
-        duration: 6000,
       });
     }
   };
@@ -73,6 +71,7 @@ function PendingRowActionsCell({
       resendMutation.mutate(row.original.id, {
         onSuccess: () => {
           igrpToast({
+            id: `users.invitation-resend-${row.original.id}`,
             type: "success",
             title: t("toasts.resent"),
             duration: 6000,
@@ -80,47 +79,43 @@ function PendingRowActionsCell({
         },
         onError: () => {
           igrpToast({
+            id: `users.invitation-resend-${row.original.id}`,
             type: "error",
             title: t("toasts.resendFailed"),
             description: t("toasts.resendFailedDescription"),
-            duration: 6000,
           });
         },
       });
     }
   };
 
+  if (isTerminalInviteStatus(String(row.original.status))) return null;
+
   return (
-    <>
-      {!isTerminalInviteStatus(String(row.original.status)) && (
-        <RowActionsMenu
-          ariaLabel={t("actionsFor", {
-            identifier: row.original.identifierValue,
-          })}
-        >
-          <DropdownMenuItem onSelect={handleCopyUrl}>
-            <IGRPIcon iconName="Copy" />
-            {t("actions.copyUrl")}
-          </DropdownMenuItem>
-
-          <DropdownMenuItem onSelect={handleResend}>
-            <IGRPIcon iconName="Mail" />
-            {t("actions.resend")}
-          </DropdownMenuItem>
-
-          <DropdownMenuSeparator />
-
-          <DropdownMenuItem
-            className="text-destructive focus:text-destructive"
-            variant="destructive"
-            onSelect={() => onCancelClick(row.original)}
-          >
-            <IGRPIcon iconName="Trash2" />
-            {t("actions.cancel")}
-          </DropdownMenuItem>
-        </RowActionsMenu>
-      )}
-    </>
+    <IGRPRowActions
+      itemLabel={row.original.identifierValue}
+      actions={[
+        {
+          id: "copy-url",
+          label: t("actions.copyUrl"),
+          iconName: "Copy",
+          onSelect: handleCopyUrl,
+        },
+        {
+          id: "resend",
+          label: t("actions.resend"),
+          iconName: "Mail",
+          onSelect: handleResend,
+        },
+        {
+          id: "cancel",
+          label: t("actions.cancel"),
+          iconName: "Trash2",
+          tone: "destructive",
+          onSelect: () => onCancelClick(row.original),
+        },
+      ]}
+    />
   );
 }
 
@@ -139,7 +134,7 @@ export function getInvitationColumns(
     },
     dateColumn<InvitationDTO>(t, formatDate, "invitationDate"),
     statusColumn<InvitationDTO>(t, (status) => ({
-      className: statusInviteClass(status),
+      status: inviteStatus(status),
       label: inviteStatusLabel(t, status),
     })),
     actionsColumn<InvitationDTO>(t, (row) => (

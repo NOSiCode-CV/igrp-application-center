@@ -153,6 +153,7 @@ export function ServiceAccountWizard({
   function failed(error: unknown) {
     if (isNextSignal(error)) throw error;
     igrpToast({
+      id: "service-accounts.create",
       type: "error",
       title: t("wizard.failedTitle"),
       description:
@@ -178,6 +179,7 @@ export function ServiceAccountWizard({
     });
     if (!result.success) {
       igrpToast({
+        id: "service-accounts.create",
         type: "error",
         title: t("wizard.failedTitle"),
         // 409: the backend enforces one service account per client.
@@ -189,6 +191,7 @@ export function ServiceAccountWizard({
       return;
     }
     igrpToast({
+      id: "service-accounts.create",
       type: "success",
       title: t("wizard.createdTitle"),
       description: result.data.name,
@@ -245,6 +248,7 @@ export function ServiceAccountWizard({
       return;
     }
     igrpToast({
+      id: "service-accounts.create",
       type: "error",
       title: tClient("create.errorTitle"),
       description: serverError(result.error),

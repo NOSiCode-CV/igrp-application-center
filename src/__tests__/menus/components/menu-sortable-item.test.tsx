@@ -29,16 +29,12 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => {
     IGRPIcon: () => null,
     Badge: box("span"),
     Button: box("button"),
-    DropdownMenu: box("div"),
-    DropdownMenuTrigger: box("div"),
-    DropdownMenuContent: () => null,
-    DropdownMenuItem: box("div"),
-    DropdownMenuSeparator: () => null,
   };
 });
 
 import { DndContext } from "@dnd-kit/core";
 import { cleanup, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { SortableMenuItem } from "@/features/menus/components/menu-sortable-item";
 import { MenuTreeContext } from "@/features/menus/components/menu-tree-context";
@@ -65,21 +61,28 @@ const MENUS = [
   },
 ] as IGRPMenuItemArgs[];
 
-function renderTree(locale: "en" | "pt" = "en") {
+function renderTree(
+  locale: "en" | "pt" = "en",
+  onEdit = () => {},
+  moves: { onMoveUp?: () => void; onMoveDown?: () => void } = {},
+  menu: IGRPMenuItemArgs = MENUS[0],
+  appType = "INTERNAL",
+) {
   const noop = () => {};
   return renderWithIntl(
     <DndContext>
       <MenuTreeContext
         value={{
-          app: { code: "APP", type: "INTERNAL" } as ApplicationDTO,
+          app: { code: "APP", type: appType } as ApplicationDTO,
           allMenus: MENUS,
           onView: noop,
-          onEdit: noop,
+          onEdit,
           onAddInternalPage: noop,
           onAddExternalPage: noop,
+          ...moves,
         }}
       >
-        <SortableMenuItem menu={MENUS[0]} />
+        <SortableMenuItem menu={menu} />
       </MenuTreeContext>
     </DndContext>,
     { locale },
@@ -116,5 +119,69 @@ describe("SortableMenuItem", () => {
     };
     expect(rails("Menu 1").some((c) => c.includes("h-full"))).toBe(true);
     expect(rails("Menu 2").some((c) => c.includes("h-1/2"))).toBe(true);
+  });
+
+  it("opens and runs a row action with the keyboard", async () => {
+    const onEdit = vi.fn();
+    renderTree("pt", onEdit);
+    const trigger = screen.getByRole("button", {
+      name: "Ações para Pasta Menu",
+    });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(screen.getByRole("menuitem", { name: "Editar menu" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(onEdit).toHaveBeenCalledWith(MENUS[0]);
+  });
+
+  it("closes the menu with Escape and returns focus to the trigger", async () => {
+    renderTree("pt");
+    const trigger = screen.getByRole("button", {
+      name: "Ações para Pasta Menu",
+    });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  async function openActions(name: string) {
+    await userEvent.click(
+      screen.getByRole("button", { name: `Ações para ${name}` }),
+    );
+  }
+  const MOVES = { onMoveUp: vi.fn(), onMoveDown: vi.fn() };
+
+  it("offers only «Mover para baixo» on the first menu of a level", async () => {
+    renderTree("pt", undefined, MOVES, MENUS[1]);
+    await openActions("Menu 1");
+    expect(
+      screen.queryByRole("menuitem", { name: "Mover para cima" }),
+    ).toBeNull();
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Mover para baixo" }),
+    );
+    expect(MOVES.onMoveDown).toHaveBeenCalledWith(MENUS[1]);
+  });
+
+  it("offers only «Mover para cima» on the last menu of a level", async () => {
+    renderTree("pt", undefined, MOVES, MENUS[2]);
+    await openActions("Menu 2");
+    expect(
+      screen.queryByRole("menuitem", { name: "Mover para baixo" }),
+    ).toBeNull();
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Mover para cima" }),
+    );
+    expect(MOVES.onMoveUp).toHaveBeenCalledWith(MENUS[2]);
+  });
+
+  it("offers no move action when the list passes no handlers", async () => {
+    renderTree("pt", undefined, {}, MENUS[2]);
+    await openActions("Menu 2");
+    expect(screen.queryByRole("menuitem", { name: /Mover para/ })).toBeNull();
   });
 });

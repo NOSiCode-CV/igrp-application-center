@@ -6,13 +6,15 @@ import { useEffect, useRef, useState } from "react";
 
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
-  Badge,
   cn,
   IGRPButton,
+  IGRPButtonLink,
   IGRPCopyTo,
+  IGRPEmptyState,
   IGRPIcon,
   IGRPInlineError,
   IGRPLoadingState,
+  IGRPStatusBadge,
   Separator,
   Skeleton,
   useIGRPToast,
@@ -21,8 +23,6 @@ import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts"
 import { useNow, useTranslations } from "next-intl";
 
 import { BackButton } from "@/components/back-button";
-import { ButtonLink } from "@/components/button-link";
-import { AppCenterNotFound } from "@/components/not-found";
 import { formatSlug, isSystemApp } from "@/features/applications/app-utils";
 import {
   useApplicationByCode,
@@ -35,7 +35,7 @@ import { getAppTileColor } from "@/features/workspace/lib/app-utils";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { useStatusLabel } from "@/i18n/status";
 import { ROUTES } from "@/lib/constants";
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 import { ApplicationFormDialog } from "./application-form-dialog";
 
@@ -97,7 +97,11 @@ export function ApplicationDetails({ code }: { code: string }) {
 
   if (!app) {
     return (
-      <AppCenterNotFound iconName="AppWindow" title={t("details.notFound")} />
+      <IGRPEmptyState
+        kind="no-results"
+        level={2}
+        title={t("details.notFound")}
+      />
     );
   }
 
@@ -116,10 +120,10 @@ export function ApplicationDetails({ code }: { code: string }) {
 
     if (!file.type.startsWith("image/")) {
       igrpToast({
+        id: "applications.image-upload",
         type: "error",
         title: t("details.uploadErrorTitle"),
         description: t("details.uploadInvalidType"),
-        duration: 6000,
       });
       return;
     }
@@ -140,6 +144,7 @@ export function ApplicationDetails({ code }: { code: string }) {
 
       setUploadedFilePath(path);
       igrpToast({
+        id: "applications.image-upload",
         type: "success",
         title: t("details.uploadSuccessTitle"),
         duration: 6000,
@@ -147,11 +152,11 @@ export function ApplicationDetails({ code }: { code: string }) {
     } catch (err) {
       console.error("[applications/:code] picture upload failed", err);
       igrpToast({
+        id: "applications.image-upload",
         type: "error",
         title: t("details.uploadErrorTitle"),
         description:
           err instanceof Error ? serverError(err.message) : String(err),
-        duration: 6000,
       });
     }
   };
@@ -200,11 +205,11 @@ export function ApplicationDetails({ code }: { code: string }) {
           />
           <div className="flex items-center gap-2">
             {address && (
-              <ButtonLink
+              <IGRPButtonLink
                 href={address as Route}
                 target={app.url && !app.slug ? "_blank" : undefined}
                 rel={app.url && !app.slug ? "noreferrer" : undefined}
-                icon="ExternalLink"
+                iconName="ExternalLink"
                 label={t("details.openApp")}
                 variant="ghost"
                 size="sm"
@@ -293,9 +298,10 @@ export function ApplicationDetails({ code }: { code: string }) {
               <h1 className="text-2xl font-semibold tracking-tight text-balance">
                 {app.name}
               </h1>
-              <Badge className={statusClass(app.status || "ACTIVE")}>
-                {statusLabel(app.status || "ACTIVE")}
-              </Badge>
+              <IGRPStatusBadge
+                status={entityStatus(app.status || "ACTIVE")}
+                label={statusLabel(app.status || "ACTIVE")}
+              />
             </div>
 
             <div className="flex items-center text-sm text-muted-foreground">

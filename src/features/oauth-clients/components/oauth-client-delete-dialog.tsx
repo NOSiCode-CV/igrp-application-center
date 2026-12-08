@@ -35,6 +35,7 @@ export function OAuthClientDeleteDialog({
       // refreshes the list, so the page's own delete block takes over.
       const linked = result.status === 409;
       igrpToast({
+        id: "oauth-clients.delete",
         type: "error",
         title: t("errorTitle"),
         description: linked ? t("linkedError") : serverError(result.error),
@@ -46,6 +47,7 @@ export function OAuthClientDeleteDialog({
       throw new Error(result.error);
     }
     igrpToast({
+      id: "oauth-clients.delete",
       type: "success",
       title: t("successTitle"),
       description: client.clientId,

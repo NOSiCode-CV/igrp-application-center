@@ -53,13 +53,19 @@ export function ServiceAccountPermissionsSection({
     });
     if (!result.success) {
       igrpToast({
+        id: "service-accounts.permissions-save",
         type: "error",
         title: t("permissionsSection.saveError"),
         description: serverError(result.error),
       });
       return false;
     }
-    igrpToast({ type: "success", title: success, description: account.name });
+    igrpToast({
+      id: "service-accounts.permissions-save",
+      type: "success",
+      title: success,
+      description: account.name,
+    });
     return true;
   }
 

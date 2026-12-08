@@ -13,14 +13,14 @@ import {
   FormMessage,
   IGRPCombobox,
   IGRPIcon,
+  IGRPTagInput,
+  IGRPTextarea,
   Input,
   useFormField,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
-import { useFormContext, useWatch } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 
-import { ChipInput } from "@/components/chip-input";
-import { LimitedTextareaField } from "@/components/limited-textarea-field";
 import { useApplications } from "@/features/applications/use-applications";
 
 import { formatSeconds, GRANT_TYPES } from "../lib/oauth-client-utils";
@@ -92,6 +92,8 @@ export function OAuthClientFormSections({
   children?: ReactNode;
 }) {
   const t = useTranslations("oauthClients");
+  const rejectSpaces = (text: string) =>
+    /\s/.test(text) ? t("validation.noWhitespace") : undefined;
   const lockHelp = (linked: (name: string) => string) =>
     lockClientCredentials
       ? "accountName" in lockClientCredentials
@@ -199,10 +201,11 @@ export function OAuthClientFormSections({
             </p>
           </div>
         ) : null}
-        <LimitedTextareaField
-          id="description"
+        <IGRPTextarea
+          name="description"
           label={t("form.description")}
           maxLength={140}
+          showCounter
         />
         <fieldset
           ref={applicationFieldRef}
@@ -325,23 +328,21 @@ export function OAuthClientFormSections({
             mono: (chunks) => <span className="font-mono">{chunks}</span>,
           })}
         >
-          <FormField
+          <Controller
             control={form.control}
             name="redirectUris"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("form.redirectsLabel")}</FormLabel>
-                <FormControl>
-                  <ChipInput
-                    mono
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder={t("form.redirectsPlaceholder")}
-                  />
-                </FormControl>
-                <FormDescription>{t("form.redirectsHelp")}</FormDescription>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              // shortcut: IGRPTagInput has no commitOnBlur (typed text lost on submit) and no paste split; drop the Enter hint when the DS adds them.
+              <IGRPTagInput
+                name="redirectUris"
+                label={t("form.redirectsLabel")}
+                value={field.value}
+                onValueChange={field.onChange}
+                placeholder={t("form.redirectsPlaceholder")}
+                helperText={t("form.redirectsHelp")}
+                error={fieldState.error?.message}
+                validate={rejectSpaces}
+              />
             )}
           />
         </FormSection>
@@ -352,22 +353,21 @@ export function OAuthClientFormSections({
         title={t("form.scopesTitle")}
         description={t("form.scopesDescription")}
       >
-        <FormField
+        <Controller
           control={form.control}
           name="scopes"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("form.scopesTitle")}</FormLabel>
-              <FormControl>
-                <ChipInput
-                  mono
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder={t("form.scopesPlaceholder")}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          render={({ field, fieldState }) => (
+            // shortcut: IGRPTagInput has no commitOnBlur (typed text lost on submit) and no paste split; drop the Enter hint when the DS adds them.
+            <IGRPTagInput
+              name="scopes"
+              label={t("form.scopesTitle")}
+              value={field.value}
+              onValueChange={field.onChange}
+              placeholder={t("form.scopesPlaceholder")}
+              helperText={t("form.scopesHelp")}
+              validate={rejectSpaces}
+              error={fieldState.error?.message}
+            />
           )}
         />
       </FormSection>

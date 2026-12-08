@@ -2,7 +2,10 @@
 
 import { useDeferredValue, useMemo } from "react";
 
-import { IGRPButton } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPButton,
+  IGRPEmptyState,
+} from "@igrp/igrp-framework-react-design-system";
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
@@ -73,22 +76,23 @@ export function ApplicationsGrid({
       </p>
 
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-6 py-10 text-center">
-          <p className="font-medium text-foreground">{t("noMatchTitle")}</p>
-          <p className="text-sm text-muted-foreground max-w-md">
-            {t("noMatchDescription")}
-          </p>
-          {hasFilters && onClearFilters && (
-            <IGRPButton
-              variant="outline"
-              showIcon
-              iconName="X"
-              onClick={onClearFilters}
-            >
-              {tc("clearFilters")}
-            </IGRPButton>
-          )}
-        </div>
+        <IGRPEmptyState
+          kind="no-results"
+          title={t("noMatchTitle")}
+          description={t("noMatchDescription")}
+          action={
+            hasFilters && onClearFilters ? (
+              <IGRPButton
+                variant="outline"
+                showIcon
+                iconName="X"
+                onClick={onClearFilters}
+              >
+                {tc("clearFilters")}
+              </IGRPButton>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((app) => (

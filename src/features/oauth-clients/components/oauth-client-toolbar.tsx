@@ -130,12 +130,15 @@ export function OAuthClientToolbar({
           )}
         </div>
       </div>
-      <Button asChild className="shrink-0">
-        <Link href={ROUTES.OAUTH_CLIENT_NEW}>
-          <IGRPIcon iconName="Plus" aria-hidden="true" />
-          {t("toolbar.register")}
-        </Link>
-      </Button>
+      {/* The empty state carries this link while there are no rows. */}
+      {!disabled && (
+        <Button asChild className="shrink-0">
+          <Link href={ROUTES.OAUTH_CLIENT_NEW}>
+            <IGRPIcon iconName="Plus" aria-hidden="true" />
+            {t("toolbar.register")}
+          </Link>
+        </Button>
+      )}
     </div>
   );
 }

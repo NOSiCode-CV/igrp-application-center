@@ -60,14 +60,19 @@ export function UserSessionsTab({ username }: UserSessionsTabProps) {
       userExternalId: username,
     });
     if (result.success) {
-      igrpToast({ type: "success", title: t("toasts.killed"), duration: 4000 });
+      igrpToast({
+        id: "users.session-kill",
+        type: "success",
+        title: t("toasts.killed"),
+        duration: 4000,
+      });
       setKillDialogOpen(false);
       setReason("");
     } else {
       igrpToast({
+        id: "users.session-kill",
         type: "error",
         title: t("toasts.killFailed"),
-        duration: 4000,
       });
     }
   };

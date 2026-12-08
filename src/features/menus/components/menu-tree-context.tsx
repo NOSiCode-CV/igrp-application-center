@@ -11,6 +11,8 @@ export interface MenuTreeContextValue {
   onView(menu: IGRPMenuItemArgs): void;
   onEdit(menu: IGRPMenuItemArgs): void;
   onDelete?(code: string, name: string): void;
+  onMoveUp?(menu: IGRPMenuItemArgs): void;
+  onMoveDown?(menu: IGRPMenuItemArgs): void;
   onAddChild?(menu: IGRPMenuItemArgs): void;
   onAddInternalPage(menu: IGRPMenuItemArgs): void;
   onAddExternalPage(menu: IGRPMenuItemArgs): void;

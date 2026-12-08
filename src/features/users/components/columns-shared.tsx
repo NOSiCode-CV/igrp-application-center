@@ -3,17 +3,13 @@
 import type { ReactNode } from "react";
 
 import {
-  Badge,
   type Column,
   type ColumnDef,
-  cn,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
   IGRPDataTableFacetedFilterFn,
   IGRPDataTableHeaderDefault,
   IGRPDataTableHeaderSortToggle,
-  IGRPIcon,
+  type IGRPStatus,
+  IGRPStatusBadge,
   IGRPUserAvatar,
   type Row,
 } from "@igrp/igrp-framework-react-design-system";
@@ -48,29 +44,6 @@ export function IdentityCell({
   );
 }
 
-export function RowActionsMenu({
-  ariaLabel,
-  children,
-}: {
-  ariaLabel: string;
-  children: ReactNode;
-}) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        className="inline-flex size-9 items-center justify-center rounded-sm hover:bg-accent focus-visible:focus-ring"
-        aria-label={ariaLabel}
-      >
-        <IGRPIcon iconName="Ellipsis" aria-hidden="true" />
-      </DropdownMenuTrigger>
-
-      <DropdownMenuContent align="end" className="min-w-44">
-        {children}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
 export const sortableHeader =
   <T extends RowData>(title: string) =>
   ({ column }: { column: Column<T, unknown> }) => (
@@ -95,8 +68,8 @@ export function dateColumn<T extends RowData>(
 export function statusColumn<T extends RowData>(
   t: UsersTranslator,
   getBadge: (status: string) => {
-    className?: Parameters<typeof cn>[0];
-    label: ReactNode;
+    status: IGRPStatus;
+    label: string;
   },
 ): ColumnDef<T> {
   return {
@@ -108,12 +81,10 @@ export function statusColumn<T extends RowData>(
     ),
     accessorKey: "status",
     cell: ({ row }: { row: Row<T> }) => {
-      const { className, label } = getBadge(
-        String(row.getValue("status") ?? ""),
-      );
+      const { status, label } = getBadge(String(row.getValue("status") ?? ""));
       return (
         <div className="text-center">
-          <Badge className={cn(className, "capitalize")}>{label}</Badge>
+          <IGRPStatusBadge status={status} label={label} />
         </div>
       );
     },

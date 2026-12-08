@@ -10,7 +10,7 @@ export interface RoleTreeContextValue {
   handleEdit(role: RoleWithChildren): void;
   handleNewSubRole(role: RoleWithChildren): void;
   handlePermissions(role: RoleWithChildren): void;
-  handleDelete(roleCode: string): void;
+  handleDelete(roleCode: string, roleName: string): void;
 }
 
 export const RoleTreeContext = createContext<RoleTreeContextValue | null>(null);

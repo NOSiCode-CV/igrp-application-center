@@ -90,6 +90,7 @@ export function MenuDeleteDialog({
       }
 
       igrpToast({
+        id: "menus.delete",
         type: "success",
         title: t("successTitle"),
         description: t("success", { name: menuToDelete.name }),
@@ -98,11 +99,11 @@ export function MenuDeleteDialog({
       onOpenChange(false);
     } catch (error) {
       igrpToast({
+        id: "menus.delete",
         type: "error",
         title: t("errorTitle"),
         description:
           error instanceof Error ? serverError(error.message) : String(error),
-        duration: 6000,
       });
     }
   }

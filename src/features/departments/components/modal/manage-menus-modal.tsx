@@ -20,8 +20,9 @@ import {
   DialogHeader,
   DialogTitle,
   IGRPButton,
+  IGRPEmptyState,
   IGRPIcon,
-  Input,
+  IGRPListToolbarSearch,
   Select,
   SelectContent,
   SelectItem,
@@ -184,11 +185,13 @@ export function ManageMenusModal({
       }
 
       igrpToast({
+        id: "departments.menus-add",
         type: "success",
         title: t("toast.addedTitle"),
       });
     } catch (error) {
       igrpToast({
+        id: "departments.menus-add",
         type: "error",
         title: t("toast.addErrorTitle"),
         description:
@@ -217,6 +220,7 @@ export function ManageMenusModal({
       }
 
       igrpToast({
+        id: "departments.menus-remove",
         type: "success",
         title: t("toast.removedTitle"),
       });
@@ -224,6 +228,7 @@ export function ManageMenusModal({
       setMenuToRemove(null);
     } catch (error) {
       igrpToast({
+        id: "departments.menus-remove",
         type: "error",
         title: t("toast.removeErrorTitle"),
         description:
@@ -431,19 +436,10 @@ export function ManageMenusModal({
 
           <div className="flex flex-col sm:flex-row gap-3 pb-4">
             <div className="flex-1 relative">
-              <IGRPIcon
-                iconName="Search"
-                aria-hidden
-                className="absolute left-2.5 top-2.5 size-4 text-muted-foreground"
-              />
-              <Input
-                type="search"
-                aria-label={t("searchLabel")}
-                autoComplete="off"
-                placeholder={t("searchPlaceholder")}
-                className="pl-8"
+              <IGRPListToolbarSearch
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onValueChange={setSearchTerm}
+                placeholder={t("searchPlaceholder")}
               />
             </div>
             <div className="">
@@ -485,20 +481,13 @@ export function ManageMenusModal({
                 ))}
               </div>
             ) : menuTree.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                <IGRPIcon
-                  iconName="Menu"
-                  aria-hidden
-                  className="size-16 mb-4 opacity-20"
-                  strokeWidth={1.5}
-                />
-                <p className="font-semibold text-lg">{t("emptyTitle")}</p>
-                <p className="text-sm mt-1">
-                  {searchTerm || selectedApp
-                    ? t("emptyFilters")
-                    : t("emptyNone")}
-                </p>
-              </div>
+              <IGRPEmptyState
+                kind={searchTerm || selectedApp ? "no-results" : "no-data"}
+                title={t("emptyTitle")}
+                description={
+                  searchTerm || selectedApp ? t("emptyFilters") : t("emptyNone")
+                }
+              />
             ) : (
               <div className="flex flex-col gap-2">
                 {menuTree.map((menu) => renderMenuTreeItem(menu))}

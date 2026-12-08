@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
   Badge,
   Checkbox,
-  cn,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   IGRPBadge,
   IGRPButton,
-  IGRPIcon,
+  IGRPListToolbarSearch,
   IGRPLoadingState,
-  Input,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import {
@@ -131,8 +129,6 @@ export function RoleDetails({
   const serverError = useServerErrorMessage();
   const { compare } = useIGRPFormat();
   const columns = useMemo(() => makeColumns(t), [t]);
-  const id = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
   const { igrpToast } = useIGRPToast();
 
   const [pagination, setPagination] = useState<PaginationState>({
@@ -195,6 +191,7 @@ export function RoleDetails({
   async function onSubmit() {
     if (!hasChanges) {
       igrpToast({
+        id: "roles.permissions-save",
         type: "info",
         title: t("toast.noChangesTitle"),
         description: t("toast.noChangesDescription"),
@@ -220,6 +217,7 @@ export function RoleDetails({
       );
 
       igrpToast({
+        id: "roles.permissions-save",
         type: "success",
         title: t("toast.updatedTitle"),
         description: t("toast.updatedDescription", {
@@ -231,6 +229,7 @@ export function RoleDetails({
       onOpenChange(false);
     } catch (error) {
       igrpToast({
+        id: "roles.permissions-save",
         type: "error",
         title: t("toast.errorTitle"),
         description:
@@ -244,6 +243,7 @@ export function RoleDetails({
   useEffect(() => {
     if (errorPermissionsByRole) {
       igrpToast({
+        id: "roles.permissions-load",
         type: "error",
         title: t("toast.loadErrorTitle"),
       });
@@ -262,42 +262,17 @@ export function RoleDetails({
         <div className="flex-1 min-w-0 overflow-x-hidden">
           <section className="flex flex-col gap-10 max-w-full px-2y">
             <div className="flex flex-col gap-4">
-              <div className="relative py-4">
-                <Input
-                  id={`${id}-input`}
-                  ref={inputRef}
-                  className={cn(
-                    "peer ps-9 border-foreground/30 focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:border-foreground/30",
-                    Boolean(table.getColumn("name")?.getFilterValue()) &&
-                      "pe-9",
-                  )}
+              <div className="py-4">
+                {/* shortcut: sem botão de limpar nem Escape no DS (pedido D4 em plan.md §3), repor quando o IGRPListToolbarSearch/IGRPInputSearch os tiver. */}
+                <IGRPListToolbarSearch
                   value={
                     (table.getColumn("name")?.getFilterValue() ?? "") as string
                   }
-                  onChange={(e) =>
-                    table.getColumn("name")?.setFilterValue(e.target.value)
+                  onValueChange={(v) =>
+                    table.getColumn("name")?.setFilterValue(v)
                   }
                   placeholder={t("filterPlaceholder")}
-                  type="search"
-                  autoComplete="off"
-                  aria-label={t("filterLabel")}
                 />
-                <div className="text-muted-foreground/80 pointer-events-none absolute inset-y-0 start-2 flex items-center justify-center ps-3 peer-disabled:opacity-50">
-                  <IGRPIcon iconName="Search" aria-hidden />
-                </div>
-                {Boolean(table.getColumn("name")?.getFilterValue()) && (
-                  <button
-                    className="text-muted-foreground/80 hover:text-foreground absolute inset-y-0 end-2 flex h-full w-9 items-center justify-center rounded-e-md transition-[color,box-shadow] outline-none focus:z-10 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:focus-ring"
-                    aria-label={t("clearFilter")}
-                    onClick={() => {
-                      table.getColumn("name")?.setFilterValue("");
-                      inputRef.current?.focus();
-                    }}
-                    type="button"
-                  >
-                    <IGRPIcon iconName="CircleX" aria-hidden />
-                  </button>
-                )}
               </div>
 
               <div className="flex items-center justify-between gap-3 px-3">

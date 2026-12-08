@@ -108,12 +108,15 @@ export function ServiceAccountToolbar({
           ) : null}
         </div>
       </div>
-      <Button asChild className="shrink-0">
-        <Link href={ROUTES.SERVICE_ACCOUNT_NEW}>
-          <IGRPIcon iconName="Plus" aria-hidden="true" />
-          {t("toolbar.create")}
-        </Link>
-      </Button>
+      {/* The empty state carries this link while there are no rows. */}
+      {!disabled && (
+        <Button asChild className="shrink-0">
+          <Link href={ROUTES.SERVICE_ACCOUNT_NEW}>
+            <IGRPIcon iconName="Plus" aria-hidden="true" />
+            {t("toolbar.create")}
+          </Link>
+        </Button>
+      )}
     </div>
   );
 }

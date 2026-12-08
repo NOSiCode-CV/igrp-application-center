@@ -192,6 +192,7 @@ describe("ServiceAccountWizard — existing client", () => {
     await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith({
+        id: "service-accounts.create",
         type: "error",
         title: "Não foi possível criar a conta",
         description: "Rede indisponível",
@@ -212,6 +213,7 @@ describe("ServiceAccountWizard — existing client", () => {
     await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith({
+        id: "service-accounts.create",
         type: "error",
         title: "Não foi possível criar a conta",
         description:

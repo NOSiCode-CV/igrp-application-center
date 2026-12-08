@@ -13,12 +13,11 @@ import {
   FormLabel,
   FormMessage,
   IGRPIcon,
+  IGRPTextarea,
   Input,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
-
-import { LimitedTextareaField } from "@/components/limited-textarea-field";
 
 import type { WizardAction, WizardState } from "../../lib/wizard-state";
 import {
@@ -117,10 +116,11 @@ export function WizardIdentityStep({
             </FormItem>
           )}
         />
-        <LimitedTextareaField
-          id="description"
+        <IGRPTextarea
+          name="description"
           label={t("shared.description")}
           maxLength={SERVICE_ACCOUNT_DESCRIPTION_MAX}
+          showCounter
         />
         <div className="flex flex-col gap-1">
           <span className="text-sm font-medium">{t("shared.application")}</span>

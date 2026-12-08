@@ -48,24 +48,7 @@
     },
     "unknownError": "An unknown error occurred.",
     "serverError": "Something went wrong. Please try again.",
-    "copy": {
-      "copied": "Copied to the clipboard",
-      "failed": "Could not copy to the clipboard",
-      "copiedShort": "Copied",
-      "copy": "Copy to the clipboard",
-      "clickToCopy": "Click to copy"
-    },
-    "textarea": {
-      "charsUsed": "Characters used: {length} of {max}"
-    },
     "fileUpload": {
-      "placeholder": "Drag your image here",
-      "pick": "Choose image",
-      "imageFormats": "SVG, PNG, JPG, GIF or WEBP",
-      "otherFormats": "Choose a file",
-      "maxSize": "(max. {size} MB)",
-      "previewAlt": "Image preview",
-      "remove": "Remove file",
       "tooLarge": "The file is larger than the {size} MB limit.",
       "notImage": "Invalid file. Choose an image."
     },
@@ -79,11 +62,6 @@
       "show": "Show",
       "copy": "Copy",
       "hint": "Hidden by default so it does not show up in screen shares. Copy always copies the full value."
-    },
-    "chipInput": {
-      "placeholder": "Add…",
-      "added": "{chip} added",
-      "remove": "Remove {chip}"
     },
     "multiSelect": {
       "placeholder": "Select options",
@@ -181,10 +159,7 @@
         "none": "None",
         "rolesLabel": "Roles",
         "rolesEmpty": "No roles found.",
-        "selectDepartmentFirst": "Select a department",
         "selectRoles": "Select roles",
-        "rolesSelected": "{count, plural, one {# role selected} other {# roles selected}}",
-        "removeRole": "Remove {name}",
         "submit": "Send invitation",
         "submitting": "Sending...",
         "toasts": {
@@ -308,6 +283,7 @@
       "loading": "Loading...",
       "loadError": "Error loading data",
       "tabs": {
+        "label": "User sections",
         "roles": "Roles",
         "departments": "Departments",
         "applications": "Applications",
@@ -343,32 +319,9 @@
       "updated": "Photo updated",
       "updateFailed": "Error updating photo"
     },
-    "deleteDialog": {
-      "deactivated": "User deactivated",
-      "deactivatedDescription": "User ''{name}'' was deactivated.",
-      "deactivateFailed": "Error deactivating.",
-      "label": "Username",
-      "confirm": "Deactivate",
-      "title": "Deactivate user",
-      "description": "The user will no longer be able to sign in to the platform. Role assignments are kept and the account can be reactivated later."
-    },
-    "editForm": {
-      "fullName": "Full name",
-      "status": "Status",
-      "statusPlaceholder": "Select status",
-      "save": "Save",
-      "saving": "Saving...",
-      "toasts": {
-        "updated": "Profile updated",
-        "updateFailed": "Error updating profile",
-        "unknownError": "Unknown error"
-      }
-    },
     "validation": {
-      "nameMin": "Name must be at least 3 characters",
       "emailInvalid": "Invalid email",
       "emailRequired": "Email is required",
-      "usersMin": "Add at least one user",
       "otpDigits": "Code must have 6 digits"
     },
     "columns": {
@@ -377,10 +330,9 @@
       "invitationDate": "Invitation date",
       "status": "Status",
       "actions": "Actions",
-      "activate": "Activate",
-      "deactivate": "Deactivate",
-      "manage": "Manage",
-      "actionsFor": "Actions for {name}"
+      "activate": "Activate user",
+      "deactivate": "Deactivate user",
+      "manage": "Manage"
     },
     "invitations": {
       "actions": {
@@ -398,8 +350,7 @@
         "resendFailedDescription": "The invitation could not be resent.",
         "copyFailed": "Could not copy",
         "copyFailedDescription": "The browser blocked access to the clipboard. Copy the URL manually."
-      },
-      "actionsFor": "Actions for the invitation to {identifier}"
+      }
     },
     "list": {
       "title": "User management",
@@ -414,18 +365,14 @@
       "filters": {
         "searchByNameOrEmail": "Search by name or email...",
         "status": "Status",
-        "searchByName": "Search by name",
-        "searchByNamePlaceholder": "Search by name...",
-        "searchByEmail": "Search by email",
-        "searchByEmailPlaceholder": "Search by email...",
-        "searchInvitations": "Search invitations"
+        "searchByEmailPlaceholder": "Search by email..."
       },
       "toasts": {
-        "error": "Error",
         "statusChanged": "Status changed",
         "statusChangeFailed": "The user status could not be changed",
         "invitationCanceled": "Invitation canceled",
-        "invitationCancelFailed": "The invitation could not be canceled"
+        "invitationCancelFailed": "The invitation could not be canceled",
+        "tryAgain": "Try again."
       },
       "statusDialog": {
         "activateTitle": "Activate user",
@@ -433,15 +380,12 @@
         "activateDescription": "Are you sure you want to activate <strong>{name}</strong>?",
         "deactivateDescription": "Are you sure you want to deactivate <strong>{name}</strong>?",
         "activate": "Activate",
-        "deactivate": "Deactivate",
-        "activating": "Activating...",
-        "deactivating": "Deactivating..."
+        "deactivate": "Deactivate"
       },
       "cancelDialog": {
         "title": "Cancel invitation",
         "description": "Are you sure you want to cancel the invitation for <strong>{identifier}</strong>? This action cannot be undone.",
-        "confirm": "Confirm",
-        "canceling": "Canceling..."
+        "confirm": "Confirm"
       },
       "staleWarning": "This list may be out of date: the last refresh failed.",
       "refresh": "Refresh",
@@ -501,26 +445,6 @@
         "deactivated": "User deactivated",
         "statusChangeFailed": "Error changing status"
       },
-      "form": {
-        "loading": "Loading profile...",
-        "notFound": "No user found.",
-        "title": "Edit user profile",
-        "cardTitle": "Detailed information about this user.",
-        "cardDescription": "Manage this user’s personal information and account settings.",
-        "fullName": "Full name",
-        "fullNamePlaceholder": "johndoe",
-        "fullNameDescription": "The user's full name.",
-        "picture": "Profile image",
-        "pictureDescription": "Upload a profile picture for this user.",
-        "signature": "Signature",
-        "signatureDescription": "The user's digital signature.",
-        "processing": "Processing...",
-        "save": "Save changes",
-        "toasts": {
-          "updated": "User updated",
-          "updatedDescription": "The user was updated."
-        }
-      },
       "loading": "Loading user…",
       "notFound": "No user found.",
       "statusButton": {
@@ -535,9 +459,7 @@
         "activateDescription": "Are you sure you want to activate the user <strong>{name}</strong>?",
         "deactivateDescription": "Are you sure you want to deactivate the user <strong>{name}</strong>?",
         "confirmActivate": "Activate",
-        "confirmDeactivate": "Deactivate",
-        "activating": "Activating...",
-        "deactivating": "Deactivating..."
+        "confirmDeactivate": "Deactivate"
       },
       "tabs": {
         "departments": "Departments",
@@ -580,7 +502,6 @@
       },
       "filterPlaceholder": "Filter by name...",
       "filterLabel": "Filter by name",
-      "clearFilter": "Clear filter",
       "departments": {
         "loading": "Loading departments...",
         "loadError": "Error loading departments",
@@ -593,7 +514,7 @@
       "selectDepartmentHint": "Select a department to list the roles.",
       "loadingRoles": "Loading roles...",
       "loadRolesError": "An error occurred while loading the user's roles.",
-      "selectedCount": "{count} selected",
+      "selectedCount": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
       "clear": "Clear",
       "save": "Save",
       "saving": "Saving...",
@@ -602,7 +523,7 @@
         "noChanges": "No changes",
         "noChangesDescription": "Nothing to add or remove.",
         "updated": "Roles updated",
-        "updatedDescription": "+{added} added, -{removed} removed.",
+        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# role removed} other {# roles removed}}} other {{added, plural, =0 {} one {# role added} other {# roles added}}{removed, plural, =0 {} other {, # removed}}}}.",
         "updateFailed": "Failed to update roles"
       },
       "departmentScope": "Showing only the roles of the {department} department. Roles in other departments are not changed here.",
@@ -620,7 +541,6 @@
       "emptyDescription": "This user has no roles.",
       "assign": "Assign roles",
       "toasts": {
-        "removed": "Role removed.",
         "removeFailed": "The role could not be removed.",
         "revoked": "Role revoked.",
         "revokedDescription": "“{role}” was removed from {user} in the {department} department.",
@@ -630,24 +550,8 @@
       },
       "revokeDialog": {
         "title": "Revoke role",
-        "description": "Revoke “{role}” from {user} in the {department} department? The user loses the access this role grants.",
-        "revoking": "Revoking..."
+        "description": "Revoke “{role}” from {user} in the {department} department? The user loses the access this role grants."
       }
-    },
-    "rolesList": {
-      "loading": "Loading...",
-      "loadError": "Error loading roles",
-      "empty": "No roles assigned",
-      "emptyDescription": "This user has no roles assigned yet."
-    }
-  },
-  "header": {
-    "search": {
-      "trigger": "Search...",
-      "placeholder": "Type a command or search...",
-      "empty": "No results.",
-      "dialogTitle": "Command palette",
-      "dialogDescription": "Search for and run a command."
     }
   },
   "workspace": {
@@ -779,7 +683,6 @@
       "emptyDescription": "Applications are what users open from the home page. Create the first one so you can link it to departments and roles."
     },
     "toolbar": {
-      "searchLabel": "Search applications",
       "searchPlaceholder": "Search applications…",
       "status": "Status"
     },
@@ -900,12 +803,13 @@
       "expand": "Expand",
       "noUrl": "No URL",
       "childCount": "{count, plural, =0 {Empty} one {# item} other {# items}}",
-      "openActions": "Open menu actions",
       "view": "View",
-      "edit": "Edit",
+      "edit": "Edit menu",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
       "addFolder": "Add folder",
       "addPage": "Add page",
-      "delete": "Delete"
+      "delete": "Delete menu"
     },
     "types": {
       "group": "Group",
@@ -943,10 +847,6 @@
       "code": "Code",
       "codePlaceholder": "MENU_CODE",
       "icon": "Icon",
-      "selectIcon": "Select icon",
-      "selectIconPlaceholder": "Select icon...",
-      "searchIcon": "Search icon...",
-      "noIconFound": "No icon found.",
       "status": "Status",
       "pageType": "Page type",
       "internalPage": "Internal page",
@@ -1142,7 +1042,6 @@
       "title": "Permissions",
       "subtitle": "Manage and reorganize permissions.",
       "manageResources": "Manage resources",
-      "searchLabel": "Search permissions",
       "searchPlaceholder": "Search permissions…",
       "loading": "Loading permissions…",
       "emptyTitle": "No permissions available",
@@ -1164,13 +1063,11 @@
       "title": "Remove permission",
       "description": "Remove “{name}” from department {department}? All roles in this department lose the access this permission grants.",
       "cancel": "Cancel",
-      "confirm": "Remove",
-      "loading": "Removing..."
+      "confirm": "Remove"
     },
     "resources": {
       "title": "Manage resources",
       "description": "Add or remove the department's resources with one click.",
-      "searchLabel": "Search resources by name, type or description",
       "searchPlaceholder": "Search by name, type or description…",
       "emptyTitle": "No resources found",
       "emptyFiltered": "Try adjusting the search filters",
@@ -1247,14 +1144,14 @@
       "title": "Roles",
       "subtitle": "Manage and reorganize the roles.",
       "newRole": "New role",
-      "searchLabel": "Search role",
       "searchPlaceholder": "Search role…",
       "statusFilter": "Status",
       "loadError": "An error occurred while loading roles.",
       "loading": "Loading roles…",
       "emptyTitle": "No roles created",
       "emptyDescription": "There are no roles yet.",
-      "adjustSearch": "Try adjusting your search.",
+      "adjustSearch": "Adjust the search or the filter.",
+      "noResultsTitle": "No role matches the search or filter",
       "columnRole": "Role",
       "columnDescription": "Description",
       "columnStatus": "Status",
@@ -1263,8 +1160,6 @@
     "row": {
       "collapse": "Collapse role",
       "expand": "Expand role",
-      "openMenu": "Open menu",
-      "actions": "Actions",
       "edit": "Edit",
       "createSubRole": "Create sub-role",
       "permissions": "Permissions",
@@ -1316,9 +1211,7 @@
       "columnDescription": "Description",
       "noDescription": "N/A",
       "filterPlaceholder": "Filter by name…",
-      "filterLabel": "Filter by name",
-      "clearFilter": "Clear filter",
-      "selected": "{count} selected",
+      "selected": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
       "loading": "Loading permissions…",
       "rowsPerPage": "Rows per page",
       "save": "Save",
@@ -1326,7 +1219,7 @@
         "noChangesTitle": "No changes",
         "noChangesDescription": "Nothing to add or remove.",
         "updatedTitle": "Permissions updated",
-        "updatedDescription": "+{added} added, -{removed} removed.",
+        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# permission removed} other {# permissions removed}}} other {{added, plural, =0 {} one {# permission added} other {# permissions added}}{removed, plural, =0 {} other {, # removed}}}}.",
         "errorTitle": "Failed to update permissions",
         "unknownError": "An unknown error occurred.",
         "loadErrorTitle": "The role has associated permissions, but they could not be loaded."
@@ -1408,7 +1301,8 @@
       "descriptionMax": "Up to 140 characters.",
       "grantTypesRequired": "Choose at least one grant type.",
       "redirectRequired": "Add at least one redirect URI.",
-      "redirectNotAllowed": "“{uri}” is not allowed. Use https:// (or http://localhost)."
+      "redirectNotAllowed": "“{uri}” is not allowed. Use https:// (or http://localhost).",
+      "noWhitespace": "No spaces. Press Enter after each value."
     },
     "list": {
       "accountsErrorTitle": "Could not check the service accounts.",
@@ -1419,7 +1313,6 @@
       "noMatches": "No client matches the filters."
     },
     "toolbar": {
-      "searchLabel": "Search clients",
       "searchPlaceholder": "Search by name or client ID…",
       "application": "Application",
       "applicationSearch": "Search applications…",
@@ -1435,7 +1328,6 @@
       "application": "Application",
       "status": "Status",
       "actions": "Actions",
-      "rowActions": "Actions for {name}",
       "toVerify": "To be checked",
       "noAccount": "No account"
     },
@@ -1446,8 +1338,6 @@
       "descActivate": "The client can request tokens again.",
       "descDeactivateLinked": "The client and the service account “{name}” can no longer authenticate until they are reactivated.",
       "descDeactivate": "Applications that use this client can no longer authenticate. You can reactivate it later.",
-      "loadingActivate": "Activating…",
-      "loadingDeactivate": "Deactivating…",
       "toastActivated": "Client activated",
       "toastDeactivated": "Client deactivated",
       "errorActivate": "Could not activate",
@@ -1463,14 +1353,12 @@
       "linkedError": "This client has a linked service account. Delete the service account first.",
       "successTitle": "Client deleted",
       "description": "The record is removed and the credentials stop working immediately. It cannot be recovered.",
-      "label": "Client ID",
       "header": "Delete OAuth client"
     },
     "rotate": {
       "confirmTitle": "Generate new secret",
       "description": "The current secret stops working immediately. Tokens already issued remain valid until they expire. The client ID does not change: only the secret has to be distributed again.",
       "descriptionLinked": "The current secret stops working immediately, for the service account “{name}” too. Tokens already issued remain valid until they expire. The client ID does not change: only the secret has to be distributed again.",
-      "loading": "Generating…",
       "errorTitle": "Could not generate a new secret",
       "doneTitle": "New secret generated",
       "doneWithSecret": "The previous secret of <id>{clientId}</id> no longer works. Update the applications that use this client.",
@@ -1552,6 +1440,7 @@
       "scopesTitle": "Scopes",
       "scopesDescription": "Information the client can request.",
       "scopesPlaceholder": "Add scope…",
+      "scopesHelp": "Press Enter to add each value.",
       "ttlTitle": "Token lifetime",
       "ttlDescription": "Leave blank to use the server's values.",
       "ttlAccessToken": "Access token",
@@ -1656,9 +1545,6 @@
       "last7d": "Last 7 days",
       "last30d": "Last 30 days",
       "custom": "Custom",
-      "pickDates": "Pick dates",
-      "clear": "Clear",
-      "apply": "OK",
       "noResults": "No results",
       "capeVerdeTime": "Cape Verde time"
     },
@@ -1744,7 +1630,6 @@
       "title": "Department management",
       "summaryWithInactive": "{active} active · {inactive} inactive",
       "summary": "{count, plural, =1 {# department} other {# departments}}",
-      "searchLabel": "Search department",
       "searchPlaceholder": "Search department…",
       "filtering": "Filtering…",
       "openList": "Open department list",
@@ -1754,7 +1639,6 @@
       "collapse": "Collapse department",
       "expand": "Expand department",
       "inactive": "Inactive:",
-      "openMenu": "Open menu",
       "createSub": "Create sub-department",
       "delete": "Delete"
     },
@@ -1799,18 +1683,16 @@
       "saveAndNew": "Save and new",
       "save": "Save",
       "toast": {
-        "successTitle": "Department",
-        "updated": "The department was updated.",
-        "created": "The department was created.",
-        "updateErrorTitle": "Could not update the department.",
-        "createErrorTitle": "Could not create the department.",
+        "updated": "Department updated",
+        "created": "Department created",
+        "updateErrorTitle": "Could not update the department",
+        "createErrorTitle": "Could not create the department",
         "unknownError": "An unknown error occurred."
       }
     },
     "delete": {
       "title": "Delete department",
       "description": "This action is irreversible. The department is deleted, along with the roles, permissions and menus associated with it.",
-      "label": "Department name",
       "toast": {
         "successTitle": "Department deleted",
         "successDescription": "Department ''{name}'' was deleted.",
@@ -1819,7 +1701,6 @@
     },
     "simple": {
       "loading": "Loading departments…",
-      "searchLabel": "Search department",
       "searchPlaceholder": "Search department…",
       "none": "No departments"
     },
@@ -1828,7 +1709,6 @@
       "subtitle": "Manage the department's applications, menus and roles.",
       "manage": "Manage menus",
       "allApps": "All applications",
-      "searchLabel": "Search menu",
       "searchPlaceholder": "Search menu…",
       "loading": "Loading menus…",
       "emptyTitle": "No menus found",
@@ -1860,7 +1740,6 @@
     "manageApps": {
       "title": "Manage applications",
       "description": "Add or remove the department's applications with one click.",
-      "searchLabel": "Search application",
       "searchPlaceholder": "Search by name, code or description…",
       "emptyTitle": "No applications found",
       "emptySearch": "Try adjusting your search terms",
@@ -1883,7 +1762,6 @@
     "manageMenus": {
       "title": "Manage menus",
       "description": "Add or remove the department's menus with one click.",
-      "searchLabel": "Search menu",
       "searchPlaceholder": "Search by name, code or URL…",
       "allApps": "All applications",
       "loading": "Loading…",
@@ -1967,7 +1845,6 @@
       "noMatches": "No account matches the filters."
     },
     "toolbar": {
-      "searchLabel": "Search accounts",
       "searchPlaceholder": "Search by name or client ID…",
       "application": "Application",
       "applicationSearch": "Search applications…",
@@ -1984,7 +1861,6 @@
       "access": "Access",
       "status": "Status",
       "actions": "Actions",
-      "rowActions": "Actions for {name}",
       "viewDetails": "View details",
       "rolesPopover": "Roles"
     },
@@ -2072,8 +1948,6 @@
       "titleDeactivate": "Deactivate service account",
       "descActivate": "The account “{name}” and the OAuth client {clientId} can authenticate again.",
       "descDeactivate": "The account “{name}” and the OAuth client {clientId} can no longer authenticate until they are reactivated.",
-      "loadingActivate": "Activating…",
-      "loadingDeactivate": "Deactivating…",
       "toastActivated": "Account activated",
       "toastDeactivated": "Account deactivated",
       "errorActivate": "Could not activate (failed: {step})",
@@ -2090,7 +1964,6 @@
       "clientFailedDescription": "Delete the OAuth client {clientId} on the OAuth clients page. {error}",
       "errorTitle": "Could not delete",
       "description": "The account ceases to exist, along with the roles and permissions it had. It cannot be recovered.",
-      "label": "Account name",
       "header": "Delete service account",
       "buttonBoth": "Delete account and client",
       "buttonAccount": "Delete account",

@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   cn,
+  IGRPEmptyState,
   IGRPIcon,
   IGRPLoadingState,
   useIGRPToast,
@@ -46,11 +47,13 @@ export default function ProfileRoleList() {
       }
 
       igrpToast({
+        id: "profile.role-activate",
         type: "success",
         title: t("toasts.activated"),
       });
     } catch (error) {
       igrpToast({
+        id: "profile.role-activate",
         type: "error",
         title: t("toasts.activateFailed"),
         description:
@@ -185,18 +188,11 @@ export default function ProfileRoleList() {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3 p-6 text-center border border-dashed rounded-lg">
-          <IGRPIcon
-            iconName="ShieldOff"
-            className="size-8 text-muted-foreground"
-          />
-          <div>
-            <p className="font-medium text-sm">{t("empty")}</p>
-            <p className="text-xs text-muted-foreground">
-              {t("emptyDescription")}
-            </p>
-          </div>
-        </div>
+        <IGRPEmptyState
+          kind="no-data"
+          title={t("empty")}
+          description={t("emptyDescription")}
+        />
       )}
     </div>
   );

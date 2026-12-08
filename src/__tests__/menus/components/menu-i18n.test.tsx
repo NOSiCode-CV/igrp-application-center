@@ -56,8 +56,6 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => {
   };
 });
 
-vi.mock("@/components/button-link", () => ({ ButtonLink: () => null }));
-
 // Never rendered while the form dialog is closed; stubbed so their own
 // design-system imports are not resolved against the mock above.
 vi.mock("@/features/menus/components/menu-form-dialog", () => ({

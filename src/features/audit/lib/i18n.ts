@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 
+import type { IGRPStatus } from "@igrp/igrp-framework-react-design-system";
 import {
   SettingsArea,
   SettingsEntityType,
@@ -11,7 +12,7 @@ import {
   ACCESS_REPORT_STATUSES,
   AUDIT_STATUS,
   type AuditStatusKey,
-  type BadgeColor,
+  auditStatus,
   SETTINGS_AREA_KEYS,
   SETTINGS_ENTITY_TYPE_KEYS,
   SETTINGS_OPERATION_KEYS,
@@ -40,14 +41,15 @@ function keyOf<K extends string>(
 export function statusDisplay(
   t: AuditTranslator,
   value?: string | null,
-): { label: string; color: BadgeColor } | null {
+): { status: IGRPStatus; label: string } | null {
   if (!value) return null;
-  const entry: { key: AuditStatusKey; color: BadgeColor } | undefined = (
-    AUDIT_STATUS as Record<string, { key: AuditStatusKey; color: BadgeColor }>
+  const entry: { key: AuditStatusKey } | undefined = (
+    AUDIT_STATUS as Record<string, { key: AuditStatusKey }>
   )[value];
-  return entry
-    ? { label: t(`status.${entry.key}`), color: entry.color }
-    : { label: value, color: "secondary" };
+  return {
+    status: auditStatus(value),
+    label: entry ? t(`status.${entry.key}`) : value,
+  };
 }
 
 export function areaLabel(t: AuditTranslator, value?: string | null): string {

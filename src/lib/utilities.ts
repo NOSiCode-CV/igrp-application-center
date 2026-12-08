@@ -1,4 +1,5 @@
 import { isIgrpAuthBypass } from "@igrp/framework-next-auth/providers";
+import type { IGRPStatus } from "@igrp/igrp-framework-react-design-system";
 
 // The predicate is defined once, in `@igrp/framework-next-auth/providers`, so
 // the middleware, the framework and the session callbacks cannot disagree.
@@ -19,30 +20,27 @@ export function isAuthBypass(): boolean {
 // Defined in next-auth so the middleware decision and the app's pages share it.
 export { sanitizeCallbackUrl } from "@igrp/framework-next-auth/sanitize";
 
-export function statusClass(status: string): string {
-  if (!status) return "status-inactive";
-
-  switch (status.trim()) {
+export function entityStatus(status: string | null | undefined): IGRPStatus {
+  switch (status?.trim()) {
     case "ACTIVE":
-      return "status-active";
-    case "INACTIVE":
-      return "status-inactive";
+      return "active";
     case "DELETED":
-      return "status-deleted";
+      return "deleted";
+    case "TEMPORARY":
+      return "pending";
     default:
-      return "status-inactive";
+      return "inactive";
   }
 }
 
-export function statusInviteClass(status: string): import("clsx").ClassValue {
-  if (!status) return "status-inactive";
-
+export function inviteStatus(status: string | null | undefined): IGRPStatus {
+  if (!status) return "inactive";
   switch (status.trim()) {
     case "REJECTED":
     case "CANCELED":
-      return "status-deleted";
+      return "deleted";
     default:
-      return "status-pending";
+      return "pending";
   }
 }
 

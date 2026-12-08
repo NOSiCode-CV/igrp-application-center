@@ -8,7 +8,13 @@ import {
   useState,
 } from "react";
 
+import {
+  Button,
+  IGRPEmptyState,
+  IGRPIcon,
+} from "@igrp/igrp-framework-react-design-system";
 import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
+import { useTranslations } from "next-intl";
 
 import { closedDialog, dialogReducer } from "../dept-dialog-state";
 import type { DepartmentWithChildren } from "../dept-tree-utils";
@@ -16,7 +22,6 @@ import { useDepartments } from "../use-departments";
 import { useDepartmentTree } from "../use-dept-tree";
 import { DepartmentDetail } from "./dept-detail";
 import { DepartmentDialogs } from "./dept-dialogs";
-import { DepartmentEmptyState } from "./dept-empty-state";
 import { DepartmentSidebar } from "./dept-sidebar";
 import {
   DeptTreeContext,
@@ -25,6 +30,7 @@ import {
 import { DeptTreeSkeleton } from "./dept-tree-skeleton";
 
 export function DepartmentListTree() {
+  const t = useTranslations("departments");
   const { data: departments, isLoading, error } = useDepartments();
 
   const counts = useMemo(
@@ -133,9 +139,21 @@ export function DepartmentListTree() {
 
           <div className="flex-1 overflow-y-auto">
             {showMainEmpty && (
-              <DepartmentEmptyState
-                variant="main-no-departments"
-                onCreate={() => dispatch({ type: "openCreate" })}
+              <IGRPEmptyState
+                kind="first-time"
+                title={t("empty.main.title")}
+                description={t("empty.main.body")}
+                action={
+                  <Button onClick={() => dispatch({ type: "openCreate" })}>
+                    <IGRPIcon
+                      iconName="Plus"
+                      aria-hidden
+                      className="size-4"
+                      strokeWidth={2}
+                    />
+                    {t("actions.newDepartment")}
+                  </Button>
+                }
               />
             )}
             {selectedDepartment && (

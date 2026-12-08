@@ -5,9 +5,6 @@ const image = vi.fn((_props: { src: string }) => null);
 vi.mock("next/image", () => ({
   default: (props: { src: string }) => image(props),
 }));
-vi.mock("@/components/button-link-tooltip", () => ({
-  ButtonLinkTooltip: () => null,
-}));
 
 import { render, screen } from "@testing-library/react";
 
@@ -19,18 +16,31 @@ const app = (picture?: string) =>
     picture,
   }) as unknown as ApplicationDTO;
 
-async function renderCard(minioUrl: string, picture?: string) {
+async function renderCard(minioUrl: string, picture?: string, url?: string) {
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_IGRP_MINIO_URL", minioUrl);
   const { ApplicationCard } = await import(
     "@/features/applications/components/app-card"
   );
-  render(<ApplicationCard app={app(picture)} />);
+  render(<ApplicationCard app={{ ...app(picture), url }} />);
 }
 
 afterEach(() => {
   vi.unstubAllEnvs();
   image.mockClear();
+});
+
+describe("ApplicationCard links", () => {
+  it("links to the detail and to the application, each with a name", async () => {
+    await renderCard("", undefined, "https://alpha.example/app");
+
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(2);
+    expect(links[0]).toHaveAttribute("href", "/settings/applications/ALPHA");
+    expect(links[0]).toHaveAccessibleName(/Alpha/);
+    expect(links[1]).toHaveAttribute("href", "https://alpha.example/app");
+    expect(links[1]).toHaveAccessibleName(/Alpha/);
+  });
 });
 
 describe("ApplicationCard picture", () => {

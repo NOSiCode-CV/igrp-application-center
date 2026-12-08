@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   IGRPButton,
   IGRPIcon,
+  IGRPStatusBadge,
   Table,
   TableBody,
   TableCell,
@@ -21,47 +22,13 @@ import {
   isExternalAppHref,
 } from "@/features/workspace/lib/app-utils";
 import { useStatusLabel } from "@/i18n/status";
+import { entityStatus } from "@/lib/utilities";
 
 type Props = {
   apps: ApplicationDTO[];
   favoriteCodes: Set<string>;
   onToggleFavorite: (app: ApplicationDTO, isFavorite: boolean) => void;
 };
-
-type StatusTone = { dot: string; text: string; label: string };
-
-function statusTone(
-  app: ApplicationDTO,
-  href: string,
-  labels: { noUrl: string; status: string },
-): StatusTone {
-  if (!href) {
-    return {
-      dot: "border border-warning-subtle-foreground",
-      text: "text-warning-subtle-foreground",
-      label: labels.noUrl,
-    };
-  }
-  if (app.status === "ACTIVE") {
-    return {
-      dot: "bg-success",
-      text: "text-secondary-foreground",
-      label: labels.status,
-    };
-  }
-  if (app.status === "DELETED") {
-    return {
-      dot: "border border-destructive-subtle-foreground",
-      text: "text-destructive-subtle-foreground",
-      label: labels.status,
-    };
-  }
-  return {
-    dot: "border border-warning-subtle-foreground",
-    text: "text-warning-subtle-foreground",
-    label: labels.status,
-  };
-}
 
 const CELL = "py-2.5 align-middle";
 
@@ -101,10 +68,13 @@ export function AppTable({ apps, favoriteCodes, onToggleFavorite }: Props) {
             const href = getAppHref(app);
             const isExternal = href ? isExternalAppHref(app, href) : false;
             const isFavorite = favoriteCodes.has(app.code);
-            const tone = statusTone(app, href, {
-              noUrl: tCard("noUrl"),
-              status: statusLabel(app.status),
-            });
+            // No href: warn with the "no URL" label, whatever the status.
+            const badge = href
+              ? {
+                  status: entityStatus(app.status),
+                  label: statusLabel(app.status),
+                }
+              : { status: "pending" as const, label: tCard("noUrl") };
             const opens = Boolean(href) && app.status === "ACTIVE";
             const openIcon = isExternal ? "ExternalLink" : "ArrowUpRight";
             const nameClass =
@@ -179,15 +149,9 @@ export function AppTable({ apps, favoriteCodes, onToggleFavorite }: Props) {
                 </TableCell>
 
                 <TableCell className={`${CELL} ${COL.status}`}>
-                  <span
-                    className={`flex items-center justify-end gap-2 text-xs ${tone.text}`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`size-1.5 shrink-0 rounded-full ${tone.dot}`}
-                    />
-                    <span className="truncate">{tone.label}</span>
-                  </span>
+                  <div className="flex justify-end">
+                    <IGRPStatusBadge {...badge} />
+                  </div>
                 </TableCell>
 
                 <TableCell className={`${CELL} ${COL.favorite}`}>

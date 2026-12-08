@@ -41,6 +41,7 @@ export function ServiceAccountDeleteDialog({
     });
     if (result.success) {
       igrpToast({
+        id: "service-accounts.delete",
         type: "success",
         title: alsoDeleteClient
           ? t("delete.successBoth")
@@ -58,6 +59,7 @@ export function ServiceAccountDeleteDialog({
     }
     if (result.failedStep === "client") {
       igrpToast({
+        id: "service-accounts.delete",
         type: "error",
         title: t("delete.clientFailedTitle"),
         description: t("delete.clientFailedDescription", {
@@ -70,6 +72,7 @@ export function ServiceAccountDeleteDialog({
       return;
     }
     igrpToast({
+      id: "service-accounts.delete",
       type: "error",
       title: t("delete.errorTitle"),
       description: serverError(result.error),

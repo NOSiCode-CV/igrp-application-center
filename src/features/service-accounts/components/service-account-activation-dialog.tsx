@@ -41,6 +41,7 @@ export function ServiceAccountActivationDialog({
     });
     if (result.success) {
       igrpToast({
+        id: "service-accounts.activation",
         type: "success",
         title: activate
           ? t("activation.toastActivated")
@@ -51,6 +52,7 @@ export function ServiceAccountActivationDialog({
       return;
     }
     igrpToast({
+      id: "service-accounts.activation",
       type: "error",
       title: t(
         activate ? "activation.errorActivate" : "activation.errorDeactivate",

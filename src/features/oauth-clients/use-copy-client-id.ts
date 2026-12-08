@@ -14,12 +14,14 @@ export function useCopyClientId() {
       try {
         await navigator.clipboard.writeText(clientId);
         igrpToast({
+          id: "oauth-clients.copy-id",
           type: "success",
           title: t("successTitle"),
           description: t("successDescription", { clientId }),
         });
       } catch {
         igrpToast({
+          id: "oauth-clients.copy-id",
           type: "error",
           title: t("errorTitle"),
           description: t("errorDescription"),
