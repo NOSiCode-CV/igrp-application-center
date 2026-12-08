@@ -7,6 +7,7 @@ import { cache } from "react";
 import type { Session } from "next-auth";
 
 import { configLayout } from "@/actions/igrp/layout";
+import { getCurrentUser } from "@/actions/user";
 import { getSession, PREVIEW_SESSION_STUB } from "@/lib/auth";
 import { isAuthBypass, sanitizeCallbackUrl } from "@/lib/utilities";
 
@@ -44,3 +45,6 @@ export const verifySession = cache(async (): Promise<Session> => {
  * underlying auth + cookies work runs once per request instead of per layout.
  */
 export const getLayoutConfig = cache(configLayout);
+
+/** The signed-in user, fetched once per request: the (home) layout and its pages both need it. */
+export const getCurrentUserOnce = cache(getCurrentUser);

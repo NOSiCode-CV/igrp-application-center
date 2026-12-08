@@ -17,6 +17,16 @@ const applications = {
   })),
 };
 
+const permission = vi.hoisted(() => ({ granted: true, asked: [] as string[] }));
+vi.mock("@igrp/framework-next", () => ({
+  igrpAuthorize: async (name: string) => {
+    permission.asked.push(name);
+    return permission.granted;
+  },
+}));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => key,
+}));
 vi.mock("@/actions/access-client", () => ({
   getClientAccess: vi.fn(async () => ({ oauthClients, applications })),
 }));
@@ -203,5 +213,26 @@ describe("oauth-client actions", () => {
       }),
     );
     expect(r).toMatchObject({ success: true, data: { active: false } });
+  });
+
+  it("refuses with 403, before the SDK, when the user lacks the permission", async () => {
+    permission.granted = false;
+    permission.asked = [];
+    try {
+      expect(await rotateOAuthClientSecret("u1")).toEqual({
+        success: false,
+        status: 403,
+        error: "clientForbidden",
+      });
+      expect(await deleteOAuthClient("u1")).toMatchObject({ status: 403 });
+      expect(oauthClients.rotateOAuthClientSecret).not.toHaveBeenCalled();
+      expect(oauthClients.deleteOAuthClient).not.toHaveBeenCalled();
+      expect(permission.asked).toEqual([
+        "igrp.client.update",
+        "igrp.client.delete",
+      ]);
+    } finally {
+      permission.granted = true;
+    }
   });
 });

@@ -12,7 +12,10 @@ export async function POST(request: Request) {
   if (!length || length > MAX_REPORT_BYTES) {
     return new Response(null, { status: 413 });
   }
-  const report = summarizeCspReport(await request.text());
+  const raw = await request.text();
+  // The header is the client's claim; a chunked body can be longer than it says.
+  if (raw.length > MAX_REPORT_BYTES) return new Response(null, { status: 413 });
+  const report = summarizeCspReport(raw);
   if (!report) return new Response(null, { status: 400 });
   // JSON-quoted, so a value with newlines can't forge extra log lines.
   console.warn("[csp-report]", JSON.stringify(report));

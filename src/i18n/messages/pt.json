@@ -132,6 +132,7 @@
       "brandingInvalid": "Configuração de marca inválida.",
       "permissionRemovalUnconfirmed": "Não foi possível confirmar qual permissão remover. Nada foi alterado. Remova-a pelo seletor de permissões.",
       "permissionRollbackFailed": "Não foi possível confirmar qual permissão foi removida, nem repor as anteriores. Verifique as permissões desta conta de serviço.",
+      "clientForbidden": "Não tem permissão para esta ação sobre clientes e contas de serviço.",
       "clientCredentialsRequired": "Uma conta de serviço exige o grant type client_credentials."
     }
   },
@@ -716,7 +717,7 @@
       "backToList": "Todas as aplicações",
       "openApp": "Abrir aplicação",
       "noDescription": "Ainda sem descrição. Adicione uma em Editar.",
-      "uploadInvalidType": "Escolha um ficheiro de imagem (PNG, JPG, SVG ou WebP).",
+      "uploadInvalidType": "Escolha um ficheiro de imagem (PNG, JPG ou WebP).",
       "uploadSaveError": "A imagem foi carregada mas não foi possível guardá-la na aplicação.",
       "facts": {
         "type": "Tipo",
@@ -1028,7 +1029,7 @@
       "invalidColor": "Use uma cor concreta: hex, rgb, hsl, oklch, oklab, lab, lch ou um nome de cor.",
       "logoHost": "Só são aceites imagens carregadas aqui.",
       "favicon": "Use um PNG ou ICO até 256 KB.",
-      "image": "Use uma imagem (SVG, PNG, JPG, WEBP ou GIF).",
+      "image": "Use uma imagem (PNG, JPG, WEBP ou GIF).",
       "darkWithoutLight": "Adicione a versão clara antes da escura.",
       "accentContrast": "Esta cor não tem contraste suficiente com o texto branco (mínimo 4,5:1). Escolha uma cor mais escura.",
       "linkContrast": "A ligação tem pouco contraste com o fundo escuro. Escolha uma cor mais clara.",

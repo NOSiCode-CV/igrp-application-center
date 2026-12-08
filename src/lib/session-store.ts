@@ -54,19 +54,33 @@ export function createRedisSessionStore(url: string): IGRPSessionStore {
     });
   type Client = ReturnType<typeof newClient>;
   let connecting: Promise<Client> | undefined;
+  // Set by the client's 'error' event, cleared by 'ready'. While Redis is down
+  // the connect promise never settles (the client keeps reconnecting), so
+  // without this every request would wait out STORE_TIMEOUT_MS.
+  let down = false;
 
   function client(): Promise<Client> {
+    if (down) {
+      return Promise.reject(
+        new Error("session store unavailable: Redis is not connected"),
+      );
+    }
     connecting ??= (async () => {
       const redis = newClient();
       // Without a listener, a connection error is an unhandled 'error' event
       // and crashes the process.
-      redis.on("error", (error) =>
-        console.error("[session-store] Redis error:", error),
-      );
+      redis.on("error", (error) => {
+        down = true;
+        console.error("[session-store] Redis error:", error);
+      });
+      redis.on("ready", () => {
+        down = false;
+      });
       await redis.connect();
       return redis;
     })().catch((error: unknown) => {
       connecting = undefined;
+      down = false;
       throw error;
     });
     return connecting;

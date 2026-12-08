@@ -74,6 +74,19 @@ describe("AccountsTabs", () => {
     expect(screen.queryByText(/a carregar/i)).not.toBeInTheDocument();
   });
 
+  it("keeps focus on the activated link when the route arrives (I4)", async () => {
+    pathname.value = "/settings/accounts/clients";
+    const { rerender } = renderWithIntl(<AccountsTabs />);
+    const services = screen.getByRole("link", { name: "Contas de Serviço" });
+    services.focus();
+    await userEvent.keyboard("{Enter}");
+    pathname.value = "/settings/accounts/services";
+    rerender(<AccountsTabs />);
+    expect(
+      screen.getByRole("link", { name: "Contas de Serviço" }),
+    ).toHaveFocus();
+  });
+
   it("is a named navigation landmark, not a tablist", () => {
     pathname.value = "/settings/accounts/clients";
     renderWithIntl(<AccountsTabs />);

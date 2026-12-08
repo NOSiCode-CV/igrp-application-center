@@ -28,6 +28,7 @@ import {
   useApplicationByCode,
   useUpdateApplication,
 } from "@/features/applications/use-applications";
+import { isAllowedImageType } from "@/features/files/upload-rules";
 import { useFiles, useUploadPublicFiles } from "@/features/files/use-files";
 import { MenuList } from "@/features/menus/components/menu-list";
 import { useRegisterCurrentUserApplicationAccess } from "@/features/users/use-users";
@@ -118,7 +119,7 @@ export function ApplicationDetails({ code }: { code: string }) {
     input.value = "";
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
+    if (!isAllowedImageType(file)) {
       igrpToast({
         id: "applications.image-upload",
         type: "error",
@@ -280,7 +281,7 @@ export function ApplicationDetails({ code }: { code: string }) {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/png,image/jpeg,image/svg+xml,image/webp"
+              accept="image/png,image/jpeg,image/webp"
               onChange={handleFileChange}
               className="hidden"
             />

@@ -132,6 +132,7 @@
       "brandingInvalid": "Configuration de marque invalide.",
       "permissionRemovalUnconfirmed": "Impossible de confirmer quelle autorisation retirer. Rien n’a été modifié. Retirez-la avec le sélecteur d’autorisations.",
       "permissionRollbackFailed": "Impossible de confirmer quelle autorisation a été retirée, ni de rétablir les précédentes. Vérifiez les autorisations de ce compte de service.",
+      "clientForbidden": "Vous n’avez pas l’autorisation d’effectuer cette action sur les clients et les comptes de service.",
       "clientCredentialsRequired": "Un compte de service exige le type d’autorisation client_credentials."
     }
   },
@@ -716,7 +717,7 @@
       "backToList": "Toutes les applications",
       "openApp": "Ouvrir l’application",
       "noDescription": "Pas encore de description. Ajoutez-en une avec Modifier.",
-      "uploadInvalidType": "Choisissez un fichier image (PNG, JPG, SVG ou WebP).",
+      "uploadInvalidType": "Choisissez un fichier image (PNG, JPG ou WebP).",
       "uploadSaveError": "L’image a été téléversée mais n’a pas pu être enregistrée sur l’application.",
       "facts": {
         "type": "Type",
@@ -1028,7 +1029,7 @@
       "invalidColor": "Utilisez une couleur concrète : hex, rgb, hsl, oklch, oklab, lab, lch ou un nom de couleur.",
       "logoHost": "Seules les images téléversées ici sont acceptées.",
       "favicon": "Utilisez un PNG ou un ICO de 256 Ko au maximum.",
-      "image": "Utilisez une image (SVG, PNG, JPG, WEBP ou GIF).",
+      "image": "Utilisez une image (PNG, JPG, WEBP ou GIF).",
       "darkWithoutLight": "Ajoutez la version claire avant la sombre.",
       "accentContrast": "Cette couleur n’a pas assez de contraste avec le texte blanc (minimum 4,5:1). Choisissez une couleur plus foncée.",
       "linkContrast": "Le lien manque de contraste avec le fond sombre. Choisissez une couleur plus claire.",

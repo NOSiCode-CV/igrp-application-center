@@ -74,15 +74,17 @@ validate:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: '$CI_COMMIT_BRANCH == "development"'
-  allow_failure: true
   before_script:
     - corepack enable
     # The pnpm pinned in package.json "packageManager", not whatever is latest today.
     - corepack install
   script:
     - pnpm install --frozen-lockfile
-    - pnpm lint
+    # `pnpm lint` runs `biome check --write`: in CI it would fix format errors instead of failing on them.
+    - pnpm exec biome ci .
     - pnpm typecheck
+    - pnpm check:ui
+    - pnpm lint:i18n
     - pnpm test
 
 .release-rules: &release-rules

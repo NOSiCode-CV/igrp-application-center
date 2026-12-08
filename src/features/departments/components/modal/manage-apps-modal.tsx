@@ -408,7 +408,7 @@ export function ManageAppsModal({
             <IGRPButton
               onClick={handleConfirmRemove}
               disabled={processingApp !== null}
-              className="bg-destructive hover:bg-destructive/90 gap-2 text-white"
+              variant="destructive"
             >
               {processingApp ? (
                 <>
