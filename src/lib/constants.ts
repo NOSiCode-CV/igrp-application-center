@@ -22,3 +22,6 @@ export const DEPARTMENTS_LIST_PERMISSION = "igrp.departments.list";
 export const CLIENT_LIST_PERMISSION = "igrp.client.list";
 export const CLIENT_VIEW_PERMISSION = "igrp.client.view";
 export const CLIENT_CREATE_PERMISSION = "igrp.client.create";
+/** Also rotates the secret and (de)activates, as in the AM API. */
+export const CLIENT_UPDATE_PERMISSION = "igrp.client.update";
+export const CLIENT_DELETE_PERMISSION = "igrp.client.delete";

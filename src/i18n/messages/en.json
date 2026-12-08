@@ -132,6 +132,7 @@
       "brandingInvalid": "Invalid brand configuration.",
       "permissionRemovalUnconfirmed": "Could not confirm which permission to remove. Nothing was changed. Remove it with the permission picker.",
       "permissionRollbackFailed": "Could not confirm which permission was removed, nor restore the previous ones. Check this service account's permissions.",
+      "clientForbidden": "You do not have permission for this action on clients and service accounts.",
       "clientCredentialsRequired": "A service account requires the client_credentials grant type."
     }
   },

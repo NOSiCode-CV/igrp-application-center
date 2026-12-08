@@ -132,6 +132,7 @@
       "brandingInvalid": "Configuration de marque invalide.",
       "permissionRemovalUnconfirmed": "Impossible de confirmer quelle autorisation retirer. Rien n’a été modifié. Retirez-la avec le sélecteur d’autorisations.",
       "permissionRollbackFailed": "Impossible de confirmer quelle autorisation a été retirée, ni de rétablir les précédentes. Vérifiez les autorisations de ce compte de service.",
+      "clientForbidden": "Vous n’avez pas l’autorisation d’effectuer cette action sur les clients et les comptes de service.",
       "clientCredentialsRequired": "Un compte de service exige le type d’autorisation client_credentials."
     }
   },

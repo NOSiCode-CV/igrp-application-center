@@ -9,10 +9,16 @@ import {
   type OAuthClientInput,
   withActive,
 } from "@/features/oauth-clients/lib/oauth-client-request";
+import {
+  CLIENT_CREATE_PERMISSION,
+  CLIENT_DELETE_PERMISSION,
+  CLIENT_UPDATE_PERMISSION,
+} from "@/lib/constants";
 import { toActionError } from "@/lib/utilities";
 
 import { getClientAccess } from "./access-client";
 import { callApi } from "./call-api";
+import { clientPermissionDenied } from "./client-permission";
 import type { AccessClient, ActionResult } from "./types";
 
 function withoutSecret(dto: OAuthClientDTO): OAuthClientDTO {
@@ -81,6 +87,8 @@ export async function getOAuthClient(
 export async function createOAuthClient(
   input: OAuthClientInput,
 ): Promise<ActionResult<OAuthClientDTO>> {
+  const denied = await clientPermissionDenied(CLIENT_CREATE_PERMISSION);
+  if (denied) return denied;
   const client = await getClientAccess();
   try {
     const request = await toSdkRequest(client, input);
@@ -99,6 +107,8 @@ export async function updateOAuthClient(
   id: string,
   input: OAuthClientInput,
 ): Promise<ActionResult<OAuthClientDTO>> {
+  const denied = await clientPermissionDenied(CLIENT_UPDATE_PERMISSION);
+  if (denied) return denied;
   const client = await getClientAccess();
   try {
     const request = await toSdkRequest(client, input);
@@ -121,6 +131,8 @@ export async function updateOAuthClient(
 export async function rotateOAuthClientSecret(
   id: string,
 ): Promise<ActionResult<OAuthClientDTO>> {
+  const denied = await clientPermissionDenied(CLIENT_UPDATE_PERMISSION);
+  if (denied) return denied;
   return callApi(
     "[oauth-client-rotate] Erro ao gerar novo segredo do cliente OAuth:",
     (client) => client.oauthClients.rotateOAuthClientSecret(id),
@@ -130,6 +142,8 @@ export async function rotateOAuthClientSecret(
 export async function deleteOAuthClient(
   id: string,
 ): Promise<ActionResult<null>> {
+  const denied = await clientPermissionDenied(CLIENT_DELETE_PERMISSION);
+  if (denied) return denied;
   return callApi(
     "[oauth-client-delete] Erro ao eliminar cliente OAuth:",
     async (client) => {
@@ -144,6 +158,8 @@ export async function setOAuthClientActive(
   id: string,
   active: boolean,
 ): Promise<ActionResult<OAuthClientDTO>> {
+  const denied = await clientPermissionDenied(CLIENT_UPDATE_PERMISSION);
+  if (denied) return denied;
   return callApi(
     "[oauth-client-active] Erro ao alterar estado do cliente OAuth:",
     async (client) => {
