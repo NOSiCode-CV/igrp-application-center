@@ -32,13 +32,15 @@ export default async function IGRPRootLayout({
   const claims = await igrpGetClaims();
 
   // The framework fetches and owns all header data; a slot only adds what
-  // renders in its position. The command palette needs no slot: the framework
-  // fills it from the same menus the sidebar shows.
+  // renders in its position. The command palette needs no slot: the header
+  // fills it from the layout menus, with or without a sidebar.
   return (
     <IGRPSectionPermissions state={claims}>
       <IGRPQueryProvider>
         <IGRPLayoutFull
           config={config}
+          // No sidebar: navigation is the header (search, settings) and the home.
+          sidebar={null}
           header={
             <IGRPLayoutHeader
               config={config}
