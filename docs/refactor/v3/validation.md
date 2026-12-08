@@ -33,7 +33,7 @@
 - [x] O editor edita só o que D2 decidir; os 16 testes da marca passam (`162f27c`, suite verde em `608916a`, `2e4fb3f`).
 - [x] Uma marca guardada antes desta mudança abre sem erro e diz o que deixou de se aplicar (`346124c`).
 - [x] Contraste calculado ao editar: ≥ 4,5:1 passa, 3:1–4,5:1 avisa, < 3:1 bloqueia «Guardar» (T19#1) (`4c426be`, `a7e1fa9`, `067dc0d`).
-- [ ] A barra fixa nunca tapa o último campo nem o foco (T19#2). A classe `scroll-mb-24` está no lugar (`608916a`), mas não foi vista num navegador: o modo de pré-visualização não abre o editor sem dados da API; verificar com uma sessão real.
+- [x] A barra fixa nunca tapa o último campo nem o foco (T19#2) (`608916a`). Confirmado no browser em 2026-12-08, com sessão: a 1280×600 e a 375×700, nos separadores Cores e Logótipos, nenhum campo com foco fica tapado. O DS 0.3.0-next.1 mantém os 2 botões juntos a 375 px.
 - [x] `IGRPInputColor` e `IGRPInputFile` no lugar dos campos locais (T19#3) (`067dc0d`, `fbf426b`, `86dbb69`, `176fa6d`, `a3b5107`).
 
 ## SP1 · Componentes partilhados
@@ -42,7 +42,7 @@
 - [x] Os componentes de [plan.md](plan.md) §2 marcados SP1 trocados e apagados (`7797d9b`, `8db3fae`, `afca701`, `43192d0`, `fdcd44f`, `13c7523`, `6cab500`; código morto em `1f402f1`).
 - [x] As 13 pesquisas feitas à mão usam o componente do DS (S18) (`3d7421a`, `afca701`, `3e8307c`; regra `check:ui`).
 - [x] Estado de entidade só com `IGRPStatusBadge` (`7797d9b`); vazios com `IGRPEmptyState` (`8db3fae`); menus ⋯ com `IGRPRowActions` e o nome da linha no rótulo (R23) (`43192d0`, `34b2e73`).
-- [x] Separadores entre rotas com `IGRPTabs as="nav"` e `aria-current="page"`, sem `role="tab"` (`7f23f9a`, `8811ca2`). Confirmado no browser em 2026-12-08, com sessão: contas e detalhe de utilizador. Ao ativar por teclado o foco cai para `body` (I4, pendente antes do MR para `development`).
+- [x] Separadores entre rotas com `IGRPTabs as="nav"` e `aria-current="page"`, sem `role="tab"` (`7f23f9a`, `8811ca2`). Confirmado no browser em 2026-12-08, com sessão: contas e detalhe de utilizador. O foco fica no link ativado (I4): o DS 0.3.0-next.1 esquece o clique quando a rota muda, e a app deixou de remontar os separadores com `key`. Teste: `accounts-tabs.test.tsx` → «keeps focus on the activated link».
 - [x] Nenhum `from "sonner"`; cada ação que pode falhar passa um `id` fixo ao toast (`56506c9`, `428e6c6`, `97cac18`).
 - [x] Chaves de i18n sem uso apagadas dos três catálogos (`1f402f1` e a segunda varredura de chaves em `e223bce`).
 
