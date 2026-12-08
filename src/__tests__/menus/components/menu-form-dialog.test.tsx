@@ -97,7 +97,20 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => {
     AlertDialogAction: closing,
     cn: (...classes: unknown[]) => classes.filter(Boolean).join(" "),
     useIGRPToast: () => ({ igrpToast: vi.fn() }),
-    IGRPIcon: () => null,
+    IGRPIcon: ({ iconName }: Props) =>
+      createElement("span", { "data-icon": iconName }),
+    // Stand-in for the DS picker (the real one pulls the lucide catalogue):
+    // its trigger is named after the label and the chosen icon, like the DS's.
+    IGRPIconPicker: ({ value, label, onValueChange }: Props) =>
+      createElement(
+        "button",
+        {
+          type: "button",
+          "aria-label": `${label} ${value ?? ""}`.trim(),
+          onClick: () => (onValueChange as (v: string) => void)("Settings"),
+        },
+        "pick",
+      ),
     IGRPIconList: {},
     IGRPButton: box("button"),
     Dialog: ({ open, children }: Props) => (open ? (children as never) : null),
@@ -127,9 +140,6 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => {
   };
 });
 
-vi.mock("@/features/menus/components/menu-icon-picker", () => ({
-  MenuIconPicker: () => null,
-}));
 vi.mock("@/features/menus/components/menu-parent-combobox", () => ({
   MenuParentCombobox: () => null,
 }));
@@ -288,5 +298,31 @@ describe("MenuFormDialog", () => {
       target: { value: "Reports" },
     });
     expect(preview).toHaveTextContent("Reports");
+  });
+
+  it("names the chosen icon on the picker and saves the one picked", () => {
+    renderDialog({
+      menu: {
+        parentCode: "PASTA",
+        code: "HOME",
+        name: "Home page",
+        type: "MENU_PAGE",
+        status: "ACTIVE",
+        icon: "Home",
+        applicationCode: "APP",
+      } as IGRPMenuItemArgs,
+    });
+    const picker = screen.getByRole("button", { name: /Home/ });
+    const preview = screen.getByRole("region", { name: "Preview in the menu" });
+    expect(preview.querySelector("[data-icon]")).toHaveAttribute(
+      "data-icon",
+      "Home",
+    );
+
+    fireEvent.click(picker);
+    expect(preview.querySelector("[data-icon]")).toHaveAttribute(
+      "data-icon",
+      "Settings",
+    );
   });
 });

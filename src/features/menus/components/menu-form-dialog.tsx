@@ -32,6 +32,7 @@ import {
   FormMessage,
   IGRPButton,
   IGRPIcon,
+  IGRPIconPicker,
   Input,
   ScrollArea,
   Switch,
@@ -65,7 +66,6 @@ import {
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { statusSchema } from "@/schemas/global";
 
-import { MenuIconPicker } from "./menu-icon-picker";
 import { MenuPageConfigFields } from "./menu-page-config-fields";
 import { MenuParentCombobox } from "./menu-parent-combobox";
 import { MenuTypeSelector } from "./menu-type-selector";
@@ -518,9 +518,11 @@ function MenuFormBody({
                   control={form.control}
                   name="icon"
                   render={({ field }) => (
-                    <MenuIconPicker
+                    <IGRPIconPicker
                       value={field.value}
-                      onChange={field.onChange}
+                      onValueChange={field.onChange}
+                      label={t("icon")}
+                      clearable
                       disabled={isViewMode}
                     />
                   )}

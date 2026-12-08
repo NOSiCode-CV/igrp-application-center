@@ -1,95 +1,38 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@igrp/igrp-framework-react-design-system", async () => {
-  const Pass = ({ children }: { children?: React.ReactNode }) => (
-    <div>{children}</div>
-  );
-  return {
-    ...(await vi.importActual<object>(
-      "@igrp/igrp-framework-react-design-system",
-    )),
-    Button: ({ children }: { children?: React.ReactNode }) => (
-      <button type="button">{children}</button>
-    ),
-    IGRPButton: ({
-      onClick,
-      disabled,
-      "aria-label": ariaLabel,
-    }: {
-      onClick?: () => void;
-      disabled?: boolean;
-      "aria-label"?: string;
-    }) => (
-      <button
-        type="button"
-        onClick={onClick}
-        disabled={disabled}
-        aria-label={ariaLabel}
-      />
-    ),
-    /* Shows the draft it was given and lets a test pick 1–10 Sept. */
-    IGRPCalendarRange: ({
-      date,
-      onDateChange,
-    }: {
-      date?: { from?: Date; to?: Date };
-      onDateChange?: (d: { from?: Date; to?: Date } | undefined) => void;
-    }) => (
-      <div>
-        <span data-testid="draft">
-          {date?.from ? `${date.from.getDate()}-${date.to?.getDate()}` : "none"}
-        </span>
-        <button
-          type="button"
-          onClick={() =>
-            onDateChange?.({
-              from: new Date(2026, 8, 1),
-              to: new Date(2026, 8, 10),
-            })
-          }
-        >
-          pick
+vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
+  ...(await vi.importActual<object>(
+    "@igrp/igrp-framework-react-design-system",
+  )),
+  IGRPCombobox: ({
+    options,
+    onChange,
+    label,
+  }: {
+    options: { label: string; value: string }[];
+    onChange?: (v: string) => void;
+    label?: string;
+  }) => (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: mock only, used to query the label in tests
+    <div aria-label={label}>
+      {options.map((o) => (
+        <button key={o.value} type="button" onClick={() => onChange?.(o.value)}>
+          {o.label}
         </button>
-      </div>
-    ),
-    IGRPCombobox: ({
-      options,
-      onChange,
-      label,
-    }: {
-      options: { label: string; value: string }[];
-      onChange?: (v: string) => void;
-      label?: string;
-    }) => (
-      // biome-ignore lint/a11y/useAriaPropsSupportedByRole: mock only, used to query the label in tests
-      <div aria-label={label}>
-        {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            onClick={() => onChange?.(o.value)}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-    ),
-    IGRPIcon: () => null,
-    Popover: ({
-      children,
-      open,
-    }: {
-      children?: React.ReactNode;
-      open?: boolean;
-    }) => <div data-open={open ? "true" : "false"}>{children}</div>,
-    PopoverContent: Pass,
-    PopoverTrigger: Pass,
-  };
-});
+      ))}
+    </div>
+  ),
+}));
 
 import { ReportDateRange } from "@/features/audit/components/report-date-range";
+
+const custom = {
+  preset: "custom",
+  from: "2026-10-29",
+  to: "2026-11-05",
+} as const;
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -107,55 +50,77 @@ describe("ReportDateRange", () => {
     expect(onChange).toHaveBeenCalledWith({ preset: "24h" });
   });
 
-  it("opens the box on 'Personalizado' without searching, starting on today in Cabo Verde", async () => {
+  it("shows no search on 'Personalizado' until the period is applied", async () => {
     const onChange = vi.fn();
     render(<ReportDateRange range={{ preset: "7d" }} onChange={onChange} />);
     await userEvent.click(
       screen.getByRole("button", { name: "Personalizado" }),
     );
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByTestId("draft")).toHaveTextContent("23-23");
     expect(screen.getByText("Escolher datas")).toBeInTheDocument();
   });
 
-  it("does not search while picking days; OK applies the range", async () => {
-    const onChange = vi.fn();
-    render(<ReportDateRange range={{ preset: "7d" }} onChange={onChange} />);
-    await userEvent.click(
-      screen.getByRole("button", { name: "Personalizado" }),
-    );
-    await userEvent.click(screen.getByRole("button", { name: "pick" }));
-    expect(onChange).not.toHaveBeenCalled();
+  it("shows the chosen days in the trigger and the time zone", () => {
+    render(<ReportDateRange range={custom} onChange={vi.fn()} />);
+    expect(screen.getByText("29/10/2026 - 05/11/2026")).toBeInTheDocument();
+    expect(screen.getByText("Hora de Cabo Verde")).toBeInTheDocument();
+  });
 
-    await userEvent.click(screen.getByRole("button", { name: "OK" }));
+  it("opens two months with Cancelar and Aplicar período; Cancelar changes nothing", async () => {
+    const onChange = vi.fn();
+    render(<ReportDateRange range={custom} onChange={onChange} />);
+    await userEvent.click(screen.getByText("29/10/2026 - 05/11/2026"));
+    expect(screen.getAllByRole("grid")).toHaveLength(2);
+    expect(
+      screen.getByRole("button", { name: "Aplicar período" }),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+  });
+
+  it("applies two picked days as ymd, without shifting them", async () => {
+    const onChange = vi.fn();
+    render(
+      <ReportDateRange
+        range={{ preset: "custom", from: "2026-09-10", to: "2026-09-12" }}
+        onChange={onChange}
+      />,
+    );
+    await userEvent.click(screen.getByText("10/09/2026 - 12/09/2026"));
+    const [sept] = screen.getAllByRole("grid");
+    // first click restarts the range, second ends it
+    await userEvent.click(
+      within(sept).getByRole("button", { name: /, 1 de setembro/ }),
+    );
+    await userEvent.click(
+      within(sept).getByRole("button", { name: /, 3 de setembro/ }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Aplicar período" }),
+    );
     expect(onChange).toHaveBeenCalledWith({
       preset: "custom",
       from: "2026-09-01",
-      to: "2026-09-10",
+      to: "2026-09-03",
     });
   });
 
-  it("'Limpar' clears the chosen days and disables OK", async () => {
-    const onChange = vi.fn();
-    render(<ReportDateRange range={{ preset: "7d" }} onChange={onChange} />);
-    await userEvent.click(
-      screen.getByRole("button", { name: "Personalizado" }),
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Limpar" }));
-
-    expect(screen.getByTestId("draft")).toHaveTextContent("none");
-    expect(screen.getByRole("button", { name: "OK" })).toBeDisabled();
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
-  it("shows the chosen days and the time zone", () => {
+  it("disables the days after today in Cabo Verde", async () => {
     render(
       <ReportDateRange
-        range={{ preset: "custom", from: "2026-09-01", to: "2026-09-10" }}
+        range={{ preset: "custom", from: "2026-09-10", to: "2026-09-12" }}
         onChange={vi.fn()}
       />,
     );
-    expect(screen.getByText("01/09/2026 – 10/09/2026")).toBeInTheDocument();
-    expect(screen.getByText("Hora de Cabo Verde")).toBeInTheDocument();
+    await userEvent.click(screen.getByText("10/09/2026 - 12/09/2026"));
+    const [sept] = screen.getAllByRole("grid");
+    // "today" is the 23rd in Cabo Verde (the clock says the 24th in UTC)
+    expect(
+      within(sept).getByRole("button", { name: /, 23 de setembro/ }),
+    ).toBeEnabled();
+    expect(
+      within(sept).getByRole("button", { name: /, 24 de setembro/ }),
+    ).toBeDisabled();
   });
 });
