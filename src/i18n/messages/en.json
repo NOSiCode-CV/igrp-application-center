@@ -1870,17 +1870,21 @@
     },
     "detail": {
       "back": "Service accounts",
-      "authenticatesAs": "Authenticates as",
       "dangerZone": "Danger zone",
       "activateTitle": "Activate account",
       "deactivateTitle": "Deactivate account",
       "activateDescription": "Also reactivates the OAuth client {clientId}.",
       "deactivateDescription": "Also deactivates the OAuth client {clientId}. The identity can no longer authenticate.",
       "deleteTitle": "Delete account",
-      "deleteDescription": "Removes the account and, by default, the OAuth client. They cannot be recovered."
+      "deleteDescription": "Removes the account and, by default, the OAuth client. They cannot be recovered.",
+      "breadcrumbSettings": "Settings",
+      "breadcrumbAccounts": "Accounts and services",
+      "notFoundTitle": "Service account not found",
+      "notFoundDescription": "This service account does not exist or was deleted. Go back to the list to choose another.",
+      "loadError": "Could not load the service account."
     },
     "clientCard": {
-      "open": "Open",
+      "open": "Open client",
       "errorTitle": "Could not load the OAuth client.",
       "errorMessage": "Try again. If the problem persists, contact support.",
       "name": "Name",
@@ -1899,9 +1903,9 @@
       "description": "What the account can do: the permissions of its roles added to the direct permissions.",
       "hideList": "Hide list",
       "showList": "View full list",
-      "fromRoles": "From roles",
-      "direct": "Direct",
-      "total": "Total (unique)",
+      "fromRoles": "Permissions via roles",
+      "direct": "Direct permissions",
+      "total": "Total (without duplicates)",
       "loadError": "Could not load the permissions of the roles, so the counts are incomplete.",
       "retry": "Try again",
       "via": "via {roles}"

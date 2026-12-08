@@ -1870,17 +1870,21 @@
     },
     "detail": {
       "back": "Contas de serviço",
-      "authenticatesAs": "Autentica como",
       "dangerZone": "Zona de perigo",
       "activateTitle": "Ativar conta",
       "deactivateTitle": "Desativar conta",
       "activateDescription": "Reativa também o cliente OAuth {clientId}.",
       "deactivateDescription": "Desativa também o cliente OAuth {clientId}. A identidade deixa de conseguir autenticar.",
       "deleteTitle": "Eliminar conta",
-      "deleteDescription": "Remove a conta e, por defeito, o cliente OAuth. Não é possível recuperá-los."
+      "deleteDescription": "Remove a conta e, por defeito, o cliente OAuth. Não é possível recuperá-los.",
+      "breadcrumbSettings": "Definições",
+      "breadcrumbAccounts": "Contas e serviços",
+      "notFoundTitle": "Conta de serviço não encontrada",
+      "notFoundDescription": "Esta conta de serviço não existe ou foi eliminada. Volte à lista para escolher outra.",
+      "loadError": "Não foi possível carregar a conta de serviço."
     },
     "clientCard": {
-      "open": "Abrir",
+      "open": "Abrir cliente",
       "errorTitle": "Não foi possível carregar o cliente OAuth.",
       "errorMessage": "Tente novamente. Se o problema persistir, contacte o suporte.",
       "name": "Nome",
@@ -1899,9 +1903,9 @@
       "description": "O que a conta pode fazer: as permissões dos seus perfis somadas às permissões diretas.",
       "hideList": "Ocultar lista",
       "showList": "Ver lista completa",
-      "fromRoles": "De perfis",
-      "direct": "Diretas",
-      "total": "Total únicas",
+      "fromRoles": "Permissões via perfis",
+      "direct": "Permissões diretas",
+      "total": "Total (sem repetidos)",
       "loadError": "Não foi possível carregar as permissões dos perfis, por isso as contagens estão incompletas.",
       "retry": "Tentar novamente",
       "via": "via {roles}"

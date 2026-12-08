@@ -1,14 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 
-import { Button, IGRPIcon } from "@igrp/igrp-framework-react-design-system";
+import {
+  Button,
+  IGRPDetailPage,
+} from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
 import { ActiveBadge } from "@/features/oauth-clients/components/oauth-client-badges";
 import { ROUTES } from "@/lib/constants";
+import { HttpStatusError } from "@/lib/errors";
 
 import { useAccountBusy, useServiceAccount } from "../use-service-accounts";
 import { ServiceAccountActivationDialog } from "./service-account-activation-dialog";
@@ -26,53 +29,58 @@ export function ServiceAccountDetail({
 }) {
   const t = useTranslations("serviceAccounts");
   const router = useRouter();
-  const { data: account } = useServiceAccount(id);
+  const { data: account, isError, error, refetch } = useServiceAccount(id);
   const busy = useAccountBusy(id);
   const [dialog, setDialog] = useState<"none" | "activation" | "delete">(
     "none",
   );
 
-  if (!account) return null; // prefetched; error.tsx covers failure
+  if (!account) {
+    return (
+      <IGRPDetailPage
+        back={{ href: ROUTES.SERVICE_ACCOUNTS, label: t("detail.back") }}
+        entity={{ title: "" }}
+        status={
+          !isError
+            ? "loading"
+            : error instanceof HttpStatusError && error.status === 404
+              ? "not-found"
+              : "error"
+        }
+        loadingLabel={t("loading.detail")}
+        notFound={{
+          title: t("detail.notFoundTitle"),
+          description: t("detail.notFoundDescription"),
+        }}
+        error={{ message: t("detail.loadError"), onRetry: () => refetch() }}
+      />
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-6">
-      <Link
-        href={ROUTES.SERVICE_ACCOUNTS}
-        className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <IGRPIcon iconName="ArrowLeft" className="size-4" aria-hidden="true" />
-        {t("detail.back")}
-      </Link>
-
-      <header className="flex items-center gap-4">
-        <div className="flex size-13 items-center justify-center rounded-xl bg-primary-subtle text-primary-subtle-foreground">
-          <IGRPIcon iconName="Bot" className="size-6" aria-hidden="true" />
-        </div>
-        <div className="flex flex-1 flex-col gap-1.5">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            {account.name}
-          </h2>
-          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+    <IGRPDetailPage
+      back={{ href: ROUTES.SERVICE_ACCOUNTS, label: t("detail.back") }}
+      entity={{
+        title: account.name,
+        status: (
+          <>
             <ActiveBadge active={account.active} feminine />
-            <span>
+            <span className="text-sm text-muted-foreground">
               {t("shared.application")}{" "}
               <span className="font-mono text-foreground">
-                {account.applicationCode ?? "—"}
+                {account.applicationCode ?? t("shared.noApplication")}
               </span>
             </span>
-            <span>
-              {t("detail.authenticatesAs")}{" "}
-              <Link
-                href={`${ROUTES.OAUTH_CLIENTS}/${account.oauthClientId}`}
-                className="font-mono text-foreground underline"
-              >
-                {account.clientId}
-              </Link>
-            </span>
-          </div>
-        </div>
-      </header>
-
+          </>
+        ),
+        identifier: {
+          label: t("shared.clientId"),
+          value: account.clientId,
+          copyable: true,
+        },
+      }}
+      status="ready"
+    >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-6">{main}</div>
         <aside className="flex flex-col gap-6">
@@ -148,6 +156,6 @@ export function ServiceAccountDetail({
           onDeleted={() => router.push(ROUTES.SERVICE_ACCOUNTS)}
         />
       ) : null}
-    </div>
+    </IGRPDetailPage>
   );
 }
