@@ -94,24 +94,23 @@ export function OAuthClientRotateSecretDialog({
           if (o || !rotated.current) onOpenChange(o);
         }}
         title={t("rotate.confirmTitle")}
-        description={
-          <ul className="flex list-disc flex-col gap-1 pl-5">
-            <li>{t("rotate.consequences.secret")}</li>
-            {linkedAccountName ? (
-              <li>
-                {t("rotate.consequenceLinked", { name: linkedAccountName })}
-              </li>
-            ) : null}
-            <li>{t("rotate.consequences.tokens")}</li>
-            <li>{t("rotate.consequences.clientId")}</li>
-          </ul>
-        }
         onAction={confirmRotate}
         actionLabel={t("actions.rotateSecret")}
         cancelLabel={t("actions.cancel")}
         iconName="KeyRound"
         variant="destructive"
-      />
+      >
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
+          <li>{t("rotate.consequences.secret")}</li>
+          <li>{t("rotate.consequences.tokens")}</li>
+          <li>{t("rotate.consequences.clientId")}</li>
+          {linkedAccountName ? (
+            <li>
+              {t("rotate.consequenceLinked", { name: linkedAccountName })}
+            </li>
+          ) : null}
+        </ul>
+      </IGRPAlertDialog>
     );
   }
 

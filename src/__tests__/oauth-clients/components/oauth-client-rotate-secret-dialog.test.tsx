@@ -61,8 +61,16 @@ describe("OAuthClientRotateSecretDialog", () => {
   beforeEach(() => vi.mocked(rotateOAuthClientSecret).mockReset());
 
   it("lists the consequences of a new secret", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
     renderDialog();
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    // A list inside the description <p> is invalid HTML.
+    const described = document.getElementById(
+      screen.getByRole("alertdialog").getAttribute("aria-describedby") ?? "",
+    );
+    expect(described?.querySelector("ul") ?? null).toBeNull();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 
   it("asks first, naming the linked service account", () => {
