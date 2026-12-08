@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 
 import { oauthClientKeys } from "@/features/oauth-clients/query-keys";
@@ -35,7 +36,9 @@ vi.mock("@/features/oauth-clients/use-copy-client-id", () => ({
   useCopyClientId: () => copy,
 }));
 
+import { getOAuthClientColumns } from "@/features/oauth-clients/components/oauth-client-columns";
 import { OAuthClientList } from "@/features/oauth-clients/components/oauth-client-list";
+import pt from "@/i18n/messages/pt.json";
 
 const ttl = { accessTokenTtl: 1, refreshTokenTtl: 1, authorizationCodeTtl: 1 };
 const clients = [
@@ -129,6 +132,36 @@ describe("OAuthClientList", () => {
       screen.getByRole("button", { name: "Copiar client ID etl-runner-m2m" }),
     );
     expect(copy).toHaveBeenCalledWith("etl-runner-m2m");
+  });
+});
+
+describe("OAuthClientList toolbar", () => {
+  it("has no create button in the toolbar", () => {
+    renderList();
+    expect(screen.queryByRole("link", { name: /registar/i })).toBeNull();
+  });
+
+  it("names the filter comboboxes", () => {
+    renderList();
+    expect(
+      screen.getByRole("combobox", { name: "Aplicação" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the status column below md", () => {
+    const t = createTranslator({
+      locale: "pt",
+      messages: pt,
+      namespace: "oauthClients",
+    });
+    const status = getOAuthClientColumns({
+      t,
+      applicationName: () => undefined,
+      onToggleActive: vi.fn(),
+      onDelete: vi.fn(),
+      onCopy: vi.fn(),
+    }).find((c) => c.id === "status");
+    expect(status?.meta?.priority).toBeUndefined();
   });
 });
 

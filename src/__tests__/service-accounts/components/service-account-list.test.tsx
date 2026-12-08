@@ -3,9 +3,11 @@ import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 
 import { serviceAccountKeys } from "@/features/service-accounts/query-keys";
+import pt from "@/i18n/messages/pt.json";
 
 vi.mock("@/actions/oauth-clients", () => ({
   listOAuthClients: vi.fn(),
@@ -34,6 +36,7 @@ vi.mock("@/features/oauth-clients/use-copy-client-id", () => ({
   useCopyClientId: () => copy,
 }));
 
+import { getServiceAccountColumns } from "@/features/service-accounts/components/service-account-columns";
 import { ServiceAccountList } from "@/features/service-accounts/components/service-account-list";
 
 const accounts = [
@@ -73,6 +76,36 @@ function renderList(data: unknown[]) {
   render(<ServiceAccountList />, { wrapper });
 }
 
+describe("ServiceAccountList toolbar", () => {
+  it("has no create button in the toolbar", () => {
+    renderList(accounts);
+    expect(screen.queryByRole("link", { name: /nova conta/i })).toBeNull();
+  });
+
+  it("names the filter comboboxes", () => {
+    renderList(accounts);
+    expect(
+      screen.getByRole("combobox", { name: "Aplicação" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the status column below md", () => {
+    const t = createTranslator({
+      locale: "pt",
+      messages: pt,
+      namespace: "serviceAccounts",
+    });
+    const status = getServiceAccountColumns({
+      t,
+      applicationName: () => undefined,
+      onToggleActive: vi.fn(),
+      onDelete: vi.fn(),
+      onCopy: vi.fn(),
+    }).find((c) => c.id === "status");
+    expect(status?.meta?.priority).toBeUndefined();
+  });
+});
+
 describe("ServiceAccountList", () => {
   it("shows name, client, access summary and state", () => {
     renderList(accounts);
@@ -83,7 +116,9 @@ describe("ServiceAccountList", () => {
     expect(
       within(row).getByRole("link", { name: "etl-runner-m2m" }),
     ).toHaveAttribute("href", "/settings/accounts/clients/c1");
-    expect(within(row).getByText("2 perfis · 3 diretas")).toBeInTheDocument();
+    expect(
+      within(row).getByText("2 perfis · 3 permissões diretas"),
+    ).toBeInTheDocument();
     expect(within(row).getByText("Ativa")).toBeInTheDocument();
     expect(
       within(screen.getByRole("row", { name: /Legacy Reporter/ })).getByText(
@@ -107,7 +142,9 @@ describe("ServiceAccountList", () => {
       },
     ]);
     const row = screen.getByRole("row", { name: /Nightly Invoice/ });
-    await userEvent.click(within(row).getByText("2 perfis · 1 direta"));
+    await userEvent.click(
+      within(row).getByText("2 perfis · 1 permissão direta"),
+    );
     expect(screen.getByText("reader · INV")).toBeInTheDocument();
     expect(screen.getByText("reader · RH")).toBeInTheDocument();
   });

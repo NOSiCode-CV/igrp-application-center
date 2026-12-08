@@ -80,7 +80,7 @@ describe("OAuthClientServiceAccountSection", () => {
       "href",
       "/settings/accounts/services/sa1",
     );
-    expect(screen.getByText("1 perfil · 0 diretas")).toBeInTheDocument();
+    expect(screen.getByText("1 perfil")).toBeInTheDocument();
   });
 
   it("offers to create one when none is linked", () => {

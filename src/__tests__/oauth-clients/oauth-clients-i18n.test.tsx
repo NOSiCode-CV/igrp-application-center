@@ -65,7 +65,6 @@ describe("oauth-clients in English", () => {
       </QueryClientProvider>,
       { locale: "en" },
     );
-    expect(screen.getByText("Register client")).toBeInTheDocument();
     expect(screen.getByText("Service account")).toBeInTheDocument();
     expect(screen.getByText("Machine")).toBeInTheDocument();
     expect(screen.getByText("No account")).toBeInTheDocument();

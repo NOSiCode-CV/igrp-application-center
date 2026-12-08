@@ -89,10 +89,11 @@ describe("service-accounts in English", () => {
       </QueryClientProvider>,
       { locale: "en" },
     );
-    expect(screen.getByText("New service account")).toBeInTheDocument();
     expect(screen.getByText("Account")).toBeInTheDocument();
     expect(screen.getByText("Access")).toBeInTheDocument();
-    expect(screen.getByText("2 roles · 3 direct")).toBeInTheDocument();
+    expect(
+      screen.getByText("2 roles · 3 direct permissions"),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Actions for Nightly Invoice" }),
     ).toBeInTheDocument();

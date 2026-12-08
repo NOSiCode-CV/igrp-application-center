@@ -96,7 +96,7 @@ describe("wizard state", () => {
       identity,
     });
     expect(stepSummary(withIdentity, 2, t)).toBe("Nightly ETL");
-    expect(stepSummary(withIdentity, 3, t)).toBe("0 perfis · 0 diretas");
+    expect(stepSummary(withIdentity, 3, t)).toBe("Sem acesso");
     expect(stepSummary(initialWizardState(), 2, t)).toBeUndefined();
   });
 

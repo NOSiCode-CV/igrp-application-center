@@ -1834,7 +1834,7 @@
       "copyClientId": "Copy client ID",
       "noApplication": "No application"
     },
-    "accessSummary": "{roles, plural, one {# role} other {# roles}} · {direct, plural, one {# direct} other {# direct}}",
+    "accessSummary": "{roles, plural, =0 {{direct, plural, =0 {No access} one {# direct permission} other {# direct permissions}}} one {# role{direct, plural, =0 {} one { · # direct permission} other { · # direct permissions}}} other {# roles{direct, plural, =0 {} one { · # direct permission} other { · # direct permissions}}}}",
     "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
     "validation": {
       "nameRequired": "Enter the name.",
