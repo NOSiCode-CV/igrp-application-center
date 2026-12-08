@@ -166,7 +166,8 @@ describe("OAuthClientCreate", () => {
     vi.mocked(createOAuthClient).mockResolvedValueOnce({
       success: false,
       status: 400,
-      error: "Erros de validação",
+      error: "redirectUris: URI inválido",
+      fieldSummary: "Erros de validação",
       fieldErrors: { redirectUris: "URI inválido" },
     });
     renderPage();
@@ -175,6 +176,27 @@ describe("OAuthClientCreate", () => {
     expect(await screen.findByText("URI inválido")).toBeInTheDocument();
     expect(toast).toHaveBeenCalledWith(
       expect.objectContaining({ description: "Erros de validação" }),
+    );
+  });
+
+  it("shows the full error when no field error matched a form field", async () => {
+    toast.mockClear();
+    vi.mocked(createOAuthClient).mockResolvedValueOnce({
+      success: false,
+      status: 400,
+      error: "desconhecido: valor inválido",
+      fieldSummary: "Erros de validação",
+      fieldErrors: { desconhecido: "valor inválido" },
+    });
+    renderPage();
+    await fillValidWebClient();
+    await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: "desconhecido: valor inválido",
+        }),
+      ),
     );
   });
 

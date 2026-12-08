@@ -94,12 +94,18 @@ export function OAuthClientCreate() {
       );
       return;
     }
-    applyFieldErrors(form, result.fieldErrors, CLIENT_FIELD_RENAME);
+    const marked = applyFieldErrors(
+      form,
+      result.fieldErrors,
+      CLIENT_FIELD_RENAME,
+    );
     igrpToast({
       id: "oauth-clients.create",
       type: "error",
       title: t("create.errorTitle"),
-      description: serverError(result.error),
+      description: serverError(
+        marked ? (result.fieldSummary ?? result.error) : result.error,
+      ),
     });
   }
 

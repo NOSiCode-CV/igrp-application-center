@@ -113,12 +113,18 @@ export function OAuthClientDetail({ id }: { id: string }) {
       request: toUpdateRequest(client, values),
     });
     if (!result.success) {
-      applyFieldErrors(form, result.fieldErrors, CLIENT_FIELD_RENAME);
+      const marked = applyFieldErrors(
+        form,
+        result.fieldErrors,
+        CLIENT_FIELD_RENAME,
+      );
       igrpToast({
         id: "oauth-clients.update",
         type: "error",
         title: t("detail.saveErrorTitle"),
-        description: serverError(result.error),
+        description: serverError(
+          marked ? (result.fieldSummary ?? result.error) : result.error,
+        ),
       });
       return;
     }

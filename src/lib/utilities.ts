@@ -217,10 +217,6 @@ export function isDefaultApiErrorMessage(message: string): boolean {
   return DEFAULT_API_ERROR_MESSAGES.has(message);
 }
 
-/**
- * Builds the failure payload for `ActionResult`: the human message from
- * `extractApiError` plus the raw HTTP status when the SDK error carries one.
- */
 /** Field -> message map from a 400 (`problemDetail.errors` or the old JSON `details.errors`). */
 export function extractFieldErrors(
   error: unknown,
@@ -242,21 +238,27 @@ export function extractFieldErrors(
   return Object.keys(out).length ? out : undefined;
 }
 
+/**
+ * Builds the failure payload for `ActionResult`: the human message from
+ * `extractApiError` plus the raw HTTP status when the SDK error carries one.
+ * With field errors it also carries `fieldSummary` (the problem title): forms
+ * that mark the fields show it instead of the joined `error`.
+ */
 export function toActionError(error: unknown): {
   error: string;
   status?: number;
   fieldErrors?: Record<string, string>;
+  fieldSummary?: string;
 } {
   const e = (error ?? {}) as ApiErrorLike;
   const fieldErrors = extractFieldErrors(error);
   const title = e.problemDetail?.title;
   return {
-    // With field errors the toast shows only the summary, not the joined messages.
-    error:
-      fieldErrors && typeof title === "string" && title
-        ? title
-        : extractApiError(error),
+    error: extractApiError(error),
     status: typeof e.status === "number" ? e.status : undefined,
     ...(fieldErrors && { fieldErrors }),
+    ...(fieldErrors &&
+      typeof title === "string" &&
+      title && { fieldSummary: title }),
   };
 }

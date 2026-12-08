@@ -249,7 +249,12 @@ export function ServiceAccountWizard({
       );
       return;
     }
-    if (applyFieldErrors(clientForm, result.fieldErrors, CLIENT_FIELD_RENAME)) {
+    const marked = applyFieldErrors(
+      clientForm,
+      result.fieldErrors,
+      CLIENT_FIELD_RENAME,
+    );
+    if (marked) {
       setClientMode("new");
       dispatch({ type: "goTo", step: 1 });
     }
@@ -257,7 +262,9 @@ export function ServiceAccountWizard({
       id: "service-accounts.create",
       type: "error",
       title: tClient("create.errorTitle"),
-      description: serverError(result.error),
+      description: serverError(
+        marked ? (result.fieldSummary ?? result.error) : result.error,
+      ),
     });
   }
 

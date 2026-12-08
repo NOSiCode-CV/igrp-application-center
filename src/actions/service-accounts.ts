@@ -304,6 +304,7 @@ export type CreateWithClientResult =
       error: string;
       status?: number;
       fieldErrors?: Record<string, string>;
+      fieldSummary?: string;
     }
   | {
       success: false;
@@ -311,6 +312,7 @@ export type CreateWithClientResult =
       error: string;
       status?: number;
       fieldErrors?: Record<string, string>;
+      fieldSummary?: string;
       /** Carries the raw clientSecret — the UI must still disclose it. */
       client: OAuthClientDTO;
     };
@@ -344,6 +346,7 @@ export async function createServiceAccountWithNewClient(
       error: created.error,
       status: created.status,
       fieldErrors: created.fieldErrors,
+      fieldSummary: created.fieldSummary,
     };
   }
   try {

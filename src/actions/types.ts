@@ -13,6 +13,7 @@ export type ActionResult<T> =
       error: string;
       status?: number;
       fieldErrors?: Record<string, string>;
+      fieldSummary?: string;
     };
 
 /**

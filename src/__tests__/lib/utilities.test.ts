@@ -59,4 +59,18 @@ describe("field errors", () => {
   it("omits fieldErrors when there are none", () => {
     expect(toActionError({ status: 500 })).not.toHaveProperty("fieldErrors");
   });
+
+  it("keeps the full error text and exposes the title as fieldSummary", () => {
+    const err = {
+      status: 400,
+      problemDetail: {
+        title: "Validation failed",
+        detail: "scopes: must not be empty",
+        errors: { scopes: "must not be empty" },
+      },
+    };
+    const r = toActionError(err);
+    expect(r.error).toBe("scopes: must not be empty");
+    expect(r.fieldSummary).toBe("Validation failed");
+  });
 });
