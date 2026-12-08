@@ -51,7 +51,7 @@ function renderDialog(linkedAccountName?: string) {
     />,
     { wrapper },
   );
-  return { onOpenChange };
+  return { onOpenChange, qc };
 }
 
 const confirmButton = () =>
@@ -110,6 +110,19 @@ describe("OAuthClientRotateSecretDialog", () => {
       }),
     );
     await waitFor(() => expect(done).toBeEnabled());
+  });
+
+  it("drops the new secret from the mutation cache once shown", async () => {
+    vi.mocked(rotateOAuthClientSecret).mockResolvedValueOnce({
+      success: true,
+      data: { ...CLIENT, clientSecret: "n3w" },
+    });
+    const { qc } = renderDialog();
+    await userEvent.click(confirmButton());
+    await screen.findByText("Este segredo não volta a ser mostrado.");
+    for (const m of qc.getMutationCache().getAll()) {
+      expect(JSON.stringify(m.state.data ?? null)).not.toContain("n3w");
+    }
   });
 
   it("asks before closing an unconfirmed secret", async () => {

@@ -79,10 +79,6 @@ export function OAuthClientToolbar({
               puts `className` on the trigger, so the width goes here or the
               filter takes a whole row of its own. */}
         <div className="w-60">
-          {/* The combobox trigger shows the chosen value, so it needs a name of its own. */}
-          <label htmlFor="oauth-clients-application-filter" className="sr-only">
-            {t("toolbar.application")}
-          </label>
           <IGRPCombobox
             variant="single"
             showSearch
@@ -90,6 +86,8 @@ export function OAuthClientToolbar({
             value={filters.application}
             onChange={(v) => set("application", typeof v === "string" ? v : "")}
             id="oauth-clients-application-filter"
+            label={t("toolbar.application")}
+            labelClassName="sr-only"
             placeholder={t("toolbar.application")}
             searchText={t("toolbar.applicationSearch")}
             selectLabel={t("toolbar.applicationEmpty")}

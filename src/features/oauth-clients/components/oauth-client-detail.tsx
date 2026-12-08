@@ -101,7 +101,7 @@ export function OAuthClientDetail({ id }: { id: string }) {
     return (
       <IGRPDetailPage
         back={{ href: ROUTES.OAUTH_CLIENTS, label: t("detail.back") }}
-        entity={{ title: "" }}
+        entity={{ title: t("meta.detailFallback") }}
         status={
           !isError
             ? "loading"

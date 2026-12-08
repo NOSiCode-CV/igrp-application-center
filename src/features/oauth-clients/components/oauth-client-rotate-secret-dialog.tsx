@@ -75,6 +75,8 @@ export function OAuthClientRotateSecretDialog({
     rotated.current = true;
     if (result.data.clientSecret) setSecret(result.data.clientSecret);
     else setMissingSecret(true);
+    // The secret now lives only in `secret`; drop it from the MutationCache.
+    resetRotate();
   }
 
   function requestClose(next: boolean) {

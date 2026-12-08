@@ -5,10 +5,16 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { updateOAuthClient } from "@/actions/oauth-clients";
+import { getOAuthClient, updateOAuthClient } from "@/actions/oauth-clients";
 import { listServiceAccounts } from "@/actions/service-accounts";
 import { oauthClientKeys } from "@/features/oauth-clients/query-keys";
 import { serviceAccountKeys } from "@/features/service-accounts/query-keys";
+
+const { toast } = vi.hoisted(() => ({ toast: vi.fn() }));
+vi.mock("@igrp/igrp-framework-react-design-system", async (orig) => ({
+  ...(await orig<object>()),
+  useIGRPToast: () => ({ igrpToast: toast }),
+}));
 
 vi.mock("@/actions/oauth-clients", () => ({
   listOAuthClients: vi.fn(),
@@ -72,6 +78,7 @@ function renderWith(
 beforeEach(() => vi.clearAllMocks());
 // A dirty page's leave guard undoes its history trap with an async back() on
 // unmount; let it land so the next test's guard does not read it as a user Back.
+// shortcut: a fixed 50 ms covers jsdom's async back(), wait on the popstate instead if a slower runner flakes.
 afterEach(async () => {
   cleanup();
   await new Promise((r) => setTimeout(r, 50));
@@ -100,6 +107,21 @@ describe("OAuthClientDetail", () => {
     expect(
       screen.getAllByRole("link", { name: /Voltar|Clientes OAuth/ }),
     ).toHaveLength(1);
+  });
+
+  it("names the page while the client loads, never an empty h1", () => {
+    vi.mocked(getOAuthClient).mockReturnValueOnce(new Promise(() => {}));
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={qc}>
+        <OAuthClientDetail id="c1" />
+      </QueryClientProvider>,
+    );
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Cliente OAuth" }),
+    ).toBeInTheDocument();
   });
 
   it("shows humanised TTLs and the locked secret", () => {
@@ -179,6 +201,65 @@ describe("OAuthClientDetail", () => {
         screen.queryByText("Alterações por guardar"),
       ).not.toBeInTheDocument(),
     );
+  });
+
+  it("puts API field errors on their field and toasts the summary", async () => {
+    vi.mocked(updateOAuthClient).mockResolvedValueOnce({
+      success: false,
+      status: 400,
+      error: "clientName: demasiado longo",
+      fieldSummary: "Erros de validação",
+      fieldErrors: { clientName: "demasiado longo" },
+    });
+    renderWith([]);
+    await userEvent.type(screen.getByLabelText(/^Nome/), "!");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Guardar alterações" }),
+    );
+    expect(await screen.findByText("demasiado longo")).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Nome/)).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "error",
+        description: "Erros de validação",
+      }),
+    );
+  });
+
+  it("toasts the full error when no field error matches a form field", async () => {
+    vi.mocked(updateOAuthClient).mockResolvedValueOnce({
+      success: false,
+      status: 400,
+      error: "desconhecido: valor inválido",
+      fieldSummary: "Erros de validação",
+      fieldErrors: { desconhecido: "valor inválido" },
+    });
+    renderWith([]);
+    await userEvent.type(screen.getByLabelText(/^Nome/), "!");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Guardar alterações" }),
+    );
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: "error",
+          description: "desconhecido: valor inválido",
+        }),
+      ),
+    );
+  });
+
+  it("asks before an in-app link leaves unsaved edits", async () => {
+    renderWith([]);
+    await userEvent.type(screen.getByLabelText(/^Nome/), "!");
+    await screen.findByText("Alterações por guardar");
+    await userEvent.click(screen.getByRole("link", { name: /Clientes OAuth/ }));
+    expect(
+      await screen.findByRole("alertdialog", { name: "Sair sem guardar?" }),
+    ).toBeInTheDocument();
   });
 
   it("keeps a dirty edit when a refetch lands mid-edit (e.g. from a danger-zone mutation)", async () => {

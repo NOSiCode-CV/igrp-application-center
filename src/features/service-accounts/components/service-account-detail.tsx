@@ -39,7 +39,7 @@ export function ServiceAccountDetail({
     return (
       <IGRPDetailPage
         back={{ href: ROUTES.SERVICE_ACCOUNTS, label: t("detail.back") }}
-        entity={{ title: "" }}
+        entity={{ title: t("meta.detailFallback") }}
         status={
           !isError
             ? "loading"

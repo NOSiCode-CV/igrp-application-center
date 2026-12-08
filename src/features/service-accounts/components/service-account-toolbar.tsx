@@ -66,13 +66,6 @@ export function ServiceAccountToolbar({
               form IGRPCombobox puts `className` on the trigger, so the width
               goes on this wrapper. */}
         <div className="w-60">
-          {/* The combobox trigger shows the chosen value, so it needs a name of its own. */}
-          <label
-            htmlFor="service-accounts-application-filter"
-            className="sr-only"
-          >
-            {t("toolbar.application")}
-          </label>
           <IGRPCombobox
             variant="single"
             showSearch
@@ -80,6 +73,8 @@ export function ServiceAccountToolbar({
             value={filters.application}
             onChange={(v) => set("application", typeof v === "string" ? v : "")}
             id="service-accounts-application-filter"
+            label={t("toolbar.application")}
+            labelClassName="sr-only"
             placeholder={t("toolbar.application")}
             searchText={t("toolbar.applicationSearch")}
             selectLabel={t("toolbar.applicationEmpty")}
