@@ -48,13 +48,6 @@
     },
     "unknownError": "Ocorreu um erro. Tente novamente.",
     "serverError": "Ocorreu um erro. Tente novamente.",
-    "copy": {
-      "copied": "Copiado para a área de transferência",
-      "failed": "Não foi possível copiar para a área de transferência",
-      "copiedShort": "Copiado",
-      "copy": "Copiar para a área de transferência",
-      "clickToCopy": "Clique para copiar"
-    },
     "fileUpload": {
       "tooLarge": "O ficheiro excede o tamanho máximo de {size} MB.",
       "notImage": "Ficheiro inválido. Selecione uma imagem."
@@ -166,10 +159,7 @@
         "none": "Nenhum",
         "rolesLabel": "Perfis",
         "rolesEmpty": "Nenhum perfil encontrado.",
-        "selectDepartmentFirst": "Selecione um departamento",
         "selectRoles": "Selecionar perfis",
-        "rolesSelected": "{count, plural, =0 {Nenhum perfil selecionado} one {# perfil selecionado} other {# perfis selecionados}}",
-        "removeRole": "Remover {name}",
         "submit": "Enviar Convite",
         "submitting": "A enviar...",
         "toasts": {
@@ -330,10 +320,8 @@
       "updateFailed": "Não foi possível atualizar a fotografia"
     },
     "validation": {
-      "nameMin": "Nome deve ter mínimo 3 caracteres",
       "emailInvalid": "Email inválido",
       "emailRequired": "Email obrigatório",
-      "usersMin": "Adicionar pelo menos um utilizador",
       "otpDigits": "Código deve ter 6 dígitos"
     },
     "columns": {
@@ -377,11 +365,7 @@
       "filters": {
         "searchByNameOrEmail": "Pesquisar por nome ou email...",
         "status": "Estado",
-        "searchByName": "Pesquisar por nome",
-        "searchByNamePlaceholder": "Pesquisar por nome...",
-        "searchByEmail": "Pesquisar por email",
-        "searchByEmailPlaceholder": "Pesquisar por email...",
-        "searchInvitations": "Pesquisar convites"
+        "searchByEmailPlaceholder": "Pesquisar por email..."
       },
       "toasts": {
         "statusChanged": "Estado alterado",
@@ -396,15 +380,12 @@
         "activateDescription": "Tem a certeza de que deseja ativar <strong>{name}</strong>?",
         "deactivateDescription": "Tem a certeza de que deseja desativar <strong>{name}</strong>?",
         "activate": "Ativar",
-        "deactivate": "Desativar",
-        "activating": "Ativando...",
-        "deactivating": "Desativando..."
+        "deactivate": "Desativar"
       },
       "cancelDialog": {
         "title": "Cancelar Convite",
         "description": "Tem a certeza de que deseja cancelar o convite para <strong>{identifier}</strong>? Esta ação não pode ser desfeita.",
-        "confirm": "Confirmar",
-        "canceling": "Cancelando..."
+        "confirm": "Confirmar"
       },
       "staleWarning": "Esta lista pode estar desatualizada: a última atualização falhou.",
       "refresh": "Atualizar",
@@ -464,26 +445,6 @@
         "deactivated": "Utilizador desativado",
         "statusChangeFailed": "Não foi possível alterar o estado"
       },
-      "form": {
-        "loading": "A carregar perfil...",
-        "notFound": "Nenhum utilizador encontrada.",
-        "title": "Editar perfil do utilizador",
-        "cardTitle": "Informação detalhada sobre este utilizador.",
-        "cardDescription": "Gerir as informações pessoais e as definições de conta deste utilizador.",
-        "fullName": "Nome completo",
-        "fullNamePlaceholder": "johndoe",
-        "fullNameDescription": "O nome completo do utilizador.",
-        "picture": "Imagem de perfil",
-        "pictureDescription": "Carregue uma fotografia de perfil para este utilizador.",
-        "signature": "Assinatura",
-        "signatureDescription": "A assinatura digital do utilizador.",
-        "processing": "A processar...",
-        "save": "Guardar Alterações",
-        "toasts": {
-          "updated": "Utilizador atualizado",
-          "updatedDescription": "O utilizador foi atualizado."
-        }
-      },
       "loading": "A carregar utilizador…",
       "notFound": "Nenhum utilizador encontrado.",
       "statusButton": {
@@ -498,9 +459,7 @@
         "activateDescription": "Tem a certeza de que deseja ativar o utilizador <strong>{name}</strong>?",
         "deactivateDescription": "Tem a certeza de que deseja desativar o utilizador <strong>{name}</strong>?",
         "confirmActivate": "Ativar",
-        "confirmDeactivate": "Desativar",
-        "activating": "A ativar...",
-        "deactivating": "A desativar..."
+        "confirmDeactivate": "Desativar"
       },
       "tabs": {
         "departments": "Departamentos",
@@ -582,7 +541,6 @@
       "emptyDescription": "Este utilizador não tem perfis.",
       "assign": "Associar Perfis",
       "toasts": {
-        "removed": "Perfil removido.",
         "removeFailed": "Não foi possível remover o perfil.",
         "revoked": "Perfil revogado.",
         "revokedDescription": "«{role}» foi removido de {user} no departamento {department}.",
@@ -592,24 +550,8 @@
       },
       "revokeDialog": {
         "title": "Revogar perfil",
-        "description": "Revogar «{role}» de {user} no departamento {department}? O utilizador perde os acessos que este perfil concede.",
-        "revoking": "A revogar..."
+        "description": "Revogar «{role}» de {user} no departamento {department}? O utilizador perde os acessos que este perfil concede."
       }
-    },
-    "rolesList": {
-      "loading": "A carregar...",
-      "loadError": "Não foi possível carregar os perfis",
-      "empty": "Sem perfis atribuídos",
-      "emptyDescription": "Este utilizador ainda não tem perfis atribuídos."
-    }
-  },
-  "header": {
-    "search": {
-      "trigger": "Pesquisar...",
-      "placeholder": "Introduza um comando ou pesquisa...",
-      "empty": "Sem resultados.",
-      "dialogTitle": "Paleta de comandos",
-      "dialogDescription": "Pesquise e execute um comando."
     }
   },
   "workspace": {
@@ -741,7 +683,6 @@
       "emptyDescription": "As aplicações são o que os utilizadores abrem a partir da página inicial. Crie a primeira para a poder associar a departamentos e perfis."
     },
     "toolbar": {
-      "searchLabel": "Pesquisar aplicações",
       "searchPlaceholder": "Pesquisar aplicações…",
       "status": "Estado"
     },
@@ -1122,8 +1063,7 @@
       "title": "Remover permissão",
       "description": "Remover «{name}» do departamento {department}? Todos os perfis deste departamento perdem o acesso que esta permissão concede.",
       "cancel": "Cancelar",
-      "confirm": "Remover",
-      "loading": "A remover..."
+      "confirm": "Remover"
     },
     "resources": {
       "title": "Gerir Recursos",
@@ -1373,7 +1313,6 @@
       "noMatches": "Nenhum cliente corresponde aos filtros."
     },
     "toolbar": {
-      "searchLabel": "Pesquisar clientes",
       "searchPlaceholder": "Pesquisar por nome ou client ID…",
       "application": "Aplicação",
       "applicationSearch": "Pesquisar aplicações…",
@@ -1399,8 +1338,6 @@
       "descActivate": "O cliente volta a poder pedir tokens.",
       "descDeactivateLinked": "O cliente e a conta de serviço «{name}» deixam de conseguir autenticar até serem reativados.",
       "descDeactivate": "As aplicações que usam este cliente deixam de conseguir autenticar. Pode reativá-lo depois.",
-      "loadingActivate": "A ativar…",
-      "loadingDeactivate": "A desativar…",
       "toastActivated": "Cliente ativado",
       "toastDeactivated": "Cliente desativado",
       "errorActivate": "Não foi possível ativar",
@@ -1416,14 +1353,12 @@
       "linkedError": "Este cliente tem uma conta de serviço associada. Elimine primeiro a conta de serviço.",
       "successTitle": "Cliente eliminado",
       "description": "O registo é removido e as credenciais deixam de funcionar de imediato. Não é possível recuperá-lo.",
-      "label": "Client ID",
       "header": "Eliminar cliente OAuth"
     },
     "rotate": {
       "confirmTitle": "Gerar novo segredo",
       "description": "O segredo atual deixa de funcionar de imediato. Os tokens já emitidos continuam válidos até expirarem. O client ID não muda: só o segredo tem de ser distribuído de novo.",
       "descriptionLinked": "O segredo atual deixa de funcionar de imediato, também para a conta de serviço «{name}». Os tokens já emitidos continuam válidos até expirarem. O client ID não muda: só o segredo tem de ser distribuído de novo.",
-      "loading": "A gerar…",
       "errorTitle": "Não foi possível gerar um novo segredo",
       "doneTitle": "Novo segredo gerado",
       "doneWithSecret": "O segredo anterior de <id>{clientId}</id> já não funciona. Atualize as aplicações que usam este cliente.",
@@ -1758,7 +1693,6 @@
     "delete": {
       "title": "Eliminar departamento",
       "description": "Esta ação é irreversível. O departamento é eliminado, juntamente com os perfis, permissões e menus que lhe estão associados.",
-      "label": "Nome do departamento",
       "toast": {
         "successTitle": "Departamento eliminado",
         "successDescription": "{name} foi eliminado.",
@@ -1911,7 +1845,6 @@
       "noMatches": "Nenhuma conta corresponde aos filtros."
     },
     "toolbar": {
-      "searchLabel": "Pesquisar contas",
       "searchPlaceholder": "Pesquisar por nome ou client ID…",
       "application": "Aplicação",
       "applicationSearch": "Pesquisar aplicações…",
@@ -2015,8 +1948,6 @@
       "titleDeactivate": "Desativar conta de serviço",
       "descActivate": "A conta «{name}» e o cliente OAuth {clientId} voltam a poder autenticar.",
       "descDeactivate": "A conta «{name}» e o cliente OAuth {clientId} deixam de conseguir autenticar até serem reativados.",
-      "loadingActivate": "A ativar…",
-      "loadingDeactivate": "A desativar…",
       "toastActivated": "Conta ativada",
       "toastDeactivated": "Conta desativada",
       "errorActivate": "Não foi possível ativar (falhou: {step})",
@@ -2033,7 +1964,6 @@
       "clientFailedDescription": "Elimine o cliente OAuth {clientId} na página Clientes OAuth. {error}",
       "errorTitle": "Não foi possível eliminar",
       "description": "A conta deixa de existir, com os perfis e permissões que tinha. Não é possível recuperá-la.",
-      "label": "Nome da conta",
       "header": "Eliminar conta de serviço",
       "buttonBoth": "Eliminar conta e cliente",
       "buttonAccount": "Eliminar conta",

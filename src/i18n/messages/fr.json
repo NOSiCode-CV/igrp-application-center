@@ -48,13 +48,6 @@
     },
     "unknownError": "Une erreur inconnue s’est produite.",
     "serverError": "Une erreur s’est produite. Veuillez réessayer.",
-    "copy": {
-      "copied": "Copié dans le presse-papiers",
-      "failed": "Impossible de copier dans le presse-papiers",
-      "copiedShort": "Copié",
-      "copy": "Copier dans le presse-papiers",
-      "clickToCopy": "Cliquez pour copier"
-    },
     "fileUpload": {
       "tooLarge": "Le fichier dépasse la limite de {size} Mo.",
       "notImage": "Fichier invalide. Choisissez une image."
@@ -166,10 +159,7 @@
         "none": "Aucun",
         "rolesLabel": "Rôles",
         "rolesEmpty": "Aucun rôle trouvé.",
-        "selectDepartmentFirst": "Sélectionnez un département",
         "selectRoles": "Sélectionner des rôles",
-        "rolesSelected": "{count, plural, one {# rôle sélectionné} other {# rôles sélectionnés}}",
-        "removeRole": "Retirer {name}",
         "submit": "Envoyer l’invitation",
         "submitting": "Envoi...",
         "toasts": {
@@ -330,10 +320,8 @@
       "updateFailed": "Erreur lors de la mise à jour de la photo"
     },
     "validation": {
-      "nameMin": "Le nom doit contenir au moins 3 caractères",
       "emailInvalid": "E-mail invalide",
       "emailRequired": "E-mail obligatoire",
-      "usersMin": "Ajoutez au moins un utilisateur",
       "otpDigits": "Le code doit contenir 6 chiffres"
     },
     "columns": {
@@ -377,11 +365,7 @@
       "filters": {
         "searchByNameOrEmail": "Rechercher par nom ou e-mail...",
         "status": "Statut",
-        "searchByName": "Rechercher par nom",
-        "searchByNamePlaceholder": "Rechercher par nom...",
-        "searchByEmail": "Rechercher par e-mail",
-        "searchByEmailPlaceholder": "Rechercher par e-mail...",
-        "searchInvitations": "Rechercher des invitations"
+        "searchByEmailPlaceholder": "Rechercher par e-mail..."
       },
       "toasts": {
         "statusChanged": "Statut modifié",
@@ -396,15 +380,12 @@
         "activateDescription": "Voulez-vous vraiment activer <strong>{name}</strong> ?",
         "deactivateDescription": "Voulez-vous vraiment désactiver <strong>{name}</strong> ?",
         "activate": "Activer",
-        "deactivate": "Désactiver",
-        "activating": "Activation...",
-        "deactivating": "Désactivation..."
+        "deactivate": "Désactiver"
       },
       "cancelDialog": {
         "title": "Annuler l’invitation",
         "description": "Voulez-vous vraiment annuler l’invitation pour <strong>{identifier}</strong> ? Cette action est irréversible.",
-        "confirm": "Confirmer",
-        "canceling": "Annulation..."
+        "confirm": "Confirmer"
       },
       "staleWarning": "Cette liste n’est peut-être pas à jour : la dernière actualisation a échoué.",
       "refresh": "Actualiser",
@@ -464,26 +445,6 @@
         "deactivated": "Utilisateur désactivé",
         "statusChangeFailed": "Erreur lors de la modification du statut"
       },
-      "form": {
-        "loading": "Chargement du profil...",
-        "notFound": "Aucun utilisateur trouvé.",
-        "title": "Modifier le profil de l’utilisateur",
-        "cardTitle": "Informations détaillées sur cet utilisateur.",
-        "cardDescription": "Gérez les informations personnelles et les paramètres du compte de cet utilisateur.",
-        "fullName": "Nom complet",
-        "fullNamePlaceholder": "jeandupont",
-        "fullNameDescription": "Le nom complet de l’utilisateur.",
-        "picture": "Photo de profil",
-        "pictureDescription": "Téléversez une photo de profil pour cet utilisateur.",
-        "signature": "Signature",
-        "signatureDescription": "La signature numérique de l’utilisateur.",
-        "processing": "Traitement...",
-        "save": "Enregistrer les modifications",
-        "toasts": {
-          "updated": "Utilisateur mis à jour",
-          "updatedDescription": "L’utilisateur a été mis à jour."
-        }
-      },
       "loading": "Chargement de l’utilisateur…",
       "notFound": "Aucun utilisateur trouvé.",
       "statusButton": {
@@ -498,9 +459,7 @@
         "activateDescription": "Voulez-vous vraiment activer l’utilisateur <strong>{name}</strong> ?",
         "deactivateDescription": "Voulez-vous vraiment désactiver l’utilisateur <strong>{name}</strong> ?",
         "confirmActivate": "Activer",
-        "confirmDeactivate": "Désactiver",
-        "activating": "Activation...",
-        "deactivating": "Désactivation..."
+        "confirmDeactivate": "Désactiver"
       },
       "tabs": {
         "departments": "Départements",
@@ -582,7 +541,6 @@
       "emptyDescription": "Cet utilisateur n’a aucun rôle.",
       "assign": "Associer des rôles",
       "toasts": {
-        "removed": "Rôle retiré.",
         "removeFailed": "Impossible de retirer le rôle.",
         "revoked": "Rôle révoqué.",
         "revokedDescription": "« {role} » a été retiré de {user} dans le département {department}.",
@@ -592,24 +550,8 @@
       },
       "revokeDialog": {
         "title": "Révoquer le rôle",
-        "description": "Révoquer « {role} » de {user} dans le département {department} ? L’utilisateur perd les accès accordés par ce rôle.",
-        "revoking": "Révocation..."
+        "description": "Révoquer « {role} » de {user} dans le département {department} ? L’utilisateur perd les accès accordés par ce rôle."
       }
-    },
-    "rolesList": {
-      "loading": "Chargement...",
-      "loadError": "Erreur lors du chargement des rôles",
-      "empty": "Aucun rôle attribué",
-      "emptyDescription": "Aucun rôle n’a encore été attribué à cet utilisateur."
-    }
-  },
-  "header": {
-    "search": {
-      "trigger": "Rechercher...",
-      "placeholder": "Saisissez une commande ou une recherche...",
-      "empty": "Aucun résultat.",
-      "dialogTitle": "Palette de commandes",
-      "dialogDescription": "Recherchez et exécutez une commande."
     }
   },
   "workspace": {
@@ -741,7 +683,6 @@
       "emptyDescription": "Les applications sont ce que les utilisateurs ouvrent depuis la page d’accueil. Créez la première pour pouvoir l’associer à des départements et des rôles."
     },
     "toolbar": {
-      "searchLabel": "Rechercher des applications",
       "searchPlaceholder": "Rechercher des applications…",
       "status": "Statut"
     },
@@ -1122,8 +1063,7 @@
       "title": "Retirer la permission",
       "description": "Retirer « {name} » du département {department} ? Tous les rôles de ce département perdent l’accès accordé par cette permission.",
       "cancel": "Annuler",
-      "confirm": "Retirer",
-      "loading": "Retrait en cours..."
+      "confirm": "Retirer"
     },
     "resources": {
       "title": "Gérer les ressources",
@@ -1373,7 +1313,6 @@
       "noMatches": "Aucun client ne correspond aux filtres."
     },
     "toolbar": {
-      "searchLabel": "Rechercher des clients",
       "searchPlaceholder": "Rechercher par nom ou client ID…",
       "application": "Application",
       "applicationSearch": "Rechercher des applications…",
@@ -1399,8 +1338,6 @@
       "descActivate": "Le client peut de nouveau demander des jetons.",
       "descDeactivateLinked": "Le client et le compte de service « {name} » ne peuvent plus s’authentifier tant qu’ils ne sont pas réactivés.",
       "descDeactivate": "Les applications qui utilisent ce client ne peuvent plus s’authentifier. Vous pourrez le réactiver plus tard.",
-      "loadingActivate": "Activation…",
-      "loadingDeactivate": "Désactivation…",
       "toastActivated": "Client activé",
       "toastDeactivated": "Client désactivé",
       "errorActivate": "Impossible d’activer",
@@ -1416,14 +1353,12 @@
       "linkedError": "Ce client a un compte de service associé. Supprimez d’abord le compte de service.",
       "successTitle": "Client supprimé",
       "description": "L’enregistrement est supprimé et les identifiants cessent de fonctionner immédiatement. Il est impossible de le récupérer.",
-      "label": "Client ID",
       "header": "Supprimer le client OAuth"
     },
     "rotate": {
       "confirmTitle": "Générer un nouveau secret",
       "description": "Le secret actuel cesse de fonctionner immédiatement. Les jetons déjà émis restent valides jusqu’à leur expiration. Le client ID ne change pas : seul le secret doit être redistribué.",
       "descriptionLinked": "Le secret actuel cesse de fonctionner immédiatement, y compris pour le compte de service « {name} ». Les jetons déjà émis restent valides jusqu’à leur expiration. Le client ID ne change pas : seul le secret doit être redistribué.",
-      "loading": "Génération…",
       "errorTitle": "Impossible de générer un nouveau secret",
       "doneTitle": "Nouveau secret généré",
       "doneWithSecret": "L’ancien secret de <id>{clientId}</id> ne fonctionne plus. Mettez à jour les applications qui utilisent ce client.",
@@ -1758,7 +1693,6 @@
     "delete": {
       "title": "Supprimer le département",
       "description": "Cette action est irréversible. Le département est supprimé, ainsi que les rôles, permissions et menus qui lui sont associés.",
-      "label": "Nom du département",
       "toast": {
         "successTitle": "Département supprimé",
         "successDescription": "Le département « {name} » a été supprimé.",
@@ -1911,7 +1845,6 @@
       "noMatches": "Aucun compte ne correspond aux filtres."
     },
     "toolbar": {
-      "searchLabel": "Rechercher des comptes",
       "searchPlaceholder": "Rechercher par nom ou client ID…",
       "application": "Application",
       "applicationSearch": "Rechercher des applications…",
@@ -2015,8 +1948,6 @@
       "titleDeactivate": "Désactiver le compte de service",
       "descActivate": "Le compte « {name} » et le client OAuth {clientId} peuvent de nouveau s’authentifier.",
       "descDeactivate": "Le compte « {name} » et le client OAuth {clientId} ne peuvent plus s’authentifier tant qu’ils ne sont pas réactivés.",
-      "loadingActivate": "Activation…",
-      "loadingDeactivate": "Désactivation…",
       "toastActivated": "Compte activé",
       "toastDeactivated": "Compte désactivé",
       "errorActivate": "Impossible d’activer (échec : {step})",
@@ -2033,7 +1964,6 @@
       "clientFailedDescription": "Supprimez le client OAuth {clientId} dans la page Clients OAuth. {error}",
       "errorTitle": "Impossible de supprimer",
       "description": "Le compte cesse d’exister, avec les rôles et permissions qu’il avait. Il est impossible de le récupérer.",
-      "label": "Nom du compte",
       "header": "Supprimer le compte de service",
       "buttonBoth": "Supprimer le compte et le client",
       "buttonAccount": "Supprimer le compte",
