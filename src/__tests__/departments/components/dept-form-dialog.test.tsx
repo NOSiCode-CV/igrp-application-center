@@ -145,6 +145,21 @@ describe("DepartmentFormDialog validation timing", () => {
     expect(screen.getByText("Novo subdepartamento de Finanças")).toBeTruthy();
   });
 
+  it("shows the parent's name, not its code", () => {
+    renderWithIntl(
+      <DepartmentFormDialog
+        open
+        onOpenChange={() => {}}
+        department={null}
+        parent={finance}
+      />,
+    );
+    const parent = screen.getByLabelText(
+      pt.departments.form.parent,
+    ) as HTMLInputElement;
+    expect(parent.value).toBe("Finanças");
+  });
+
   it("asks before closing with unsaved changes", async () => {
     const user = userEvent.setup();
     renderWithIntl(
