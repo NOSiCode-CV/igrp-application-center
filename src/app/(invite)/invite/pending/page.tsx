@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { InvitePendingState } from "@/features/users/components/invite/invite-pending-state";
 import { verifySession } from "@/lib/dal";
+import { isAuthBypass } from "@/lib/utilities";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -13,5 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function InvitePendingPage() {
   const session = await verifySession();
-  return <InvitePendingState email={session.user?.email ?? undefined} />;
+  return (
+    <InvitePendingState // Preview mode has a stub session: no email sentence.
+      email={isAuthBypass() ? undefined : (session.user?.email ?? undefined)}
+    />
+  );
 }

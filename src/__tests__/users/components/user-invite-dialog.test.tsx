@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mutate = vi.fn();
-const state = { pending: false };
+const state = { pending: false, rolesLoading: false };
 const rolesByDept: Record<string, { code: string; name: string }[]> = {
   FIN: [
     { code: "ADMIN", name: "Administrador" },
@@ -26,7 +26,11 @@ vi.mock("@/features/departments/use-departments", () => ({
     isLoading: false,
     error: null,
   }),
-  useRoles: (code: string) => ({ data: rolesByDept[code] ?? [], error: null }),
+  useRoles: (code: string) => ({
+    data: state.rolesLoading ? undefined : (rolesByDept[code] ?? []),
+    isLoading: state.rolesLoading,
+    error: null,
+  }),
 }));
 
 import { UserInviteDialog } from "@/features/users/components/user-invite-dialog";
@@ -36,6 +40,7 @@ import { renderWithIntl } from "../../helpers/intl";
 beforeEach(() => {
   mutate.mockReset();
   state.pending = false;
+  state.rolesLoading = false;
 });
 
 const nbsp = (s: string) => s.replace(/\s+/g, " ");
@@ -116,7 +121,14 @@ describe("UserInviteDialog (M21)", () => {
   it("labels the pending button «A enviar…»", () => {
     state.pending = true;
     renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
-    expect(screen.getByRole("button", { name: /A enviar/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /A enviar…/ })).toBeTruthy();
+  });
+
+  it("does not say the department has no roles while they load", async () => {
+    state.rolesLoading = true;
+    renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
+    await pick(/Departamento/, "Finanças");
+    expect(screen.queryByText(/ainda não tem perfis/)).toBeNull();
   });
 
   it("sends the locale the inviter chose", async () => {

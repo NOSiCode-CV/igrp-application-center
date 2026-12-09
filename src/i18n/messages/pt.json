@@ -147,7 +147,7 @@
         "rolesEmpty": "Nenhum perfil encontrado.",
         "selectRoles": "Escolha pelo menos um perfil",
         "submit": "Enviar convite",
-        "submitting": "A enviar...",
+        "submitting": "A enviar…",
         "toasts": {
           "inviteFailed": "Não foi possível convidar o utilizador",
           "inviteFailedWithReason": "{reason}",
@@ -164,10 +164,11 @@
         },
         "toasts": {
           "resendFailed": "Não foi possível reenviar o código",
+          "otpFailed": "Não foi possível verificar o código",
           "acceptFailed": "Não foi possível aceitar o convite",
           "accepted": "Convite aceite",
           "acceptedDescription": "Já pode usar as aplicações a que o convite lhe dá acesso.",
-          "rejectFailed": "Não foi possível rejeitar o convite",
+          "rejectFailed": "Não foi possível recusar o convite",
           "autoVerifyFailed": "Não foi possível verificar o email automaticamente",
           "autoVerifyMismatch": "O email da sua conta não corresponde ao convite.",
           "autoVerifyUnavailable": "Não foi possível verificar o email automaticamente."

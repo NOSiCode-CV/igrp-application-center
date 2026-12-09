@@ -195,6 +195,16 @@ export function AcceptInvitePage() {
         error = result.error;
       } catch (err) {
         error = (err as Error).message;
+        if (classifyInviteError(error) === "other") {
+          igrpToast({
+            type: "error",
+            id: "invite.otp",
+            title: t("toasts.otpFailed"),
+            description: serverError(error),
+          });
+          // A rejection makes the DS go back to idle without a field error.
+          throw err;
+        }
       }
       const cls = classifyInviteError(error);
       if (cls === "expired") dispatch({ type: "token-expired" });
@@ -202,7 +212,7 @@ export function AcceptInvitePage() {
       else if (cls === "invalid") dispatch({ type: "invitation-invalid" });
       return { error: "invalid" };
     },
-    [token, validateOtp],
+    [token, validateOtp, t, serverError, igrpToast],
   );
 
   const handleResend = useCallback(async () => {
@@ -218,16 +228,20 @@ export function AcceptInvitePage() {
     } catch (err) {
       error = (err as Error).message;
     }
-    if (classifyInviteError(error) === "expired") {
-      dispatch({ type: "token-expired" });
-      return;
+    const cls = classifyInviteError(error);
+    if (cls === "expired") dispatch({ type: "token-expired" });
+    else if (cls === "mismatch") dispatch({ type: "email-mismatch" });
+    else if (cls === "invalid") dispatch({ type: "invitation-invalid" });
+    if (cls === "other") {
+      igrpToast({
+        type: "error",
+        id: "invite.resend",
+        title: t("toasts.resendFailed"),
+        description: serverError(error),
+      });
     }
-    igrpToast({
-      type: "error",
-      id: "invite.resend",
-      title: t("toasts.resendFailed"),
-      description: serverError(error),
-    });
+    // A rejection keeps the DS from showing «resent» and restarting the countdown.
+    throw new Error(error);
   }, [step, token, validateEmail, t, serverError, igrpToast]);
 
   const handleChangeEmail = useCallback(

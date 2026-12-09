@@ -147,7 +147,7 @@
         "rolesEmpty": "Aucun rôle trouvé.",
         "selectRoles": "Choisissez au moins un rôle",
         "submit": "Envoyer l’invitation",
-        "submitting": "Envoi...",
+        "submitting": "Envoi…",
         "toasts": {
           "inviteFailed": "Échec de l’invitation",
           "inviteFailedWithReason": "Échec de l’invitation : {reason}",
@@ -164,6 +164,7 @@
         },
         "toasts": {
           "resendFailed": "Impossible de renvoyer le code",
+          "otpFailed": "Impossible de vérifier le code",
           "acceptFailed": "Erreur lors de l’acceptation de l’invitation",
           "accepted": "Invitation acceptée",
           "acceptedDescription": "Vous pouvez maintenant utiliser les applications auxquelles l’invitation vous donne accès.",

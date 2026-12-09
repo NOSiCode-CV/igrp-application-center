@@ -147,7 +147,7 @@
         "rolesEmpty": "No roles found.",
         "selectRoles": "Choose at least one role",
         "submit": "Send invitation",
-        "submitting": "Sending...",
+        "submitting": "Sending…",
         "toasts": {
           "inviteFailed": "Invitation failed",
           "inviteFailedWithReason": "Invitation failed: {reason}",
@@ -164,10 +164,11 @@
         },
         "toasts": {
           "resendFailed": "The code could not be resent",
+          "otpFailed": "The code could not be verified",
           "acceptFailed": "Error accepting invitation",
           "accepted": "Invitation accepted",
           "acceptedDescription": "You can now use the applications this invitation gives you access to.",
-          "rejectFailed": "Error rejecting invitation",
+          "rejectFailed": "Error declining invitation",
           "autoVerifyFailed": "Automatic email verification failed",
           "autoVerifyMismatch": "Your account email does not match the invitation.",
           "autoVerifyUnavailable": "The email could not be verified automatically."
@@ -235,9 +236,9 @@
           "processing": "Processing…",
           "reject": "Decline",
           "rejectConfirm": {
-            "title": "Reject the invitation?",
+            "title": "Decline the invitation?",
             "description": "You will not have access to this application. To join later, you will need to ask the administrator for a new invitation.",
-            "confirm": "Reject invitation"
+            "confirm": "Decline invitation"
           }
         }
       },

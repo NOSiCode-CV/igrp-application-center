@@ -99,7 +99,11 @@ export function UserInviteDialog({
     isLoading: deptLoading,
     error: deptError,
   } = useDepartments();
-  const { data: roles, error: rolesError } = useRoles(departmentCode || "");
+  const {
+    data: roles,
+    error: rolesError,
+    isLoading: rolesLoading,
+  } = useRoles(departmentCode || "");
 
   // A new department has other roles: drop the picks it does not offer.
   useEffect(() => {
@@ -174,7 +178,7 @@ export function UserInviteDialog({
   };
   const rolesHelper = !departmentCode
     ? t("rolesPickDepartment")
-    : (roles?.length ?? 0) === 0
+    : !rolesLoading && roles?.length === 0
       ? t("rolesNoneInDepartment")
       : undefined;
 
