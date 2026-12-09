@@ -54,7 +54,7 @@ describe("RolesListTree", () => {
     ).toBeTruthy();
     expect(screen.getByText("New role")).toBeTruthy();
     expect(screen.getByText("Active")).toBeTruthy();
-    expect(screen.getByText("N/A")).toBeTruthy();
+    expect(screen.getByText("No description")).toBeTruthy();
   });
 });
 
