@@ -888,7 +888,6 @@
       "createGroup": "Créer le groupe",
       "createFolder": "Créer le dossier",
       "createPage": "Créer la page",
-      "close": "Fermer",
       "parentType": "Placer dans",
       "preview": {
         "label": "Aperçu dans le menu",
@@ -898,11 +897,9 @@
     },
     "delete": {
       "description": "Il disparaît de la navigation de l’application. Cette action est irréversible.",
-      "nameLabel": "Pour confirmer, saisissez <highlight>{name}</highlight>",
       "successTitle": "Menu supprimé",
-      "success": "Le menu « {name} » a été supprimé.",
+      "success": "{name} n’apparaît plus dans la navigation.",
       "errorTitle": "Erreur lors de la suppression.",
-      "deleting": "Suppression...",
       "titleGroup": "Supprimer ce groupe ?",
       "titleFolder": "Supprimer ce dossier ?",
       "titlePage": "Supprimer cette page ?",

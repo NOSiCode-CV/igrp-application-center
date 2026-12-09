@@ -131,7 +131,7 @@ describe("MenuList i18n", () => {
 
 describe("MenuTypeSelector i18n", () => {
   it("labels the three types from the catalog", () => {
-    renderWithIntl(<MenuTypeSelector value="GROUP" onChange={() => {}} />, {
+    renderWithIntl(<MenuTypeSelector onChange={() => {}} />, {
       locale: "en",
     });
     expect(screen.getByText("Group")).toBeInTheDocument();

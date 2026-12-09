@@ -888,7 +888,6 @@
       "createGroup": "Create group",
       "createFolder": "Create folder",
       "createPage": "Create page",
-      "close": "Close",
       "parentType": "Place inside",
       "preview": {
         "label": "Preview in the menu",
@@ -898,11 +897,9 @@
     },
     "delete": {
       "description": "It's removed from the application's navigation. This can't be undone.",
-      "nameLabel": "To confirm, type <highlight>{name}</highlight>",
       "successTitle": "Menu deleted",
-      "success": "The menu \"{name}\" was deleted.",
+      "success": "{name} no longer appears in the navigation.",
       "errorTitle": "Error deleting.",
-      "deleting": "Deleting...",
       "titleGroup": "Delete this group?",
       "titleFolder": "Delete this folder?",
       "titlePage": "Delete this page?",

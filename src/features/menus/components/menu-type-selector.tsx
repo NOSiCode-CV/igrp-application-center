@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { menuTypeSchema } from "@/features/menus/menu-schemas";
 
 interface MenuTypeSelectorProps {
-  value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
 }
@@ -23,7 +22,6 @@ const MENU_TYPES = [
  * option is a plain button. Ordered top-down as the tree nests them.
  */
 export function MenuTypeSelector({
-  value,
   onChange,
   disabled,
 }: MenuTypeSelectorProps) {
@@ -31,20 +29,17 @@ export function MenuTypeSelector({
   return (
     <div className="flex flex-col gap-2">
       {MENU_TYPES.map((type) => {
-        const isSelected = value === type.value;
         return (
           <button
             key={type.value}
             type="button"
             onClick={() => onChange(type.value)}
             disabled={disabled}
-            aria-pressed={isSelected}
             className={cn(
               "group flex items-center gap-3 rounded-lg border bg-background p-3 text-left transition-colors",
               "hover:border-primary/60 hover:bg-muted/40",
               "focus-visible:focus-ring",
               "disabled:cursor-not-allowed disabled:opacity-50",
-              isSelected && "border-primary bg-primary/5",
             )}
           >
             <span
