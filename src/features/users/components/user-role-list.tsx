@@ -2,12 +2,14 @@
 import { useState } from "react";
 
 import {
-  Badge,
-  Button,
+  type ColumnDef,
   IGRPAlertDialog,
+  IGRPButton,
+  IGRPDataTable,
   IGRPEmptyState,
   IGRPIcon,
   IGRPLoadingState,
+  IGRPRowActions,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import type {
@@ -16,31 +18,28 @@ import type {
 } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
+import { useDepartments } from "@/features/departments/use-departments";
+import { SUPER_ADMIN_ROLE_CODE } from "@/features/roles/role-constants";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
-import {
-  useAddUserRole,
-  useGetCurrentUserRoles,
-  useRemoveUserRole,
-} from "../use-users";
+import { useAddUserRole, useRemoveUserRole, useUserRoles } from "../use-users";
 import { UserRolesDialog } from "./user-role-dialog";
 
 export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
   const { igrpToast } = useIGRPToast();
   const t = useTranslations("users");
   const serverError = useServerErrorMessage();
-  const { data: userRoles, isLoading } = useGetCurrentUserRoles();
-  const {
-    mutateAsync: removeUserRole,
-    isPending,
-    variables,
-  } = useRemoveUserRole();
+  const { data: userRoles, isLoading } = useUserRoles(user.id);
+  const { data: departments } = useDepartments();
+  const { mutateAsync: removeUserRole } = useRemoveUserRole();
   const { mutateAsync: addUserRole } = useAddUserRole();
 
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [roleToRevoke, setRoleToRevoke] = useState<RoleDTO | null>(null);
 
   const userLabel = user.name || user.email;
+  const departmentName = (code: string) =>
+    departments?.find((d) => d.code === code)?.name ?? code;
 
   const restoreRole = async (role: RoleDTO) => {
     try {
@@ -70,175 +69,112 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
     }
   };
 
+  // Rethrows on failure so the dialog stays open with its error (R20).
   const handleRevokeRole = async (role: RoleDTO) => {
-    try {
-      const res = await removeUserRole({
-        id: user.id,
-        departmentCode: role.departmentCode,
-        roleCodes: [role.code],
-      });
-      if (!res.success) {
-        throw new Error(res.error);
-      }
-      igrpToast({
-        id: `users.role-revoke-${role.code}`,
-        type: "success",
-        title: t("roleList.toasts.revoked"),
-        description: t("roleList.toasts.revokedDescription", {
-          role: role.name ?? role.code,
-          user: userLabel,
-          department: role.departmentCode,
-        }),
-        duration: 10000,
-        action: {
-          label: t("roleList.toasts.undo"),
-          onClick: () => {
-            void restoreRole(role);
-          },
-        },
-      });
-    } catch (error) {
-      igrpToast({
-        id: `users.role-revoke-${role.code}`,
-        type: "error",
-        title: t("roleList.toasts.removeFailed"),
-        description:
-          error instanceof Error
-            ? serverError(error.message)
-            : t("unknownError"),
-      });
-    } finally {
-      setRoleToRevoke(null);
+    const res = await removeUserRole({
+      id: user.id,
+      departmentCode: role.departmentCode,
+      roleCodes: [role.code],
+    });
+    if (!res.success) {
+      throw new Error(serverError(res.error));
     }
+    igrpToast({
+      id: `users.role-revoke-${role.code}`,
+      type: "success",
+      title: t("roleList.toasts.revoked"),
+      description: t("roleList.toasts.revokedDescription", {
+        role: role.name ?? role.code,
+        user: userLabel,
+        department: departmentName(role.departmentCode),
+      }),
+      duration: 10000,
+      action: {
+        label: t("roleList.toasts.undo"),
+        onClick: () => {
+          void restoreRole(role);
+        },
+      },
+    });
+    setRoleToRevoke(null);
   };
 
-  const isRemovingRole = (roleCode: string) => {
-    return isPending && variables?.roleCodes.includes(roleCode);
-  };
+  const columns: ColumnDef<RoleDTO>[] = [
+    {
+      id: "role",
+      header: t("roleList.columns.role"),
+      accessorFn: (r) => r.name ?? r.code,
+    },
+    {
+      id: "department",
+      header: t("roleList.columns.department"),
+      accessorFn: (r) => departmentName(r.departmentCode),
+    },
+    {
+      id: "actions",
+      header: () => (
+        <span className="sr-only">{t("roleList.columns.actions")}</span>
+      ),
+      enableHiding: false,
+      cell: ({ row }) =>
+        row.original.code === SUPER_ADMIN_ROLE_CODE ? (
+          <span className="text-muted-foreground text-xs">
+            {t("roleList.superadminLocked")}
+          </span>
+        ) : (
+          <IGRPRowActions
+            itemLabel={row.original.name ?? row.original.code}
+            actions={[
+              {
+                id: "revoke",
+                label: t("roleList.revoke"),
+                iconName: "ShieldOff",
+                tone: "destructive",
+                onSelect: () => setRoleToRevoke(row.original),
+              },
+            ]}
+          />
+        ),
+    },
+  ];
 
   if (isLoading) {
     return <IGRPLoadingState label={t("roleList.loading")} showLabel />;
   }
 
+  const assignButton = (
+    <IGRPButton size="sm" onClick={() => setAssignDialogOpen(true)}>
+      <IGRPIcon iconName="Plus" />
+      {t("roleList.assign")}
+    </IGRPButton>
+  );
+
   return (
-    <div>
+    <div className="flex flex-col gap-4">
       {userRoles && userRoles.length > 0 ? (
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">{t("roleList.title")}</h2>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setAssignDialogOpen(true)}
-            >
-              <IGRPIcon iconName="Plus" />
-              {t("roleList.add")}
-            </Button>
+        <>
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-muted-foreground text-sm">
+              {t("roleList.intro")}
+            </p>
+            {assignButton}
           </div>
-
-          <div className="flex flex-col gap-3">
-            {userRoles.map((role) => (
-              <div
-                key={role.id}
-                className="flex items-start justify-between p-4 rounded-lg border bg-card hover:bg-accent/5 transition-colors"
-              >
-                <div className="flex items-start gap-3 flex-1">
-                  <div className="rounded-full bg-primary/10 p-2">
-                    <IGRPIcon iconName="Shield" className="text-link size-4" />
-                  </div>
-
-                  <div className="flex-1 flex flex-col gap-2">
-                    <div>
-                      <p className="font-medium text-sm">{role.name}</p>
-                      {role.code && (
-                        <p className="text-xs text-muted-foreground">
-                          {role.code}
-                        </p>
-                      )}
-                    </div>
-
-                    {role.description && (
-                      <p className="text-sm text-muted-foreground">
-                        {role.description}
-                      </p>
-                    )}
-
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <IGRPIcon iconName="Building2" className="h-3 w-3" />
-                        <span>{role.departmentCode}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <IGRPIcon iconName="Shield" className="h-3 w-3" />
-                        <span>
-                          {t("roleList.permissionCount", {
-                            count: role.permissions.length,
-                          })}
-                        </span>
-                      </div>
-                      {role.parentCode && (
-                        <div className="text-xs">
-                          {t.rich("roleList.parent", {
-                            code: role.parentCode,
-                            mono: (chunks) => (
-                              <span className="font-mono">{chunks}</span>
-                            ),
-                          })}
-                        </div>
-                      )}
-                    </div>
-
-                    {role.permissions.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {role.permissions
-                          .slice(0, 3)
-                          .map((permission: string) => (
-                            <Badge
-                              key={permission}
-                              variant="secondary"
-                              className="text-xs font-mono"
-                            >
-                              {permission}
-                            </Badge>
-                          ))}
-                        {role.permissions.length > 3 && (
-                          <Badge variant="secondary" className="text-xs">
-                            {t("roleList.morePermissions", {
-                              count: role.permissions.length - 3,
-                            })}
-                          </Badge>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setRoleToRevoke(role)}
-                  disabled={isRemovingRole(role.code || "")}
-                  className="shrink-0 cursor-pointer text-destructive hover:text-destructive"
-                >
-                  {isRemovingRole(role.code || "")
-                    ? "..."
-                    : t("roleList.revoke")}
-                </Button>
-              </div>
-            ))}
-          </div>
-        </div>
+          <IGRPDataTable<RoleDTO, unknown>
+            showPagination
+            mobile="cards"
+            getRowLabel={(r) => r.name ?? r.code}
+            rowTitle={(r) => r.name ?? r.code}
+            columns={columns}
+            data={userRoles}
+            tableHeaderClassName="bg-muted"
+          />
+        </>
       ) : (
         <IGRPEmptyState
           kind="first-time"
           title={t("roleList.empty")}
           description={t("roleList.emptyDescription")}
-          action={
-            <Button size="sm" onClick={() => setAssignDialogOpen(true)}>
-              <IGRPIcon iconName="Plus" />
-              {t("roleList.assign")}
-            </Button>
-          }
+          action={assignButton}
         />
       )}
 
@@ -255,19 +191,19 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
         onOpenChange={(open) => {
           if (!open) setRoleToRevoke(null);
         }}
-        title={t("roleList.revokeDialog.title")}
-        description={
+        title={
           roleToRevoke
-            ? t("roleList.revokeDialog.description", {
+            ? t("roleList.revokeDialog.title", {
                 role: roleToRevoke.name ?? roleToRevoke.code,
                 user: userLabel,
-                department: roleToRevoke.departmentCode,
+                department: departmentName(roleToRevoke.departmentCode),
               })
             : ""
         }
-        onAction={() => {
-          if (roleToRevoke) void handleRevokeRole(roleToRevoke);
-        }}
+        description={t("roleList.revokeDialog.description")}
+        onAction={() =>
+          roleToRevoke ? handleRevokeRole(roleToRevoke) : undefined
+        }
         actionLabel={t("roleList.revoke")}
         iconName="ShieldOff"
         variant="destructive"

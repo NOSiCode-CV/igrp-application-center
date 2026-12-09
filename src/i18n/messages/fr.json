@@ -520,16 +520,11 @@
       "pickDepartment": "Choisissez un département pour voir les rôles que vous pouvez attribuer."
     },
     "roleList": {
-      "loading": "Chargement des rôles...",
-      "title": "Rôles attribués",
-      "add": "Ajouter",
-      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
-      "parent": "Sous-rôle de <mono>{code}</mono>",
-      "morePermissions": "+{count} de plus",
-      "revoke": "Révoquer",
-      "empty": "Aucun rôle attribué",
-      "emptyDescription": "Cet utilisateur n’a aucun rôle.",
-      "assign": "Associer des rôles",
+      "loading": "Chargement des rôles…",
+      "revoke": "Révoquer le profil",
+      "empty": "Aucun profil",
+      "emptyDescription": "Cet utilisateur n'a pas encore de profil. Attribuez-en un pour lui donner accès.",
+      "assign": "Attribuer des profils",
       "toasts": {
         "removeFailed": "Impossible de retirer le rôle.",
         "revoked": "Rôle révoqué.",
@@ -539,8 +534,15 @@
         "restoreFailed": "Impossible de rétablir le rôle."
       },
       "revokeDialog": {
-        "title": "Révoquer le rôle",
-        "description": "Révoquer « {role} » de {user} dans le département {department} ? L’utilisateur perd les accès accordés par ce rôle."
+        "title": "Révoquer « {role} » de {user} dans le département {department} ?",
+        "description": "Il perd les autorisations que ce profil donne. Vous pourrez le réattribuer plus tard."
+      },
+      "intro": "Profils qui donnent accès à cet utilisateur.",
+      "superadminLocked": "Seul superadministrateur : ne peut pas être révoqué",
+      "columns": {
+        "role": "Profil",
+        "department": "Département",
+        "actions": "Actions"
       }
     },
     "emptyCell": "—"

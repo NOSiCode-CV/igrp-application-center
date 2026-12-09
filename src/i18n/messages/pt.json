@@ -520,16 +520,11 @@
       "pickDepartment": "Escolha um departamento para ver os perfis que pode atribuir."
     },
     "roleList": {
-      "loading": "A carregar perfis...",
-      "title": "Perfis Atribuídos",
-      "add": "Adicionar",
-      "permissionCount": "{count, plural, =1 {# permissão} other {# permissões}}",
-      "parent": "Subperfil de <mono>{code}</mono>",
-      "morePermissions": "+{count} mais",
-      "revoke": "Revogar",
-      "empty": "Sem perfis atribuídos",
-      "emptyDescription": "Este utilizador não tem perfis.",
-      "assign": "Associar Perfis",
+      "loading": "A carregar perfis…",
+      "revoke": "Revogar perfil",
+      "empty": "Sem perfis",
+      "emptyDescription": "Este utilizador ainda não tem perfis. Atribua um perfil para lhe dar acesso.",
+      "assign": "Atribuir perfis",
       "toasts": {
         "removeFailed": "Não foi possível remover o perfil.",
         "revoked": "Perfil revogado.",
@@ -539,8 +534,15 @@
         "restoreFailed": "Não foi possível repor o perfil."
       },
       "revokeDialog": {
-        "title": "Revogar perfil",
-        "description": "Revogar «{role}» de {user} no departamento {department}? O utilizador perde os acessos que este perfil concede."
+        "title": "Revogar «{role}» de {user} no departamento {department}?",
+        "description": "Perde as permissões que este perfil lhe dá. Pode voltar a atribuí-lo depois."
+      },
+      "intro": "Perfis que dão acesso a este utilizador.",
+      "superadminLocked": "Único superadministrador: não pode ser revogado",
+      "columns": {
+        "role": "Perfil",
+        "department": "Departamento",
+        "actions": "Ações"
       }
     },
     "emptyCell": "—"

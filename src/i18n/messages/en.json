@@ -520,15 +520,10 @@
       "pickDepartment": "Choose a department to see the roles you can assign."
     },
     "roleList": {
-      "loading": "Loading roles...",
-      "title": "Assigned roles",
-      "add": "Add",
-      "permissionCount": "{count, plural, =1 {# permission} other {# permissions}}",
-      "parent": "Sub-role of <mono>{code}</mono>",
-      "morePermissions": "+{count} more",
-      "revoke": "Revoke",
-      "empty": "No roles assigned",
-      "emptyDescription": "This user has no roles.",
+      "loading": "Loading roles…",
+      "revoke": "Revoke role",
+      "empty": "No roles",
+      "emptyDescription": "This user has no roles yet. Assign a role to give them access.",
       "assign": "Assign roles",
       "toasts": {
         "removeFailed": "The role could not be removed.",
@@ -539,8 +534,15 @@
         "restoreFailed": "The role could not be restored."
       },
       "revokeDialog": {
-        "title": "Revoke role",
-        "description": "Revoke “{role}” from {user} in the {department} department? The user loses the access this role grants."
+        "title": "Revoke “{role}” from {user} in the {department} department?",
+        "description": "They lose the permissions this role gives. You can assign it again later."
+      },
+      "intro": "Roles that give this user access.",
+      "superadminLocked": "Only superadministrator: cannot be revoked",
+      "columns": {
+        "role": "Role",
+        "department": "Department",
+        "actions": "Actions"
       }
     },
     "emptyCell": "—"
