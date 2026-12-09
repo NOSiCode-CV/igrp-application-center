@@ -1628,11 +1628,7 @@
       "newDepartment": "New department",
       "edit": "Edit",
       "cancel": "Cancel",
-      "close": "Close",
-      "remove": "Remove",
-      "removing": "Removing…",
-      "saving": "Saving…",
-      "processing": "Processing…"
+      "saving": "Saving…"
     },
     "sidebar": {
       "title": "Departments",
@@ -1746,50 +1742,24 @@
     },
     "manageApps": {
       "title": "Manage applications",
-      "description": "Add or remove the department's applications with one click.",
-      "searchPlaceholder": "Search by name, code or description…",
-      "emptyTitle": "No applications found",
-      "emptySearch": "Try adjusting your search terms",
-      "emptyNone": "There are no applications available",
-      "added": "Added",
-      "available": "Available",
-      "active": "Active",
-      "removeAria": "Remove {name} from the department",
-      "addAria": "Add {name} to the department",
-      "summary": "<b>{added}</b> of <b>{total}</b> applications added",
-      "removeTitle": "Remove application",
-      "removeDescription": "Are you sure you want to remove the application <b>{name}</b> from this department? This action cannot be undone.",
+      "description": "Tick the department's applications, then save.",
+      "label": "Applications",
+      "loadError": "Could not load the applications.",
+      "retry": "Try again",
       "toast": {
-        "addedTitle": "Application added",
-        "addErrorTitle": "Error adding",
-        "removedTitle": "Application removed",
-        "removeErrorTitle": "Error removing"
+        "saveErrorTitle": "Could not save the applications"
       }
     },
     "manageMenus": {
       "title": "Manage menus",
-      "description": "Add or remove the department's menus with one click.",
-      "searchPlaceholder": "Search by name, code or URL…",
+      "description": "Tick the department's menus, then save.",
       "allApps": "All applications",
-      "loading": "Loading…",
-      "emptyTitle": "No menus found",
-      "emptyFilters": "Try adjusting your search filters",
-      "emptyNone": "There are no menus available",
-      "collapse": "Collapse menu",
-      "expand": "Expand menu",
-      "added": "Added",
-      "available": "Available",
-      "active": "Active",
-      "removeAria": "Remove {name} from the department",
-      "addAria": "Add {name} to the department",
-      "summary": "<b>{added}</b> of <b>{total}</b> menus added",
-      "removeTitle": "Remove menu",
-      "removeDescription": "Are you sure you want to remove the menu <b>{name}</b> from this department? This action cannot be undone.",
+      "label": "Menus",
+      "appLabel": "Application",
+      "loadError": "Could not load the menus.",
+      "retry": "Try again",
       "toast": {
-        "addedTitle": "Menu added",
-        "addErrorTitle": "Error adding",
-        "removedTitle": "Menu removed",
-        "removeErrorTitle": "Error removing"
+        "saveErrorTitle": "Could not save the menus"
       }
     }
   },

@@ -171,7 +171,7 @@ describe("Department dialogs", () => {
     );
     expect(screen.getByText("Manage applications")).toBeTruthy();
     expect(
-      screen.getByText("There are no applications available"),
+      screen.getByText(en.departments.manageApps.description),
     ).toBeTruthy();
   });
 });

@@ -1628,11 +1628,7 @@
       "newDepartment": "Nouveau département",
       "edit": "Modifier",
       "cancel": "Annuler",
-      "close": "Fermer",
-      "remove": "Retirer",
-      "removing": "Retrait en cours…",
-      "saving": "Enregistrement…",
-      "processing": "Traitement en cours…"
+      "saving": "Enregistrement…"
     },
     "sidebar": {
       "title": "Départements",
@@ -1746,50 +1742,24 @@
     },
     "manageApps": {
       "title": "Gérer les applications",
-      "description": "Ajoutez ou retirez des applications du département en un clic.",
-      "searchPlaceholder": "Rechercher par nom, code ou description…",
-      "emptyTitle": "Aucune application trouvée",
-      "emptySearch": "Essayez d’ajuster les termes de recherche",
-      "emptyNone": "Aucune application disponible",
-      "added": "Ajoutée",
-      "available": "Disponible",
-      "active": "Active",
-      "removeAria": "Retirer {name} du département",
-      "addAria": "Ajouter {name} au département",
-      "summary": "<b>{added}</b> sur <b>{total}</b> applications ajoutées",
-      "removeTitle": "Retirer l’application",
-      "removeDescription": "Voulez-vous vraiment retirer l’application <b>{name}</b> de ce département ? Cette action est irréversible.",
+      "description": "Cochez les applications du département, puis enregistrez.",
+      "label": "Applications",
+      "loadError": "Impossible de charger les applications.",
+      "retry": "Réessayer",
       "toast": {
-        "addedTitle": "Application ajoutée",
-        "addErrorTitle": "Erreur lors de l’ajout",
-        "removedTitle": "Application retirée",
-        "removeErrorTitle": "Erreur lors du retrait"
+        "saveErrorTitle": "Impossible d'enregistrer les applications"
       }
     },
     "manageMenus": {
       "title": "Gérer les menus",
-      "description": "Ajoutez ou retirez des menus du département en un clic.",
-      "searchPlaceholder": "Rechercher par nom, code ou URL…",
+      "description": "Cochez les menus du département, puis enregistrez.",
       "allApps": "Toutes les applications",
-      "loading": "Chargement…",
-      "emptyTitle": "Aucun menu trouvé",
-      "emptyFilters": "Essayez d’ajuster les filtres de recherche",
-      "emptyNone": "Aucun menu disponible",
-      "collapse": "Réduire le menu",
-      "expand": "Développer le menu",
-      "added": "Ajouté",
-      "available": "Disponible",
-      "active": "Actif",
-      "removeAria": "Retirer {name} du département",
-      "addAria": "Ajouter {name} au département",
-      "summary": "<b>{added}</b> sur <b>{total}</b> menus ajoutés",
-      "removeTitle": "Retirer le menu",
-      "removeDescription": "Voulez-vous vraiment retirer le menu <b>{name}</b> de ce département ? Cette action est irréversible.",
+      "label": "Menus",
+      "appLabel": "Application",
+      "loadError": "Impossible de charger les menus.",
+      "retry": "Réessayer",
       "toast": {
-        "addedTitle": "Menu ajouté",
-        "addErrorTitle": "Erreur lors de l’ajout",
-        "removedTitle": "Menu retiré",
-        "removeErrorTitle": "Erreur lors du retrait"
+        "saveErrorTitle": "Impossible d'enregistrer les menus"
       }
     }
   },
