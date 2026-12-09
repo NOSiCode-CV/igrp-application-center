@@ -17,7 +17,7 @@ import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
 import { closedDialog, dialogReducer } from "../dept-dialog-state";
-import type { DeptTreeActions } from "../dept-tree-items";
+import { collectIds, type DeptTreeActions } from "../dept-tree-items";
 import { useDepartments } from "../use-departments";
 import { useDepartmentTree } from "../use-dept-tree";
 import { DepartmentDetail } from "./dept-detail";
@@ -46,6 +46,7 @@ export function DepartmentListTree() {
   const deferredSearchTerm = useDeferredValue(searchTerm);
   const isFiltering = searchTerm !== deferredSearchTerm;
 
+  const searching = deferredSearchTerm.length > 0;
   const { filtered } = useDepartmentTree(departments, deferredSearchTerm);
 
   // Derived: explicit user pick wins (if still present), otherwise default to first dept.
@@ -93,8 +94,9 @@ export function DepartmentListTree() {
           counts={counts}
           departments={departments ?? []}
           actions={actions}
-          expanded={expanded}
-          onExpandedChange={setExpanded}
+          expanded={searching ? collectIds(filtered) : expanded}
+          // While searching every branch is open; keep the saved ones untouched.
+          onExpandedChange={searching ? () => {} : setExpanded}
           selectedCode={selectedCode}
           onSelect={select}
         />

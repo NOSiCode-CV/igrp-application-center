@@ -14,7 +14,6 @@ import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
 import {
-  collectIds,
   countDepartments,
   type DeptTreeActions,
   toTreeViewItems,
@@ -54,22 +53,26 @@ export function DepartmentSidebarContent({
   const titleId = useId();
   const emptyKey = searchTerm ? "sidebarNoResults" : "sidebarEmpty";
   const { top, total } = countDepartments(departments);
+  const inactive =
+    counts.inactive > 0
+      ? t("sidebar.summaryWithInactive", {
+          active: counts.active,
+          inactive: counts.inactive,
+        })
+      : null;
+  const nested =
+    total > top ? t("sidebar.summaryNested", { top, total }) : null;
+  const summary =
+    nested && inactive
+      ? `${nested} · ${inactive}`
+      : (nested ?? inactive ?? t("sidebar.summary", { count: counts.active }));
   return (
     <div className="flex flex-col h-full min-w-0">
       <div className="flex flex-col min-w-0">
         <h2 id={titleId} className="text-xl font-bold tracking-tight truncate">
           {t("sidebar.title")}
         </h2>
-        <p className="text-muted-foreground text-sm mb-4">
-          {counts.inactive > 0
-            ? t("sidebar.summaryWithInactive", {
-                active: counts.active,
-                inactive: counts.inactive,
-              })
-            : total > top
-              ? t("sidebar.summaryNested", { top, total })
-              : t("sidebar.summary", { count: counts.active })}
-        </p>
+        <p className="text-muted-foreground text-sm mb-4">{summary}</p>
         <Button onClick={onCreate} className="w-full sm:w-auto">
           <IGRPIcon
             iconName="Plus"
@@ -116,7 +119,7 @@ export function DepartmentSidebarContent({
             actions,
             t as (key: string) => string,
           )}
-          expandedIds={searchTerm ? collectIds(filtered) : expanded}
+          expandedIds={expanded}
           onExpandedChange={onExpandedChange}
           selectedId={selectedCode ?? undefined}
           onSelect={(item) => onSelect(item.id)}

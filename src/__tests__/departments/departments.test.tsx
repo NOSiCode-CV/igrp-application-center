@@ -250,4 +250,35 @@ describe("DepartmentListTree keyboard tree", () => {
       screen.getByText("2 departamentos (3 com subdepartamentos)"),
     ).toBeTruthy();
   });
+
+  it("shows the nested count together with the inactive count", () => {
+    state.current = {
+      ...nested,
+      data: nested.data.map((d) =>
+        d.code === "DEPT2" ? { ...d, status: "INACTIVE" } : d,
+      ),
+    } as never;
+    renderWithIntl(<DepartmentListTree />);
+    expect(
+      screen.getByText(
+        "2 departamentos (3 com subdepartamentos) · 2 ativos · 1 inativos",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("keeps the open branches after a search is cleared", async () => {
+    const user = userEvent.setup();
+    renderNested();
+    screen.getAllByRole("row")[0].focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getAllByRole("row")).toHaveLength(3);
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "payroll" } });
+    await waitFor(() => expect(screen.getAllByRole("row")).toHaveLength(2));
+    // Collapsing while searching must not overwrite the saved open branches.
+    screen.getAllByRole("row")[0].focus();
+    await user.keyboard("{ArrowLeft}");
+    fireEvent.change(search, { target: { value: "" } });
+    await waitFor(() => expect(screen.getAllByRole("row")).toHaveLength(3));
+  });
 });
