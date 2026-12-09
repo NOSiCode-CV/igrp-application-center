@@ -60,6 +60,8 @@ Para cada board do subprojeto:
 - [x] Cada linha do «Foco de revisão» do subprojeto tem um teste. SP2: as 7 linhas de [plan SP2](plans/2026-12-08-sp2-oauth-contas-servico.md) têm teste; a da rotação do segredo (linha 5) está em `oauth-client-rotate-secret-dialog.test.tsx` («shows the new secret once…», «asks before closing an unconfirmed secret»), com nomes diferentes dos do plano.
 - [ ] Os achados do board marcados «código» em `design/briefing/cobertura.md`.
 
+> SP3 (T10, O1, M02–M07; integrado em `refactor/app-center-v3` em 231bbc5, sem MR): as 7 linhas do «Foco de revisão» do [plan SP3](plans/2026-12-09-sp3-departamentos.md) têm teste; 173 ficheiros e 1128 testes verdes; `typecheck`, `check:ui`, `lint:i18n` e `biome ci` limpos. Verificado com sessão real: 1440 px e 375 px (um só painel, sem scroll horizontal), um só `h1` visível, diálogo de menu a 560 px. Por verificar: o tema escuro, os textos EN e FR no ecrã, e os achados marcados «código» em `cobertura.md`. Desvios: a árvore é `treegrid` (linhas `row`, do DS); `required` nativo fica com `noValidate`; o motivo do `IGRPAssignmentList` não chega à API (`shortcut:`), e o Escape descarta seleções por guardar sem aviso (precisa de `onDirtyChange` no DS).
+>
 > SP2: a verificação visual a 1440 px e a 375 px em pré-visualização não foi feita. Em pré-visualização todas as chamadas à API devolvem 401 e o layout da home mostra «Não autorizado»; os ecrãs com dados precisam de uma sessão iniciada.
 
 ## SP7 · Auditoria v3
