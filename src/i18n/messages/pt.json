@@ -144,6 +144,9 @@
       "backToList": "Voltar à lista de utilizadores"
     },
     "invite": {
+      "chrome": {
+        "appName": "Centro de Aplicações"
+      },
       "form": {
         "localeLabel": "Idioma do convidado",
         "title": "Convidar Utilizador",

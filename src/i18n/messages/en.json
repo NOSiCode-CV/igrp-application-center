@@ -144,6 +144,9 @@
       "backToList": "Back to the user list"
     },
     "invite": {
+      "chrome": {
+        "appName": "Application Center"
+      },
       "form": {
         "localeLabel": "Invitee language",
         "title": "Invite user",

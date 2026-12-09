@@ -1,16 +1,17 @@
 "use client";
 
 import { IGRPTemplateImage, useIGRPBranding } from "@igrp/framework-next-ui";
+import { IGRPBrandLockup } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-/** The Brand's wide logo on public invite pages (spec §2); nothing when unset. */
+/** The Brand's wide logo on public invite pages (spec §2); the platform mark when unset. */
 export function InviteBrandLogo() {
   const t = useTranslations("branding");
   const wide = useIGRPBranding()?.logos.wide;
-  if (!wide) return null;
+  if (!wide) return <IGRPBrandLockup appName="Horizon" />;
   const size = { width: wide.width ?? 160, height: wide.height ?? 48 };
   return (
-    <div className="fixed top-4 left-4 z-10">
+    <>
       <IGRPTemplateImage
         src={wide.light}
         fallback={null}
@@ -31,6 +32,6 @@ export function InviteBrandLogo() {
           className="hidden h-auto max-h-20 w-auto dark:block"
         />
       )}
-    </div>
+    </>
   );
 }
