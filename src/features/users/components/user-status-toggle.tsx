@@ -22,10 +22,13 @@ export function UserStatusToggle({ user }: UserStatusToggleProps) {
   const t = useTranslations("users.profile");
   const serverError = useServerErrorMessage();
 
-  const { mutateAsync: updateStatus } = useUpdateUserStatus();
+  const { mutateAsync: updateStatus, isPending } = useUpdateUserStatus();
   const [open, setOpen] = useState(false);
   const isActive = user.status === "ACTIVE";
   const userLabel = user.name || user.email;
+  const td = useTranslations(
+    `users.statusDialog.${isActive ? "deactivate" : "activate"}`,
+  );
 
   const handleConfirm = async () => {
     const value = isActive ? "INACTIVE" : "ACTIVE";
@@ -46,6 +49,7 @@ export function UserStatusToggle({ user }: UserStatusToggleProps) {
         title: t("toasts.statusChangeFailed"),
         description: serverError((err as Error).message),
       });
+      throw err; // keeps the dialog open (R20)
     }
   };
 
@@ -64,30 +68,12 @@ export function UserStatusToggle({ user }: UserStatusToggleProps) {
       <IGRPAlertDialog
         open={open}
         onOpenChange={setOpen}
-        title={
-          isActive
-            ? t("statusDialog.deactivateTitle")
-            : t("statusDialog.activateTitle")
-        }
-        description={t.rich(
-          isActive
-            ? "statusDialog.deactivateDescription"
-            : "statusDialog.activateDescription",
-          {
-            name: userLabel,
-            strong: (chunks) => (
-              <strong className="text-foreground">{chunks}</strong>
-            ),
-          },
-        )}
+        title={td("title", { name: userLabel })}
+        description={td("description")}
         onAction={handleConfirm}
-        actionLabel={
-          isActive
-            ? t("statusDialog.confirmDeactivate")
-            : t("statusDialog.confirmActivate")
-        }
+        actionLabel={isPending ? td("pending") : td("action")}
         iconName={isActive ? "Lock" : "CircleCheck"}
-        variant="primary"
+        variant={isActive ? "destructive" : "primary"}
       />
     </>
   );

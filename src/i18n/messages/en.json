@@ -322,6 +322,27 @@
         "resendFailedDescription": "The invitation could not be resent.",
         "copyFailed": "Could not copy",
         "copyFailedDescription": "The browser blocked access to the clipboard. Copy the URL manually."
+      },
+      "cancelDialog": {
+        "title": "Cancel the invitation?",
+        "description": "The invitation for {identifier} stops working. To give this person access, you must send a new invitation.",
+        "action": "Cancel invitation",
+        "keep": "Keep invitation",
+        "pending": "Canceling…"
+      }
+    },
+    "statusDialog": {
+      "deactivate": {
+        "title": "Deactivate {name}?",
+        "description": "The user can no longer sign in to the platform. Role assignments are kept and you can reactivate the account later.",
+        "action": "Deactivate user",
+        "pending": "Deactivating…"
+      },
+      "activate": {
+        "title": "Activate {name}?",
+        "description": "The user can sign in again with the roles they already had.",
+        "action": "Activate user",
+        "pending": "Activating…"
       }
     },
     "list": {
@@ -345,19 +366,6 @@
         "invitationCanceled": "Invitation canceled",
         "invitationCancelFailed": "The invitation could not be canceled",
         "tryAgain": "Try again."
-      },
-      "statusDialog": {
-        "activateTitle": "Activate user",
-        "deactivateTitle": "Deactivate user",
-        "activateDescription": "Are you sure you want to activate <strong>{name}</strong>?",
-        "deactivateDescription": "Are you sure you want to deactivate <strong>{name}</strong>?",
-        "activate": "Activate",
-        "deactivate": "Deactivate"
-      },
-      "cancelDialog": {
-        "title": "Cancel invitation",
-        "description": "Are you sure you want to cancel the invitation for <strong>{identifier}</strong>? This action cannot be undone.",
-        "confirm": "Confirm"
       },
       "staleWarning": "This list may be out of date: the last refresh failed.",
       "refresh": "Refresh",

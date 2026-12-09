@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -107,8 +107,8 @@ vi.mock("@/features/users/use-users", () => ({
     ],
     isLoading: false,
   }),
-  useUpdateUserStatus: () => ({ mutate: vi.fn(), isPending: false }),
-  useCancelUserInvitation: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateUserStatus: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCancelUserInvitation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useResendUserInvitation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
@@ -170,5 +170,28 @@ describe("UserList row menus", () => {
     const last = items[items.length - 1];
     expect(last).toHaveTextContent("Desativar utilizador");
     expect(last.previousElementSibling).toHaveAttribute("role", "separator");
+  });
+
+  it("cancel invitation dialog names the email", async () => {
+    renderList();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Ações para pending@x.cv" }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: /Cancelar convite/ }),
+    );
+    const dialog = screen.getByRole("alertdialog");
+    expect(within(dialog).getByText("Cancelar o convite?")).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        "O convite para pending@x.cv deixa de funcionar. Para dar acesso a esta pessoa, terá de enviar um novo convite.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", { name: "Cancelar convite" }),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", { name: "Manter convite" }),
+    ).toBeInTheDocument();
   });
 });

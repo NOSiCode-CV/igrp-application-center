@@ -322,6 +322,27 @@
         "resendFailedDescription": "Impossible de renvoyer l’invitation.",
         "copyFailed": "Impossible de copier",
         "copyFailedDescription": "Le navigateur a bloqué l’accès au presse-papiers. Copiez l’URL manuellement."
+      },
+      "cancelDialog": {
+        "title": "Annuler l'invitation ?",
+        "description": "L'invitation pour {identifier} cesse de fonctionner. Pour donner accès à cette personne, vous devrez envoyer une nouvelle invitation.",
+        "action": "Annuler l'invitation",
+        "keep": "Conserver l'invitation",
+        "pending": "Annulation…"
+      }
+    },
+    "statusDialog": {
+      "deactivate": {
+        "title": "Désactiver {name} ?",
+        "description": "L'utilisateur ne peut plus se connecter à la plateforme. Les attributions de profil sont conservées et vous pouvez réactiver le compte plus tard.",
+        "action": "Désactiver l'utilisateur",
+        "pending": "Désactivation…"
+      },
+      "activate": {
+        "title": "Activer {name} ?",
+        "description": "L'utilisateur peut de nouveau se connecter avec les profils qu'il avait déjà.",
+        "action": "Activer l'utilisateur",
+        "pending": "Activation…"
       }
     },
     "list": {
@@ -345,19 +366,6 @@
         "invitationCanceled": "Invitation annulée",
         "invitationCancelFailed": "Impossible d’annuler l’invitation",
         "tryAgain": "Veuillez réessayer."
-      },
-      "statusDialog": {
-        "activateTitle": "Activer l’utilisateur",
-        "deactivateTitle": "Désactiver l’utilisateur",
-        "activateDescription": "Voulez-vous vraiment activer <strong>{name}</strong> ?",
-        "deactivateDescription": "Voulez-vous vraiment désactiver <strong>{name}</strong> ?",
-        "activate": "Activer",
-        "deactivate": "Désactiver"
-      },
-      "cancelDialog": {
-        "title": "Annuler l’invitation",
-        "description": "Voulez-vous vraiment annuler l’invitation pour <strong>{identifier}</strong> ? Cette action est irréversible.",
-        "confirm": "Confirmer"
       },
       "staleWarning": "Cette liste n’est peut-être pas à jour : la dernière actualisation a échoué.",
       "refresh": "Actualiser",

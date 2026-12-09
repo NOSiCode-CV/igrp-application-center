@@ -322,6 +322,27 @@
         "resendFailedDescription": "Não foi possível reenviar o convite.",
         "copyFailed": "Não foi possível copiar",
         "copyFailedDescription": "O browser bloqueou o acesso à área de transferência. Copie o URL manualmente."
+      },
+      "cancelDialog": {
+        "title": "Cancelar o convite?",
+        "description": "O convite para {identifier} deixa de funcionar. Para dar acesso a esta pessoa, terá de enviar um novo convite.",
+        "action": "Cancelar convite",
+        "keep": "Manter convite",
+        "pending": "A cancelar…"
+      }
+    },
+    "statusDialog": {
+      "deactivate": {
+        "title": "Desativar {name}?",
+        "description": "O utilizador deixa de poder entrar na plataforma. As atribuições de perfil são mantidas e pode reativar a conta mais tarde.",
+        "action": "Desativar utilizador",
+        "pending": "A desativar…"
+      },
+      "activate": {
+        "title": "Ativar {name}?",
+        "description": "O utilizador volta a poder entrar com os perfis que já tinha.",
+        "action": "Ativar utilizador",
+        "pending": "A ativar…"
       }
     },
     "list": {
@@ -345,19 +366,6 @@
         "invitationCanceled": "Convite cancelado",
         "invitationCancelFailed": "Não foi possível cancelar o convite",
         "tryAgain": "Tente novamente."
-      },
-      "statusDialog": {
-        "activateTitle": "Ativar Utilizador",
-        "deactivateTitle": "Desativar Utilizador",
-        "activateDescription": "Tem a certeza de que deseja ativar <strong>{name}</strong>?",
-        "deactivateDescription": "Tem a certeza de que deseja desativar <strong>{name}</strong>?",
-        "activate": "Ativar",
-        "deactivate": "Desativar"
-      },
-      "cancelDialog": {
-        "title": "Cancelar Convite",
-        "description": "Tem a certeza de que deseja cancelar o convite para <strong>{identifier}</strong>? Esta ação não pode ser desfeita.",
-        "confirm": "Confirmar"
       },
       "staleWarning": "Esta lista pode estar desatualizada: a última atualização falhou.",
       "refresh": "Atualizar",

@@ -64,6 +64,11 @@ export function UserList({
   const [dialog, setDialog] = useState<DialogState>({ kind: "none" });
   const closeDialog = useCallback(() => setDialog({ kind: "none" }), []);
 
+  const statusKey =
+    dialog.kind === "status" && dialog.newStatus === "ACTIVE"
+      ? "activate"
+      : "deactivate";
+
   const updateStatusMutation = useUpdateUserStatus();
   const cancelUserInvitationMutation = useCancelUserInvitation();
 
@@ -161,52 +166,54 @@ export function UserList({
       [t],
     );
 
-  const handleConfirmStatusChange = () => {
+  // Throws on failure so IGRPAlertDialog stays open with its error (R20).
+  const handleConfirmStatusChange = async () => {
     if (dialog.kind !== "status") return;
-    updateStatusMutation.mutate(
-      { id: dialog.user.id, value: dialog.newStatus },
-      {
-        onSuccess: () => {
-          igrpToast({
-            id: `users.status-${dialog.user.id}`,
-            type: "success",
-            title: t("list.toasts.statusChanged"),
-            duration: 6000,
-          });
-          closeDialog();
-        },
-        onError: () => {
-          igrpToast({
-            id: `users.status-${dialog.user.id}`,
-            type: "error",
-            title: t("list.toasts.statusChangeFailed"),
-            description: t("list.toasts.tryAgain"),
-          });
-        },
-      },
-    );
+    const toastId = `users.status-${dialog.user.id}`;
+    try {
+      const res = await updateStatusMutation.mutateAsync({
+        id: dialog.user.id,
+        value: dialog.newStatus,
+      });
+      if (!res.success) throw new Error(res.error);
+    } catch (err) {
+      igrpToast({
+        id: toastId,
+        type: "error",
+        title: t("list.toasts.statusChangeFailed"),
+        description: t("list.toasts.tryAgain"),
+      });
+      throw err;
+    }
+    igrpToast({
+      id: toastId,
+      type: "success",
+      title: t("list.toasts.statusChanged"),
+      duration: 6000,
+    });
   };
 
-  const handleConfirmCancel = () => {
+  const handleConfirmCancel = async () => {
     if (dialog.kind !== "cancel") return;
-    cancelUserInvitationMutation.mutate(dialog.invitation.id, {
-      onSuccess: () => {
-        igrpToast({
-          id: "users.invitation-cancel",
-          type: "success",
-          title: t("list.toasts.invitationCanceled"),
-          duration: 6000,
-        });
-        closeDialog();
-      },
-      onError: () => {
-        igrpToast({
-          id: "users.invitation-cancel",
-          type: "error",
-          title: t("list.toasts.invitationCancelFailed"),
-          description: t("list.toasts.tryAgain"),
-        });
-      },
+    try {
+      const res = await cancelUserInvitationMutation.mutateAsync(
+        dialog.invitation.id,
+      );
+      if (!res.success) throw new Error(res.error);
+    } catch (err) {
+      igrpToast({
+        id: "users.invitation-cancel",
+        type: "error",
+        title: t("list.toasts.invitationCancelFailed"),
+        description: t("list.toasts.tryAgain"),
+      });
+      throw err;
+    }
+    igrpToast({
+      id: "users.invitation-cancel",
+      type: "success",
+      title: t("list.toasts.invitationCanceled"),
+      duration: 6000,
     });
   };
 
@@ -311,51 +318,45 @@ export function UserList({
         open={dialog.kind === "status"}
         onOpenChange={(open) => !open && closeDialog()}
         title={
-          dialog.kind === "status" && dialog.newStatus === "INACTIVE"
-            ? t("list.statusDialog.deactivateTitle")
-            : t("list.statusDialog.activateTitle")
+          dialog.kind === "status"
+            ? t(`statusDialog.${statusKey}.title`, {
+                name: dialog.user.name || dialog.user.email,
+              })
+            : undefined
         }
         description={
           dialog.kind === "status"
-            ? t.rich(
-                dialog.newStatus === "INACTIVE"
-                  ? "list.statusDialog.deactivateDescription"
-                  : "list.statusDialog.activateDescription",
-                {
-                  name: dialog.user.name || dialog.user.email,
-                  strong: (chunks) => <strong>{chunks}</strong>,
-                },
-              )
+            ? t(`statusDialog.${statusKey}.description`)
             : null
         }
         onAction={handleConfirmStatusChange}
         actionLabel={
-          dialog.kind === "status" && dialog.newStatus === "INACTIVE"
-            ? t("list.statusDialog.deactivate")
-            : t("list.statusDialog.activate")
+          updateStatusMutation.isPending
+            ? t(`statusDialog.${statusKey}.pending`)
+            : t(`statusDialog.${statusKey}.action`)
         }
-        iconName={
-          dialog.kind === "status" && dialog.newStatus === "INACTIVE"
-            ? "Lock"
-            : "CircleCheck"
-        }
-        variant="primary"
+        iconName={statusKey === "deactivate" ? "Lock" : "CircleCheck"}
+        variant={statusKey === "deactivate" ? "destructive" : "primary"}
       />
 
       <IGRPAlertDialog
         open={dialog.kind === "cancel"}
         onOpenChange={(open) => !open && closeDialog()}
-        title={t("list.cancelDialog.title")}
+        title={t("invitations.cancelDialog.title")}
         description={
           dialog.kind === "cancel"
-            ? t.rich("list.cancelDialog.description", {
+            ? t("invitations.cancelDialog.description", {
                 identifier: dialog.invitation.identifierValue,
-                strong: (chunks) => <strong>{chunks}</strong>,
               })
             : null
         }
         onAction={handleConfirmCancel}
-        actionLabel={t("list.cancelDialog.confirm")}
+        actionLabel={
+          cancelUserInvitationMutation.isPending
+            ? t("invitations.cancelDialog.pending")
+            : t("invitations.cancelDialog.action")
+        }
+        cancelLabel={t("invitations.cancelDialog.keep")}
         iconName="Trash"
         variant="destructive"
       />

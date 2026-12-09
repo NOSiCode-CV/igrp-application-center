@@ -64,26 +64,70 @@ function wrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
+const ana = (status: string) =>
+  ({ id: "u1", name: "Ana Lopes", status }) as unknown as IGRPUserDTO;
+
 describe("UserStatusToggle", () => {
   it("invokes updateStatus with INACTIVE when toggling an active user", async () => {
-    render(
-      <UserStatusToggle
-        user={
-          { id: "u1", name: "A", status: "ACTIVE" } as unknown as IGRPUserDTO
-        }
-      />,
-      { wrapper },
-    );
+    render(<UserStatusToggle user={ana("ACTIVE")} />, { wrapper });
 
     await userEvent.click(screen.getByRole("button", { name: /desativar/i }));
 
     const dialog = screen.getByRole("alertdialog");
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Desativar" }),
+      within(dialog).getByRole("button", { name: "Desativar utilizador" }),
     );
 
     await waitFor(() => {
       expect(mutateAsync).toHaveBeenCalledWith({ id: "u1", value: "INACTIVE" });
     });
+  });
+
+  it("deactivate names the user and the consequence", async () => {
+    render(<UserStatusToggle user={ana("ACTIVE")} />, { wrapper });
+    await userEvent.click(screen.getByRole("button", { name: /desativar/i }));
+    const dialog = screen.getByRole("alertdialog");
+    expect(
+      within(dialog).getByText("Desativar Ana Lopes?"),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        "O utilizador deixa de poder entrar na plataforma. As atribuições de perfil são mantidas e pode reativar a conta mais tarde.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", { name: "Desativar utilizador" }),
+    ).toBeInTheDocument();
+  });
+
+  it("activate uses the primary action", async () => {
+    render(<UserStatusToggle user={ana("INACTIVE")} />, { wrapper });
+    await userEvent.click(screen.getByRole("button", { name: /ativar/i }));
+    const dialog = screen.getByRole("alertdialog");
+    expect(within(dialog).getByText("Ativar Ana Lopes?")).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        "O utilizador volta a poder entrar com os perfis que já tinha.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", { name: "Ativar utilizador" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the dialog open when the update fails", async () => {
+    const reportError = vi.fn();
+    vi.stubGlobal("reportError", reportError);
+    mutateAsync.mockRejectedValueOnce(new Error("boom"));
+    render(<UserStatusToggle user={ana("ACTIVE")} />, { wrapper });
+    await userEvent.click(screen.getByRole("button", { name: /desativar/i }));
+    await userEvent.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", {
+        name: "Desativar utilizador",
+      }),
+    );
+    await waitFor(() => expect(reportError).toHaveBeenCalled());
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 });
