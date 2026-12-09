@@ -17,6 +17,7 @@ const KIND_BY_CLASS: Record<
 > = {
   expired: "expired",
   mismatch: "mismatch",
+  invalid: "invalid",
   other: "invalid",
 };
 
