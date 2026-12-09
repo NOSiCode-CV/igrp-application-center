@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   igrpToast: vi.fn(),
@@ -255,10 +255,15 @@ describe("UserList tabs and columns", () => {
   });
 });
 
+// The DS reports a rejected action with reportError; keep it out of the run.
+const swallow = (e: ErrorEvent) => e.preventDefault();
+
 describe("UserList status dialog", () => {
+  afterEach(() => {
+    window.removeEventListener("error", swallow);
+  });
+
   it("keeps the dialog open when the status update is rejected", async () => {
-    // The DS reports the rejection with reportError; keep it out of the run.
-    const swallow = (e: ErrorEvent) => e.preventDefault();
     window.addEventListener("error", swallow);
     mocks.updateStatus.mockRejectedValue(new Error("boom"));
     renderList();
@@ -272,9 +277,13 @@ describe("UserList status dialog", () => {
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Desativar utilizador" }),
     );
-    expect(mocks.updateStatus).toHaveBeenCalled();
+    // The rejection is async: wait until the handler has dealt with it.
+    await waitFor(() =>
+      expect(mocks.igrpToast).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "error" }),
+      ),
+    );
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
-    window.removeEventListener("error", swallow);
   });
 });
 
