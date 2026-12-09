@@ -10,8 +10,10 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  IGRPEmptyState,
   IGRPIcon,
-  Input,
+  IGRPListToolbarSearch,
+  IGRPLoadingState,
   Table,
   TableBody,
   TableHead,
@@ -21,7 +23,6 @@ import {
 import type { RoleDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { AppCenterLoading } from "@/components/loading";
 import { useRoles } from "@/features/departments/use-departments";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { useStatusOptions } from "@/i18n/status";
@@ -53,6 +54,7 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
   );
   const [parentRoleName, setParentRoleName] = useState<string | null>(null);
   const [roleToDelete, setRoleToDelete] = useState<string | null>(null);
+  const [roleToDeleteName, setRoleToDeleteName] = useState("");
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
   const [expandedRoles, setExpandedRoles] = useState<Set<string>>(new Set());
 
@@ -98,8 +100,9 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
     setOpenFormDialog(true);
   };
 
-  const handleDelete = useCallback((code: string) => {
+  const handleDelete = useCallback((code: string, name: string) => {
     setRoleToDelete(code);
+    setRoleToDeleteName(name);
     setOpenDeleteDialog(true);
   }, []);
 
@@ -169,6 +172,7 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
 
   const roleTree = filteredRoles ? buildRoleTree(filteredRoles) : [];
   const roleEmpty = roles && roles.length === 0;
+  const noMatches = !!roles && !roleEmpty && roleTree.length === 0;
 
   return (
     <div className="flex flex-col gap-3 overflow-hidden animate-fade-in">
@@ -197,19 +201,10 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row items-start gap-4 w-full min-w-0">
           <div className="relative w-full max-w-sm">
-            <IGRPIcon
-              iconName="Search"
-              aria-hidden
-              className="absolute left-2.5 top-2.5 size-4 text-muted-foreground"
-            />
-            <Input
-              type="search"
-              aria-label={t("searchLabel")}
-              autoComplete="off"
-              placeholder={t("searchPlaceholder")}
-              className="pl-8"
+            <IGRPListToolbarSearch
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onValueChange={setSearchTerm}
+              placeholder={t("searchPlaceholder")}
             />
           </div>
           <div className="flex flex-wrap gap-2 flex-shrink-0">
@@ -261,31 +256,26 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
         </div>
 
         {isLoading ? (
-          <AppCenterLoading description={t("loading")} />
-        ) : roleEmpty ? (
-          <div className="flex flex-col items-center justify-center py-12 text-muted-foreground border rounded-lg">
-            <IGRPIcon
-              iconName="UserLock"
-              aria-hidden
-              className="size-16 mb-4 opacity-30"
-              strokeWidth={1.5}
-            />
-            <p className="text-lg font-medium mb-2">{t("emptyTitle")}</p>
-            <p className="text-sm mb-4">{t("emptyDescription")}</p>
-            {searchTerm ? (
-              t("adjustSearch")
-            ) : (
-              <Button onClick={handleNewRole}>
-                <IGRPIcon
-                  iconName="UserLock"
-                  aria-hidden
-                  className="size-4"
-                  strokeWidth={2}
-                />
-                {t("newRole")}
-              </Button>
-            )}
-          </div>
+          <IGRPLoadingState label={t("loading")} showLabel />
+        ) : roleEmpty || noMatches ? (
+          <IGRPEmptyState
+            kind={noMatches ? "no-results" : "first-time"}
+            title={noMatches ? t("noResultsTitle") : t("emptyTitle")}
+            description={noMatches ? t("adjustSearch") : t("emptyDescription")}
+            action={
+              noMatches ? undefined : (
+                <Button onClick={handleNewRole}>
+                  <IGRPIcon
+                    iconName="UserLock"
+                    aria-hidden
+                    className="size-4"
+                    strokeWidth={2}
+                  />
+                  {t("newRole")}
+                </Button>
+              )
+            }
+          />
         ) : (
           <div className="rounded-md border">
             <Table>
@@ -338,6 +328,7 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
           open={openDeleteDialog}
           onOpenChange={setOpenDeleteDialog}
           roleToDelete={roleToDelete}
+          roleName={roleToDeleteName}
         />
       )}
     </div>

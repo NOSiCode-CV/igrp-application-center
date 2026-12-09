@@ -10,23 +10,30 @@ import { serverSession } from "@/lib/auth";
 import { getLayoutConfig } from "@/lib/dal";
 import { isAuthBypass } from "@/lib/utilities";
 
+import { parseEnabledLocales, pickDefaultLocale } from "./enabled-locales";
 import { resolveTimeZone } from "./time-zone";
 
+const locales = parseEnabledLocales(process.env.IGRP_ENABLED_LOCALES);
+
 /**
- * Platform locales are fixed (pt, en, fr). The region used for formatting is
+ * Platform locales are fixed (pt, en, fr); `IGRP_ENABLED_LOCALES` picks which
+ * of them this deployment offers. The region used for formatting is
  * per deployment (`IGRP_FORMAT_LOCALES`, read here and nowhere else), as is the
  * time zone (`IGRP_TIME_ZONE`; unset keeps Atlantic/Cape_Verde, matching pt-CV,
  * so server and browser render dates alike).
  *
  * Session-first: a signed-in user's choice is saved to their profile
- * (`persistLocale`) and reaches the page through `session.user.locale`;
- * middleware syncs the `IGRP_LOCALE` cookie from the token so sessionless
- * pages (login after logout) follow it. Anonymous visitors change the cookie.
+ * (`persistLocale`) and reaches the page through `session.user.locale`; the
+ * proxy syncs the `IGRP_LOCALE` cookie from the token so sessionless pages
+ * (login after logout) follow it. Anonymous visitors change the cookie.
  */
 export const i18n = igrpDefineI18n({
-  defaultLocale: "pt",
+  defaultLocale: pickDefaultLocale(locales, "pt"),
+  locales,
   formatLocales: igrpParseFormatLocales(process.env.IGRP_FORMAT_LOCALES),
   timeZone: resolveTimeZone(process.env.IGRP_TIME_ZONE),
+  // No `clientNamespaces`: Client Components read 17 of the 20 namespaces, so
+  // the browser gets the whole catalog (client-namespaces.test.ts guards it).
   getSessionLocale: async () => {
     // Cached per request alongside the root layout's own read. The preview
     // stub session carries no locale, so this is undefined under bypass.
@@ -39,7 +46,7 @@ export const i18n = igrpDefineI18n({
   persistLocale: async (locale) => {
     if (isAuthBypass() || !(await serverSession())) return false;
     // Lazy: access-client imports next-intl/server, which loads request.ts,
-    // which imports this module — a static import is a cycle at load time.
+    // which imports this module: a static import is a cycle at load time.
     const { updateCurrentUserLocale } = await import("@/actions/access-client");
     await updateCurrentUserLocale(locale);
     return true;

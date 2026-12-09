@@ -24,14 +24,19 @@ function handle(
   serverError: (error?: string) => string,
 ) {
   if (res.success) {
-    igrpToast({ type: "success", title: okTitle, duration: 4000 });
+    igrpToast({
+      id: "users.profile-update",
+      type: "success",
+      title: okTitle,
+      duration: 4000,
+    });
     return;
   }
   igrpToast({
+    id: "users.profile-update",
     type: "error",
     title: errTitle,
     description: serverError(res.error),
-    duration: 4000,
   });
   throw new Error(res.error);
 }
@@ -68,10 +73,10 @@ export function useUserProfileActions(user: IGRPUserDTO) {
     const validationError = validateImageUpload(file);
     if (validationError) {
       igrpToast({
+        id: "users.profile-upload",
         type: "error",
         title: labels.loadError,
         description: validationError,
-        duration: 4000,
       });
       throw new Error(validationError);
     }
@@ -84,10 +89,10 @@ export function useUserProfileActions(user: IGRPUserDTO) {
       });
     } catch (err) {
       igrpToast({
+        id: "users.profile-upload",
         type: "error",
         title: labels.loadError,
         description: serverError((err as Error).message),
-        duration: 4000,
       });
       throw err;
     }

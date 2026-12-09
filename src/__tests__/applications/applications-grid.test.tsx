@@ -9,7 +9,17 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
   Separator: () => null,
   cn: (...classes: unknown[]) => classes.filter(Boolean).join(" "),
   Button: () => null,
-  IGRPButton: () => null,
+  IGRPButton: ({
+    children,
+    onClick,
+  }: {
+    children?: React.ReactNode;
+    onClick?: () => void;
+  }) => (
+    <button type="button" onClick={onClick}>
+      {children}
+    </button>
+  ),
   IGRPIcon: () => null,
   Tooltip: () => null,
   TooltipContent: () => null,
@@ -18,11 +28,7 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
 
 vi.mock("next/image", () => ({ default: () => null }));
 
-vi.mock("@/components/button-link-tooltip", () => ({
-  ButtonLinkTooltip: () => null,
-}));
-
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 
 import {
   ApplicationsGrid,
@@ -103,5 +109,27 @@ describe("ApplicationsGrid count", () => {
     expect(
       screen.getByText("Affichage de 1 sur 3 applications"),
     ).toBeInTheDocument();
+  });
+});
+
+describe("ApplicationsGrid no results", () => {
+  it("shows a no-results state with a way to clear the filters", () => {
+    const onClear = vi.fn();
+    renderWithIntl(
+      <ApplicationsGrid
+        applications={apps}
+        searchTerm="zzz"
+        statusFilter={[]}
+        onEdit={() => {}}
+        emptyState={null}
+        onClearFilters={onClear}
+      />,
+    );
+    expect(screen.getByRole("status")).toHaveAttribute(
+      "data-kind",
+      "no-results",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
+    expect(onClear).toHaveBeenCalledOnce();
   });
 });

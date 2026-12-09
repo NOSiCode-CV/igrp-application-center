@@ -1,0 +1,69 @@
+# Centro de Aplicações v3 — Critérios de aceitação
+
+> **Acompanha**: [requirements.md](requirements.md), [plan.md](plan.md)
+> **Uso**: cada subprojeto (requirements.md §7) só fecha com todos os seus critérios marcados. O plano de cada subprojeto transforma estes critérios em testes e em passos de verificação; o revisor do MR verifica-os.
+> **Caminhos**: `design/…` são relativos à raiz do workspace `igrp-horizon-workspace`.
+
+## Em todos os subprojetos
+
+- [ ] `pnpm check:ui`, `pnpm typecheck`, `pnpm test` e `pnpm lint` verdes, com a saída colada no MR (no SP0, só os 16 testes da marca podem falhar).
+- [ ] `pnpm lint` não deixou mudanças em `docs/`, `README.md` nem `CLAUDE.md`.
+- [ ] A app abre em pré-visualização (`IGRP_PREVIEW_MODE=true`) e com sessão real, sem erros na consola.
+- [ ] Nenhum texto do utilizador escrito no código; todo em `pt.json`.
+- [ ] Nenhum componente local novo que repita um do DS; cada contorno tem `shortcut:`.
+- [ ] Commits só no ramo do subprojeto (D7), com MR para `refactor/app-center-v3`.
+
+## SP0 · Fechar a atualização
+
+- [x] `@igrp/*` em `0.3.0-next.*` (`a1ed608`).
+- [x] `@tanstack/react-table` em `9.3.1` (`b1c7819`).
+- [x] Fontes Atkinson Hyperlegible Next e Mono (`src/lib/fonts.ts`).
+- [x] Uma só página resolve `/` (`46d970b`).
+- [x] Sem `ring-ring`, `outline-ring` nem `var(--ring)` nos `.tsx`; sem `text-primary` em texto (`b1c7819`).
+- [x] `app-center.css` só com a camada da app (T03#5).
+- [x] `CLAUDE.md` e `AGENTS.md` descrevem a app, não o template, e todos os ficheiros que citam existem (D5) (`bb276af`, `6cbcaea`).
+- [x] Testes do `middleware` reescritos contra `proxy.ts`, ou apagados com o motivo no commit. (`3ba3cac`, `8ed6e8a`)
+- [x] Os 22 testes que partiram com o `a1ed608` passam (login, logout, `auth-instance`, `i18n/actions`, `catalogs`). (`93e04ba`, `1c1b313`)
+- [x] Um só `vitest.config`. (`0196599`)
+- [x] D1 aplicada a todos os `IGRPForm`. (`caffef5`)
+- [x] A pré-visualização abre sem ciclo de redirecionamento (`/`, `/settings/users`, `/login` → `/`). Os ecrãs com dados mostram o erro da API (401 ao token stub), porque a app não tem dados simulados; a consola regista esses 401.
+
+## SP-Marca · Personalização
+
+- [x] O editor edita só o que D2 decidir; os 16 testes da marca passam (`162f27c`, suite verde em `608916a`, `2e4fb3f`).
+- [x] Uma marca guardada antes desta mudança abre sem erro e diz o que deixou de se aplicar (`346124c`).
+- [x] Contraste calculado ao editar: ≥ 4,5:1 passa, 3:1–4,5:1 avisa, < 3:1 bloqueia «Guardar» (T19#1) (`4c426be`, `a7e1fa9`, `067dc0d`).
+- [x] A barra fixa nunca tapa o último campo nem o foco (T19#2) (`608916a`). Confirmado no browser em 2026-12-08, com sessão: a 1280×600 e a 375×700, nos separadores Cores e Logótipos, nenhum campo com foco fica tapado. O DS 0.3.0-next.1 mantém os 2 botões juntos a 375 px.
+- [x] `IGRPInputColor` e `IGRPInputFile` no lugar dos campos locais (T19#3) (`067dc0d`, `fbf426b`, `86dbb69`, `176fa6d`, `a3b5107`).
+
+## SP1 · Componentes partilhados
+
+- [x] `confirmation-modal`, `dialog-delete`, `inline-error`, `loading`, `search-input`, `faceted-filter`, `copy-to-clipboard` e `unsaved-changes-bar` apagados (`b1c7819`).
+- [x] Os componentes de [plan.md](plan.md) §2 marcados SP1 trocados e apagados (`7797d9b`, `8db3fae`, `afca701`, `43192d0`, `fdcd44f`, `13c7523`, `6cab500`; código morto em `1f402f1`).
+- [x] As 13 pesquisas feitas à mão usam o componente do DS (S18) (`3d7421a`, `afca701`, `3e8307c`; regra `check:ui`).
+- [x] Estado de entidade só com `IGRPStatusBadge` (`7797d9b`); vazios com `IGRPEmptyState` (`8db3fae`); menus ⋯ com `IGRPRowActions` e o nome da linha no rótulo (R23) (`43192d0`, `34b2e73`).
+- [x] Separadores entre rotas com `IGRPTabs as="nav"` e `aria-current="page"`, sem `role="tab"` (`7f23f9a`, `8811ca2`). Confirmado no browser em 2026-12-08, com sessão: contas e detalhe de utilizador. O foco fica no link ativado (I4): o DS 0.3.0-next.1 esquece o clique quando a rota muda, e a app deixou de remontar os separadores com `key`. Teste: `accounts-tabs.test.tsx` → «keeps focus on the activated link».
+- [x] Nenhum `from "sonner"`; cada ação que pode falhar passa um `id` fixo ao toast (`56506c9`, `428e6c6`, `97cac18`).
+- [x] Chaves de i18n sem uso apagadas dos três catálogos (`1f402f1` e a segunda varredura de chaves em `e223bce`).
+
+## SP2 a SP6 · Por board
+
+Para cada board do subprojeto:
+
+- [x] Estrutura do template indicado em [plan.md](plan.md) §1. SP2 (T12–T17, M12–M17), com desvios: as listas ficam no layout partilhado das contas em vez de `IGRPListPage`; o «Continuar» do wizard (T16) não pode ficar desativado (`footer.next` do `IGRPWizard` não tem `disabled`), por isso aparece um alerta; o título do passo é o `h2` do DS e o `IGRPCombobox` descarta os `aria-*` (usa-se etiqueta `sr-only`).
+- [x] Textos e comportamento iguais aos do board, salvo onde D1 ou D3 mandam seguir o DS (diferença registada no MR). SP2: no diálogo de rodar o segredo (M14), a lista de consequências fica por baixo de uma descrição de uma só frase, em vez de dentro dela (`<ul>` dentro de `<p>` é DOM inválido).
+- [ ] Estados vazio, sem resultados, a carregar e erro presentes e distintos; o carregamento tem `role="status"` (R14).
+- [ ] A 375 px: sem scroll horizontal, estado visível, alvos de 44 px, ação primária em cima nos diálogos.
+- [ ] Em claro e escuro, o ecrã coincide com o board.
+- [ ] `<title>` «{página} · Centro de Aplicações»; breadcrumb em PT com o nome da entidade, nunca um código ou UUID (R25, R28).
+- [ ] Um só `h1` e um só retorno nos detalhes (R24).
+- [x] Cada linha do «Foco de revisão» do subprojeto tem um teste. SP2: as 7 linhas de [plan SP2](plans/2026-12-08-sp2-oauth-contas-servico.md) têm teste; a da rotação do segredo (linha 5) está em `oauth-client-rotate-secret-dialog.test.tsx` («shows the new secret once…», «asks before closing an unconfirmed secret»), com nomes diferentes dos do plano.
+- [ ] Os achados do board marcados «código» em `design/briefing/cobertura.md`.
+
+> SP2: a verificação visual a 1440 px e a 375 px em pré-visualização não foi feita. Em pré-visualização todas as chamadas à API devolvem 401 e o layout da home mostra «Não autorizado»; os ecrãs com dados precisam de uma sessão iniciada.
+
+## SP7 · Auditoria v3
+
+- [ ] Auditoria a 1440 px e a 375 px, em claro e escuro, pelo método v2.
+- [ ] Nenhum achado Crítico ou Alto em aberto.
+- [ ] `matriz.md` regenerada, com o estado «código» confirmado.

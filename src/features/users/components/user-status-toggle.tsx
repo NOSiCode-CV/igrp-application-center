@@ -3,13 +3,13 @@
 import { useState } from "react";
 
 import {
+  IGRPAlertDialog,
   IGRPButton,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import type { IGRPUserDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { ConfirmDialog } from "@/components/confirmation-modal";
 import { useUpdateUserStatus } from "@/features/users/use-users";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
@@ -22,7 +22,7 @@ export function UserStatusToggle({ user }: UserStatusToggleProps) {
   const t = useTranslations("users.profile");
   const serverError = useServerErrorMessage();
 
-  const { mutateAsync: updateStatus, isPending } = useUpdateUserStatus();
+  const { mutateAsync: updateStatus } = useUpdateUserStatus();
   const [open, setOpen] = useState(false);
   const isActive = user.status === "ACTIVE";
   const userLabel = user.name || user.email;
@@ -34,16 +34,17 @@ export function UserStatusToggle({ user }: UserStatusToggleProps) {
       if (!res.success) throw new Error(res.error);
       setOpen(false);
       igrpToast({
+        id: `users.status-${user.id}`,
         type: "success",
         title: isActive ? t("toasts.deactivated") : t("toasts.activated"),
         duration: 4000,
       });
     } catch (err) {
       igrpToast({
+        id: `users.status-${user.id}`,
         type: "error",
         title: t("toasts.statusChangeFailed"),
         description: serverError((err as Error).message),
-        duration: 4000,
       });
     }
   };
@@ -60,7 +61,7 @@ export function UserStatusToggle({ user }: UserStatusToggleProps) {
         {isActive ? t("statusButton.deactivate") : t("statusButton.activate")}
       </IGRPButton>
 
-      <ConfirmDialog
+      <IGRPAlertDialog
         open={open}
         onOpenChange={setOpen}
         title={
@@ -79,20 +80,14 @@ export function UserStatusToggle({ user }: UserStatusToggleProps) {
             ),
           },
         )}
-        onConfirm={handleConfirm}
-        isLoading={isPending}
-        confirmText={
+        onAction={handleConfirm}
+        actionLabel={
           isActive
             ? t("statusDialog.confirmDeactivate")
             : t("statusDialog.confirmActivate")
         }
-        loadingText={
-          isActive
-            ? t("statusDialog.deactivating")
-            : t("statusDialog.activating")
-        }
-        iconName="Ban"
-        variant={isActive ? "destructive" : "default"}
+        iconName={isActive ? "Lock" : "CircleCheck"}
+        variant="primary"
       />
     </>
   );

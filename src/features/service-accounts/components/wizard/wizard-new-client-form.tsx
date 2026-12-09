@@ -1,39 +1,31 @@
 "use client";
 
-import {
-  Button,
-  Form,
-  IGRPIcon,
-} from "@igrp/igrp-framework-react-design-system";
-import { useTranslations } from "next-intl";
+import { Form } from "@igrp/igrp-framework-react-design-system";
 import type { UseFormReturn } from "react-hook-form";
 
 import { OAuthClientFormSections } from "@/features/oauth-clients/components/oauth-client-form-sections";
 import type { OAuthClientFormValues } from "@/features/oauth-clients/oauth-client-schemas";
 
-/** The form instance lives in the wizard so a 409 at submit can land on clientId. */
+/**
+ * The form instance lives in the wizard so a 409 at submit can land on
+ * clientId, and so its Continuar (the wizard footer) can submit it.
+ */
 export function WizardNewClientForm({
   form,
-  onContinue,
+  onSubmit,
 }: {
   form: UseFormReturn<OAuthClientFormValues>;
-  onContinue: (values: OAuthClientFormValues) => void;
+  /** Enter inside a field; the wizard footer runs the same handler. */
+  onSubmit: (e?: React.BaseSyntheticEvent) => Promise<void>;
 }) {
-  const t = useTranslations("serviceAccounts");
   return (
     <Form {...form}>
       <form
         noValidate
-        onSubmit={form.handleSubmit(onContinue)}
+        onSubmit={onSubmit}
         className="flex flex-col gap-4 rounded-lg border border-border"
       >
         <OAuthClientFormSections mode="create" grantTypesFixed />
-        <div className="flex justify-end p-4">
-          <Button type="submit">
-            {t("shared.continue")}
-            <IGRPIcon iconName="ArrowRight" aria-hidden="true" />
-          </Button>
-        </div>
       </form>
     </Form>
   );

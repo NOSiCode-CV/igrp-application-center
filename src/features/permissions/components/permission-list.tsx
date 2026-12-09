@@ -6,8 +6,11 @@ import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
   Button,
   cn,
+  IGRPAlertDialog,
+  IGRPEmptyState,
   IGRPIcon,
-  Input,
+  IGRPListToolbarSearch,
+  IGRPLoadingState,
   Switch,
   Table,
   TableBody,
@@ -19,8 +22,6 @@ import {
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { ConfirmDialog } from "@/components/confirmation-modal";
-import { AppCenterLoading } from "@/components/loading";
 import {
   useAddPermissionsToDepartment,
   useAvailablePermissions,
@@ -104,6 +105,7 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
           permissionCodes: [permissionName],
         });
         igrpToast({
+          id: `permissions.toggle-${permissionName}`,
           type: "success",
           title: t("toast.addedTitle"),
         });
@@ -113,12 +115,14 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
           permissionCodes: [permissionName],
         });
         igrpToast({
+          id: `permissions.toggle-${permissionName}`,
           type: "success",
           title: t("toast.removedTitle"),
         });
       }
     } catch (error) {
       igrpToast({
+        id: `permissions.toggle-${permissionName}`,
         type: "error",
         title: t("toast.errorTitle"),
         description:
@@ -132,7 +136,7 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
   };
 
   if (isLoading) {
-    return <AppCenterLoading description={t("list.loading")} />;
+    return <IGRPLoadingState label={t("list.loading")} showLabel />;
   }
 
   const permissionEmpty = allPermissions.length === 0;
@@ -150,54 +154,56 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
                 {t("list.subtitle")}
               </div>
             </div>
-            <div className="flex justify-end shrink-0">
-              <Button
-                variant="outline"
-                onClick={() => setOpenManageResources(true)}
-              >
-                <IGRPIcon
-                  iconName="Shield"
-                  aria-hidden
-                  className="size-4"
-                  strokeWidth={2}
-                />
-                {t("list.manageResources")}
-              </Button>
-            </div>
+            {!permissionEmpty && (
+              <div className="flex justify-end shrink-0">
+                <Button
+                  variant="outline"
+                  onClick={() => setOpenManageResources(true)}
+                >
+                  <IGRPIcon
+                    iconName="Shield"
+                    aria-hidden
+                    className="size-4"
+                    strokeWidth={2}
+                  />
+                  {t("list.manageResources")}
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="flex flex-col gap-6">
           <div className="flex flex-col sm:flex-row items-start gap-4 w-full min-w-0">
             <div className="relative w-full max-w-full">
-              <IGRPIcon
-                iconName="Search"
-                aria-hidden
-                className="absolute left-2.5 top-2.5 size-4 text-muted-foreground"
-              />
-              <Input
-                type="search"
-                aria-label={t("list.searchLabel")}
-                autoComplete="off"
-                placeholder={t("list.searchPlaceholder")}
-                className="pl-8"
+              <IGRPListToolbarSearch
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onValueChange={setSearchTerm}
+                placeholder={t("list.searchPlaceholder")}
               />
             </div>
           </div>
 
           {permissionEmpty ? (
-            <div className="flex flex-col items-center justify-center py-12 text-muted-foreground border rounded-lg">
-              <IGRPIcon
-                iconName="ShieldOff"
-                aria-hidden
-                className="size-16 mb-4 opacity-30"
-                strokeWidth={1.5}
-              />
-              <p className="text-lg font-medium mb-2">{t("list.emptyTitle")}</p>
-              <p className="text-sm mb-4">{t("list.emptyDescription")}</p>
-            </div>
+            <IGRPEmptyState
+              kind="first-time"
+              title={t("list.emptyTitle")}
+              description={t("list.emptyDescription")}
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() => setOpenManageResources(true)}
+                >
+                  <IGRPIcon
+                    iconName="Shield"
+                    aria-hidden
+                    className="size-4"
+                    strokeWidth={2}
+                  />
+                  {t("list.manageResources")}
+                </Button>
+              }
+            />
           ) : (
             <div className="w-full min-w-0">
               <div className="rounded-md border overflow-x-auto">
@@ -284,7 +290,7 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
         onOpenChange={setOpenManageResources}
       />
 
-      <ConfirmDialog
+      <IGRPAlertDialog
         open={permissionToRevoke !== null}
         onOpenChange={(open) => {
           if (!open) setPermissionToRevoke(null);
@@ -298,17 +304,15 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
               })
             : ""
         }
-        onConfirm={() => {
+        onAction={() => {
           if (permissionToRevoke) {
             const name = permissionToRevoke;
             setPermissionToRevoke(null);
             void handleTogglePermission(name, false);
           }
         }}
-        isLoading={processingPermission === permissionToRevoke}
-        cancelText={t("revoke.cancel")}
-        confirmText={t("revoke.confirm")}
-        loadingText={t("revoke.loading")}
+        cancelLabel={t("revoke.cancel")}
+        actionLabel={t("revoke.confirm")}
         iconName="ShieldOff"
         variant="destructive"
       />

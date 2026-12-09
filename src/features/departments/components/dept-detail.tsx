@@ -4,20 +4,20 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 
 import {
-  Badge,
   Button,
+  IGRPCopyTo,
   IGRPIcon,
+  IGRPStatusBadge,
   type IGRPTabItem,
   IGRPTabs,
 } from "@igrp/igrp-framework-react-design-system";
 import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { CopyToClipboard } from "@/components/copy-to-clipboard";
 import { PermissionList } from "@/features/permissions/components/permission-list";
 import { RolesListTree } from "@/features/roles/components/role-tree-list";
 import { useStatusLabel } from "@/i18n/status";
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 import { MenuPermissions } from "./dept-menu";
 
@@ -75,9 +75,10 @@ export function DepartmentDetail({ department, onEdit, onManageApps }: Props) {
             <h1 className="text-xl font-bold text-balance">
               {department.name}
             </h1>
-            <Badge className={statusClass(department.status ?? "ACTIVE")}>
-              {department.status ? statusLabel(department.status) : "—"}
-            </Badge>
+            <IGRPStatusBadge
+              status={entityStatus(department.status)}
+              label={department.status ? statusLabel(department.status) : "—"}
+            />
           </div>
           <div className="flex items-center">
             <span
@@ -86,7 +87,7 @@ export function DepartmentDetail({ department, onEdit, onManageApps }: Props) {
             >
               #{department.code}
             </span>
-            <CopyToClipboard value={department.code} />
+            <IGRPCopyTo value={department.code} />
           </div>
           <p className="text-muted-foreground text-sm">
             {department.description || t("noDescription")}

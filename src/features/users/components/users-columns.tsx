@@ -1,17 +1,14 @@
 "use client";
 
-import Link from "next/link";
-
 import {
   type ColumnDef,
-  DropdownMenuItem,
-  IGRPIcon,
+  IGRPRowActions,
   type Row,
 } from "@igrp/igrp-framework-react-design-system";
 import type { IGRPUserDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 import {
   type StatusTranslator,
@@ -21,7 +18,6 @@ import {
 import {
   actionsColumn,
   IdentityCell,
-  RowActionsMenu,
   sortableHeader,
   statusColumn,
 } from "./columns-shared";
@@ -36,44 +32,29 @@ function ActiveRowActionsCell({
   isSelf: boolean;
 }) {
   const t = useTranslations("users.columns");
-  const state = String(row.getValue("status"));
+  const isActive = String(row.getValue("status")) === "ACTIVE";
 
   return (
-    <RowActionsMenu
-      ariaLabel={t("actionsFor", {
-        name: row.original.name || row.original.email,
-      })}
-    >
-      <DropdownMenuItem variant="default" asChild>
-        <Link
-          className="flex gap-2"
-          href={`/settings/users/${row.original.id}`}
-        >
-          <IGRPIcon iconName="UserCog" />
-          {t("manage")}
-        </Link>
-      </DropdownMenuItem>
-
-      {isSelf ? null : state === "ACTIVE" ? (
-        <DropdownMenuItem
-          className="text-destructive focus:text-destructive"
-          onSelect={() => onStatusClick(row.original, "INACTIVE")}
-          variant="destructive"
-        >
-          <IGRPIcon iconName="CircleOff" />
-          {t("deactivate")}
-        </DropdownMenuItem>
-      ) : (
-        <DropdownMenuItem
-          className="text-success-subtle-foreground focus:text-success-subtle-foreground focus:bg-success-subtle"
-          onSelect={() => onStatusClick(row.original, "ACTIVE")}
-          variant="default"
-        >
-          <IGRPIcon iconName="CircleCheck" className="text-success" />
-          {t("activate")}
-        </DropdownMenuItem>
-      )}
-    </RowActionsMenu>
+    <IGRPRowActions
+      itemLabel={row.original.name || row.original.email}
+      actions={[
+        {
+          id: "manage",
+          label: t("manage"),
+          iconName: "UserCog",
+          href: `/settings/users/${row.original.id}`,
+        },
+        {
+          id: "toggle-status",
+          label: isActive ? t("deactivate") : t("activate"),
+          iconName: isActive ? "CircleOff" : "CircleCheck",
+          tone: isActive ? "destructive" : "default",
+          hidden: isSelf,
+          onSelect: () =>
+            onStatusClick(row.original, isActive ? "INACTIVE" : "ACTIVE"),
+        },
+      ]}
+    />
   );
 }
 
@@ -108,7 +89,7 @@ export function getTableColumns(
       cell: ({ row }) => row.getValue("email") || t("notAvailable"),
     },
     statusColumn<IGRPUserDTO>(t, (status) => ({
-      className: statusClass(status),
+      status: entityStatus(status),
       label: userStatusLabel(tStatus, status),
     })),
     actionsColumn<IGRPUserDTO>(t, (row) => (

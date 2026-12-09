@@ -65,9 +65,17 @@ export function UserMetadataPanel({ userId }: UserMetadataPanelProps) {
     );
     const result = await updateMutation.mutateAsync({ id: userId, metadata });
     if (result.success) {
-      igrpToast({ type: "success", title: t("toasts.updated") });
+      igrpToast({
+        id: "users.metadata-save",
+        type: "success",
+        title: t("toasts.updated"),
+      });
     } else {
-      igrpToast({ type: "error", title: t("toasts.updateFailed") });
+      igrpToast({
+        id: "users.metadata-save",
+        type: "error",
+        title: t("toasts.updateFailed"),
+      });
     }
   };
 

@@ -38,7 +38,7 @@ export function canBeChildOf(
 
 const parentOf = (menu: MenuNode) => menu.parentCode ?? null;
 
-function siblingsOf(menus: MenuNode[], parentCode: string | null) {
+export function siblingsOf(menus: MenuNode[], parentCode: string | null) {
   return menus
     .filter((m) => parentOf(m) === parentCode)
     .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
@@ -117,6 +117,31 @@ export function resolveMenuDrop(
     });
   }
 
+  return changes.length > 0
+    ? { ok: true, changes }
+    : { ok: false, reason: "noop" };
+}
+
+/**
+ * Moves `code` one place up or down among its siblings (same parent), as the
+ * position updates to persist. Nothing to do at the first / last place.
+ */
+export function resolveMenuStep(
+  menus: MenuNode[],
+  code: string,
+  direction: "up" | "down",
+): MenuDropResult {
+  const menu = menus.find((m) => m.code === code);
+  if (!menu) return { ok: false, reason: "noop" };
+  const parentCode = parentOf(menu);
+  const list = siblingsOf(menus, parentCode);
+  const from = list.findIndex((m) => m.code === code);
+  const to = direction === "up" ? from - 1 : from + 1;
+  if (to < 0 || to >= list.length) return { ok: false, reason: "noop" };
+  [list[from], list[to]] = [list[to], list[from]];
+  const changes = list.flatMap((m, position) =>
+    m.position === position ? [] : [{ code: m.code, parentCode, position }],
+  );
   return changes.length > 0
     ? { ok: true, changes }
     : { ok: false, reason: "noop" };

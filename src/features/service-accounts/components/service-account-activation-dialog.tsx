@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 
-import { useIGRPToast } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPAlertDialog,
+  useIGRPToast,
+} from "@igrp/igrp-framework-react-design-system";
 import type { ServiceAccountDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { ConfirmDialog } from "@/components/confirmation-modal";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import { useSetServiceAccountActive } from "../use-service-accounts";
@@ -39,6 +41,7 @@ export function ServiceAccountActivationDialog({
     });
     if (result.success) {
       igrpToast({
+        id: "service-accounts.activation",
         type: "success",
         title: activate
           ? t("activation.toastActivated")
@@ -49,6 +52,7 @@ export function ServiceAccountActivationDialog({
       return;
     }
     igrpToast({
+      id: "service-accounts.activation",
       type: "error",
       title: t(
         activate ? "activation.errorActivate" : "activation.errorDeactivate",
@@ -56,31 +60,29 @@ export function ServiceAccountActivationDialog({
       ),
       description: t("activation.retry", { error: serverError(result.error) }),
     });
+    throw new Error(result.error);
   }
 
   return (
-    <ConfirmDialog
+    <IGRPAlertDialog
       open={open}
       onOpenChange={onOpenChange}
       title={
         activate
           ? t("activation.titleActivate")
-          : t("activation.titleDeactivate")
+          : t("activation.titleDeactivate", { name: account.name })
       }
       description={t(
         activate ? "activation.descActivate" : "activation.descDeactivate",
         { name: account.name, clientId: account.clientId },
       )}
-      onConfirm={confirm}
-      isLoading={mutation.isPending}
-      confirmText={activate ? t("shared.activate") : t("shared.deactivate")}
-      cancelText={t("shared.cancel")}
-      loadingText={
-        activate
-          ? t("activation.loadingActivate")
-          : t("activation.loadingDeactivate")
+      onAction={confirm}
+      actionLabel={
+        activate ? t("shared.activate") : t("activation.confirmDeactivate")
       }
-      variant={activate ? "default" : "destructive"}
+      cancelLabel={t("shared.cancel")}
+      iconName={activate ? "CircleCheck" : "Lock"}
+      variant="primary"
     />
   );
 }

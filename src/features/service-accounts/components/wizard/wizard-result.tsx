@@ -1,12 +1,13 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
   Alert,
   AlertDescription,
   Button,
   IGRPIcon,
+  useIGRPLeaveGuard,
 } from "@igrp/igrp-framework-react-design-system";
 import type { OAuthClientDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
@@ -36,15 +37,39 @@ export function WizardResult({
   const tClient = useTranslations("oauthClients");
   const [confirmed, setConfirmed] = useState(false);
   const secret = outcome.client.clientSecret;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => titleRef.current?.focus(), []);
+  // shortcut: reads DS-private __igrpLeaveGuard and waits for the old guard's back(); remove when useIGRPLeaveGuard handles a guard armed during another's teardown.
+  // The wizard's guard disarms when the result appears and undoes its history
+  // trap with an async back(). A guard armed before that popstate would read
+  // it as the user pressing Back, so arm only after it.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!window.history.state?.__igrpLeaveGuard) {
+      setSettled(true);
+      return;
+    }
+    const arm = () => setSettled(true);
+    window.addEventListener("popstate", arm, { once: true });
+    return () => window.removeEventListener("popstate", arm);
+  }, []);
+  // In-app links, Back and unload would lose the one-time secret.
+  const { dialog } = useIGRPLeaveGuard(settled && !!secret && !confirmed, {
+    description: tClient("create.secretLeave"),
+  });
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1.5">
-        <h3 className="text-lg font-semibold">
+        <h2
+          ref={titleRef}
+          tabIndex={-1}
+          className="text-lg font-semibold outline-none"
+        >
           {outcome.kind === "created"
             ? t("wizard.createdTitle")
             : t("result.clientRegisteredTitle")}
-        </h3>
+        </h2>
         <p className="text-sm text-muted-foreground">
           {t.rich("result.registered", {
             clientId: outcome.client.clientId,
@@ -108,6 +133,7 @@ export function WizardResult({
           </Button>
         )}
       </div>
+      {dialog}
     </div>
   );
 }

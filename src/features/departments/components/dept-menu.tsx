@@ -14,8 +14,10 @@ import {
   Badge,
   Button,
   cn,
+  IGRPEmptyState,
   IGRPIcon,
-  Input,
+  IGRPListToolbarSearch,
+  IGRPLoadingState,
   Select,
   SelectContent,
   SelectItem,
@@ -35,7 +37,6 @@ import {
 import type { MenuEntryDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { AppCenterLoading } from "@/components/loading";
 import {
   useAddRolesToMenu,
   useRemoveRolesFromMenu,
@@ -160,6 +161,7 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
 
       if (promises.length === 0) {
         igrpToast({
+          id: "departments.menus-save",
           type: "info",
           title: t("toast.noChangesTitle"),
           description: t("toast.noChangesDescription"),
@@ -175,6 +177,7 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
       }
 
       igrpToast({
+        id: "departments.menus-save",
         type: "success",
         title: t("toast.savedTitle"),
         description: t("toast.savedDescription"),
@@ -183,6 +186,7 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
     } catch (error) {
       console.error("Erro:", error);
       igrpToast({
+        id: "departments.menus-save",
         type: "error",
         title: t("toast.errorTitle"),
         description:
@@ -286,19 +290,10 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
           {!loading && menus && menus.length > 0 && (
             <div className="flex-1">
               <div className="relative">
-                <IGRPIcon
-                  iconName="Search"
-                  aria-hidden
-                  className="absolute left-2.5 top-2.5 size-4 text-muted-foreground"
-                />
-                <Input
-                  type="search"
-                  aria-label={t("searchLabel")}
-                  autoComplete="off"
-                  placeholder={t("searchPlaceholder")}
-                  className="pl-8"
+                <IGRPListToolbarSearch
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onValueChange={setSearchTerm}
+                  placeholder={t("searchPlaceholder")}
                 />
               </div>
             </div>
@@ -306,20 +301,13 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
         </div>
 
         {loading || isLoadingRoles ? (
-          <AppCenterLoading description={t("loading")} />
+          <IGRPLoadingState label={t("loading")} showLabel />
         ) : menuTree.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-muted-foreground border rounded-lg">
-            <IGRPIcon
-              iconName="Menu"
-              aria-hidden
-              className="size-16 mb-4 opacity-30"
-              strokeWidth={1.5}
-            />
-            <p className="text-lg font-medium mb-2">{t("emptyTitle")}</p>
-            <p className="text-sm mb-4">
-              {searchTerm ? t("emptySearch") : t("emptySetup")}
-            </p>
-            <div className="flex gap-2">
+          <IGRPEmptyState
+            kind={searchTerm ? "no-results" : "first-time"}
+            title={t("emptyTitle")}
+            description={searchTerm ? t("emptySearch") : t("emptySetup")}
+            action={
               <Button
                 variant="outline"
                 onClick={() => setShowMenusModal(true)}
@@ -333,8 +321,8 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
                 />
                 {t("manage")}
               </Button>
-            </div>
-          </div>
+            }
+          />
         ) : (
           <>
             {selectedApp && (
@@ -395,11 +383,11 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
                                         "size-4 transition-colors",
                                         (columnCheckState.get(role.code) ??
                                           false) === true
-                                          ? "text-primary"
+                                          ? "text-link"
                                           : (columnCheckState.get(role.code) ??
                                                 false) === "indeterminate"
-                                            ? "text-primary/60"
-                                            : "text-muted-foreground group-hover:text-primary",
+                                            ? "text-link"
+                                            : "text-muted-foreground group-hover:text-link",
                                       )}
                                       strokeWidth={2}
                                     />

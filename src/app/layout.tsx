@@ -11,6 +11,7 @@ import {
 import { IGRP_META_THEME_COLORS } from "@igrp/igrp-framework-react-design-system";
 import { getTranslations } from "next-intl/server";
 
+import { AppBrandingStyle } from "@/features/branding/components/app-branding-style";
 import { createConfig } from "@/igrp.template.config";
 import { getLayoutConfig } from "@/lib/dal";
 
@@ -20,10 +21,14 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 // otherwise (and on any failure) the app's own icon.
 export async function generateMetadata(): Promise<Metadata> {
   const config = await createConfig(await getLayoutConfig());
-  const branding = await igrpResolveRequestBranding(config);
-  const title = (await getTranslations("app"))("title");
+  const [branding, t] = await Promise.all([
+    igrpResolveRequestBranding(config),
+    getTranslations("app"),
+  ]);
+  const title = t("title");
   return {
-    title,
+    // Pages set their own title; the app name follows it.
+    title: { default: title, template: `%s · ${title}` },
     description: title,
     icons: igrpBrandingMetadata(branding, `${basePath}/logo-no-text.png`),
   };
@@ -42,9 +47,11 @@ export default async function RootLayout({
   const config = await createConfig(layoutConfig);
   // Set per request by the middleware; it also goes in the CSP's script-src.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const branding = await igrpResolveRequestBranding(config);
 
   return (
     <IGRPRootLayout config={config} nonce={nonce}>
+      <AppBrandingStyle branding={branding} />
       {children}
     </IGRPRootLayout>
   );

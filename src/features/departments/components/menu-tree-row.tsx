@@ -57,7 +57,7 @@ const MenuTreeRow = ({
             {hasChildren && (
               <button
                 onClick={() => toggleExpand(menu.code)}
-                className="size-5 flex items-center justify-center hover:bg-accent rounded transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="size-5 flex items-center justify-center hover:bg-accent rounded transition-colors shrink-0 focus-visible:focus-ring"
                 type="button"
                 aria-expanded={isExpanded}
                 aria-label={isExpanded ? t("collapse") : t("expand")}
@@ -77,7 +77,7 @@ const MenuTreeRow = ({
             <IGRPIcon
               iconName={getMenuIcon(menu.type)}
               aria-hidden
-              className="size-4 text-primary shrink-0"
+              className="size-4 text-link shrink-0"
               strokeWidth={2}
             />
 

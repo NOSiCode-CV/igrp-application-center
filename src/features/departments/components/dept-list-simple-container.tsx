@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 
-import { IGRPIcon, Input } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPListToolbarSearch,
+  IGRPLoadingState,
+} from "@igrp/igrp-framework-react-design-system";
 import type { IGRPUserDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { AppCenterLoading } from "@/components/loading";
 import {
   useCurrentUserDepartments,
   useUserDepartments,
@@ -34,7 +36,7 @@ export function DepartmentListSimple({ user }: { user?: IGRPUserDTO }) {
   });
 
   if (isLoadingMyDeps || (isLoading && !error && !errorMyDeps)) {
-    return <AppCenterLoading description={t("loading")} />;
+    return <IGRPLoadingState label={t("loading")} showLabel />;
   }
 
   const departments = user ? userDepts : currentUserDepts;
@@ -44,28 +46,19 @@ export function DepartmentListSimple({ user }: { user?: IGRPUserDTO }) {
 
   return (
     <div className="w-full ">
-      {filteredTree.length > 0 && (
-        <div className="relative mb-4 max-w-md">
-          <IGRPIcon
-            iconName="Search"
-            aria-hidden
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 size-4 text-muted-foreground"
-          />
-          <Input
-            type="search"
-            aria-label={t("searchLabel")}
-            autoComplete="off"
-            placeholder={t("searchPlaceholder")}
+      {(filteredTree.length > 0 || searchTerm) && (
+        <div className="mb-4 max-w-md">
+          <IGRPListToolbarSearch
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-background pl-8"
+            onValueChange={setSearchTerm}
+            placeholder={t("searchPlaceholder")}
           />
         </div>
       )}
 
       {filteredTree.length === 0 && (
         <div className="w-full">
-          <div className="text-primary">
+          <div className="text-link">
             <p className="text-sm">{t("none")}</p>
           </div>
         </div>

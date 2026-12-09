@@ -2,7 +2,11 @@
 
 import { useMemo, useState } from "react";
 
-import { Button, useIGRPToast } from "@igrp/igrp-framework-react-design-system";
+import {
+  Button,
+  IGRPInlineError,
+  useIGRPToast,
+} from "@igrp/igrp-framework-react-design-system";
 import type {
   RoleDTO,
   ServiceAccountDTO,
@@ -10,7 +14,6 @@ import type {
 import { useTranslations } from "next-intl";
 
 import type { AccessChange } from "@/actions/service-accounts";
-import { InlineError } from "@/components/inline-error";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import {
@@ -58,13 +61,19 @@ export function ServiceAccountRolesSection({
     });
     if (!result.success) {
       igrpToast({
+        id: "service-accounts.roles-save",
         type: "error",
         title: t("rolesSection.saveError"),
         description: serverError(result.error),
       });
       return false;
     }
-    igrpToast({ type: "success", title: success, description: account.name });
+    igrpToast({
+      id: "service-accounts.roles-save",
+      type: "success",
+      title: success,
+      description: account.name,
+    });
     return true;
   }
 
@@ -87,7 +96,7 @@ export function ServiceAccountRolesSection({
         </Button>
       </div>
       {isError ? (
-        <InlineError
+        <IGRPInlineError
           title={t("rolesSection.loadErrorTitle")}
           message={t("rolesSection.loadErrorMessage")}
           onRetry={onRetry}

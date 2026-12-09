@@ -7,6 +7,7 @@ import {
   Badge,
   IGRPButton,
   IGRPIcon,
+  IGRPStatusBadge,
 } from "@igrp/igrp-framework-react-design-system";
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
@@ -18,7 +19,7 @@ import {
   isRecentlyAdded,
 } from "@/features/workspace/lib/app-utils";
 import { useStatusLabel } from "@/i18n/status";
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 type Props = {
   app: ApplicationDTO;
@@ -70,9 +71,10 @@ export function AppTileCard({
 
   const statusBadge =
     app.status !== "ACTIVE" ? (
-      <Badge className={statusClass(app.status) as string}>
-        {statusLabel(app.status)}
-      </Badge>
+      <IGRPStatusBadge
+        status={entityStatus(app.status)}
+        label={statusLabel(app.status)}
+      />
     ) : isRecentlyAdded(app.createdDate) ? (
       <Badge className="bg-success-subtle text-success-subtle-foreground">
         {t("new")}
@@ -80,7 +82,7 @@ export function AppTileCard({
     ) : null;
 
   const nameClass = `font-semibold text-sm text-foreground truncate ${
-    href ? "group-hover:text-primary" : ""
+    href ? "group-hover:text-link" : ""
   }`;
 
   /**
@@ -123,7 +125,7 @@ export function AppTileCard({
   if (compact) {
     return (
       <div
-        className={`group relative h-full rounded-xl border border-border bg-card p-3.5 flex items-center gap-3 transition-all has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring ${
+        className={`group relative h-full rounded-xl border border-border bg-card p-3.5 flex items-center gap-3 transition-all has-[a:focus-visible]:focus-ring ${
           href ? "hover:border-primary/50 hover:shadow-md" : ""
         }`}
       >
@@ -162,7 +164,7 @@ export function AppTileCard({
    */
   return (
     <div
-      className={`group relative rounded-xl border border-border bg-card p-4 transition-all flex flex-col gap-3 min-w-0 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring ${
+      className={`group relative rounded-xl border border-border bg-card p-4 transition-all flex flex-col gap-3 min-w-0 has-[a:focus-visible]:focus-ring ${
         href ? "hover:border-primary/50 hover:shadow-md" : ""
       }`}
     >

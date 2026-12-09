@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import {
   ACCESS_REPORT_STATUSES,
   AUDIT_STATUS,
+  auditStatus,
   SETTINGS_AREA_KEYS,
   SETTINGS_ENTITY_TYPE_KEYS,
   SETTINGS_OPERATION_KEYS,
@@ -56,12 +57,13 @@ describe("audit labels", () => {
       expect(SETTINGS_OPERATION_KEYS[v]).toBeTruthy();
   });
 
-  it("maps statuses to the agreed badge colors", () => {
-    expect(AUDIT_STATUS.SUCCESS.color).toBe("success");
-    expect(AUDIT_STATUS.ACCESS_DENIED.color).toBe("destructive");
-    expect(AUDIT_STATUS.ERROR.color).toBe("destructive");
-    expect(AUDIT_STATUS.UNUSUAL_IP.color).toBe("warning");
-    expect(AUDIT_STATUS.PENDING.color).toBe("secondary");
+  it("maps statuses to the agreed badge tones", () => {
+    expect(auditStatus("SUCCESS")).toBe("success");
+    expect(auditStatus("ACCESS_DENIED")).toBe("error");
+    expect(auditStatus("ERROR")).toBe("error");
+    expect(auditStatus("UNUSUAL_IP")).toBe("warning");
+    expect(auditStatus("PENDING")).toBe("pending");
+    expect(auditStatus("FOO")).toBe("inactive");
   });
 
   it("offers only the Access Report statuses on that report", () => {
@@ -74,8 +76,8 @@ describe("audit labels", () => {
 
   it("keeps the API codes and translates only the labels", () => {
     expect(statusDisplay(t, "ACCESS_DENIED")).toEqual({
+      status: "error",
       label: "Acesso negado",
-      color: "destructive",
     });
     expect(statusDisplay(translators.en, "ACCESS_DENIED")?.label).toBe(
       "Access denied",
@@ -91,8 +93,8 @@ describe("audit labels", () => {
 
   it("falls back to the raw value, and to a dash when empty", () => {
     expect(statusDisplay(t, "SOMETHING_NEW")).toEqual({
+      status: "inactive",
       label: "SOMETHING_NEW",
-      color: "secondary",
     });
     expect(statusDisplay(t, null)).toBeNull();
     expect(areaLabel(t, "USERS")).toBe("Utilizadores");

@@ -32,6 +32,7 @@ import {
   FormMessage,
   IGRPButton,
   IGRPIcon,
+  IGRPIconPicker,
   Input,
   ScrollArea,
   Switch,
@@ -65,7 +66,6 @@ import {
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { statusSchema } from "@/schemas/global";
 
-import { MenuIconPicker } from "./menu-icon-picker";
 import { MenuPageConfigFields } from "./menu-page-config-fields";
 import { MenuParentCombobox } from "./menu-parent-combobox";
 import { MenuTypeSelector } from "./menu-type-selector";
@@ -256,6 +256,7 @@ function MenuFormBody({
   const lockedParentCode = isCreate ? defaultParentCode : undefined;
 
   const form = useForm<CreateMenu>({
+    mode: "onTouched",
     resolver: zodResolver(
       isEditMode ? schemas.updateMenuSchema : schemas.createMenuSchema,
     ) as Resolver<CreateMenu>,
@@ -332,6 +333,7 @@ function MenuFormBody({
         );
 
         igrpToast({
+          id: "menus.update",
           type: "success",
           title: t("toasts.updatedTitle"),
           duration: 6000,
@@ -356,6 +358,7 @@ function MenuFormBody({
         setMenus((prev) => [...prev, result.data as IGRPMenuItemArgs]);
 
         igrpToast({
+          id: "menus.create",
           type: "success",
           title: t("toasts.createdTitle"),
           duration: 6000,
@@ -366,11 +369,11 @@ function MenuFormBody({
       onOpenChange(false);
     } catch (err) {
       igrpToast({
+        id: isEditMode ? "menus.update" : "menus.create",
         type: "error",
         title: t("toasts.errorTitle"),
         description:
           err instanceof Error ? serverError(err.message) : t("toasts.error"),
-        duration: 6000,
       });
     }
   }
@@ -515,9 +518,11 @@ function MenuFormBody({
                   control={form.control}
                   name="icon"
                   render={({ field }) => (
-                    <MenuIconPicker
+                    <IGRPIconPicker
                       value={field.value}
-                      onChange={field.onChange}
+                      onValueChange={field.onChange}
+                      label={t("icon")}
+                      clearable
                       disabled={isViewMode}
                     />
                   )}

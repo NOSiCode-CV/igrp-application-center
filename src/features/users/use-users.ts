@@ -262,10 +262,10 @@ export function useAddCurrentUserFavoriteApplication() {
         }
       }
       igrpToast({
+        id: "users.favorite-add",
         type: "error",
         title: t("updateFailed"),
         description: serverError((err as Error).message),
-        duration: 4000,
       });
     },
     onSettled: async () => {
@@ -305,10 +305,10 @@ export function useRemoveCurrentUserFavoriteApplication() {
         }
       }
       igrpToast({
+        id: "users.favorite-remove",
         type: "error",
         title: t("updateFailed"),
         description: serverError((err as Error).message),
-        duration: 4000,
       });
     },
     onSettled: async () => {

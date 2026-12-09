@@ -18,10 +18,16 @@ import {
   permissionNamesOf,
   roleIdsOf,
 } from "@/features/service-accounts/lib/service-account-utils";
+import {
+  CLIENT_CREATE_PERMISSION,
+  CLIENT_DELETE_PERMISSION,
+  CLIENT_UPDATE_PERMISSION,
+} from "@/lib/constants";
 import { toActionError } from "@/lib/utilities";
 
 import { getClientAccess } from "./access-client";
 import { callApi } from "./call-api";
+import { clientPermissionDenied } from "./client-permission";
 import { createOAuthClient } from "./oauth-clients";
 import type { AccessClient, ActionResult } from "./types";
 
@@ -56,6 +62,8 @@ export async function setServiceAccountActive(
   id: string,
   active: boolean,
 ): Promise<SetActiveResult> {
+  const denied = await clientPermissionDenied(CLIENT_UPDATE_PERMISSION);
+  if (denied) return { ...denied, failedStep: "serviceAccount" };
   const client = await getClientAccess();
 
   let step: ActivationStep = "serviceAccount";
@@ -202,6 +210,8 @@ export async function getServiceAccount(
 export async function createServiceAccount(
   input: ServiceAccountInput,
 ): Promise<ActionResult<ServiceAccountDTO>> {
+  const denied = await clientPermissionDenied(CLIENT_CREATE_PERMISSION);
+  if (denied) return denied;
   return callApi(
     "[service-account-create] Erro ao criar conta de serviço:",
     async (client) =>
@@ -216,6 +226,8 @@ export async function updateServiceAccountIdentity(
   id: string,
   identity: ServiceAccountIdentity,
 ): Promise<ActionResult<ServiceAccountDTO>> {
+  const denied = await clientPermissionDenied(CLIENT_UPDATE_PERMISSION);
+  if (denied) return denied;
   return callApi(
     "[service-account-identity] Erro ao guardar identidade:",
     (client) =>
@@ -230,6 +242,8 @@ export async function setServiceAccountAccess(
   id: string,
   change: AccessChange,
 ): Promise<ActionResult<ServiceAccountDTO>> {
+  const denied = await clientPermissionDenied(CLIENT_UPDATE_PERMISSION);
+  if (denied) return denied;
   const client = await getClientAccess();
   try {
     const { fresh, request, data } = await putFromFresh(client, id, (sa) => {
@@ -284,12 +298,21 @@ export type CreateWithClientResult =
       success: true;
       data: { client: OAuthClientDTO; account: ServiceAccountDTO };
     }
-  | { success: false; failedStep: "client"; error: string; status?: number }
+  | {
+      success: false;
+      failedStep: "client";
+      error: string;
+      status?: number;
+      fieldErrors?: Record<string, string>;
+      fieldSummary?: string;
+    }
   | {
       success: false;
       failedStep: "serviceAccount";
       error: string;
       status?: number;
+      fieldErrors?: Record<string, string>;
+      fieldSummary?: string;
       /** Carries the raw clientSecret — the UI must still disclose it. */
       client: OAuthClientDTO;
     };
@@ -322,6 +345,8 @@ export async function createServiceAccountWithNewClient(
       failedStep: "client",
       error: created.error,
       status: created.status,
+      fieldErrors: created.fieldErrors,
+      fieldSummary: created.fieldSummary,
     };
   }
   try {
@@ -363,6 +388,8 @@ export async function deleteServiceAccount(
   id: string,
   { alsoDeleteClient }: { alsoDeleteClient: boolean },
 ): Promise<DeleteServiceAccountResult> {
+  const denied = await clientPermissionDenied(CLIENT_DELETE_PERMISSION);
+  if (denied) return { ...denied, failedStep: "serviceAccount" };
   const client = await getClientAccess();
   let step: ActivationStep = "serviceAccount";
   let oauthClientId: string | undefined;

@@ -1,17 +1,10 @@
 "use client";
 
-import Link from "next/link";
-
 import {
   type ColumnDef,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
   IGRPDataTableHeaderDefault,
   IGRPDataTableHeaderSortToggle,
-  IGRPIcon,
+  IGRPRowActions,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -49,48 +42,37 @@ export function ServiceAccountRowActions({
 }: { row: ServiceAccountDTO } & RowHandlers) {
   const t = useTranslations("serviceAccounts");
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        className="inline-flex size-9 items-center justify-center rounded-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={t("columns.rowActions", { name: row.name })}
-      >
-        <IGRPIcon iconName="Ellipsis" aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-max max-w-64">
-        <DropdownMenuItem asChild>
-          <Link
-            href={`${ROUTES.SERVICE_ACCOUNTS}/${row.id}`}
-            className="flex gap-2"
-          >
-            <IGRPIcon iconName="Settings2" aria-hidden="true" />
-            {t("columns.viewDetails")}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => onCopy(row.clientId)}>
-          <IGRPIcon iconName="Copy" aria-hidden="true" />
-          {t("shared.copyClientId")}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        {row.active ? (
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={() => onToggleActive(row)}
-          >
-            <IGRPIcon iconName="CircleOff" aria-hidden="true" />
-            {t("shared.deactivate")}
-          </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem onSelect={() => onToggleActive(row)}>
-            <IGRPIcon iconName="CircleCheck" aria-hidden="true" />
-            {t("shared.activate")}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem variant="destructive" onSelect={() => onDelete(row)}>
-          <IGRPIcon iconName="Trash" aria-hidden="true" />
-          {t("shared.delete")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <IGRPRowActions
+      itemLabel={row.name}
+      actions={[
+        {
+          id: "view",
+          label: t("columns.viewDetails"),
+          iconName: "Settings2",
+          href: `${ROUTES.SERVICE_ACCOUNTS}/${row.id}`,
+        },
+        {
+          id: "copy-client-id",
+          label: t("shared.copyClientId"),
+          iconName: "Copy",
+          onSelect: () => onCopy(row.clientId),
+        },
+        {
+          id: "toggle-active",
+          label: row.active ? t("shared.deactivate") : t("shared.activate"),
+          iconName: row.active ? "CircleOff" : "CircleCheck",
+          tone: row.active ? "destructive" : "default",
+          onSelect: () => onToggleActive(row),
+        },
+        {
+          id: "delete",
+          label: t("shared.delete"),
+          iconName: "Trash",
+          tone: "destructive",
+          onSelect: () => onDelete(row),
+        },
+      ]}
+    />
   );
 }
 
@@ -120,7 +102,7 @@ function AccessCell({ row }: { row: ServiceAccountDTO }) {
   if (roles.length === 0) return <span>{summary}</span>;
   return (
     <Popover>
-      <PopoverTrigger className="rounded-sm underline decoration-dotted underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <PopoverTrigger className="rounded-sm underline decoration-dotted underline-offset-4 focus-visible:focus-ring">
         {summary}
       </PopoverTrigger>
       <PopoverContent className="w-max max-w-80">

@@ -4,10 +4,10 @@ import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getTranslations } from "next-intl/server";
 
 import { getFileUrl } from "@/actions/file";
-import { getCurrentUser } from "@/actions/user";
 import { filesKeys } from "@/features/files/query-keys";
 import { UserProfile } from "@/features/users/components/user-profile";
 import { currentUserKeys } from "@/features/users/query-keys";
+import { getCurrentUserOnce } from "@/lib/dal";
 import { HttpStatusError } from "@/lib/errors";
 import { getQueryClient } from "@/providers/query-client.server";
 
@@ -23,7 +23,7 @@ export default async function UserProfilePage() {
   const user = await queryClient.fetchQuery({
     queryKey: currentUserKeys.detail(),
     queryFn: async () => {
-      const result = await getCurrentUser();
+      const result = await getCurrentUserOnce();
       if (!result.success) {
         throw new HttpStatusError(result.status, result.error);
       }

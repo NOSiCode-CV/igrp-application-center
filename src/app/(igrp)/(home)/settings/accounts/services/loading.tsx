@@ -1,8 +1,7 @@
+import { IGRPLoadingState } from "@igrp/igrp-framework-react-design-system";
 import { getTranslations } from "next-intl/server";
-
-import { AppCenterLoading } from "@/components/loading";
 
 export default async function ServiceAccountsLoading() {
   const t = await getTranslations("serviceAccounts.loading");
-  return <AppCenterLoading description={t("list")} />;
+  return <IGRPLoadingState label={t("list")} showLabel />;
 }

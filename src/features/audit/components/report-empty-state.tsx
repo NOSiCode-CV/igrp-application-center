@@ -1,14 +1,8 @@
 "use client";
 
 import {
-  Button,
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-  IGRPIcon,
+  IGRPButton,
+  IGRPEmptyState,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
@@ -24,25 +18,19 @@ export function ReportEmptyState({
 }) {
   const t = useTranslations("audit");
   return (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <IGRPIcon iconName="FileSearch" aria-hidden="true" />
-        </EmptyMedia>
-        <EmptyTitle>
-          {filtered ? t("empty.filteredTitle") : t("empty.title")}
-        </EmptyTitle>
-        <EmptyDescription>
-          {filtered ? t("empty.filteredDescription") : t("empty.description")}
-        </EmptyDescription>
-      </EmptyHeader>
-      {filtered && (
-        <EmptyContent>
-          <Button variant="outline" onClick={onClearFilters}>
+    <IGRPEmptyState
+      kind={filtered ? "no-results" : "no-data"}
+      title={filtered ? t("empty.filteredTitle") : t("empty.title")}
+      description={
+        filtered ? t("empty.filteredDescription") : t("empty.description")
+      }
+      action={
+        filtered ? (
+          <IGRPButton variant="outline" onClick={onClearFilters}>
             {t("filters.clear")}
-          </Button>
-        </EmptyContent>
-      )}
-    </Empty>
+          </IGRPButton>
+        ) : undefined
+      }
+    />
   );
 }

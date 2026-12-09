@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+import { isAllowedImageType } from "@/features/files/upload-rules";
+
+import { brandingContrastIssues } from "./lib/branding-contrast";
 import {
   isFaviconFile,
   isOnMinioHost,
@@ -12,7 +15,10 @@ export type BrandingSchemaMessage =
   | "errors.logoHost"
   | "errors.favicon"
   | "errors.image"
-  | "errors.darkWithoutLight";
+  | "errors.darkWithoutLight"
+  | "errors.accentContrast"
+  | "errors.linkContrast"
+  | "errors.lowContrast";
 
 /** Editor rules (spec §9, marked "editor"). The server re-checks in saveBranding. */
 export function createBrandingSchema(
@@ -55,14 +61,31 @@ export function createBrandingSchema(
         }
       }
     });
-  const picture = files((f) => f.type.startsWith("image/"), t("errors.image"));
+  const picture = files(isAllowedImageType, t("errors.image"));
   const favicon = files(isFaviconFile, t("errors.favicon"));
 
   return z.object({
-    tokens: z.object({
-      light: z.record(z.string(), color),
-      dark: z.record(z.string(), color),
-    }),
+    tokens: z
+      .object({
+        light: z.record(z.string(), color),
+        dark: z.record(z.string(), color),
+      })
+      .superRefine((tokens, ctx) => {
+        for (const { mode, name, kind } of brandingContrastIssues(tokens)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [mode, name],
+            // Dark --link sits on the dark card, so it needs a lighter colour.
+            message: t(
+              kind === "pair"
+                ? "errors.lowContrast"
+                : mode === "dark" && name === "--link"
+                  ? "errors.linkContrast"
+                  : "errors.accentContrast",
+            ),
+          });
+        }
+      }),
     logos: z.object({ header: picture, wide: picture, favicon }),
   });
 }

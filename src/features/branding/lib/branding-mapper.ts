@@ -3,8 +3,9 @@ import type {
   IGRPBrandingLogos,
   IGRPBrandingMode,
 } from "@igrp/framework-next-types";
+import { igrpCheckEntityAccent } from "@igrp/framework-next-ui";
 
-import { BRANDING_TOKEN_NAMES } from "../catalog";
+import { editableTokens, isEditableToken } from "../catalog";
 import { normalizeColor } from "./color-normalize";
 
 export const LOGO_SLOTS = ["header", "wide", "favicon"] as const;
@@ -25,13 +26,13 @@ export type BrandingFormValues<F = File | string> = {
 
 const MODES: IGRPBrandingMode[] = ["light", "dark"];
 
-/** Every catalog Token gets a field (controlled inputs); unset ones are `""`. */
+/** Every editable Token gets a field (controlled inputs); unset ones are `""`. */
 export function toFormValues(
   branding: IGRPBranding | null,
 ): BrandingFormValues {
   const tokens = { light: {}, dark: {} } as BrandingFormValues["tokens"];
   for (const mode of MODES) {
-    for (const name of BRANDING_TOKEN_NAMES) {
+    for (const name of editableTokens(mode)) {
       tokens[mode][name] = branding?.tokens[mode]?.[name] ?? "";
     }
   }
@@ -45,6 +46,29 @@ export function toFormValues(
     };
   }
   return { tokens, logos };
+}
+
+/** Stored colours that no longer apply: not edited any more, or an accent the DS rejects. */
+export function inactiveTokens(
+  branding: IGRPBranding | null,
+): { mode: IGRPBrandingMode; name: string }[] {
+  const out: { mode: IGRPBrandingMode; name: string }[] = [];
+  for (const mode of MODES) {
+    const stored = branding?.tokens[mode] ?? {};
+    for (const name of Object.keys(stored).sort()) {
+      const editable = isEditableToken(mode, name);
+      const failsAccent =
+        editable &&
+        (name === "--primary" || name === "--link") &&
+        !igrpCheckEntityAccent(
+          mode,
+          name,
+          normalizeColor(stored[name]) ?? stored[name],
+        );
+      if (!editable || failsAccent) out.push({ mode, name });
+    }
+  }
+  return out;
 }
 
 /** The document to save. Drops empty fields; colours become OKLCH. Logos must already be URLs. */

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { igrpAssertAuthorize } from "@igrp/framework-next";
+import { IGRPPageBreadcrumbs } from "@igrp/framework-next-ui";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getTranslations } from "next-intl/server";
 
@@ -10,7 +11,7 @@ import {
   getServiceAccountCached,
   prefetchServiceAccount,
 } from "@/features/service-accounts/prefetch";
-import { CLIENT_VIEW_PERMISSION } from "@/lib/constants";
+import { CLIENT_VIEW_PERMISSION, ROUTES } from "@/lib/constants";
 import { getQueryClient } from "@/providers/query-client.server";
 
 export async function generateMetadata({
@@ -36,8 +37,21 @@ export default async function ServiceAccountDetailPage({
   const { id } = await params;
   const queryClient = getQueryClient();
   await prefetchServiceAccount(queryClient, id);
+  const t = await getTranslations("serviceAccounts");
+  const result = await getServiceAccountCached(id);
+  const name = result.success ? result.data.name : t("meta.detailFallback");
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
+      <IGRPPageBreadcrumbs
+        items={[
+          { label: t("detail.breadcrumbSettings"), href: "/settings" },
+          {
+            label: t("detail.breadcrumbAccounts"),
+            href: ROUTES.SERVICE_ACCOUNTS,
+          },
+          { label: name, href: `${ROUTES.SERVICE_ACCOUNTS}/${id}` },
+        ]}
+      />
       <ServiceAccountDetail id={id} main={<ServiceAccountAccess id={id} />} />
     </HydrationBoundary>
   );

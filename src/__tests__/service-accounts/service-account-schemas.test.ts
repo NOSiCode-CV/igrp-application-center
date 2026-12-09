@@ -77,6 +77,7 @@ describe("machineClientFormValues", () => {
       ...machineClientFormValues(),
       clientId: "nightly-etl",
       clientName: "Nightly ETL",
+      scopes: ["api.read"],
     });
     expect(r.success).toBe(true);
   });

@@ -95,7 +95,7 @@ export function UserInviteDialog({
 
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
-    mode: "onChange",
+    mode: "onTouched",
     defaultValues: {
       email: "",
       departmentCode: undefined,
@@ -148,6 +148,7 @@ export function UserInviteDialog({
         onSuccess: (result) => {
           if (!result.success) {
             igrpToast({
+              id: "users.invite",
               type: "error",
               title: t("toasts.inviteFailed"),
               description: serverError(result.error),
@@ -155,8 +156,9 @@ export function UserInviteDialog({
             return;
           }
           igrpToast({
+            id: "users.invite",
             type: "success",
-            description: t("toasts.inviteSent"),
+            title: t("toasts.inviteSent"),
           });
           form.reset({
             email: "",
@@ -172,6 +174,7 @@ export function UserInviteDialog({
               ? serverError(error.message)
               : t("toasts.inviteFailedWithReason", { reason: String(error) });
           igrpToast({
+            id: "users.invite",
             type: "error",
             title: t("toasts.inviteFailed"),
             description: message,

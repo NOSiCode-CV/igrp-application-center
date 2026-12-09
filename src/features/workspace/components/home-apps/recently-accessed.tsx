@@ -3,11 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
-import { IGRPButton, IGRPIcon } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPButton,
+  IGRPEmptyState,
+  IGRPIcon,
+  IGRPInlineError,
+} from "@igrp/igrp-framework-react-design-system";
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { InlineError } from "@/components/inline-error";
 import {
   useAddCurrentUserFavoriteApplication,
   useCurrentUserFavoriteApplications,
@@ -154,21 +158,22 @@ export function RecentlyAccessed() {
       </div>
 
       {isError ? (
-        <InlineError
+        <IGRPInlineError
           title={t("recent.errorTitle")}
           message={t("recent.errorMessage")}
           onRetry={() => refetch()}
         />
       ) : recent.length === 0 ? (
-        <div className="flex flex-col items-start gap-2 rounded-xl border border-dashed border-border bg-muted px-4 py-5">
-          <p className="text-sm text-secondary-foreground">
-            {t("recent.empty")}
-          </p>
-          <IGRPButton size="sm" onClick={scrollToCatalog}>
-            {t("recent.explore")}
-            <IGRPIcon iconName="ArrowRight" size={13} />
-          </IGRPButton>
-        </div>
+        <IGRPEmptyState
+          kind="no-data"
+          title={t("recent.empty")}
+          action={
+            <IGRPButton size="sm" onClick={scrollToCatalog}>
+              {t("recent.explore")}
+              <IGRPIcon iconName="ArrowRight" size={13} />
+            </IGRPButton>
+          }
+        />
       ) : (
         <div
           ref={ref}

@@ -8,6 +8,13 @@ const serviceAccounts = {
   updateServiceAccount: vi.fn(),
 };
 
+const permission = vi.hoisted(() => ({ granted: true, asked: [] as string[] }));
+vi.mock("@igrp/framework-next", () => ({
+  igrpAuthorize: async (name: string) => {
+    permission.asked.push(name);
+    return permission.granted;
+  },
+}));
 vi.mock("@/actions/access-client", () => ({
   getClientAccess: vi.fn(async () => ({ oauthClients, serviceAccounts })),
 }));

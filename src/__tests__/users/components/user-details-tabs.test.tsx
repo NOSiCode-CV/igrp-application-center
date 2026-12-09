@@ -1,11 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The tab lives in the URL (so the view is linkable), which the global
-// next/navigation stub cannot model — its replace() is a no-op and its
-// searchParams are frozen empty. Drive a real query string here instead.
+// next/navigation stub cannot model (searchParams frozen empty). Drive a real
+// query string here instead.
 const searchParamsStore = { current: new URLSearchParams() };
 const subscribers = new Set<() => void>();
 
@@ -22,84 +22,11 @@ vi.mock("next/navigation", () => ({
       () => searchParamsStore.current,
     );
   },
-  useRouter: () => ({
-    push: vi.fn(),
-    replace: (url: string) => {
-      searchParamsStore.current = new URLSearchParams(
-        url.startsWith("?") ? url.slice(1) : url,
-      );
-      for (const cb of subscribers) cb();
-    },
-  }),
 }));
 
-import { IntlWrapper } from "../../helpers/intl";
-
-vi.mock("@igrp/igrp-framework-react-design-system", async () => {
-  const React = await import("react");
-  const TabsContext = React.createContext<{
-    value: string;
-    setValue: (v: string) => void;
-  }>({ value: "", setValue: () => {} });
-  return {
-    ...(await vi.importActual<object>(
-      "@igrp/igrp-framework-react-design-system",
-    )),
-    IGRPButton: ({
-      children,
-      onClick,
-    }: {
-      children?: React.ReactNode;
-      onClick?: () => void;
-    }) => (
-      <button type="button" onClick={onClick}>
-        {children}
-      </button>
-    ),
-    Tabs: ({
-      value,
-      onValueChange,
-      children,
-    }: {
-      value: string;
-      onValueChange: (v: string) => void;
-      children?: React.ReactNode;
-    }) => (
-      <TabsContext.Provider value={{ value, setValue: onValueChange }}>
-        <div>{children}</div>
-      </TabsContext.Provider>
-    ),
-    TabsList: ({ children }: { children?: React.ReactNode }) => (
-      <div role="tablist">{children}</div>
-    ),
-    TabsTrigger: ({
-      value,
-      children,
-    }: {
-      value: string;
-      children?: React.ReactNode;
-    }) => {
-      const ctx = React.useContext(TabsContext);
-      return (
-        <button type="button" role="tab" onClick={() => ctx.setValue(value)}>
-          {children}
-        </button>
-      );
-    },
-    TabsContent: ({
-      value,
-      children,
-    }: {
-      value: string;
-      children?: React.ReactNode;
-    }) => {
-      const ctx = React.useContext(TabsContext);
-      return ctx.value === value ? <div role="tabpanel">{children}</div> : null;
-    },
-  };
-});
-
 import { UserDetailsTabs } from "@/features/users/components/user-details-tabs";
+
+import { IntlWrapper } from "../../helpers/intl";
 
 vi.mock("@/features/users/components/user-role-list", () => ({
   default: () => <div data-testid="role-list" />,
@@ -146,10 +73,52 @@ describe("UserDetailsTabs lazy mounting", () => {
     expect(screen.queryByTestId("metadata")).not.toBeInTheDocument();
   });
 
-  it("mounts a tab when it is clicked", async () => {
+  it("links each tab to ?tab=<value>", () => {
     render(<UserDetailsTabs user={user} />, { wrapper });
-    await userEvent.click(screen.getByRole("tab", { name: /auditoria/i }));
-    expect(screen.getByTestId("audit")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /auditoria/i })).toHaveAttribute(
+      "href",
+      "?tab=audit",
+    );
+    expect(screen.getByRole("link", { name: /metadados/i })).toHaveAttribute(
+      "href",
+      "?tab=metadata",
+    );
+  });
+
+  it("marks only the requested tab current", () => {
+    searchParamsStore.current = new URLSearchParams("tab=metadata");
+    render(<UserDetailsTabs user={user} />, { wrapper });
+    expect(screen.getByRole("link", { name: /metadados/i })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(
+      screen.getByRole("link", { name: /auditoria/i }),
+    ).not.toHaveAttribute("aria-current");
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Secções do utilizador" }),
+    ).toBeVisible();
+  });
+
+  it("shows no stale pending state after a click and Back", async () => {
+    const setTab = (q: string) =>
+      act(() => {
+        searchParamsStore.current = new URLSearchParams(q);
+        for (const cb of subscribers) cb();
+      });
+    render(<UserDetailsTabs user={user} />, { wrapper });
+    await userEvent.click(screen.getByRole("link", { name: /auditoria/i }));
+    await setTab("tab=audit"); // URL follows the click
+    await setTab(""); // browser Back
+    expect(screen.getByRole("link", { name: /perfis/i })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(
+      screen.getByRole("link", { name: /auditoria/i }),
+    ).not.toHaveAttribute("aria-current");
+    expect(screen.getByTestId("role-list")).toBeInTheDocument();
   });
 
   it("opens the tab named in the URL", () => {

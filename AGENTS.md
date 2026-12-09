@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Working agreement for coding agents in `@igrp/applications-center` — a Next.js 15 / React 19 App Router portal for managing applications, users, roles, permissions, departments, and menus against the IGRP Platform Access Management API.
+Working agreement for coding agents in `@igrp/applications-center` — a Next.js 16 / React 19 App Router portal for managing applications, users, roles, permissions, departments, and menus against the IGRP Platform Access Management API.
 
 Read this file first, then follow the pointers below into `docs/` for the area you are touching.
 
@@ -21,34 +21,37 @@ CI ([.gitlab-ci.yml](.gitlab-ci.yml)) runs `check-ui` as blocking and a `validat
 
 Each doc is the single source of truth for its area; this file does not restate them.
 
-- [src/lib/auth-instance.ts](src/lib/auth-instance.ts) holds the single `auth = withIGRPAuth(...)` instance (Edge-safe; only middleware imports it directly). [src/lib/auth.ts](src/lib/auth.ts) re-exports it and adds the Node-side session helpers; app code imports from there. The auth provider is resolved from the `AUTH_PROVIDER` env var (`igrp-auth` / `keycloak` / `autentika` / `none`). `serverSession()` both returns the session and configures the IGRP access client (`igrpSetAccessClientConfig`) with the access token + `IGRP_ACCESS_MANAGEMENT_API` base URL — server actions and server components that call the access-management SDK depend on this side effect.
+- Refactor v3: `docs/refactor/v3/` (spec aprovada, subprojetos, critérios).
+- [src/lib/auth-instance.ts](src/lib/auth-instance.ts) holds the single `auth = withIGRPAuth(...)` instance (Edge-safe; only the proxy imports it directly). [src/lib/auth.ts](src/lib/auth.ts) re-exports it and adds the Node-side session helpers; app code imports from there. The auth provider is resolved from the `AUTH_PROVIDER` env var (`igrp-auth` / `keycloak` / `autentika` / `none`). `serverSession()` both returns the session and configures the IGRP access client (`igrpSetAccessClientConfig`) with the access token + `IGRP_ACCESS_MANAGEMENT_API` base URL — server actions and server components that call the access-management SDK depend on this side effect.
 - [src/app/api/auth/[...nextauth]/route.ts](src/app/api/auth) exports `auth.GET/POST` as the NextAuth route handler.
-- [src/middleware.ts](src/middleware.ts) calls `isAuthBypass()` to short-circuit when auth is off, the same predicate `getSession()` uses. For authenticated paths it calls `auth.getTokenFromRequest(request)` + `auth.isTokenExpiredOrFailed(token)` and redirects to login on failure. Security headers (`X-Content-Type-Options`, `X-Frame-Options`, etc.) are injected in production. The middleware `config` is an object literal of string matchers (Next parses it at build time; see the comment there).
+- [src/proxy.ts](src/proxy.ts) (the Next 16 successor of `middleware.ts`) delegates the pass/redirect decision to `igrpMiddlewareDecision` (`@igrp/framework-next-auth/middleware`) and owns the response: in production it enforces `Content-Security-Policy` (per-request nonce; `IGRP_CSP_ENFORCE=false` switches to report-only). The fixed security headers (`X-Frame-Options`, HSTS, etc.) come from `next.config.ts` `headers()`. When `auth.isPreviewMode() || auth.isAuthDisabled()`, it answers `/api/auth/session` with `PREVIEW_SESSION_STUB`, and the bypass redirects come from `igrpMiddlewareDecision`. The proxy `config` is an object literal of string matchers (Next parses it at build time; see the comment there).
 - Auth bypass (`isAuthBypass()` in `src/lib/utilities.ts`) returns `true` when `IGRP_PREVIEW_MODE=true` OR `AUTH_PROVIDER=none`. `getSession()` returns null in this case — keep this path working when touching auth.
-- `withIGRPAuth` callback extensions in `src/lib/auth.ts` carry the user's language: `jwt` seeds `token.locale` from the OIDC `locale` claim at sign-in and applies `update({ locale })`; `session` exposes `session.locale`. `getSessionLocale()` reads it (null-safe, never throws except Next's dynamic bailout).
-- The middleware rewrites the `IGRP_LOCALE` cookie to the token's locale when they differ (FR-27, `syncLocaleCookie`), reusing the token it already decoded.
+- The session locale is read by `getSessionLocale` in [src/i18n/index.ts](src/i18n/index.ts), from the layout session (`getLayoutConfig()` in `src/lib/dal.ts`, `session.user.locale`).
+- The proxy rewrites the `IGRP_LOCALE` cookie to the token's locale when they differ (FR-27, `igrpSyncLocaleCookie` from `@igrp/framework-next/i18n`). It reads the token with `auth.getTokenFromRequest`.
 
 ### i18n (`src/i18n/`)
 
 next-intl 4 **without i18n routing** — no `[locale]` segment and no locale in URLs (HAProxy routes `/apps/[slug]`). Full guide: [docs/I18N.md](docs/I18N.md). Spec: `access-management/_specs/i18n/`.
 
-- `config.ts` — `LOCALES` (`pt`, `en`, `fr`), module default `pt`, platform default `pt`, `FORMAT_REGION` (pt-CV / en-GB / fr-FR), cookie `IGRP_LOCALE`, `normalizeLocale()` (`pt-CV` → `pt`, unsupported → `undefined`).
-- Locale resolution is the framework's (`igrpResolveLocale` via `request.ts`): cookie → session `locale` → `Accept-Language` → default `pt`.
-- `request.ts` — `getRequestConfig`; messages = `pt.json` deep-merged under the requested file (per-key fallback); a key missing in both renders the key and warns.
+- `index.ts` — `igrpDefineI18n(...)`: the enabled locales, the default locale, format regions, time zone, `clientNamespaces` (`auth`, `errors`), `getSessionLocale` and `persistLocale`. It is not Edge-safe: the proxy imports constants from `@igrp/framework-next/i18n`.
+- `enabled-locales.ts` — `parseEnabledLocales` (`IGRP_ENABLED_LOCALES`) and `pickDefaultLocale`. Platform locales are `pt`, `en`, `fr`.
+- `time-zone.ts` — `resolveTimeZone` (`IGRP_TIME_ZONE`, default `Atlantic/Cape_Verde`). Format regions come from `IGRP_FORMAT_LOCALES`.
+- Locale resolution is the framework's (`igrpCreateRequestConfig`): session locale, then `IGRP_LOCALE` cookie, then `Accept-Language`, then the default (session-first, FR-27).
+- `request.ts` — `getRequestConfig(igrpCreateRequestConfig(i18n, { pt, en, fr }))`.
 - `messages/{pt,en,fr}.json` — one file per language, top-level namespace per feature, nested camelCase keys, ICU. `pt.json` is complete and types the keys (`global.d.ts`), so `tsc` fails on unknown keys. `en`/`fr` may be partial.
-- `format.ts` — `formatDate`/`formatDateTime`/`formatNumber`/`compare` (+ `useFormat()`); never hardcode a locale/region in feature code.
-- `actions.ts` — `setLocale` server action (validate → `PUT /api/users/me/locale` when signed in → cookie). `components/locale-switcher.tsx` then calls next-auth `update({ locale })` and `router.refresh()`. The selector is on `/login`, the `(invite)` layout and `/profile` (the framework header has no extension point yet).
-- The root layout wraps children in `I18nProvider` (NextIntlClientProvider + design-system `IGRPI18nProvider`). `global-error.tsx` has no provider: it reads the cookie and uses an inline pt/en/fr table.
-- `getClientAccess()` sends `Accept-Language` = resolved locale on every API call; error UIs show the API ProblemDetail `detail` as-is, else `errors.*` messages (`components/errors/use-error-copy.ts`).
-- Migrating a feature: move its strings to `pt.json` under the feature namespace, use `useTranslations`/`getTranslations`, make Zod schemas factories taking `t`, use `format.ts`, and add the folder to `MIGRATED_FOLDERS` in `src/__tests__/i18n/literal-strings.test.ts` (hardcoded-string guard).
+- `actions.ts` — `setLocale` server action (`igrpSetLocale`). [src/i18n/session-locale-switcher.tsx](src/i18n/session-locale-switcher.tsx) wraps `IGRPLocaleSwitcher` and calls next-auth `update({ locale })`. It is used in the `(invite)` layout.
+- `server-error.ts` (`useServerErrorMessage`, `useErrorMessage`), `status.ts` (`useStatusLabel`) — translated error and status labels. Error copy for error pages: `src/lib/error-copy.ts`.
+- `getClientAccess()` in `src/actions/access-client.ts` sends `Accept-Language` = resolved locale on every API call.
+- `global-error.tsx` has no provider: it reads the cookie and uses an inline pt/en/fr table.
+- Migrating a feature: move its strings to `pt.json` under the feature namespace, use `useTranslations`/`getTranslations`, make Zod schemas factories taking `t`, and run `pnpm lint:i18n` (`igrp-i18n check-catalogs` and `check-literals`), the hardcoded-string guard.
 
 ## Where code goes
 
 - `src/app/` — routes only. `(auth)` public login/logout · `(igrp)` authenticated shell, containing `(home)` (dashboard, `/profile`, `/settings/*`) and `(generated)` (reserved for iGRP Studio output — hand-edits get overwritten) · `(invite)` public invite acceptance · `(my-app)` reserved for per-app subroutes mounted outside the middleware-protected tree · `api/{auth,health}`.
-- `src/features/<domain>/` — the unit of organization (`applications`, `departments`, `files`, `menus`, `permissions`, `profile`, `roles`, `settings`, `users`, `workspace`). A full domain carries `*-schemas.ts` (Zod v4, the source of truth for both form and API shapes), `use-<domain>.ts` (React Query hooks over server actions), `query-keys.ts` / `query-options.ts` / `prefetch.ts`, and `components/`. Thin domains share another's hooks (`profile` reuses `use-users.ts`) or are component-only; match the neighbours in the domain you are editing rather than forcing the full set.
+- `src/features/<domain>/` — the unit of organization (`accounts`, `applications`, `audit`, `branding`, `departments`, `files`, `menus`, `oauth-clients`, `permissions`, `profile`, `roles`, `service-accounts`, `settings`, `users`, `workspace`). A full domain carries `*-schemas.ts` (Zod v4, the source of truth for both form and API shapes), `use-<domain>.ts` (React Query hooks over server actions), `query-keys.ts` / `query-options.ts` / `prefetch.ts`, and `components/`. Thin domains share another's hooks (`profile` reuses `use-users.ts`) or are component-only; match the neighbours in the domain you are editing rather than forcing the full set.
 - `src/actions/` — server actions, one file per resource, plus `src/actions/igrp/` for framework integration. They call `@igrp/platform-access-management-client-ts`, which is configured as a side effect of `serverSession()` — reach auth before the SDK call or it runs unconfigured.
-- `src/lib/` — cross-cutting helpers. [dal.ts](src/lib/dal.ts) (`verifySession()`, request-scoped via React `cache`) is how pages assert auth; [auth.ts](src/lib/auth.ts) holds the single `withIGRPAuth` instance; [utilities.ts](src/lib/utilities.ts) holds `isAuthBypass()` and `sanitizeCallbackUrl()`; `cn` comes from `@igrp/igrp-framework-react-design-system`.
-- `src/components/` — shared UI. `src/components/ui/` is emitted verbatim by the shadcn CLI; let `shadcn add` own it.
+- `src/lib/` — cross-cutting helpers. [dal.ts](src/lib/dal.ts) (`verifySession()`, request-scoped via React `cache`) is how pages assert auth; [auth-instance.ts](src/lib/auth-instance.ts) holds the single `withIGRPAuth` instance (`auth.ts` re-exports it and adds Node helpers); [utilities.ts](src/lib/utilities.ts) holds `isAuthBypass()` and `sanitizeCallbackUrl()`; `cn` comes from `@igrp/igrp-framework-react-design-system`.
+- `src/components/` — shared UI. UI primitives come from the design system. Never run `npx shadcn add`.
 - Aliases: `@/*` → `./src/*`, `@igrp/template-config` → `./src/igrp.template.config.ts`.
 
 Preserve the auth-bypass path when touching anything above: `isAuthBypass()` is true when `IGRP_PREVIEW_MODE=true` or `AUTH_PROVIDER=none`, and the app must still render.
@@ -58,10 +61,12 @@ Preserve the auth-bypass path when touching anything above: `isAuthBypass()` is 
 **Load-bearing.** `@igrp/igrp-framework-react-design-system` is a shadcn-based design system, not a separate kit. It ships `primitives/` (vanilla shadcn over Radix), `horizon/` (IGRP-branded wrappers), and `custom/` (composites) — so the `shadcn` skill's Critical Rules govern all UI here.
 
 - Import UI from `@igrp/igrp-framework-react-design-system` (published package; there is no local design-system folder). Take tokens from its `/tokens` entry via `src/styles/globals.css`, never from a prebuilt `*/styles.css`.
+- The full UI and permission rules are in [.agents/rules/ui.md](.agents/rules/ui.md) and [.agents/rules/permissions.md](.agents/rules/permissions.md).
 - Reach for a **Horizon** component first (`IGRPButton`, `IGRPInputText`, `IGRPForm`, `IGRPFormField`, `IGRPDataTable`, `IGRPCard`, `IGRPModalDialog`, …), then a primitive, and only compose your own when neither exists.
+- The design system is `0.3.0-next.*` (DS v3). Use `focus-visible:focus-ring` for focus styles and `text-link` for links.
 - Use `Skeleton` for loading, `Badge` and semantic tokens for color, `gap-*` for spacing, `size-N` for equal dimensions, `Field`/`FieldGroup` for form layout, `Separator` for dividers.
 
-[scripts/check-ui-rules.mjs](scripts/check-ui-rules.mjs) enforces the strict half of that on merge: `space-x/y-*`, raw color literals, `animate-pulse`, manual `dark:` color overrides, and `<hr>`/`border-t` dividers all fail; `w-N h-N` → `size-N` is reported only. One carve-out — `no-dark-color` skips `src/components/ui/`, whose `dark:` classes are semantic tokens with an alpha delta that the next `shadcn add` would restore anyway. Widen exemptions only for vendored code, via `exemptPathPrefixes` on the rule.
+[scripts/check-ui-rules.mjs](scripts/check-ui-rules.mjs) enforces the strict half of that on merge: `space-x/y-*`, raw color literals, `animate-pulse`, manual `dark:` color overrides, and `<hr>`/`border-t` dividers all fail; `w-N h-N` → `size-N` is reported only. Widen exemptions only for vendored code, via `exemptPathPrefixes` on the rule.
 
 Consult the in-repo skills under [.claude/skills/](.claude/skills) (mirrored in `.agents/skills/`, pinned in [skills-lock.json](skills-lock.json)) before substantial work:
 

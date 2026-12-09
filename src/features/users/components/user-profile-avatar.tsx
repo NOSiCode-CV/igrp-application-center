@@ -49,10 +49,10 @@ export function UserProfileAvatar({
     const validationError = validateImageUpload(file);
     if (validationError) {
       igrpToast({
+        id: "users.avatar-upload",
         type: "error",
         title: t("invalid"),
         description: validationError,
-        duration: 4000,
       });
       if (inputRef.current) inputRef.current.value = "";
       return;
@@ -102,7 +102,7 @@ export function UserProfileAvatar({
         <IGRPIcon
           iconName={spinning ? "LoaderCircle" : "Camera"}
           className={cn(
-            "size-4 text-muted-foreground group-hover:text-primary transition-colors",
+            "size-4 text-muted-foreground group-hover:text-link transition-colors",
             spinning && "animate-spin",
           )}
         />

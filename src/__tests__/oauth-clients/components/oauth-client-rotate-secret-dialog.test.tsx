@@ -51,7 +51,7 @@ function renderDialog(linkedAccountName?: string) {
     />,
     { wrapper },
   );
-  return { onOpenChange };
+  return { onOpenChange, qc };
 }
 
 const confirmButton = () =>
@@ -60,10 +60,32 @@ const confirmButton = () =>
 describe("OAuthClientRotateSecretDialog", () => {
   beforeEach(() => vi.mocked(rotateOAuthClientSecret).mockReset());
 
+  it("lists the consequences of a new secret", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    renderDialog();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    // A list inside the description <p> is invalid HTML.
+    const described = document.getElementById(
+      screen.getByRole("alertdialog").getAttribute("aria-describedby") ?? "",
+    );
+    expect(described).toHaveTextContent(
+      "O segredo atual deixa de funcionar de imediato.",
+    );
+    expect(described?.querySelector("ul") ?? null).toBeNull();
+    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+    error.mockRestore();
+    warn.mockRestore();
+  });
+
   it("asks first, naming the linked service account", () => {
     renderDialog("Faturação batch");
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(
-      screen.getByText(/também para a conta de serviço «Faturação batch»/),
+      screen.getByText(
+        /Também deixa de funcionar para a conta de serviço Faturação batch\./,
+      ),
     ).toBeInTheDocument();
     expect(rotateOAuthClientSecret).not.toHaveBeenCalled();
   });
@@ -90,6 +112,19 @@ describe("OAuthClientRotateSecretDialog", () => {
     await waitFor(() => expect(done).toBeEnabled());
   });
 
+  it("drops the new secret from the mutation cache once shown", async () => {
+    vi.mocked(rotateOAuthClientSecret).mockResolvedValueOnce({
+      success: true,
+      data: { ...CLIENT, clientSecret: "n3w" },
+    });
+    const { qc } = renderDialog();
+    await userEvent.click(confirmButton());
+    await screen.findByText("Este segredo não volta a ser mostrado.");
+    for (const m of qc.getMutationCache().getAll()) {
+      expect(JSON.stringify(m.state.data ?? null)).not.toContain("n3w");
+    }
+  });
+
   it("asks before closing an unconfirmed secret", async () => {
     vi.mocked(rotateOAuthClientSecret).mockResolvedValueOnce({
       success: true,
@@ -102,9 +137,16 @@ describe("OAuthClientRotateSecretDialog", () => {
     await userEvent.keyboard("{Escape}");
 
     expect(
-      await screen.findByText("Fechar sem confirmar?"),
+      await screen.findByText("Fechar sem guardar o segredo?"),
     ).toBeInTheDocument();
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    expect(
+      screen.getByRole("button", { name: "Fechar mesmo assim" }),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Voltar ao segredo" }),
+    );
+    expect(screen.getByLabelText("Client secret")).toBeInTheDocument();
   });
 
   it("says so when the server returns no secret", async () => {
@@ -126,9 +168,19 @@ describe("OAuthClientRotateSecretDialog", () => {
       error: "Not found",
       status: 404,
     });
+    // The action throws on failure so the dialog stays open; the alert dialog reports it.
+    const report = vi
+      .spyOn(globalThis, "reportError")
+      .mockImplementation(() => {});
     const { onOpenChange } = renderDialog();
     await userEvent.click(confirmButton());
     await waitFor(() => expect(rotateOAuthClientSecret).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(report).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Not found" }),
+      ),
+    );
+    report.mockRestore();
     expect(confirmButton()).toBeInTheDocument();
     expect(
       screen.queryByText("Este segredo não volta a ser mostrado."),

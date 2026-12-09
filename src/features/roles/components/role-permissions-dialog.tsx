@@ -1,40 +1,38 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
   Badge,
   Checkbox,
-  cn,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   IGRPBadge,
   IGRPButton,
-  IGRPIcon,
-  Input,
+  IGRPListToolbarSearch,
+  IGRPLoadingState,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import {
-  type ColumnDef,
   type ColumnFiltersState,
-  type FilterFn,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
   type PaginationState,
-  useReactTable,
+  useTable,
 } from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
 
-import { SelectableDataTable } from "@/components/data-table/selectable-data-table";
+import {
+  type SelectableColumnDef,
+  SelectableDataTable,
+  type SelectableFilterFn,
+  selectableTableFeatures,
+} from "@/components/data-table/selectable-data-table";
 import {
   saveMembership,
   useMembershipEditor,
 } from "@/components/data-table/use-membership-editor";
-import { AppCenterLoading } from "@/components/loading";
 import {
   useAddPermissionsToRole,
   useDepartmentPermissions,
@@ -49,7 +47,7 @@ import type { RoleArgs } from "@/features/roles/role-schemas";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 // Local mirror of the SDK's `PermissionDTO` (not re-exported by the package).
-const multiColumnFilterFn: FilterFn<PermissionLike> = (
+const multiColumnFilterFn: SelectableFilterFn<PermissionLike> = (
   row,
   _columnId,
   filterValue,
@@ -67,7 +65,9 @@ type PermissionsTranslator = ReturnType<
   typeof useTranslations<"roles.permissions">
 >;
 
-const makeColumns = (t: PermissionsTranslator): ColumnDef<PermissionLike>[] => [
+const makeColumns = (
+  t: PermissionsTranslator,
+): SelectableColumnDef<PermissionLike>[] => [
   {
     id: "select",
     header: ({ table }) => (
@@ -90,7 +90,6 @@ const makeColumns = (t: PermissionsTranslator): ColumnDef<PermissionLike>[] => [
       />
     ),
     size: 28,
-    enableSorting: false,
   },
   {
     header: t("columnName"),
@@ -98,7 +97,6 @@ const makeColumns = (t: PermissionsTranslator): ColumnDef<PermissionLike>[] => [
     cell: ({ row }) => (
       <div className="font-medium">{row.getValue("name")}</div>
     ),
-    enableSorting: false,
     filterFn: multiColumnFilterFn,
     enableColumnFilter: true,
   },
@@ -108,7 +106,6 @@ const makeColumns = (t: PermissionsTranslator): ColumnDef<PermissionLike>[] => [
     cell: ({ row }) => (
       <div>{row.getValue("description") || t("noDescription")}</div>
     ),
-    enableSorting: false,
   },
 ];
 
@@ -132,8 +129,6 @@ export function RoleDetails({
   const serverError = useServerErrorMessage();
   const { compare } = useIGRPFormat();
   const columns = useMemo(() => makeColumns(t), [t]);
-  const id = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
   const { igrpToast } = useIGRPToast();
 
   const [pagination, setPagination] = useState<PaginationState>({
@@ -175,12 +170,10 @@ export function RoleDetails({
       diff: diffPermissions,
     });
 
-  const table = useReactTable({
+  const table = useTable({
+    features: selectableTableFeatures,
     data: allPermissions,
     columns,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
 
     getRowId: (row) => getRowKey(row),
 
@@ -198,6 +191,7 @@ export function RoleDetails({
   async function onSubmit() {
     if (!hasChanges) {
       igrpToast({
+        id: "roles.permissions-save",
         type: "info",
         title: t("toast.noChangesTitle"),
         description: t("toast.noChangesDescription"),
@@ -223,6 +217,7 @@ export function RoleDetails({
       );
 
       igrpToast({
+        id: "roles.permissions-save",
         type: "success",
         title: t("toast.updatedTitle"),
         description: t("toast.updatedDescription", {
@@ -234,6 +229,7 @@ export function RoleDetails({
       onOpenChange(false);
     } catch (error) {
       igrpToast({
+        id: "roles.permissions-save",
         type: "error",
         title: t("toast.errorTitle"),
         description:
@@ -247,6 +243,7 @@ export function RoleDetails({
   useEffect(() => {
     if (errorPermissionsByRole) {
       igrpToast({
+        id: "roles.permissions-load",
         type: "error",
         title: t("toast.loadErrorTitle"),
       });
@@ -265,49 +262,24 @@ export function RoleDetails({
         <div className="flex-1 min-w-0 overflow-x-hidden">
           <section className="flex flex-col gap-10 max-w-full px-2y">
             <div className="flex flex-col gap-4">
-              <div className="relative py-4">
-                <Input
-                  id={`${id}-input`}
-                  ref={inputRef}
-                  className={cn(
-                    "peer ps-9 border-foreground/30 focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:border-foreground/30",
-                    Boolean(table.getColumn("name")?.getFilterValue()) &&
-                      "pe-9",
-                  )}
+              <div className="py-4">
+                {/* shortcut: sem botão de limpar nem Escape no DS (pedido D4 em plan.md §3), repor quando o IGRPListToolbarSearch/IGRPInputSearch os tiver. */}
+                <IGRPListToolbarSearch
                   value={
                     (table.getColumn("name")?.getFilterValue() ?? "") as string
                   }
-                  onChange={(e) =>
-                    table.getColumn("name")?.setFilterValue(e.target.value)
+                  onValueChange={(v) =>
+                    table.getColumn("name")?.setFilterValue(v)
                   }
                   placeholder={t("filterPlaceholder")}
-                  type="search"
-                  autoComplete="off"
-                  aria-label={t("filterLabel")}
                 />
-                <div className="text-muted-foreground/80 pointer-events-none absolute inset-y-0 start-2 flex items-center justify-center ps-3 peer-disabled:opacity-50">
-                  <IGRPIcon iconName="Search" aria-hidden />
-                </div>
-                {Boolean(table.getColumn("name")?.getFilterValue()) && (
-                  <button
-                    className="text-muted-foreground/80 hover:text-foreground focus-visible:border-ring focus-visible:ring-ring absolute inset-y-0 end-2 flex h-full w-9 items-center justify-center rounded-e-md transition-[color,box-shadow] outline-none focus:z-10 focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
-                    aria-label={t("clearFilter")}
-                    onClick={() => {
-                      table.getColumn("name")?.setFilterValue("");
-                      inputRef.current?.focus();
-                    }}
-                    type="button"
-                  >
-                    <IGRPIcon iconName="CircleX" aria-hidden />
-                  </button>
-                )}
               </div>
 
               <div className="flex items-center justify-between gap-3 px-3">
                 <Badge>{t("selected", { count: selectedCount })}</Badge>
               </div>
               {isLoading ? (
-                <AppCenterLoading description={t("loading")} />
+                <IGRPLoadingState label={t("loading")} showLabel />
               ) : (
                 <SelectableDataTable
                   table={table}

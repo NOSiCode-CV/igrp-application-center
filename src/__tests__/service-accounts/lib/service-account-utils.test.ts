@@ -48,9 +48,10 @@ describe("getAvailableOAuthClients", () => {
 
 describe("formatAccessSummary", () => {
   it.each([
-    [0, 0, "0 perfis · 0 diretas"],
-    [1, 1, "1 perfil · 1 direta"],
-    [2, 3, "2 perfis · 3 diretas"],
+    [0, 1, "1 permissão direta"],
+    [2, 0, "2 perfis"],
+    [0, 0, "Sem acesso"],
+    [1, 3, "1 perfil · 3 permissões diretas"],
   ])("formats %i roles and %i direct", (r, d, text) =>
     expect(formatAccessSummary(t, r, d)).toBe(text),
   );

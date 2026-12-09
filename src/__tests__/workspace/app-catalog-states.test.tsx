@@ -1,5 +1,5 @@
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -45,6 +45,11 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
     </button>
   ),
   IGRPIcon: () => null,
+  IGRPStatusBadge: ({ status, label }: { status: string; label: string }) => (
+    <span data-testid="status-badge" data-status={status}>
+      {label}
+    </span>
+  ),
   Badge: ({ children }: { children?: React.ReactNode }) => (
     <span>{children}</span>
   ),
@@ -267,6 +272,11 @@ describe("AppCatalog empty and error states", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByText(/corresponde/i)).not.toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole("status")
+        .some((el) => el.getAttribute("data-kind") === "no-data"),
+    ).toBe(true);
   });
 
   it("offers a filter reset when a search hides everything", async () => {
@@ -280,6 +290,15 @@ describe("AppCatalog empty and error states", () => {
     expect(
       screen.getByText(/nenhuma aplicação corresponde/i),
     ).toBeInTheDocument();
+    const noMatch = screen
+      .getAllByRole("status")
+      .find((el) => el.getAttribute("data-kind") === "no-results");
+    expect(noMatch).toBeDefined();
+    expect(
+      within(noMatch as HTMLElement).getByRole("button", {
+        name: /limpar filtros/i,
+      }),
+    ).toBeInTheDocument();
 
     await userEvent.click(
       screen.getByRole("button", { name: /limpar filtros/i }),
@@ -290,12 +309,32 @@ describe("AppCatalog empty and error states", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows every item again when the search is cleared", async () => {
+    appsQuery.data = APPS;
+    render(<AppCatalog />);
+    const search = screen.getByRole("searchbox", {
+      name: /procurar aplicações/i,
+    });
+
+    await userEvent.type(search, "alp");
+    expect(screen.queryByText("Beta")).not.toBeInTheDocument();
+
+    await userEvent.clear(search);
+    expect(screen.getByText("Alpha")).toBeInTheDocument();
+    expect(screen.getByText("Beta")).toBeInTheDocument();
+  });
+
   it("teaches the favourites gesture only when no search is hiding results", async () => {
     appsQuery.data = APPS;
     render(<AppCatalog />);
 
     await userEvent.click(screen.getByRole("button", { name: "Favoritos" }));
     expect(screen.getByText(/ainda sem favoritos/i)).toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole("status")
+        .some((el) => el.getAttribute("data-kind") === "no-data"),
+    ).toBe(true);
 
     // With a search ALSO active, the search is the real cause — telling the
     // user to click a star would send them after the wrong thing.
@@ -392,6 +431,20 @@ describe("AppCatalog view modes", () => {
     // The old compact row omitted this, so a dead app looked launchable. The
     // table carries it in the Estado column, in the same words.
     expect(screen.getByText(/sem url definido/i)).toBeInTheDocument();
+  });
+
+  it("draws the list status with IGRPStatusBadge, warning when there is no URL", async () => {
+    appsQuery.data = MIXED;
+    render(<AppCatalog />);
+    await userEvent.click(
+      screen.getByRole("button", { name: /vista em lista/i }),
+    );
+    const badges = screen.getAllByTestId("status-badge");
+    expect(badges.length).toBeGreaterThan(0);
+    const noUrl = badges.find((b) =>
+      /sem url definido/i.test(b.textContent ?? ""),
+    );
+    expect(noUrl).toHaveAttribute("data-status", "pending");
   });
 });
 

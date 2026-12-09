@@ -26,7 +26,7 @@ export function ModeSwitch({
         aria-checked={dark}
         aria-label={t("label")}
         onClick={() => onChange(dark ? "light" : "dark")}
-        className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border bg-muted transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border bg-muted transition-colors outline-none focus-visible:focus-ring"
       >
         <span
           className={cn(

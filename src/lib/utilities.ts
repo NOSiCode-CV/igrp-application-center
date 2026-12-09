@@ -1,27 +1,46 @@
-export function statusClass(status: string): string {
-  if (!status) return "status-inactive";
+import { isIgrpAuthBypass } from "@igrp/framework-next-auth/providers";
+import type { IGRPStatus } from "@igrp/igrp-framework-react-design-system";
 
-  switch (status.trim()) {
+// The predicate is defined once, in `@igrp/framework-next-auth/providers`, so
+// the middleware, the framework and the session callbacks cannot disagree.
+
+/**
+ * Returns true when the UI should bypass the auth flow entirely — either
+ * because preview mode is on, or because AUTH_PROVIDER=none.
+ *
+ * Call sites use this single predicate wherever they previously checked
+ * `isPreviewMode()` alone, so `AUTH_PROVIDER=none` gets the same UX path as
+ * preview mode: no redirect to /login, /login itself routes back to /,
+ * mock session in the layout, /api/auth/* blocked at the middleware.
+ */
+export function isAuthBypass(): boolean {
+  return isIgrpAuthBypass(process.env);
+}
+
+// Defined in next-auth so the middleware decision and the app's pages share it.
+export { sanitizeCallbackUrl } from "@igrp/framework-next-auth/sanitize";
+
+export function entityStatus(status: string | null | undefined): IGRPStatus {
+  switch (status?.trim()) {
     case "ACTIVE":
-      return "status-active";
-    case "INACTIVE":
-      return "status-inactive";
+      return "active";
     case "DELETED":
-      return "status-deleted";
+      return "deleted";
+    case "TEMPORARY":
+      return "pending";
     default:
-      return "status-inactive";
+      return "inactive";
   }
 }
 
-export function statusInviteClass(status: string): import("clsx").ClassValue {
-  if (!status) return "status-inactive";
-
+export function inviteStatus(status: string | null | undefined): IGRPStatus {
+  if (!status) return "inactive";
   switch (status.trim()) {
     case "REJECTED":
     case "CANCELED":
-      return "status-deleted";
+      return "deleted";
     default:
-      return "status-pending";
+      return "pending";
   }
 }
 
@@ -59,7 +78,11 @@ interface ApiErrorLike {
   message?: string;
   title?: string;
   /** RFC-7807 body parsed by the SDK (`ApiClientError.problemDetail`). */
-  problemDetail?: { detail?: unknown };
+  problemDetail?: {
+    detail?: unknown;
+    title?: unknown;
+    errors?: unknown;
+  };
 }
 
 export function extractApiError(error: unknown): string {
@@ -168,63 +191,12 @@ export function isAuthDisabled(): boolean {
 }
 
 /**
- * Returns true when the UI should bypass the auth flow entirely — either
- * because preview mode is on, or because AUTH_PROVIDER=none.
- *
- * Call sites use this single predicate wherever they previously checked
- * `isPreviewMode()` alone, so `AUTH_PROVIDER=none` gets the same UX path as
- * preview mode: no redirect to /login, /login itself routes back to /,
- * mock session in the layout, /api/auth/* blocked at the middleware.
- */
-export function isAuthBypass(): boolean {
-  return isPreviewMode() || isAuthDisabled();
-}
-
-/**
  * Whether this app shows the Brand editor (spec §7.4). Off when the flag is
  * not exactly "true" and whenever auth is bypassed, since no save path can run
  * without a real session.
  */
 export function isBrandingEnabled(): boolean {
   return process.env.IGRP_BRANDING_ENABLED === "true" && !isAuthBypass();
-}
-
-/**
- * Validates and normalizes a `callbackUrl` query value.
- *
- * Rules:
- * - Must be a non-empty string starting with `/` (no protocol-relative URLs, no
- *   absolute URLs to other origins — would otherwise enable open-redirect).
- * - The basePath prefix is stripped for path comparison so `/login` and
- *   `/<basePath>/login` are treated the same.
- * - Anything pointing back to `/login` or `/logout` (the auth chrome itself)
- *   is rejected — those targets cause the post-auth redirect to land back on
- *   the login screen and accumulate a nested `callbackUrl` chain.
- *
- * @returns the original value when safe, otherwise `undefined` so callers can
- * fall back to `/`.
- */
-export function sanitizeCallbackUrl(
-  raw: unknown,
-  basePath: string = process.env.NEXT_PUBLIC_BASE_PATH ?? "",
-): string | undefined {
-  if (typeof raw !== "string" || raw.length === 0) return undefined;
-  // Only same-origin relative URLs. Reject `//evil.com`, `http://…`, etc.
-  if (!raw.startsWith("/") || raw.startsWith("//")) return undefined;
-
-  // Normalize by stripping the configured basePath so `/login` and
-  // `/<basePath>/login` collapse to the same check.
-  let normalized = raw;
-  if (basePath && (raw === basePath || raw.startsWith(`${basePath}/`))) {
-    normalized = raw.slice(basePath.length) || "/";
-  }
-
-  const pathOnly = normalized.split("?")[0]?.split("#")[0] ?? "";
-  if (pathOnly === "/login" || pathOnly.startsWith("/login/")) return undefined;
-  if (pathOnly === "/logout" || pathOnly.startsWith("/logout/"))
-    return undefined;
-
-  return raw;
 }
 
 export const DATE_TIME_WITH_SECONDS: Intl.DateTimeFormatOptions = {
@@ -245,17 +217,48 @@ export function isDefaultApiErrorMessage(message: string): boolean {
   return DEFAULT_API_ERROR_MESSAGES.has(message);
 }
 
+/** Field -> message map from a 400 (`problemDetail.errors` or the old JSON `details.errors`). */
+export function extractFieldErrors(
+  error: unknown,
+): Record<string, string> | undefined {
+  const e = (error ?? {}) as ApiErrorLike;
+  let errors: unknown = e.problemDetail?.errors;
+  if (!errors && typeof e.details === "string") {
+    try {
+      errors = (JSON.parse(e.details) as { errors?: unknown }).errors;
+    } catch {
+      // not JSON: no field errors
+    }
+  }
+  if (!errors || typeof errors !== "object") return undefined;
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(errors)) {
+    if (typeof v === "string") out[k] = v;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 /**
  * Builds the failure payload for `ActionResult`: the human message from
  * `extractApiError` plus the raw HTTP status when the SDK error carries one.
+ * With field errors it also carries `fieldSummary` (the problem title): forms
+ * that mark the fields show it instead of the joined `error`.
  */
 export function toActionError(error: unknown): {
   error: string;
   status?: number;
+  fieldErrors?: Record<string, string>;
+  fieldSummary?: string;
 } {
   const e = (error ?? {}) as ApiErrorLike;
+  const fieldErrors = extractFieldErrors(error);
+  const title = e.problemDetail?.title;
   return {
     error: extractApiError(error),
     status: typeof e.status === "number" ? e.status : undefined,
+    ...(fieldErrors && { fieldErrors }),
+    ...(fieldErrors &&
+      typeof title === "string" &&
+      title && { fieldSummary: title }),
   };
 }

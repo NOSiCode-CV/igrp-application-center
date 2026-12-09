@@ -69,4 +69,21 @@ describe("createRedisSessionStore", () => {
     expect(createClient).toHaveBeenCalledTimes(2);
     expect(redis.on).toHaveBeenCalledWith("error", expect.any(Function));
   });
+
+  it("answers at once while Redis is down, and uses it again once ready", async () => {
+    const store = createRedisSessionStore("redis://x");
+    redis.get.mockResolvedValue("v");
+    await store.get("s1");
+    const on = (event: string) =>
+      redis.on.mock.calls.find(([name]) => name === event)?.[1] as () => void;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    on("error")();
+    redis.get.mockClear();
+    await expect(store.get("s1")).rejects.toThrow(/not connected/);
+    expect(redis.get).not.toHaveBeenCalled();
+
+    on("ready")();
+    await expect(store.get("s1")).resolves.toBe("v");
+  });
 });

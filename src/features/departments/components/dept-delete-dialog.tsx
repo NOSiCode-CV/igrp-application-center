@@ -1,9 +1,11 @@
 "use client";
 
-import { useIGRPToast } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPAlertDialog,
+  useIGRPToast,
+} from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { IGRPDialogDelete } from "@/components/dialog-delete";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import { useDeleteDepartment } from "../use-departments";
@@ -22,8 +24,7 @@ export function DepartmentDeleteDialog({
   const t = useTranslations("departments");
   const serverError = useServerErrorMessage();
   const { igrpToast } = useIGRPToast();
-  const { mutateAsync: deleteDepartment, isPending: isDeleting } =
-    useDeleteDepartment();
+  const { mutateAsync: deleteDepartment } = useDeleteDepartment();
 
   async function confirmDelete() {
     try {
@@ -34,6 +35,7 @@ export function DepartmentDeleteDialog({
       }
 
       igrpToast({
+        id: "departments.delete",
         type: "success",
         title: t("delete.toast.successTitle"),
         description: t("delete.toast.successDescription", {
@@ -45,26 +47,26 @@ export function DepartmentDeleteDialog({
       onOpenChange(false);
     } catch (error) {
       igrpToast({
+        id: "departments.delete",
         type: "error",
         title: t("delete.toast.errorTitle"),
         description: serverError((error as Error).message),
-        duration: 4000,
       });
+      throw error;
     }
   }
 
   return (
-    <IGRPDialogDelete
+    <IGRPAlertDialog
+      variant="destructive"
       open={open}
       onOpenChange={onOpenChange}
-      toDelete={deptToDelete}
-      confirmDelete={confirmDelete}
-      isDeleting={isDeleting}
+      confirmText={deptToDelete.code}
+      onAction={confirmDelete}
       description={t("delete.description")}
-      label={t("delete.label")}
-      textHeader={t("delete.title")}
-      labelBtnCancel={t("actions.cancel")}
-      labelBtnDelete={t("tree.delete")}
+      title={t("delete.title")}
+      cancelLabel={t("actions.cancel")}
+      actionLabel={t("tree.delete")}
     />
   );
 }

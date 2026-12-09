@@ -1,5 +1,5 @@
 import { IGRPTemplateModeSwitcher } from "@igrp/framework-next-ui";
-import { Toaster } from "@igrp/igrp-framework-react-design-system";
+import { IGRPToaster } from "@igrp/igrp-framework-react-design-system";
 
 import { InviteBrandLogo } from "@/features/branding/components/invite-brand-logo";
 import { SessionLocaleSwitcher } from "@/i18n/session-locale-switcher";
@@ -16,7 +16,7 @@ export default function InviteLayout({
         <IGRPTemplateModeSwitcher />
       </div>
       {children}
-      <Toaster richColors position="top-right" />
+      <IGRPToaster />
     </IGRPQueryProvider>
   );
 }

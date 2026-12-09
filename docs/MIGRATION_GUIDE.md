@@ -1,6 +1,6 @@
 # Upgrading your app with `@igrp/template-migrator`
 
-When a new IGRP Framework version ships, this CLI applies all the required source changes to your app automatically — new files, updated middleware, dependency bumps, and new `.env.example` keys.
+When a new IGRP Framework version ships, this CLI applies all the required source changes to your app automatically — new files, an updated proxy, dependency bumps, and new `.env.example` keys.
 
 Your own `.env` is never touched — see [Environment variables](#environment-variables) for the one manual step that involves.
 
@@ -111,36 +111,13 @@ pnpm dlx @igrp/template-migrator@latest list
 
 ---
 
-### `rollback` — undo the last applied migration
+### Undoing a migration
+
+The CLI has no `rollback` command. Commit before each `apply`; to undo a migration, revert its commit with git:
 
 ```bash
-pnpm dlx @igrp/template-migrator@latest rollback 04-multi-auth-provider
+git revert <commit>
 ```
-
-Restores the files that migration wrote and removes its entry from the lock file. Undo steps run in reverse order, so a migration that deleted and recreated the same path unwinds correctly.
-
-Rollback **refuses rather than half-restoring**. When a migration overwrote or deleted a file and the lock entry has no stored copy of the prior content — which is the case for entries written by older CLI versions — it lists those paths and stops:
-
-```
-Cannot fully roll back 04-multi-auth-provider — no stored undo content for:
-  - file.write  src/middleware.ts
-```
-
-Restore those files yourself (from git, usually), or re-run with `--force` to roll back every other step and leave the listed files untouched:
-
-```bash
-pnpm dlx @igrp/template-migrator@latest rollback 04-multi-auth-provider --force
-```
-
-Rollback is not atomic: if it is interrupted, re-running it is safe — the restores are idempotent and the stored payloads stay in the lock until the final write.
-
-**Migrations that came with your app can't be rolled back.** If your app was scaffolded from the template zip, it arrived with every migration already recorded — the template already contained their result, so the CLI never ran them here and captured nothing to reverse. Rollback refuses those rather than quietly removing the record:
-
-```
-Cannot roll back 29-permissions-catalog-sync — nothing to reverse.
-```
-
-Revert the files yourself (from git) if you need to undo one. `--force` drops the lock entry without touching files, which makes the next `apply` re-run the migration.
 
 ---
 
@@ -191,41 +168,43 @@ Keys with a sensible default (`IGRP_SYNC_ACCESS=false`, `AUTH_PROVIDER=keycloak`
 
 After each successful migration `apply` writes `.igrp-migrations-lock.json` to your project root. **Commit this file.** It is the source of truth for which migrations your app has applied — re-running `apply` always skips completed entries.
 
+The lock keeps only each migration's id, the CLI version that applied it, and its hashes. It holds no file contents, so it stays small. A lock written by an older CLI is compacted on the next `apply`, and older CLIs can still read the compact lock.
+
 ---
 
 ## Migration history
 
-| #   | ID                                        | What changed                                                                                         | Target framework |
-| --- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------- |
-| 01  | `01-preview-mode-not-found`               | Preview mode bypass, custom 404                                                                      | —                |
-| 02  | `02-access-sync-config-refactor`          | Access Management sync, config helpers                                                               | beta.84          |
-| 03  | `03-tailwind-v4-tokens`                   | Tailwind v4 `@source` / token-only imports                                                           | —                |
-| 04  | `04-multi-auth-provider`                  | Multi-provider auth (`AUTH_PROVIDER`), central `auth.ts`                                             | beta.113         |
-| 05  | `05-edge-safe-auth-bypass`                | Edge-safe auth refactor, `isAuthBypass()` unification                                                | beta.114         |
-| 06  | `06-error-handling-overhaul`              | Typed error hierarchy, full App Router error boundaries                                              | beta.115         |
-| 07  | `07-data-access-layer`                    | Data Access Layer (`verifySession`, `getAuthenticatedUser`), complete `isAuthBypass` in `getSession` | beta.120         |
-| 08  | `08-m2m-oauth2-client-credentials`        | M2M OAuth2 `client_credentials`                                                                      | beta.137         |
-| 09  | `09-sync-on-code-menus`                   | Re-introduce `IGRP_SYNC_ON_CODE_MENUS`                                                               | beta.139         |
-| 10  | `10-session-refetch-and-menu-role-sync`   | Configurable session refetch + menu-role sync control                                                | beta.142         |
-| 11  | `11-callbackurl-hardening-and-error-copy` | `callbackUrl` hardening + `AppError` error copy                                                      | beta.142         |
-| 12  | `12-template-resync`                      | Template resync                                                                                      | beta.144         |
-| 13  | `13-resync-beta145`                       | Resync to framework beta.145                                                                         | beta.145         |
-| 14  | `14-deferred-logout-and-cleanup`          | Deferred logout & cleanup                                                                            | beta.148         |
-| 15  | `15-resync-beta149`                       | Resync to beta.149                                                                                   | beta.149         |
-| 16  | `16-resync-beta150`                       | Resync to beta.150                                                                                   | beta.150         |
-| 17  | `17-sidebar-menu-search-config`           | Sidebar menu search config                                                                           | beta.151         |
-| 18  | `18-email-scope-enable`                   | Email scope enabled                                                                                  | beta.153         |
-| 19  | `19-adaptive-session-refresh`             | Adaptive session refresh                                                                             | beta.153         |
-| 20  | `20-sidebar-trigger-in-header`            | Sidebar toggle moved into the header                                                                 | beta.158         |
-| 21  | `21-template-resync-catchup`              | Template resync catch-up                                                                             | —                |
-| 22  | `22-session-args-auth-bypass`             | Session refetch honours `AUTH_PROVIDER=none`                                                         | —                |
-| 23  | `23-per-request-layout-and-routes-cache`  | Per-request layout config + routes cache                                                             | —                |
-| 24  | `24-resync-beta159`                       | Resync to beta.159                                                                                   | beta.159         |
-| 25  | `25-resync-beta160`                       | Resync to beta.160                                                                                   | beta.160         |
-| 26  | `26-catchup-untracked-and-drifted`        | Catch-up for untracked + drifted files                                                               | beta.160         |
-| 27  | `27-csp-hsts-headers`                     | CSP + HSTS security headers                                                                          | —                |
-| 28  | `28-resync-beta165-query-provider-split`  | Resync to beta.165 + query-provider split                                                            | beta.165         |
-| 29  | `29-permissions-catalog-sync`             | Permissions catalog sync to Access Management                                                        | —                |
+| # | ID | What changed | Target framework |
+|---|---|---|---|
+| 01 | `01-preview-mode-not-found` | Preview mode bypass, custom 404 | — |
+| 02 | `02-access-sync-config-refactor` | Access Management sync, config helpers | beta.84 |
+| 03 | `03-tailwind-v4-tokens` | Tailwind v4 `@source` / token-only imports | — |
+| 04 | `04-multi-auth-provider` | Multi-provider auth (`AUTH_PROVIDER`), central `auth.ts` | beta.113 |
+| 05 | `05-edge-safe-auth-bypass` | Edge-safe auth refactor, `isAuthBypass()` unification | beta.114 |
+| 06 | `06-error-handling-overhaul` | Typed error hierarchy, full App Router error boundaries | beta.115 |
+| 07 | `07-data-access-layer` | Data Access Layer (`verifySession`, `getAuthenticatedUser`), complete `isAuthBypass` in `getSession` | beta.120 |
+| 08 | `08-m2m-oauth2-client-credentials` | M2M OAuth2 `client_credentials` | beta.137 |
+| 09 | `09-sync-on-code-menus` | Re-introduce `IGRP_SYNC_ON_CODE_MENUS` | beta.139 |
+| 10 | `10-session-refetch-and-menu-role-sync` | Configurable session refetch + menu-role sync control | beta.142 |
+| 11 | `11-callbackurl-hardening-and-error-copy` | `callbackUrl` hardening + `AppError` error copy | beta.142 |
+| 12 | `12-template-resync` | Template resync | beta.144 |
+| 13 | `13-resync-beta145` | Resync to framework beta.145 | beta.145 |
+| 14 | `14-deferred-logout-and-cleanup` | Deferred logout & cleanup | beta.148 |
+| 15 | `15-resync-beta149` | Resync to beta.149 | beta.149 |
+| 16 | `16-resync-beta150` | Resync to beta.150 | beta.150 |
+| 17 | `17-sidebar-menu-search-config` | Sidebar menu search config | beta.151 |
+| 18 | `18-email-scope-enable` | Email scope enabled | beta.153 |
+| 19 | `19-adaptive-session-refresh` | Adaptive session refresh | beta.153 |
+| 20 | `20-sidebar-trigger-in-header` | Sidebar toggle moved into the header | beta.158 |
+| 21 | `21-template-resync-catchup` | Template resync catch-up | — |
+| 22 | `22-session-args-auth-bypass` | Session refetch honours `AUTH_PROVIDER=none` | — |
+| 23 | `23-per-request-layout-and-routes-cache` | Per-request layout config + routes cache | — |
+| 24 | `24-resync-beta159` | Resync to beta.159 | beta.159 |
+| 25 | `25-resync-beta160` | Resync to beta.160 | beta.160 |
+| 26 | `26-catchup-untracked-and-drifted` | Catch-up for untracked + drifted files | beta.160 |
+| 27 | `27-csp-hsts-headers` | CSP + HSTS security headers | — |
+| 28 | `28-resync-beta165-query-provider-split` | Resync to beta.165 + query-provider split | beta.165 |
+| 29 | `29-permissions-catalog-sync` | Permissions catalog sync to Access Management | — |
 
 This table is a snapshot. For the authoritative list shipped by the CLI you are actually running:
 
@@ -247,12 +226,12 @@ Recovering from an interrupted run of 29-permissions-catalog-sync...
   ✓ recovered
 ```
 
-This matters for more than tidiness — without it the retry would treat the half-migrated files as the "original" state and record an undo that restores the wrong content. The journal is transient: it exists only while a migration is in flight, and you should not commit it. If recovery reports a path it could not restore, fix that path (from git) before re-running.
+The journal is transient: it exists only while a migration is in flight, and you should not commit it. If recovery reports a path it could not restore, fix that path (from git) before re-running.
 
-**Build fails after applying** — roll back, check that migration's prose guide for manual steps your app may need, then re-apply:
+**Build fails after applying** — revert the migration's commit with git, check that migration's prose guide for manual steps your app may need, then re-apply:
 
 ```bash
-pnpm dlx @igrp/template-migrator@latest rollback <id>
+git revert <commit>
 # make any manual adjustments
 pnpm dlx @igrp/template-migrator@latest apply --to <id>
 ```

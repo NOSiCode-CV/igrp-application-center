@@ -57,13 +57,18 @@ export function UserAvatarUploader({ user }: UserAvatarUploaderProps) {
       });
       if (!res.success) throw new Error(res.error);
       await queryClient.invalidateQueries({ queryKey: ["user", user.id] });
-      igrpToast({ type: "success", title: t("updated"), duration: 4000 });
+      igrpToast({
+        id: "users.avatar-upload",
+        type: "success",
+        title: t("updated"),
+        duration: 4000,
+      });
     } catch (err) {
       igrpToast({
+        id: "users.avatar-upload",
         type: "error",
         title: t("updateFailed"),
         description: serverError((err as Error).message),
-        duration: 4000,
       });
     } finally {
       setUploading(false);
@@ -104,7 +109,7 @@ export function UserAvatarUploader({ user }: UserAvatarUploaderProps) {
           <IGRPIcon
             iconName={busy ? "LoaderCircle" : "Camera"}
             className={cn(
-              "size-4 text-muted-foreground group-hover:text-primary transition-colors",
+              "size-4 text-muted-foreground group-hover:text-link transition-colors",
               busy && "animate-spin",
             )}
           />

@@ -15,7 +15,7 @@ interface InviteStepHeaderProps {
 }
 
 const TONE: Record<NonNullable<InviteStepHeaderProps["tone"]>, string> = {
-  neutral: "bg-primary/10 text-primary",
+  neutral: "bg-primary/10 text-link",
   warning: "bg-warning/10 text-warning",
   destructive: "bg-destructive/10 text-destructive",
   success: "bg-success/10 text-success",

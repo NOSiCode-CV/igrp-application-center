@@ -65,7 +65,6 @@ describe("oauth-clients in English", () => {
       </QueryClientProvider>,
       { locale: "en" },
     );
-    expect(screen.getByText("Register client")).toBeInTheDocument();
     expect(screen.getByText("Service account")).toBeInTheDocument();
     expect(screen.getByText("Machine")).toBeInTheDocument();
     expect(screen.getByText("No account")).toBeInTheDocument();
@@ -79,7 +78,7 @@ describe("oauth-clients in English", () => {
       </QueryClientProvider>,
       { locale: "en" },
     );
-    expect(screen.getByText("Register OAuth2 client")).toBeInTheDocument();
+    expect(screen.getByText("Register OAuth client")).toBeInTheDocument();
     expect(screen.getByText("Basic information")).toBeInTheDocument();
     expect(
       screen.getByText("Users sign in through the browser."),
@@ -100,7 +99,9 @@ describe("oauth-clients in English", () => {
       { locale: "en" },
     );
     expect(
-      screen.getByText(/for the service account “Nightly Invoice” too/),
+      screen.getByText(
+        /also stops working for the service account Nightly Invoice/,
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Generate new secret" }),

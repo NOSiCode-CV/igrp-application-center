@@ -19,8 +19,10 @@ import {
   DialogHeader,
   DialogTitle,
   IGRPButton,
+  IGRPEmptyState,
   IGRPIcon,
-  Input,
+  IGRPListToolbarSearch,
+  IGRPStatusBadge,
   Skeleton,
   Switch,
   useIGRPToast,
@@ -39,7 +41,7 @@ import {
   useRemoveResourcesFromDepartment,
 } from "@/features/departments/use-departments";
 import { useStatusLabel } from "@/i18n/status";
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 interface ManageResourcesModalProps {
   departmentCode: string;
@@ -127,11 +129,13 @@ export function ManageResourcesModal({
       });
 
       igrpToast({
+        id: "permissions.resource-add",
         type: "success",
         title: t("toast.addedTitle"),
       });
     } catch (error) {
       igrpToast({
+        id: "permissions.resource-add",
         type: "error",
         title: t("toast.addErrorTitle"),
         description:
@@ -155,6 +159,7 @@ export function ManageResourcesModal({
       });
 
       igrpToast({
+        id: "permissions.resource-remove",
         type: "success",
         title: t("toast.removedTitle"),
       });
@@ -162,6 +167,7 @@ export function ManageResourcesModal({
       setResourceToRemove(null);
     } catch (error) {
       igrpToast({
+        id: "permissions.resource-remove",
         type: "error",
         title: t("toast.removeErrorTitle"),
         description:
@@ -206,7 +212,7 @@ export function ManageResourcesModal({
             className={cn(
               "flex items-center justify-center size-10 rounded-lg shrink-0 transition-colors",
               isAssigned
-                ? "bg-primary/10 text-primary"
+                ? "bg-primary/10 text-link"
                 : "bg-muted text-muted-foreground",
             )}
           >
@@ -230,14 +236,11 @@ export function ManageResourcesModal({
                 {resource.type}
               </Badge>
               {resource.status && (
-                <Badge
-                  className={cn(
-                    statusClass(resource.status),
-                    "text-[10px] px-1.5 py-0.5 shrink-0",
-                  )}
-                >
-                  {statusLabel(resource.status)}
-                </Badge>
+                <IGRPStatusBadge
+                  status={entityStatus(resource.status)}
+                  label={statusLabel(resource.status)}
+                  className="shrink-0"
+                />
               )}
             </div>
             {resource.description && (
@@ -252,13 +255,13 @@ export function ManageResourcesModal({
               <span
                 className={cn(
                   "text-[10px] font-medium uppercase tracking-wider transition-colors",
-                  isAssigned ? "text-primary" : "text-muted-foreground",
+                  isAssigned ? "text-link" : "text-muted-foreground",
                 )}
               >
                 {isAssigned ? t("added") : t("available")}
               </span>
               {isAssigned && (
-                <div className="flex items-center gap-1 text-[10px] text-primary/70">
+                <div className="flex items-center gap-1 text-[10px] text-link">
                   <div className="size-1.5 rounded-full bg-success" />
                   {t("active")}
                 </div>
@@ -320,19 +323,10 @@ export function ManageResourcesModal({
 
           <div className="pb-4">
             <div className="relative">
-              <IGRPIcon
-                iconName="Search"
-                aria-hidden
-                className="absolute left-2.5 top-2.5 size-4 text-muted-foreground"
-              />
-              <Input
-                type="search"
-                aria-label={t("searchLabel")}
-                autoComplete="off"
-                placeholder={t("searchPlaceholder")}
-                className="pl-8"
+              <IGRPListToolbarSearch
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onValueChange={setSearchTerm}
+                placeholder={t("searchPlaceholder")}
               />
             </div>
           </div>
@@ -346,18 +340,11 @@ export function ManageResourcesModal({
                 ))}
               </div>
             ) : filteredResources.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                <IGRPIcon
-                  iconName="Shield"
-                  aria-hidden
-                  className="size-16 mb-4 opacity-20"
-                  strokeWidth={1.5}
-                />
-                <p className="font-semibold text-lg">{t("emptyTitle")}</p>
-                <p className="text-sm mt-1">
-                  {searchTerm ? t("emptyFiltered") : t("emptyNone")}
-                </p>
-              </div>
+              <IGRPEmptyState
+                kind={searchTerm ? "no-results" : "no-data"}
+                title={t("emptyTitle")}
+                description={searchTerm ? t("emptyFiltered") : t("emptyNone")}
+              />
             ) : (
               <div className="flex flex-col gap-2">
                 {filteredResources.map(renderResourceItem)}
@@ -430,7 +417,7 @@ export function ManageResourcesModal({
             <IGRPButton
               onClick={handleConfirmRemove}
               disabled={processingResource !== null}
-              className="bg-destructive hover:bg-destructive/90 text-white gap-2"
+              variant="destructive"
             >
               {processingResource ? (
                 <>

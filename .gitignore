@@ -53,3 +53,6 @@ next-env.d.ts
 .superpowers/
 .claude/launch.json
 public/_n_/*
+
+# graphify knowledge graph (local)
+graphify-out/

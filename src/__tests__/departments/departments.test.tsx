@@ -18,6 +18,7 @@ const departments = {
 };
 const mutation = { mutateAsync: vi.fn(), isPending: false };
 const emptyQuery = { data: [], isLoading: false, error: null };
+const state = { current: departments };
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
@@ -25,7 +26,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/features/departments/use-departments", () => ({
-  useDepartments: () => departments,
+  useDepartments: () => state.current,
   useCreateDepartment: () => mutation,
   useUpdateDepartment: () => mutation,
   useDeleteDepartment: () => mutation,
@@ -77,6 +78,25 @@ describe("DepartmentListTree", () => {
     expect(screen.getByText("No description.")).toBeTruthy();
     expect(screen.getByText("Manage applications")).toBeTruthy();
     expect(screen.getByText("Active")).toBeTruthy();
+  });
+});
+
+describe("DepartmentListTree empty", () => {
+  it("shows the first-time empty state with the create button", () => {
+    state.current = emptyQuery as never;
+    try {
+      renderWithIntl(<DepartmentListTree />, { locale: "en" });
+    } finally {
+      state.current = departments;
+    }
+    const main = screen
+      .getAllByRole("status")
+      .find((el) => el.getAttribute("data-kind") === "first-time");
+    expect(main).toBeTruthy();
+    expect(main?.textContent).toContain(en.departments.empty.main.title);
+    expect(main?.querySelector("button")?.textContent).toContain(
+      en.departments.actions.newDepartment,
+    );
   });
 });
 
@@ -137,5 +157,34 @@ describe("makeDepartmentSchema", () => {
     const messages = result.error?.issues.map((i) => i.message);
     expect(messages).toContain(en.departments.validation.codeMin);
     expect(messages).toContain(en.departments.validation.nameMin);
+  });
+});
+
+describe("DepartmentListTree search", () => {
+  it("shows every item again when the search is cleared", async () => {
+    state.current = {
+      ...departments,
+      data: [
+        departments.data[0],
+        { ...departments.data[0], id: 2, code: "DEPT2", name: "Marketing" },
+      ],
+    };
+    try {
+      renderWithIntl(<DepartmentListTree />, { locale: "en" });
+      const search = screen.getByRole("searchbox", {
+        name: en.departments.sidebar.searchPlaceholder,
+      });
+      // The detail pane keeps showing the selected department, so count.
+      const finance = () => screen.getAllByText("Finance").length;
+      const before = finance();
+      fireEvent.change(search, { target: { value: "market" } });
+      await waitFor(() => expect(finance()).toBeLessThan(before));
+      expect(screen.getAllByText("Marketing").length).toBeGreaterThan(0);
+      fireEvent.change(search, { target: { value: "" } });
+      await waitFor(() => expect(finance()).toBe(before));
+      expect(screen.getAllByText("Marketing").length).toBeGreaterThan(0);
+    } finally {
+      state.current = departments;
+    }
   });
 });

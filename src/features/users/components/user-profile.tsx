@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 
+import {
+  IGRPEmptyState,
+  IGRPLoadingState,
+} from "@igrp/igrp-framework-react-design-system";
 import type { IGRPUserDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { AppCenterLoading } from "@/components/loading";
-import { AppCenterNotFound } from "@/components/not-found";
 import { useFiles } from "@/features/files/use-files";
 import { useUserProfileActions } from "@/features/users/hooks/use-user-profile-actions";
 import { useCurrentUser } from "@/features/users/use-users";
@@ -20,8 +22,9 @@ export function UserProfile() {
   const t = useTranslations("users.profile");
   const { data: user, isLoading, error } = useCurrentUser();
   if (error) throw error;
-  if (isLoading) return <AppCenterLoading description={t("loading")} />;
-  if (!user) return <AppCenterNotFound iconName="User" title={t("notFound")} />;
+  if (isLoading) return <IGRPLoadingState label={t("loading")} showLabel />;
+  if (!user)
+    return <IGRPEmptyState kind="no-results" level={2} title={t("notFound")} />;
   return <UserProfileView user={user} />;
 }
 

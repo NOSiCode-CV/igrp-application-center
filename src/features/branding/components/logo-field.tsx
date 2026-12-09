@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useMemo } from "react";
+import { useCallback, useState } from "react";
 
 import {
   Card,
@@ -11,19 +11,55 @@ import {
   CardTitle,
   FormField,
   IGRPButton,
+  IGRPInputFile,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
-import { useFormContext } from "react-hook-form";
-
-import { FileUploadField } from "@/components/file-upload-field";
-import type { FileWithPreview } from "@/features/files/files-schemas";
+import { FormProvider, useForm, useFormContext } from "react-hook-form";
 
 import type { BrandingFormValues, LogoSlotKey } from "../lib/branding-mapper";
-import { FAVICON_ACCEPT } from "../lib/branding-rules";
 import { readImageSize } from "../lib/image-size";
-import { useObjectUrl } from "./use-object-url";
 
 type Variant = "light" | "dark";
+
+// react-dropzone format. Keep in step with FAVICON_ACCEPT (branding-rules).
+const FAVICON_TYPES: Record<string, string[]> = {
+  "image/png": [".png"],
+  "image/x-icon": [".ico"],
+  "image/vnd.microsoft.icon": [".ico"],
+};
+// Keep in step with the allowlist in features/files/upload-rules (no SVG).
+const LOGO_TYPES: Record<string, string[]> = {
+  "image/png": [".png"],
+  "image/jpeg": [".jpg", ".jpeg"],
+  "image/gif": [".gif"],
+  "image/webp": [".webp"],
+};
+
+// shortcut: IGRPInputFile binds to the surrounding form by name; drop the wrapper when the DS lets onFilesChange drive it inside a form.
+function LogoDropzone({
+  fieldRef,
+  ...props
+}: {
+  fieldRef: (instance: { focus: () => void } | null) => void;
+} & React.ComponentProps<typeof IGRPInputFile>) {
+  const local = useForm();
+  return (
+    <FormProvider {...local}>
+      <div
+        ref={(el) =>
+          fieldRef(
+            el && {
+              focus: () =>
+                el.querySelector<HTMLElement>("[role=button]")?.focus(),
+            },
+          )
+        }
+      >
+        <IGRPInputFile {...props} name="file" />
+      </div>
+    </FormProvider>
+  );
+}
 
 export function LogoField({ slot }: { slot: LogoSlotKey }) {
   const t = useTranslations("branding.logos");
@@ -53,22 +89,20 @@ function LogoVariant({
     useFormContext<BrandingFormValues>();
   const name = `logos.${slot}.${variant}` as const;
   const value = watch(name);
-  const url = useObjectUrl(value);
 
-  const picked = useMemo<FileWithPreview | null>(
-    () =>
-      value instanceof File
-        ? { id: `${slot}-${variant}`, file: value, preview: url }
-        : null,
-    [value, url, slot, variant],
-  );
+  // New key whenever the value changes to a non-pick (Descartar, Repor, post-save
+  // reset, remove saved): the dropzone keeps its own file list and must restart.
+  const [epoch, setEpoch] = useState(0);
+  const [last, setLast] = useState(value);
+  if (last !== value) {
+    setLast(value);
+    if (!(value instanceof File)) setEpoch((e) => e + 1);
+  }
 
-  // FileUploadField calls onChange on every render and with null on mount:
-  // ignore repeats, and only a null after a pick goes back to the saved image.
+  // Only a null after a pick goes back to the saved image; a repeat is ignored.
   const onChange = useCallback(
-    async (next: FileWithPreview | null) => {
+    async (file: File | null) => {
       const current = getValues(name);
-      const file = next?.file instanceof File ? next.file : null;
       if (!file) {
         if (current instanceof File) {
           resetField(name);
@@ -96,7 +130,7 @@ function LogoVariant({
     <FormField
       control={control}
       name={name}
-      render={() => (
+      render={({ field, fieldState }) => (
         <div className="flex flex-col gap-2">
           {typeof value === "string" && value !== "" && (
             <div className="flex items-center gap-3 rounded-lg border p-2">
@@ -125,17 +159,18 @@ function LogoVariant({
               </IGRPButton>
             </div>
           )}
-          {/* Remount when the value stops being a pick (Descartar, Repor, post-save
-              reset): FileUploadField keeps its own file list and would re-emit it. */}
-          <FileUploadField
-            key={value instanceof File ? "picked" : "saved"}
-            value={picked}
-            onChange={onChange}
+          <LogoDropzone
+            key={epoch}
+            fieldRef={field.ref}
+            error={fieldState.error?.message}
+            variant="dropzone"
+            multiple={false}
+            maxFiles={1}
+            maxSize={slot === "favicon" ? 256 * 1024 : 1024 * 1024}
+            acceptTypes={slot === "favicon" ? FAVICON_TYPES : LOGO_TYPES}
             label={t(variant)}
-            placeholder={t("drop")}
-            btnLabel={t("pick")}
-            accept={slot === "favicon" ? FAVICON_ACCEPT : undefined}
-            maxSizeMB={slot === "favicon" ? 0.25 : 1}
+            dropzoneLabel={t("drop")}
+            onFilesChange={(files) => onChange(files[0] ?? null)}
           />
         </div>
       )}

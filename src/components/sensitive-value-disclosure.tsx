@@ -39,12 +39,14 @@ export function SensitiveValueDisclosure({
     try {
       await navigator.clipboard.writeText(value);
       igrpToast({
+        id: "shared.copy-value",
         type: "success",
         title: t("copied"),
         description: t("copiedDescription", { label }),
       });
     } catch {
       igrpToast({
+        id: "shared.copy-value",
         type: "error",
         title: t("copyFailed"),
         description: t("copyFailedDescription"),

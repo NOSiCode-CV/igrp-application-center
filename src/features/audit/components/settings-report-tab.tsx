@@ -2,10 +2,12 @@
 
 import { type ReactNode, useEffect, useMemo } from "react";
 
-import { IGRPDataTable } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPDataTable,
+  IGRPInlineError,
+} from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { InlineError } from "@/components/inline-error";
 import { useUsers } from "@/features/users/use-users";
 
 import {
@@ -183,7 +185,7 @@ export function SettingsReportTab({
         onClearFilters={() => onQueryChange(clearFilters(query))}
       />
       {isError ? (
-        <InlineError
+        <IGRPInlineError
           title={t("error.settings")}
           message={t("error.message")}
           onRetry={() => refetch()}

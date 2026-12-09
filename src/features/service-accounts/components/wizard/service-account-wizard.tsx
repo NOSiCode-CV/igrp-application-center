@@ -1,24 +1,26 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Alert,
   AlertDescription,
-  Button,
   cn,
-  IGRPAlertDialog,
   IGRPIcon,
+  IGRPLink,
+  IGRPPageHeader,
+  IGRPWizard,
+  useIGRPLeaveGuard,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
-import { type Resolver, useForm } from "react-hook-form";
+import { type Path, type Resolver, useForm } from "react-hook-form";
 
 import { useApplications } from "@/features/applications/use-applications";
 import {
+  CLIENT_FIELD_RENAME,
   makeOAuthClientSchemas,
   type OAuthClientFormValues,
   toCreateRequest,
@@ -26,9 +28,9 @@ import {
 import { useOAuthClients } from "@/features/oauth-clients/use-oauth-clients";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { ROUTES } from "@/lib/constants";
+import { applyFieldErrors } from "@/lib/form-errors";
 
 import {
-  canGoTo,
   initialWizardState,
   stepSummary,
   toAccountInput,
@@ -62,6 +64,7 @@ export function ServiceAccountWizard({
   const t = useTranslations("serviceAccounts");
   const serverError = useServerErrorMessage();
   const tClient = useTranslations("oauthClients");
+  const tCommon = useTranslations("common.actions");
   const router = useRouter();
   const { igrpToast } = useIGRPToast();
   const stepTitles: Record<WizardStep, string> = {
@@ -74,9 +77,17 @@ export function ServiceAccountWizard({
     initialOAuthClientId,
     initialWizardState,
   );
-  const [clientMode, setClientMode] = useState<"existing" | "new">("existing");
+  // Until the admin picks a mode, start on a new client when none can be reused.
+  const [pickedMode, setClientMode] = useState<"existing" | "new" | null>(null);
   const [outcome, setOutcome] = useState<WizardOutcome | null>(null);
   const available = useAvailableOAuthClients();
+  const clientMode =
+    pickedMode ??
+    (!available.isLoading && !available.isError && available.data.length === 0
+      ? "new"
+      : "existing");
+  // Continuar on steps 1 and 2 runs what the step registers here.
+  const nextRef = useRef<(() => void | Promise<void>) | null>(null);
   const { data: allClients = [] } = useOAuthClients();
   const { data: applications = [] } = useApplications();
   const create = useCreateServiceAccount();
@@ -90,9 +101,21 @@ export function ServiceAccountWizard({
       oauthClientFormSchema,
     ) as Resolver<OAuthClientFormValues>,
     defaultValues: machineClientFormValues(),
-    mode: "onBlur",
+    mode: "onTouched",
   });
   const createWithClient = useCreateServiceAccountWithNewClient();
+  // A client error sends the wizard back to step 1, which is not mounted yet
+  // when setError runs, so its shouldFocus misses: focus once step 1 renders.
+  const focusClientError = useRef(false);
+  useEffect(() => {
+    if (state.step !== 1 || !focusClientError.current) return;
+    focusClientError.current = false;
+    // getFieldState reads live errors; formState.errors is a render snapshot.
+    const first = (
+      Object.keys(clientForm.getValues()) as Path<OAuthClientFormValues>[]
+    ).find((name) => clientForm.getFieldState(name).invalid);
+    if (first) clientForm.setFocus(first);
+  }, [state.step, clientForm]);
 
   // Anything the admin entered beyond the defaults (a preselected client from
   // ?oauthClientId counts as a default) makes Cancelar ask first. The steps
@@ -109,7 +132,9 @@ export function ServiceAccountWizard({
     state.client?.kind === "new" ||
     (state.client?.kind === "existing" &&
       state.client.oauthClientId !== initialOAuthClientId);
-  const [confirmLeave, setConfirmLeave] = useState(false);
+  const { dialog, confirmLeave } = useIGRPLeaveGuard(hasInput && !outcome, {
+    description: t("wizard.leaveDescription"),
+  });
 
   const existingId =
     state.client?.kind === "existing" ? state.client.oauthClientId : undefined;
@@ -139,20 +164,10 @@ export function ServiceAccountWizard({
       : id;
   };
 
-  const holdingSecret = !!outcome?.client.clientSecret;
-  useEffect(() => {
-    if (!holdingSecret) return;
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [holdingSecret]);
-
   function failed(error: unknown) {
     if (isNextSignal(error)) throw error;
     igrpToast({
+      id: "service-accounts.create",
       type: "error",
       title: t("wizard.failedTitle"),
       description:
@@ -178,6 +193,7 @@ export function ServiceAccountWizard({
     });
     if (!result.success) {
       igrpToast({
+        id: "service-accounts.create",
         type: "error",
         title: t("wizard.failedTitle"),
         // 409: the backend enforces one service account per client.
@@ -189,6 +205,7 @@ export function ServiceAccountWizard({
       return;
     }
     igrpToast({
+      id: "service-accounts.create",
       type: "success",
       title: t("wizard.createdTitle"),
       description: result.data.name,
@@ -236,18 +253,28 @@ export function ServiceAccountWizard({
     }
     if (result.status === 409) {
       setClientMode("new");
+      focusClientError.current = true;
       dispatch({ type: "goTo", step: 1 });
-      clientForm.setError(
-        "clientId",
-        { message: tClient("create.conflict") },
-        { shouldFocus: true },
-      );
+      clientForm.setError("clientId", { message: tClient("create.conflict") });
       return;
     }
+    const marked = applyFieldErrors(
+      clientForm,
+      result.fieldErrors,
+      CLIENT_FIELD_RENAME,
+    );
+    if (marked) {
+      setClientMode("new");
+      focusClientError.current = true;
+      dispatch({ type: "goTo", step: 1 });
+    }
     igrpToast({
+      id: "service-accounts.create",
       type: "error",
       title: tClient("create.errorTitle"),
-      description: serverError(result.error),
+      description: serverError(
+        marked ? (result.fieldSummary ?? result.error) : result.error,
+      ),
     });
   }
 
@@ -282,210 +309,168 @@ export function ServiceAccountWizard({
     });
   }
 
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-3">
-        {outcome ? null : (
-          <Button asChild variant="secondary">
-            <Link
-              href={ROUTES.SERVICE_ACCOUNTS}
-              onClick={(e) => {
-                if (!hasInput) return;
-                e.preventDefault();
-                setConfirmLeave(true);
-              }}
-            >
-              <IGRPIcon iconName="X" aria-hidden="true" />
-              {t("shared.cancel")}
-            </Link>
-          </Button>
-        )}
-        <p
-          role="note"
-          className={cn(
-            "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium",
-            outcome
-              ? "bg-warning-subtle text-warning-subtle-foreground"
-              : "bg-info-subtle text-info-subtle-foreground",
-          )}
-        >
-          <IGRPIcon
-            iconName={outcome ? "TriangleAlert" : "Info"}
-            className="size-4 shrink-0"
-            aria-hidden="true"
-          />
-          {outcome ? tClient("create.noteCreated") : t("wizard.noteInfo")}
-        </p>
-      </div>
+  const submitting = create.isPending || createWithClient.isPending;
+  const intro: Record<WizardStep, string> = {
+    1: t("clientStep.description"),
+    2: t("identityStep.description"),
+    3: t("accessStep.description"),
+  };
+  // The current step shows its intro; finished steps show what was chosen.
+  const steps = STEPS.map((step) => ({
+    id: String(step),
+    title: stepTitles[step],
+    description:
+      step === state.step
+        ? intro[step]
+        : step < state.step
+          ? stepSummary(state, step, t, clientLabel)
+          : undefined,
+  }));
 
-      <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
-        {/* A connected rail: the marker carries each step's state (done,
-            current, still ahead) and the line between markers fills in as
-            steps are completed. Done steps stay clickable to revisit. */}
-        <nav
-          aria-label={t("wizard.stepsLabel")}
-          className="md:sticky md:top-6 md:self-start"
-        >
-          <ol className="flex flex-col">
-            {STEPS.map((step, index) => {
-              const title = stepTitles[step];
-              const current = state.step === step;
-              const reachable = canGoTo(state, step) && !outcome;
-              const summary =
-                step < state.step || (reachable && !current)
-                  ? stepSummary(state, step, t, clientLabel)
-                  : undefined;
-              const done = !!summary;
-              const last = index === STEPS.length - 1;
-              return (
-                <li key={step} className="grid grid-cols-[1.75rem_1fr] gap-x-3">
-                  <div className="flex flex-col items-center">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums",
-                        current
-                          ? "bg-primary text-primary-foreground ring-4 ring-primary/15"
-                          : done
-                            ? "bg-success text-success-foreground"
-                            : "border border-border bg-background text-muted-foreground",
-                      )}
-                    >
-                      {done && !current ? (
-                        <IGRPIcon iconName="Check" className="size-4" />
-                      ) : (
-                        step
-                      )}
-                    </span>
-                    {last ? null : (
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "my-1 min-h-6 w-px flex-1",
-                          step < state.step ? "bg-success" : "bg-border",
-                        )}
-                      />
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    disabled={!reachable || current}
-                    aria-current={current ? "step" : undefined}
-                    onClick={() => dispatch({ type: "goTo", step })}
-                    className={cn(
-                      "-mt-1 mb-4 flex min-w-0 flex-col items-start gap-0.5 rounded-lg px-2 py-1 text-left",
-                      "enabled:hover:bg-muted disabled:cursor-default",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "font-medium",
-                        current || done
-                          ? "text-foreground"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {title}
-                      <span className="sr-only">
-                        {current
-                          ? t("wizard.stepCurrent")
-                          : done
-                            ? t("wizard.stepDone")
-                            : ""}
-                      </span>
-                    </span>
-                    {summary ? (
-                      <span
-                        title={summary}
-                        className="w-full truncate text-sm text-muted-foreground"
-                      >
-                        {summary}
-                      </span>
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
+  const continueNew = clientForm.handleSubmit((values) =>
+    dispatch({ type: "chooseClient", client: { kind: "new", values } }),
+  );
 
+  function next() {
+    if (state.step === 3)
+      return state.client?.kind === "new" ? submitNew() : submitExisting();
+    if (state.step === 1 && clientMode === "new") return continueNew();
+    return nextRef.current?.();
+  }
+
+  // The page's one h1 and way back; the leave guards catch the link click.
+  const header = (
+    <>
+      <IGRPLink
+        href={ROUTES.SERVICE_ACCOUNTS}
+        iconName="ArrowLeft"
+        size="sm"
+        underline="none"
+        className="self-start text-muted-foreground"
+      >
+        {t("detail.back")}
+      </IGRPLink>
+      <IGRPPageHeader title={t("meta.newTitle")} />
+    </>
+  );
+
+  if (outcome) {
+    return (
+      <div className="flex flex-col gap-4">
+        {header}
         <div className="rounded-xl border border-border bg-card p-6">
-          {outcome ? (
-            <WizardResult
-              outcome={outcome}
-              onRetry={retryAccount}
-              isRetrying={create.isPending}
-              onDone={(id) => router.push(`${ROUTES.SERVICE_ACCOUNTS}/${id}`)}
-            />
-          ) : (
-            <>
-              {unavailable && state.step !== 1 ? (
-                <Alert variant="destructive" className="mb-6">
-                  <AlertDescription>{t("wizard.unavailable")}</AlertDescription>
-                </Alert>
-              ) : null}
-              {state.step === 1 ? (
-                <WizardClientStep
-                  state={state}
-                  dispatch={dispatch}
-                  available={available.data}
-                  mode={clientMode}
-                  onModeChange={setClientMode}
-                  onDirtyChange={setStepDirty}
-                  newClientForm={
-                    <WizardNewClientForm
-                      form={clientForm}
-                      onContinue={(values) =>
-                        dispatch({
-                          type: "chooseClient",
-                          client: { kind: "new", values },
-                        })
-                      }
-                    />
-                  }
-                />
-              ) : state.step === 2 ? (
-                <WizardIdentityStep
-                  state={state}
-                  dispatch={dispatch}
-                  applicationLabel={applicationLabel}
-                  onDirtyChange={setStepDirty}
-                  clientActive={
-                    state.client?.kind === "existing"
-                      ? existingActive
-                      : undefined
-                  }
-                />
-              ) : (
-                <WizardAccessStep
-                  state={state}
-                  dispatch={dispatch}
-                  onSubmit={
-                    state.client?.kind === "new" ? submitNew : submitExisting
-                  }
-                  isSubmitting={create.isPending || createWithClient.isPending}
-                  submitNote={
-                    state.client?.kind === "new"
-                      ? t("wizard.submitNoteNew")
-                      : t("wizard.submitNoteExisting")
-                  }
-                />
-              )}
-            </>
-          )}
+          <WizardResult
+            outcome={outcome}
+            onRetry={retryAccount}
+            isRetrying={create.isPending}
+            onDone={(id) => router.push(`${ROUTES.SERVICE_ACCOUNTS}/${id}`)}
+          />
         </div>
       </div>
+    );
+  }
 
-      <IGRPAlertDialog
-        open={confirmLeave}
-        onOpenChange={setConfirmLeave}
-        variant="destructive"
-        title={t("wizard.leaveTitle")}
-        description={t("wizard.leaveDescription")}
-        cancelLabel={t("wizard.leaveCancel")}
-        actionLabel={t("wizard.leaveAction")}
-        onAction={() => router.push(ROUTES.SERVICE_ACCOUNTS)}
-      />
+  return (
+    <div className="flex flex-col gap-4">
+      {header}
+      <p
+        role="note"
+        className={cn(
+          "flex items-center gap-2 self-start rounded-lg px-3 py-2 text-sm font-medium",
+          "bg-info-subtle text-info-subtle-foreground",
+        )}
+      >
+        <IGRPIcon
+          iconName="Info"
+          className="size-4 shrink-0"
+          aria-hidden="true"
+        />
+        {t("wizard.noteInfo")}
+      </p>
+
+      <IGRPWizard
+        steps={steps}
+        current={String(state.step)}
+        onStepChange={(id) =>
+          dispatch({ type: "goTo", step: Number(id) as WizardStep })
+        }
+        footer={{
+          // Not offered mid-submit: leaving then would lose the new secret.
+          back:
+            state.step === 1 || submitting
+              ? undefined
+              : {
+                  label: tCommon("back"),
+                  onClick: () =>
+                    dispatch({
+                      type: "goTo",
+                      step: (state.step - 1) as WizardStep,
+                    }),
+                },
+          cancel: submitting
+            ? undefined
+            : {
+                label: t("shared.cancel"),
+                onClick: async () => {
+                  if (await confirmLeave())
+                    router.push(ROUTES.SERVICE_ACCOUNTS);
+                },
+              },
+          next:
+            state.step === 3
+              ? {
+                  label: t("accessStep.submit"),
+                  pendingLabel: t("shared.creating"),
+                  pending: submitting,
+                  onClick: next,
+                }
+              : { label: t("shared.continue"), onClick: next },
+        }}
+      >
+        {unavailable && state.step !== 1 ? (
+          <Alert variant="destructive">
+            <AlertDescription>{t("wizard.unavailable")}</AlertDescription>
+          </Alert>
+        ) : null}
+        {state.step === 1 ? (
+          <WizardClientStep
+            state={state}
+            dispatch={dispatch}
+            available={available.data}
+            loadFailed={available.isError}
+            onRetry={available.refetch}
+            mode={clientMode}
+            onModeChange={setClientMode}
+            onDirtyChange={setStepDirty}
+            nextRef={nextRef}
+            newClientForm={
+              <WizardNewClientForm form={clientForm} onSubmit={continueNew} />
+            }
+          />
+        ) : state.step === 2 ? (
+          <WizardIdentityStep
+            state={state}
+            dispatch={dispatch}
+            applicationLabel={applicationLabel}
+            onDirtyChange={setStepDirty}
+            nextRef={nextRef}
+            clientActive={
+              state.client?.kind === "existing" ? existingActive : undefined
+            }
+          />
+        ) : (
+          <WizardAccessStep
+            state={state}
+            dispatch={dispatch}
+            submitNote={
+              state.client?.kind === "new"
+                ? t("wizard.submitNoteNew")
+                : t("wizard.submitNoteExisting")
+            }
+          />
+        )}
+      </IGRPWizard>
+      {dialog}
     </div>
   );
 }

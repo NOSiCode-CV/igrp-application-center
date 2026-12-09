@@ -13,14 +13,14 @@ import {
   FormMessage,
   IGRPCombobox,
   IGRPIcon,
+  IGRPTagInput,
+  IGRPTextarea,
   Input,
   useFormField,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
-import { useFormContext, useWatch } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 
-import { ChipInput } from "@/components/chip-input";
-import { LimitedTextareaField } from "@/components/limited-textarea-field";
 import { useApplications } from "@/features/applications/use-applications";
 
 import { formatSeconds, GRANT_TYPES } from "../lib/oauth-client-utils";
@@ -92,6 +92,8 @@ export function OAuthClientFormSections({
   children?: ReactNode;
 }) {
   const t = useTranslations("oauthClients");
+  const rejectSpaces = (text: string) =>
+    /\s/.test(text) ? t("validation.noWhitespace") : undefined;
   const lockHelp = (linked: (name: string) => string) =>
     lockClientCredentials
       ? "accountName" in lockClientCredentials
@@ -146,34 +148,29 @@ export function OAuthClientFormSections({
         title={t("form.basicTitle")}
         description={t("form.basicDescription")}
       >
-        <FormField
-          control={form.control}
-          name="clientId"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>
-                {mode === "create"
-                  ? t("form.clientIdRequired")
-                  : t("form.clientId")}
-              </FormLabel>
-              <FormControl>
-                <Input
-                  {...field}
-                  className="font-mono"
-                  readOnly={mode === "edit"}
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-              </FormControl>
-              <FormDescription>
-                {mode === "create"
-                  ? t("form.clientIdHelpCreate")
-                  : t("form.clientIdHelpEdit")}
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {mode === "create" ? (
+          <FormField
+            control={form.control}
+            name="clientId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("form.clientIdRequired")}</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    className="font-mono"
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                </FormControl>
+                <FormDescription>
+                  {t("form.clientIdHelpCreate")}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ) : null}
         <FormField
           control={form.control}
           name="clientName"
@@ -188,21 +185,18 @@ export function OAuthClientFormSections({
           )}
         />
         {mode === "edit" ? (
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">{t("secret.label")}</span>
-            <div className="flex h-9 items-center gap-2.5 rounded-md border border-input bg-muted px-3 text-sm text-muted-foreground">
-              <IGRPIcon iconName="Lock" className="size-4" aria-hidden="true" />
-              {t("form.secretHidden")}
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {t("form.secretHelp")}
-            </p>
-          </div>
+          <dl className="flex flex-col gap-1">
+            <dt className="text-sm font-medium">{t("detail.secretTerm")}</dt>
+            <dd className="text-sm text-muted-foreground">
+              {t("detail.secretDescription")}
+            </dd>
+          </dl>
         ) : null}
-        <LimitedTextareaField
-          id="description"
+        <IGRPTextarea
+          name="description"
           label={t("form.description")}
           maxLength={140}
+          showCounter
         />
         <fieldset
           ref={applicationFieldRef}
@@ -220,8 +214,16 @@ export function OAuthClientFormSections({
               value: app.code,
               label: app.name || app.code,
             }))}
-            helperText={applicationLockHelp ?? t("form.applicationHelp")}
+            helperText={
+              applicationLockHelp ? undefined : t("form.applicationHelp")
+            }
           />
+          {/* shortcut: IGRPCombobox has no disabledReason and hides helperText while disabled; drop this once the DS adds it. */}
+          {applicationLockHelp ? (
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {applicationLockHelp}
+            </p>
+          ) : null}
         </fieldset>
       </FormSection>
 
@@ -317,23 +319,21 @@ export function OAuthClientFormSections({
             mono: (chunks) => <span className="font-mono">{chunks}</span>,
           })}
         >
-          <FormField
+          <Controller
             control={form.control}
             name="redirectUris"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("form.redirectsLabel")}</FormLabel>
-                <FormControl>
-                  <ChipInput
-                    mono
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder={t("form.redirectsPlaceholder")}
-                  />
-                </FormControl>
-                <FormDescription>{t("form.redirectsHelp")}</FormDescription>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              // shortcut: IGRPTagInput has no commitOnBlur (typed text lost on submit) and no paste split; drop the Enter hint when the DS adds them.
+              <IGRPTagInput
+                name="redirectUris"
+                label={t("form.redirectsLabel")}
+                value={field.value}
+                onValueChange={field.onChange}
+                placeholder={t("form.redirectsPlaceholder")}
+                helperText={t("form.redirectsHelp")}
+                error={fieldState.error?.message}
+                validate={rejectSpaces}
+              />
             )}
           />
         </FormSection>
@@ -344,22 +344,27 @@ export function OAuthClientFormSections({
         title={t("form.scopesTitle")}
         description={t("form.scopesDescription")}
       >
-        <FormField
+        <Controller
           control={form.control}
           name="scopes"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("form.scopesTitle")}</FormLabel>
-              <FormControl>
-                <ChipInput
-                  mono
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder={t("form.scopesPlaceholder")}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          render={({ field, fieldState }) => (
+            // shortcut: IGRPTagInput has no commitOnBlur (typed text lost on submit) and no paste split; drop the Enter hint when the DS adds them.
+            <IGRPTagInput
+              name="scopes"
+              label={t("form.scopesTitle")}
+              value={field.value}
+              onValueChange={field.onChange}
+              placeholder={t("form.scopesPlaceholder")}
+              helperText={
+                grantTypes.length === 1 &&
+                grantTypes[0] === "client_credentials"
+                  ? t("form.scopesHelpMachine")
+                  : t("form.scopesHelp")
+              }
+              required
+              validate={rejectSpaces}
+              error={fieldState.error?.message}
+            />
           )}
         />
       </FormSection>

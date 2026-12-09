@@ -1,10 +1,12 @@
 "use client";
 
-import { IGRPButton } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPButton,
+  IGRPFacetFilter,
+  IGRPListToolbarSearch,
+} from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { FacetedFilter } from "@/components/data-table/faceted-filter";
-import { SearchInput } from "@/components/data-table/search-input";
 import { useStatusOptions } from "@/i18n/status";
 
 interface ApplicationsToolbarProps {
@@ -39,21 +41,21 @@ export function ApplicationsToolbar({
        and the Estado button sit at the same spacing and break to a column at
        the same width on both pages. */
     <div className="flex w-full flex-col gap-2 md:flex-row md:items-center">
-      <SearchInput
+      <IGRPListToolbarSearch
         value={searchTerm}
-        onChange={onSearchChange}
-        label={t("searchLabel")}
+        onValueChange={onSearchChange}
         placeholder={t("searchPlaceholder")}
-        disabled={disabled}
       />
       <div className="flex flex-wrap items-center gap-2">
-        <FacetedFilter
+        <IGRPFacetFilter
           label={t("status")}
-          options={statusOptions}
+          options={statusOptions.map((o) => ({
+            ...o,
+            count: statusCounts?.[o.value],
+          }))}
           value={statusFilter}
-          onChange={onStatusFilterChange}
+          onValueChange={onStatusFilterChange}
           disabled={disabled}
-          counts={statusCounts}
         />
 
         {/* The tables on `/settings/users` grow this button as soon as any

@@ -1,8 +1,9 @@
 import type { IGRPBranding } from "@igrp/framework-next-types";
 import { describe, expect, it } from "vitest";
 
-import { BRANDING_TOKEN_NAMES } from "@/features/branding/catalog";
+import { editableTokens } from "@/features/branding/catalog";
 import {
+  inactiveTokens,
   toBrandingDocument,
   toFormValues,
 } from "@/features/branding/lib/branding-mapper";
@@ -25,13 +26,19 @@ describe("toFormValues", () => {
     const values = toFormValues(null);
     for (const mode of ["light", "dark"] as const) {
       expect(Object.keys(values.tokens[mode]).sort()).toEqual(
-        [...BRANDING_TOKEN_NAMES].sort(),
+        [...editableTokens(mode)].sort(),
       );
       expect(Object.values(values.tokens[mode]).every((v) => v === "")).toBe(
         true,
       );
     }
     expect(values.logos.favicon).toEqual({ light: "", dark: "" });
+  });
+
+  it("creates no --link field in light", () => {
+    const values = toFormValues(null);
+    expect(values.tokens.light).not.toHaveProperty("--link");
+    expect(values.tokens.dark).toHaveProperty("--link");
   });
 
   it("fills saved values", () => {
@@ -86,5 +93,31 @@ describe("toBrandingDocument", () => {
     const values = toFormValues(null);
     values.tokens.dark["--primary"] = "color-mix(in oklch, red, blue)";
     expect(() => toBrandingDocument(values as never)).toThrow();
+  });
+});
+
+describe("inactiveTokens", () => {
+  it("lists stored Tokens the editor no longer edits and failing accents", () => {
+    const branding: IGRPBranding = {
+      version: 1,
+      tokens: {
+        light: {
+          "--ring": "oklch(0.5 0.1 250)",
+          "--primary": "#ffff00",
+          "--favorite": "oklch(0.67 0.188 70.08)",
+        },
+        dark: { "--chart-1": "oklch(0.5 0.1 250)" },
+      },
+      logos: {},
+    };
+    expect(inactiveTokens(branding)).toEqual([
+      { mode: "light", name: "--primary" },
+      { mode: "light", name: "--ring" },
+      { mode: "dark", name: "--chart-1" },
+    ]);
+  });
+
+  it("is empty without a stored Brand", () => {
+    expect(inactiveTokens(null)).toEqual([]);
   });
 });

@@ -8,6 +8,7 @@ import {
   canBeChildOf,
   type MenuNode,
   resolveMenuDrop,
+  resolveMenuStep,
 } from "@/features/menus/menu-hierarchy";
 import { makeMenuSchemas } from "@/features/menus/menu-schemas";
 
@@ -196,5 +197,120 @@ describe("createMenuSchema", () => {
     expect(
       createMenuSchema.safeParse({ ...group, parentCode: "OTHER" }).success,
     ).toBe(false);
+  });
+});
+
+describe("resolveMenuStep", () => {
+  const level = (codes: string[], parentCode: string | null = null) =>
+    codes.map((code, position) => ({
+      code,
+      type: "MENU_PAGE",
+      parentCode,
+      position,
+    }));
+
+  it("moves a middle menu down and up one place", () => {
+    const menus = level(["A", "B", "C"]);
+    expect(resolveMenuStep(menus, "B", "down")).toEqual({
+      ok: true,
+      changes: [
+        { code: "C", parentCode: null, position: 1 },
+        { code: "B", parentCode: null, position: 2 },
+      ],
+    });
+    expect(resolveMenuStep(menus, "B", "up")).toEqual({
+      ok: true,
+      changes: [
+        { code: "B", parentCode: null, position: 0 },
+        { code: "A", parentCode: null, position: 1 },
+      ],
+    });
+  });
+
+  it("only touches the level of the moved menu", () => {
+    const menus = [
+      ...level(["A", "B"]),
+      { code: "G", type: "GROUP", parentCode: null, position: 2 },
+      ...level(["X", "Y", "Z"], "G"),
+    ];
+    expect(resolveMenuStep(menus, "Y", "up")).toEqual({
+      ok: true,
+      changes: [
+        { code: "Y", parentCode: "G", position: 0 },
+        { code: "X", parentCode: "G", position: 1 },
+      ],
+    });
+  });
+
+  it("swaps past a container sibling without nesting into it", () => {
+    const menus: MenuNode[] = [
+      { code: "P", type: "MENU_PAGE", parentCode: "G", position: 0 },
+      { code: "F", type: "FOLDER", parentCode: "G", position: 1 },
+      { code: "G", type: "GROUP", parentCode: null, position: 0 },
+    ];
+    expect(resolveMenuStep(menus, "P", "down")).toEqual({
+      ok: true,
+      changes: [
+        { code: "F", parentCode: "G", position: 0 },
+        { code: "P", parentCode: "G", position: 1 },
+      ],
+    });
+    const top: MenuNode[] = [
+      { code: "G1", type: "GROUP", position: 0 },
+      { code: "G2", type: "GROUP", position: 1 },
+    ];
+    expect(resolveMenuStep(top, "G2", "up")).toEqual({
+      ok: true,
+      changes: [
+        { code: "G2", parentCode: null, position: 0 },
+        { code: "G1", parentCode: null, position: 1 },
+      ],
+    });
+  });
+
+  it("does nothing at the edges, for a single menu or an unknown code", () => {
+    const menus = level(["A", "B"]);
+    expect(resolveMenuStep(menus, "A", "up")).toEqual({
+      ok: false,
+      reason: "noop",
+    });
+    expect(resolveMenuStep(menus, "B", "down")).toEqual({
+      ok: false,
+      reason: "noop",
+    });
+    expect(resolveMenuStep(level(["A"]), "A", "down")).toEqual({
+      ok: false,
+      reason: "noop",
+    });
+    expect(resolveMenuStep(menus, "NOPE", "up")).toEqual({
+      ok: false,
+      reason: "noop",
+    });
+  });
+
+  it("renumbers gapped positions", () => {
+    const menus: MenuNode[] = [
+      { code: "A", type: "MENU_PAGE", position: 3 },
+      { code: "B", type: "MENU_PAGE", position: 7 },
+    ];
+    expect(resolveMenuStep(menus, "A", "down")).toEqual({
+      ok: true,
+      changes: [
+        { code: "B", parentCode: null, position: 0 },
+        { code: "A", parentCode: null, position: 1 },
+      ],
+    });
+  });
+
+  it("still separates menus that share a position", () => {
+    const menus: MenuNode[] = [
+      { code: "A", type: "MENU_PAGE", position: 0 },
+      { code: "B", type: "MENU_PAGE", position: 0 },
+    ];
+    const result = resolveMenuStep(menus, "A", "down");
+    expect(result).toEqual({
+      ok: true,
+      changes: [{ code: "A", parentCode: null, position: 1 }],
+    });
   });
 });

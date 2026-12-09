@@ -11,13 +11,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   IGRPButton,
+  IGRPLoadingState,
   Input,
   Label,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { AppCenterLoading } from "@/components/loading";
 import { DATE_TIME_WITH_SECONDS } from "@/lib/utilities";
 
 import { useKillUserSession, useUserSession } from "../use-users";
@@ -46,7 +46,7 @@ export function UserSessionsTab({ username }: UserSessionsTabProps) {
   }
 
   if (isLoading) {
-    return <AppCenterLoading description={t("loading")} />;
+    return <IGRPLoadingState label={t("loading")} showLabel />;
   }
 
   if (!session) {
@@ -60,14 +60,19 @@ export function UserSessionsTab({ username }: UserSessionsTabProps) {
       userExternalId: username,
     });
     if (result.success) {
-      igrpToast({ type: "success", title: t("toasts.killed"), duration: 4000 });
+      igrpToast({
+        id: "users.session-kill",
+        type: "success",
+        title: t("toasts.killed"),
+        duration: 4000,
+      });
       setKillDialogOpen(false);
       setReason("");
     } else {
       igrpToast({
+        id: "users.session-kill",
         type: "error",
         title: t("toasts.killFailed"),
-        duration: 4000,
       });
     }
   };

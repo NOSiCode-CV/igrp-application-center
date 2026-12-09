@@ -6,10 +6,15 @@ import { useEffect, useRef, useState } from "react";
 
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
-  Badge,
   cn,
   IGRPButton,
+  IGRPButtonLink,
+  IGRPCopyTo,
+  IGRPEmptyState,
   IGRPIcon,
+  IGRPInlineError,
+  IGRPLoadingState,
+  IGRPStatusBadge,
   Separator,
   Skeleton,
   useIGRPToast,
@@ -18,16 +23,12 @@ import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts"
 import { useNow, useTranslations } from "next-intl";
 
 import { BackButton } from "@/components/back-button";
-import { ButtonLink } from "@/components/button-link";
-import { CopyToClipboard } from "@/components/copy-to-clipboard";
-import { InlineError } from "@/components/inline-error";
-import { AppCenterLoading } from "@/components/loading";
-import { AppCenterNotFound } from "@/components/not-found";
 import { formatSlug, isSystemApp } from "@/features/applications/app-utils";
 import {
   useApplicationByCode,
   useUpdateApplication,
 } from "@/features/applications/use-applications";
+import { isAllowedImageType } from "@/features/files/upload-rules";
 import { useFiles, useUploadPublicFiles } from "@/features/files/use-files";
 import { MenuList } from "@/features/menus/components/menu-list";
 import { useRegisterCurrentUserApplicationAccess } from "@/features/users/use-users";
@@ -35,7 +36,7 @@ import { getAppTileColor } from "@/features/workspace/lib/app-utils";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { useStatusLabel } from "@/i18n/status";
 import { ROUTES } from "@/lib/constants";
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 import { ApplicationFormDialog } from "./application-form-dialog";
 
@@ -83,12 +84,12 @@ export function ApplicationDetails({ code }: { code: string }) {
   }, [code, registerAccess]);
 
   if (isLoading) {
-    return <AppCenterLoading description={t("details.loading")} />;
+    return <IGRPLoadingState label={t("details.loading")} showLabel />;
   }
 
   if (error)
     return (
-      <InlineError
+      <IGRPInlineError
         title={t("details.loadErrorTitle")}
         message={serverError(error.message)}
         onRetry={() => refetch()}
@@ -97,7 +98,11 @@ export function ApplicationDetails({ code }: { code: string }) {
 
   if (!app) {
     return (
-      <AppCenterNotFound iconName="AppWindow" title={t("details.notFound")} />
+      <IGRPEmptyState
+        kind="no-results"
+        level={2}
+        title={t("details.notFound")}
+      />
     );
   }
 
@@ -114,12 +119,12 @@ export function ApplicationDetails({ code }: { code: string }) {
     input.value = "";
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
+    if (!isAllowedImageType(file)) {
       igrpToast({
+        id: "applications.image-upload",
         type: "error",
         title: t("details.uploadErrorTitle"),
         description: t("details.uploadInvalidType"),
-        duration: 6000,
       });
       return;
     }
@@ -140,6 +145,7 @@ export function ApplicationDetails({ code }: { code: string }) {
 
       setUploadedFilePath(path);
       igrpToast({
+        id: "applications.image-upload",
         type: "success",
         title: t("details.uploadSuccessTitle"),
         duration: 6000,
@@ -147,11 +153,11 @@ export function ApplicationDetails({ code }: { code: string }) {
     } catch (err) {
       console.error("[applications/:code] picture upload failed", err);
       igrpToast({
+        id: "applications.image-upload",
         type: "error",
         title: t("details.uploadErrorTitle"),
         description:
           err instanceof Error ? serverError(err.message) : String(err),
-        duration: 6000,
       });
     }
   };
@@ -200,11 +206,11 @@ export function ApplicationDetails({ code }: { code: string }) {
           />
           <div className="flex items-center gap-2">
             {address && (
-              <ButtonLink
+              <IGRPButtonLink
                 href={address as Route}
                 target={app.url && !app.slug ? "_blank" : undefined}
                 rel={app.url && !app.slug ? "noreferrer" : undefined}
-                icon="ExternalLink"
+                iconName="ExternalLink"
                 label={t("details.openApp")}
                 variant="ghost"
                 size="sm"
@@ -235,7 +241,7 @@ export function ApplicationDetails({ code }: { code: string }) {
           <div className="relative w-fit shrink-0" aria-busy={isBusy}>
             <button
               type="button"
-              className="group relative block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-default"
+              className="group relative block rounded-xl disabled:cursor-default focus-visible:focus-ring"
               onClick={() => fileInputRef.current?.click()}
               disabled={isSystem || uploadPicture.isPending}
               aria-label={t("details.changeImage")}
@@ -263,7 +269,7 @@ export function ApplicationDetails({ code }: { code: string }) {
               </span>
 
               {!isSystem && (
-                <span className="absolute -right-1.5 -bottom-1.5 flex size-7 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm transition-colors group-hover:border-primary group-hover:text-primary">
+                <span className="absolute -right-1.5 -bottom-1.5 flex size-7 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm transition-colors group-hover:border-primary group-hover:text-link">
                   <IGRPIcon
                     iconName={isBusy ? "LoaderCircle" : "Camera"}
                     className={cn("size-3.5", isBusy && "animate-spin")}
@@ -275,7 +281,7 @@ export function ApplicationDetails({ code }: { code: string }) {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/png,image/jpeg,image/svg+xml,image/webp"
+              accept="image/png,image/jpeg,image/webp"
               onChange={handleFileChange}
               className="hidden"
             />
@@ -293,14 +299,15 @@ export function ApplicationDetails({ code }: { code: string }) {
               <h1 className="text-2xl font-semibold tracking-tight text-balance">
                 {app.name}
               </h1>
-              <Badge className={statusClass(app.status || "ACTIVE")}>
-                {statusLabel(app.status || "ACTIVE")}
-              </Badge>
+              <IGRPStatusBadge
+                status={entityStatus(app.status || "ACTIVE")}
+                label={statusLabel(app.status || "ACTIVE")}
+              />
             </div>
 
             <div className="flex items-center text-sm text-muted-foreground">
               <span className="truncate">{app.code}</span>
-              <CopyToClipboard value={app.code} />
+              <IGRPCopyTo value={app.code} />
             </div>
 
             <p

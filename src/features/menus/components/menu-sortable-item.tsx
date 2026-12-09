@@ -13,19 +13,17 @@ import type {
   IGRPMenuType,
 } from "@igrp/framework-next-types";
 import {
-  Badge,
   Button,
   cn,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
   IGRPIcon,
+  IGRPRowActions,
+  IGRPStatusBadge,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
+import { siblingsOf } from "@/features/menus/menu-hierarchy";
 import { useStatusLabel } from "@/i18n/status";
+import { entityStatus } from "@/lib/utilities";
 
 import { useMenuTree } from "./menu-tree-context";
 
@@ -70,6 +68,8 @@ export function SortableMenuItem({
     onView,
     onEdit,
     onDelete,
+    onMoveUp,
+    onMoveDown,
     onAddChild,
     onAddInternalPage,
   } = useMenuTree();
@@ -99,6 +99,7 @@ export function SortableMenuItem({
     transition,
   };
 
+  const isSystemApp = String(app?.type) === "SYSTEM";
   const isContainer = menu.type === "GROUP" || menu.type === "FOLDER";
   const isInactive = menu.status === "INACTIVE";
   const hasChildren = subMenus.length > 0;
@@ -114,6 +115,9 @@ export function SortableMenuItem({
       return aOrder - bOrder;
     },
   );
+  const siblings = siblingsOf(allMenus, menu.parentCode ?? null);
+  const isFirstSibling = siblings[0]?.code === menu.code;
+  const isLastSibling = siblings[siblings.length - 1]?.code === menu.code;
   const childRails = depth === 0 ? [] : [...rails, !isLast];
   const route = isContainer ? "" : pageRoute(menu);
 
@@ -172,7 +176,7 @@ export function SortableMenuItem({
         <button
           {...attributes}
           {...listeners}
-          className="flex shrink-0 cursor-grab items-center justify-center self-stretch text-muted-foreground/50 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring group-hover:text-muted-foreground active:cursor-grabbing"
+          className="flex shrink-0 cursor-grab items-center justify-center self-stretch text-muted-foreground/50 transition-colors hover:text-foreground focus-visible:text-foreground group-hover:text-muted-foreground active:cursor-grabbing focus-visible:focus-ring"
           style={{ width: GUTTER }}
           type="button"
           aria-label={t("drag")}
@@ -214,7 +218,7 @@ export function SortableMenuItem({
             className={cn(
               "flex size-7 shrink-0 items-center justify-center rounded-md",
               menu.type === "GROUP"
-                ? "bg-primary/10 text-primary"
+                ? "bg-primary/10 text-link"
                 : "bg-muted text-muted-foreground",
             )}
           >
@@ -251,74 +255,70 @@ export function SortableMenuItem({
               </span>
             )}
             {isInactive && (
-              <Badge variant="outline" className="shrink-0 text-xs">
-                {statusLabel(menu.status)}
-              </Badge>
+              <IGRPStatusBadge
+                status={entityStatus(menu.status)}
+                label={statusLabel(menu.status)}
+                className="shrink-0"
+              />
             )}
           </div>
         </div>
 
         <div className="mr-2 flex shrink-0 items-center">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="size-8 p-0">
-                <span className="sr-only">{t("openActions")}</span>
-                <IGRPIcon
-                  iconName="Ellipsis"
-                  strokeWidth={2}
-                  className="size-4"
-                />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => onView(menu)}>
-                <IGRPIcon
-                  iconName="Eye"
-                  className="size-4 mr-2"
-                  strokeWidth={2}
-                />
-                {t("view")}
-              </DropdownMenuItem>
-              {String(app?.type) !== "SYSTEM" && (
-                <>
-                  <DropdownMenuItem onClick={() => onEdit(menu)}>
-                    <IGRPIcon
-                      iconName="Pencil"
-                      className="size-4 mr-2"
-                      strokeWidth={2}
-                    />
-                    {t("edit")}
-                  </DropdownMenuItem>
-
-                  {menu.type === "GROUP" && (
-                    <DropdownMenuItem onClick={() => onAddChild?.(menu)}>
-                      <IGRPIcon iconName="FolderPlus" className="size-4 mr-2" />
-                      {t("addFolder")}
-                    </DropdownMenuItem>
-                  )}
-
-                  {(menu.type === "GROUP" || menu.type === "FOLDER") && (
-                    <DropdownMenuItem onClick={() => onAddInternalPage?.(menu)}>
-                      <IGRPIcon iconName="FileText" className="size-4 mr-2" />
-                      {t("addPage")}
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onClick={() => onDelete?.(menu.code, menu.name)}
-                  >
-                    <IGRPIcon
-                      iconName="Trash"
-                      className="size-4 mr-2"
-                      strokeWidth={2}
-                    />
-                    {t("delete")}
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <IGRPRowActions
+            itemLabel={menu.name || menu.code}
+            actions={[
+              {
+                id: "view",
+                label: t("view"),
+                iconName: "Eye",
+                onSelect: () => onView(menu),
+              },
+              {
+                id: "edit",
+                label: t("edit"),
+                iconName: "Pencil",
+                hidden: isSystemApp,
+                onSelect: () => onEdit(menu),
+              },
+              {
+                id: "move-up",
+                label: t("moveUp"),
+                iconName: "ArrowUp",
+                hidden: !onMoveUp || isFirstSibling,
+                onSelect: () => onMoveUp?.(menu),
+              },
+              {
+                id: "move-down",
+                label: t("moveDown"),
+                iconName: "ArrowDown",
+                hidden: !onMoveDown || isLastSibling,
+                onSelect: () => onMoveDown?.(menu),
+              },
+              {
+                id: "add-folder",
+                label: t("addFolder"),
+                iconName: "FolderPlus",
+                hidden: isSystemApp || menu.type !== "GROUP",
+                onSelect: () => onAddChild?.(menu),
+              },
+              {
+                id: "add-page",
+                label: t("addPage"),
+                iconName: "FileText",
+                hidden: isSystemApp || !isContainer,
+                onSelect: () => onAddInternalPage?.(menu),
+              },
+              {
+                id: "delete",
+                label: t("delete"),
+                iconName: "Trash",
+                tone: "destructive",
+                hidden: isSystemApp,
+                onSelect: () => onDelete?.(menu.code, menu.name),
+              },
+            ]}
+          />
         </div>
       </div>
 

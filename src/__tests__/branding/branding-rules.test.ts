@@ -90,6 +90,10 @@ describe("checkSavableBranding", () => {
     const tokens = { light: { "--Primary": "oklch(0.45 0.18 250)" } };
     expect(checkSavableBranding(doc({ tokens }), MINIO, NAMES)).toBeNull();
   });
+  it("refuses a document whose accent fails", () => {
+    const tokens = { light: { "--primary": "oklch(0.95 0.1 100)" } };
+    expect(checkSavableBranding(doc({ tokens }), MINIO, NAMES)).toBeNull();
+  });
   it("rejects Token names outside the catalog", () => {
     const tokens = { light: { "--radius": "oklch(0.45 0.18 250)" } };
     expect(checkSavableBranding(doc({ tokens }), MINIO, NAMES)).toBeNull();

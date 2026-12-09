@@ -6,16 +6,13 @@ import { useCallback, useMemo, useState } from "react";
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
   Button,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
   IGRPDataTable,
+  IGRPEmptyState,
   IGRPIcon,
+  IGRPInlineError,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { InlineError } from "@/components/inline-error";
 import { useApplications } from "@/features/applications/use-applications";
 import { useServiceAccounts } from "@/features/service-accounts/use-service-accounts";
 import { ROUTES } from "@/lib/constants";
@@ -144,7 +141,7 @@ export function OAuthClientList() {
       />
 
       {accounts.isError ? (
-        <InlineError
+        <IGRPInlineError
           title={t("list.accountsErrorTitle")}
           message={t("list.accountsErrorMessage")}
           onRetry={() => accounts.refetch()}
@@ -152,20 +149,21 @@ export function OAuthClientList() {
       ) : null}
 
       {rows.length === 0 ? (
-        <Empty className="rounded-xl border border-border">
-          <EmptyHeader>
-            <EmptyTitle>{t("list.emptyTitle")}</EmptyTitle>
-            <EmptyDescription>{t("list.emptyDescription")}</EmptyDescription>
-          </EmptyHeader>
-          <Button asChild>
-            <Link href={ROUTES.OAUTH_CLIENT_NEW}>
-              <IGRPIcon iconName="Plus" aria-hidden="true" />
-              {t("list.emptyAction")}
-            </Link>
-          </Button>
-        </Empty>
+        <IGRPEmptyState
+          kind="first-time"
+          title={t("list.emptyTitle")}
+          description={t("list.emptyDescription")}
+          action={
+            <Button asChild>
+              <Link href={ROUTES.OAUTH_CLIENT_NEW}>
+                <IGRPIcon iconName="Plus" aria-hidden="true" />
+                {t("list.emptyAction")}
+              </Link>
+            </Button>
+          }
+        />
       ) : (
-        <IGRPDataTable<ClientRow, ClientRow>
+        <IGRPDataTable<ClientRow, unknown>
           showPagination
           tableClassName="table-fixed"
           tableHeaderClassName="bg-muted"

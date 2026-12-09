@@ -4,7 +4,10 @@ import { useState } from "react";
 import {
   Badge,
   Button,
+  IGRPAlertDialog,
+  IGRPEmptyState,
   IGRPIcon,
+  IGRPLoadingState,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import type {
@@ -13,8 +16,6 @@ import type {
 } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { ConfirmDialog } from "@/components/confirmation-modal";
-import { AppCenterLoading } from "@/components/loading";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import {
@@ -52,11 +53,13 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
         throw new Error(res.error);
       }
       igrpToast({
+        id: `users.role-restore-${role.code}`,
         type: "success",
         title: t("roleList.toasts.restored"),
       });
     } catch (error) {
       igrpToast({
+        id: `users.role-restore-${role.code}`,
         type: "error",
         title: t("roleList.toasts.restoreFailed"),
         description:
@@ -78,6 +81,7 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
         throw new Error(res.error);
       }
       igrpToast({
+        id: `users.role-revoke-${role.code}`,
         type: "success",
         title: t("roleList.toasts.revoked"),
         description: t("roleList.toasts.revokedDescription", {
@@ -95,6 +99,7 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
       });
     } catch (error) {
       igrpToast({
+        id: `users.role-revoke-${role.code}`,
         type: "error",
         title: t("roleList.toasts.removeFailed"),
         description:
@@ -112,7 +117,7 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
   };
 
   if (isLoading) {
-    return <AppCenterLoading description={t("roleList.loading")} />;
+    return <IGRPLoadingState label={t("roleList.loading")} showLabel />;
   }
 
   return (
@@ -139,10 +144,7 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
               >
                 <div className="flex items-start gap-3 flex-1">
                   <div className="rounded-full bg-primary/10 p-2">
-                    <IGRPIcon
-                      iconName="Shield"
-                      className="text-primary size-4"
-                    />
+                    <IGRPIcon iconName="Shield" className="text-link size-4" />
                   </div>
 
                   <div className="flex-1 flex flex-col gap-2">
@@ -227,22 +229,17 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3 p-6 text-center border border-dashed rounded-lg">
-          <IGRPIcon
-            iconName="ShieldOff"
-            className="size-8 text-muted-foreground"
-          />
-          <div>
-            <p className="font-medium text-sm">{t("roleList.empty")}</p>
-            <p className="text-xs text-muted-foreground">
-              {t("roleList.emptyDescription")}
-            </p>
-          </div>
-          <Button size="sm" onClick={() => setAssignDialogOpen(true)}>
-            <IGRPIcon iconName="Plus" />
-            {t("roleList.assign")}
-          </Button>
-        </div>
+        <IGRPEmptyState
+          kind="first-time"
+          title={t("roleList.empty")}
+          description={t("roleList.emptyDescription")}
+          action={
+            <Button size="sm" onClick={() => setAssignDialogOpen(true)}>
+              <IGRPIcon iconName="Plus" />
+              {t("roleList.assign")}
+            </Button>
+          }
+        />
       )}
 
       {assignDialogOpen && (
@@ -253,7 +250,7 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
         />
       )}
 
-      <ConfirmDialog
+      <IGRPAlertDialog
         open={roleToRevoke !== null}
         onOpenChange={(open) => {
           if (!open) setRoleToRevoke(null);
@@ -268,12 +265,10 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
               })
             : ""
         }
-        onConfirm={() => {
+        onAction={() => {
           if (roleToRevoke) void handleRevokeRole(roleToRevoke);
         }}
-        isLoading={isRemovingRole(roleToRevoke?.code ?? "")}
-        confirmText={t("roleList.revoke")}
-        loadingText={t("roleList.revokeDialog.revoking")}
+        actionLabel={t("roleList.revoke")}
         iconName="ShieldOff"
         variant="destructive"
       />

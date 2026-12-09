@@ -356,7 +356,7 @@ export function MultiSelectField({
                       type="button"
                       onClick={() => remove(v)}
                       aria-label={t("remove", { label: option?.label ?? v })}
-                      className="rounded-sm p-0.5 text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                      className="rounded-sm p-0.5 text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground focus-visible:focus-ring"
                     >
                       <IGRPIcon iconName="X" className="size-3" />
                     </button>

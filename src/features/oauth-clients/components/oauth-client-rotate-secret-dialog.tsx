@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
   Alert,
@@ -14,6 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   Button,
+  IGRPAlertDialog,
   IGRPIcon,
   IGRPModalDialog,
   IGRPModalDialogContent,
@@ -26,7 +27,6 @@ import {
 import type { OAuthClientDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { ConfirmDialog } from "@/components/confirmation-modal";
 import { SensitiveValueDisclosure } from "@/components/sensitive-value-disclosure";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
@@ -58,19 +58,25 @@ export function OAuthClientRotateSecretDialog({
   const [missingSecret, setMissingSecret] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
+  // IGRPAlertDialog closes when onAction resolves; after a rotation that close must not end the flow.
+  const rotated = useRef(false);
 
   async function confirmRotate() {
     const result = await rotate.mutateAsync(client.id);
     if (!result.success) {
       igrpToast({
+        id: "oauth-clients.rotate-secret",
         type: "error",
         title: t("rotate.errorTitle"),
         description: serverError(result.error),
       });
-      return;
+      throw new Error(result.error);
     }
+    rotated.current = true;
     if (result.data.clientSecret) setSecret(result.data.clientSecret);
     else setMissingSecret(true);
+    // The secret now lives only in `secret`; drop it from the MutationCache.
+    resetRotate();
   }
 
   function requestClose(next: boolean) {
@@ -84,25 +90,29 @@ export function OAuthClientRotateSecretDialog({
 
   if (!secret && !missingSecret) {
     return (
-      <ConfirmDialog
+      <IGRPAlertDialog
         open={open}
         onOpenChange={(o) => {
-          if (!rotate.isPending) onOpenChange(o);
+          if (o || !rotated.current) onOpenChange(o);
         }}
         title={t("rotate.confirmTitle")}
-        description={
-          linkedAccountName
-            ? t("rotate.descriptionLinked", { name: linkedAccountName })
-            : t("rotate.description")
-        }
-        onConfirm={confirmRotate}
-        isLoading={rotate.isPending}
-        confirmText={t("actions.rotateSecret")}
-        cancelText={t("actions.cancel")}
-        loadingText={t("rotate.loading")}
+        description={t("rotate.consequences.secret")}
+        onAction={confirmRotate}
+        actionLabel={t("actions.rotateSecret")}
+        cancelLabel={t("actions.cancel")}
         iconName="KeyRound"
         variant="destructive"
-      />
+      >
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
+          <li>{t("rotate.consequences.tokens")}</li>
+          <li>{t("rotate.consequences.clientId")}</li>
+          {linkedAccountName ? (
+            <li>
+              {t("rotate.consequenceLinked", { name: linkedAccountName })}
+            </li>
+          ) : null}
+        </ul>
+      </IGRPAlertDialog>
     );
   }
 
@@ -188,7 +198,7 @@ export function OAuthClientRotateSecretDialog({
           <AlertDialogFooter>
             <AlertDialogCancel>{t("rotate.closeBack")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => onOpenChange(false)}>
-              {t("rotate.closeAnyway")}
+              {t("rotate.closeConfirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

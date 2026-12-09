@@ -4,9 +4,10 @@ import type { Route } from "next";
 import Image from "next/image";
 
 import {
-  Badge,
   cn,
   IGRPButton,
+  IGRPButtonLink,
+  IGRPStatusBadge,
   Separator,
   Tooltip,
   TooltipContent,
@@ -15,13 +16,12 @@ import {
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { ButtonLinkTooltip } from "@/components/button-link-tooltip";
 import { formatSlug, isSystemApp } from "@/features/applications/app-utils";
 import { publicFileUrl } from "@/features/files/public-file-url";
 import { getAppTileColor } from "@/features/workspace/lib/app-utils";
 import { useStatusLabel } from "@/i18n/status";
 import { config, ROUTES } from "@/lib/constants";
-import { statusClass } from "@/lib/utilities";
+import { entityStatus } from "@/lib/utilities";
 
 interface ApplicationCardProps {
   app: ApplicationDTO;
@@ -92,18 +92,21 @@ export function ApplicationCard({ app, onEdit }: ApplicationCardProps) {
 
       <Separator className="mt-auto" />
       <div className="flex items-center justify-between gap-2">
-        <Badge className={cn(statusClass(status), "shrink-0")}>
-          {statusLabel(status)}
-        </Badge>
+        <IGRPStatusBadge
+          status={entityStatus(status)}
+          label={statusLabel(status)}
+          className="shrink-0"
+        />
 
         <div className="flex items-center gap-1">
-          <ButtonLinkTooltip
+          <IGRPButtonLink
             href={`${ROUTES.APPLICATIONS}/${code}` as Route}
-            icon="Eye"
+            iconName="Eye"
             label={t("view", { name })}
             size="icon"
             variant="ghost"
-            btnClassName={ACTION_BUTTON_HOVER}
+            showPendingIndicator={false}
+            className={ACTION_BUTTON_HOVER}
           />
 
           {!isSystem && onEdit && (
@@ -124,13 +127,14 @@ export function ApplicationCard({ app, onEdit }: ApplicationCardProps) {
           )}
 
           {href && (
-            <ButtonLinkTooltip
+            <IGRPButtonLink
               href={href as Route}
-              icon="ExternalLink"
+              iconName="ExternalLink"
               label={t("open", { name })}
               size="icon"
               variant="ghost"
-              btnClassName={ACTION_BUTTON_HOVER}
+              showPendingIndicator={false}
+              className={ACTION_BUTTON_HOVER}
             />
           )}
         </div>

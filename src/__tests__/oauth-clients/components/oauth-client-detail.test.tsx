@@ -1,14 +1,20 @@
 import type { ReactNode } from "react";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { updateOAuthClient } from "@/actions/oauth-clients";
+import { getOAuthClient, updateOAuthClient } from "@/actions/oauth-clients";
 import { listServiceAccounts } from "@/actions/service-accounts";
 import { oauthClientKeys } from "@/features/oauth-clients/query-keys";
 import { serviceAccountKeys } from "@/features/service-accounts/query-keys";
+
+const { toast } = vi.hoisted(() => ({ toast: vi.fn() }));
+vi.mock("@igrp/igrp-framework-react-design-system", async (orig) => ({
+  ...(await orig<object>()),
+  useIGRPToast: () => ({ igrpToast: toast }),
+}));
 
 vi.mock("@/actions/oauth-clients", () => ({
   listOAuthClients: vi.fn(),
@@ -39,7 +45,7 @@ const client = {
   accessTokenTtl: 180,
   refreshTokenTtl: 86400,
   authorizationCodeTtl: 60,
-  scopes: [],
+  scopes: ["api.read"],
   redirectUris: [],
   postLogoutRedirectUris: ["https://keep.me/"],
   grantTypes: ["client_credentials"],
@@ -47,13 +53,16 @@ const client = {
 };
 
 /** `accounts: "loading"` leaves the SA list query pending (link state unknown). */
-function renderWith(accounts: unknown[] | "loading") {
+function renderWith(
+  accounts: unknown[] | "loading",
+  data: Record<string, unknown> = client,
+) {
   const qc = new QueryClient({
     defaultOptions: {
       queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
     },
   });
-  qc.setQueryData(oauthClientKeys.detail("c1"), client);
+  qc.setQueryData(oauthClientKeys.detail("c1"), data);
   if (accounts === "loading") {
     vi.mocked(listServiceAccounts).mockReturnValue(new Promise(() => {}));
   } else {
@@ -67,14 +76,103 @@ function renderWith(accounts: unknown[] | "loading") {
 }
 
 beforeEach(() => vi.clearAllMocks());
+// A dirty page's leave guard undoes its history trap with an async back() on
+// unmount; let it land so the next test's guard does not read it as a user Back.
+// shortcut: a fixed 50 ms covers jsdom's async back(), wait on the popstate instead if a slower runner flakes.
+afterEach(async () => {
+  cleanup();
+  await new Promise((r) => setTimeout(r, 50));
+});
 
 describe("OAuthClientDetail", () => {
+  it("shows the client ID once, in the header, with a copy button", () => {
+    renderWith([]);
+    expect(screen.getAllByText("etl-runner-m2m")).toHaveLength(1);
+    expect(
+      screen.getByRole("button", { name: /Copiar Client ID/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("describes the secret as text, not as a field", () => {
+    renderWith([]);
+    expect(screen.getAllByRole("term").map((t) => t.textContent)).toContain(
+      "Client secret",
+    );
+    expect(screen.queryByRole("textbox", { name: "Client secret" })).toBeNull();
+  });
+
+  it("names the client in the deactivate row of the danger zone", () => {
+    renderWith([]);
+    expect(screen.getByText("Desativar Nightly ETL?")).toBeInTheDocument();
+  });
+
+  it("has one h1 and one way back", () => {
+    renderWith([]);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(
+      screen.getAllByRole("link", { name: /Voltar|Clientes OAuth/ }),
+    ).toHaveLength(1);
+  });
+
+  it("names the page while the client loads, never an empty h1", () => {
+    vi.mocked(getOAuthClient).mockReturnValueOnce(new Promise(() => {}));
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={qc}>
+        <OAuthClientDetail id="c1" />
+      </QueryClientProvider>,
+    );
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Cliente OAuth" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows humanised TTLs and the locked secret", () => {
     renderWith([]);
     expect(screen.getByText("= 3 minutos")).toBeInTheDocument();
     expect(
-      screen.getByText("Mostrado apenas uma vez, quando é gerado"),
+      screen.getByText(/Mostrado apenas uma vez, ao registar/),
     ).toBeInTheDocument();
+  });
+
+  it("prefills redirect URIs, scopes and description from the client", () => {
+    renderWith([], {
+      ...client,
+      grantTypes: ["authorization_code"],
+      redirectUris: ["https://a.gov.cv/cb"],
+      scopes: ["openid", "email"],
+      description: "Cliente de teste",
+    });
+    const tags = screen.getAllByRole("listitem").map((li) => li.textContent);
+    expect(tags.join("|")).toContain("https://a.gov.cv/cb");
+    expect(tags.join("|")).toContain("openid");
+    expect(tags.join("|")).toContain("email");
+    expect(screen.getByLabelText(/^Descrição/)).toHaveValue("Cliente de teste");
+  });
+
+  it.each([
+    ["scopes", { scopes: ["openid email"] }],
+    [
+      "redirect URIs",
+      {
+        grantTypes: ["authorization_code"],
+        redirectUris: ["https://a.gov.cv/a b"],
+      },
+    ],
+  ])("blocks saving stored %s with spaces and says why", async (_n, patch) => {
+    renderWith([], { ...client, ...patch });
+    const name = screen.getByLabelText(/^Nome/);
+    await userEvent.clear(name);
+    await userEvent.type(name, "Renamed");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Guardar alterações" }),
+    );
+    expect(
+      await screen.findByText("Sem espaços. Prima Enter depois de cada valor."),
+    ).toBeInTheDocument();
+    expect(updateOAuthClient).not.toHaveBeenCalled();
   });
 
   it("shows the save bar only when dirty, and saves the full request", async () => {
@@ -84,7 +182,7 @@ describe("OAuthClientDetail", () => {
     });
     renderWith([]);
     expect(
-      screen.queryByRole("region", { name: "Alterações por guardar" }),
+      screen.queryByText("Alterações por guardar"),
     ).not.toBeInTheDocument();
     const name = screen.getByLabelText(/^Nome/);
     await userEvent.clear(name);
@@ -105,9 +203,68 @@ describe("OAuthClientDetail", () => {
     // immediately — it does not wait on the invalidated query to refetch.
     await waitFor(() =>
       expect(
-        screen.queryByRole("region", { name: "Alterações por guardar" }),
+        screen.queryByText("Alterações por guardar"),
       ).not.toBeInTheDocument(),
     );
+  });
+
+  it("puts API field errors on their field and toasts the summary", async () => {
+    vi.mocked(updateOAuthClient).mockResolvedValueOnce({
+      success: false,
+      status: 400,
+      error: "clientName: demasiado longo",
+      fieldSummary: "Erros de validação",
+      fieldErrors: { clientName: "demasiado longo" },
+    });
+    renderWith([]);
+    await userEvent.type(screen.getByLabelText(/^Nome/), "!");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Guardar alterações" }),
+    );
+    expect(await screen.findByText("demasiado longo")).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Nome/)).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "error",
+        description: "Erros de validação",
+      }),
+    );
+  });
+
+  it("toasts the full error when no field error matches a form field", async () => {
+    vi.mocked(updateOAuthClient).mockResolvedValueOnce({
+      success: false,
+      status: 400,
+      error: "desconhecido: valor inválido",
+      fieldSummary: "Erros de validação",
+      fieldErrors: { desconhecido: "valor inválido" },
+    });
+    renderWith([]);
+    await userEvent.type(screen.getByLabelText(/^Nome/), "!");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Guardar alterações" }),
+    );
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: "error",
+          description: "desconhecido: valor inválido",
+        }),
+      ),
+    );
+  });
+
+  it("asks before an in-app link leaves unsaved edits", async () => {
+    renderWith([]);
+    await userEvent.type(screen.getByLabelText(/^Nome/), "!");
+    await screen.findByText("Alterações por guardar");
+    await userEvent.click(screen.getByRole("link", { name: /Clientes OAuth/ }));
+    expect(
+      await screen.findByRole("alertdialog", { name: "Sair sem guardar?" }),
+    ).toBeInTheDocument();
   });
 
   it("keeps a dirty edit when a refetch lands mid-edit (e.g. from a danger-zone mutation)", async () => {
@@ -116,7 +273,7 @@ describe("OAuthClientDetail", () => {
     await userEvent.clear(name);
     await userEvent.type(name, "Renamed while editing");
     expect(
-      await screen.findByRole("region", { name: "Alterações por guardar" }),
+      await screen.findByText("Alterações por guardar"),
     ).toBeInTheDocument();
 
     // Simulate a background refetch triggered by an unrelated mutation
@@ -133,9 +290,7 @@ describe("OAuthClientDetail", () => {
       expect(screen.getByText("Ativar cliente")).toBeInTheDocument(),
     );
     expect(screen.getByLabelText(/^Nome/)).toHaveValue("Renamed while editing");
-    expect(
-      screen.getByRole("region", { name: "Alterações por guardar" }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Alterações por guardar")).toBeInTheDocument();
 
     // Saving now must not undo the deactivation that landed mid-edit.
     vi.mocked(updateOAuthClient).mockResolvedValueOnce({
@@ -187,7 +342,9 @@ describe("OAuthClientDetail", () => {
       await screen.findByRole("alertdialog", { name: "Gerar novo segredo" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/também para a conta de serviço «ETL batch»/),
+      screen.getByText(
+        /Também deixa de funcionar para a conta de serviço ETL batch/,
+      ),
     ).toBeInTheDocument();
   });
 
@@ -206,14 +363,11 @@ describe("OAuthClientDetail", () => {
     expect(screen.getByRole("combobox", { name: "Aplicação" })).toBeDisabled();
   });
 
-  it("shows a back link, a copy button for the client ID and the record timestamps", () => {
+  it("shows a back link and the record timestamps", () => {
     renderWith([]);
     expect(
       screen.getByRole("link", { name: /Clientes OAuth/ }),
     ).toHaveAttribute("href", "/settings/accounts/clients");
-    expect(
-      screen.getByRole("button", { name: "Copiar client ID" }),
-    ).toBeInTheDocument();
     const record = screen.getByRole("region", { name: "Registo" });
     expect(record).toHaveTextContent("Criado em");
     expect(record).toHaveTextContent("2026");

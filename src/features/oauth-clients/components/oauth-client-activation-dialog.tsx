@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 
-import { useIGRPToast } from "@igrp/igrp-framework-react-design-system";
+import {
+  IGRPAlertDialog,
+  useIGRPToast,
+} from "@igrp/igrp-framework-react-design-system";
 import type {
   OAuthClientDTO,
   ServiceAccountDTO,
 } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { ConfirmDialog } from "@/components/confirmation-modal";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import { useSetClientActive } from "../use-oauth-clients";
@@ -52,6 +54,7 @@ export function OAuthClientActivationDialog({
     });
     if (result.success) {
       igrpToast({
+        id: "oauth-clients.activation",
         type: "success",
         title: activate
           ? t("activation.toastActivated")
@@ -74,32 +77,33 @@ export function OAuthClientActivationDialog({
           ? t("activation.errorActivateStep", { step })
           : t("activation.errorDeactivateStep", { step });
     igrpToast({
+      id: "oauth-clients.activation",
       type: "error",
       title: errorTitle,
       description: t("activation.retry", { error: serverError(result.error) }),
     });
+    throw new Error(result.error);
   }
 
   return (
-    <ConfirmDialog
+    <IGRPAlertDialog
       open={open}
       onOpenChange={onOpenChange}
       title={
         activate
           ? t("activation.titleActivate")
-          : t("activation.titleDeactivate")
+          : t("activation.titleDeactivate", {
+              name: client.clientName || client.clientId,
+            })
       }
       description={description}
-      onConfirm={confirm}
-      isLoading={mutation.isPending}
-      confirmText={activate ? t("actions.activate") : t("actions.deactivate")}
-      cancelText={t("actions.cancel")}
-      loadingText={
-        activate
-          ? t("activation.loadingActivate")
-          : t("activation.loadingDeactivate")
+      onAction={confirm}
+      actionLabel={
+        activate ? t("actions.activate") : t("activation.confirmDeactivate")
       }
-      variant={activate ? "default" : "destructive"}
+      cancelLabel={t("actions.cancel")}
+      iconName={activate ? "CircleCheck" : "Lock"}
+      variant="primary"
     />
   );
 }

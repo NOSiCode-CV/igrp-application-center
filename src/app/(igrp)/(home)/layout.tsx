@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { getCurrentUser } from "@/actions/user";
-import { getLayoutConfig, verifySession } from "@/lib/dal";
+import { getCurrentUserOnce, getLayoutConfig, verifySession } from "@/lib/dal";
 
 const TEMPORARY_STATUS = "TEMPORARY";
 
@@ -10,7 +9,7 @@ export default async function HomeLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   await verifySession();
 
-  const [user] = await Promise.all([getCurrentUser(), getLayoutConfig()]);
+  const [user] = await Promise.all([getCurrentUserOnce(), getLayoutConfig()]);
 
   if (!user.success) {
     if (user.status === 403) redirect("/invite/pending");

@@ -10,7 +10,9 @@ import type {
 } from "@igrp/framework-next-types";
 import {
   Form,
+  IGRPAlert,
   IGRPButton,
+  IGRPUnsavedChangesBar,
   Skeleton,
   Tabs,
   TabsContent,
@@ -25,6 +27,7 @@ import { createBrandingSchema } from "../branding-schemas";
 import { BRANDING_GROUPS } from "../catalog";
 import {
   type BrandingFormValues,
+  inactiveTokens,
   LOGO_SLOTS,
   toFormValues,
 } from "../lib/branding-mapper";
@@ -55,6 +58,10 @@ function BrandingEditor({ saved }: { saved: IGRPBranding | null }) {
 
   const schema = useMemo(() => createBrandingSchema(t), [t]);
   const defaults = useMemo(() => toFormValues(saved), [saved]);
+  const inactive = useMemo(
+    () => [...new Set(inactiveTokens(saved).map((i) => i.name))],
+    [saved],
+  );
   const form = useForm<BrandingFormValues>({
     resolver: zodResolver(schema) as Resolver<BrandingFormValues>,
     defaultValues: defaults,
@@ -84,12 +91,15 @@ function BrandingEditor({ saved }: { saved: IGRPBranding | null }) {
   }
 
   async function onValid(values: BrandingFormValues) {
+    // The DS bar never disables Guardar when clean; a legacy Brand still has something to drop.
+    if (!form.formState.isDirty && inactive.length === 0) return;
     try {
       await save.mutateAsync(values);
-      igrpToast({ type: "success", title: t("saved") });
+      igrpToast({ id: "branding.save", type: "success", title: t("saved") });
       router.refresh();
     } catch (error) {
       igrpToast({
+        id: "branding.save",
         type: "error",
         title: t("errors.saveTitle"),
         description: describe(error),
@@ -111,12 +121,21 @@ function BrandingEditor({ saved }: { saved: IGRPBranding | null }) {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onValid, onInvalid)}
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-6 [&_button]:scroll-mb-24 [&_input]:scroll-mb-24"
       >
         <header className="flex flex-col gap-1">
           <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </header>
+
+        {inactive.length > 0 && (
+          <IGRPAlert variant="tint" color="warning" title={t("legacy.title")}>
+            {t("legacy.body", {
+              count: inactive.length,
+              names: inactive.join(", "),
+            })}
+          </IGRPAlert>
+        )}
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
           <Tabs
@@ -129,7 +148,18 @@ function BrandingEditor({ saved }: { saved: IGRPBranding | null }) {
                 <TabsTrigger value="colors">{t("tabs.colors")}</TabsTrigger>
                 <TabsTrigger value="logos">{t("tabs.logos")}</TabsTrigger>
               </TabsList>
-              <ModeSwitch mode={mode} onChange={setMode} />
+              <div className="flex items-center gap-2">
+                <IGRPButton
+                  type="button"
+                  variant="ghost"
+                  onClick={() =>
+                    form.reset(toFormValues(null), { keepDefaultValues: true })
+                  }
+                >
+                  {t("actions.reset")}
+                </IGRPButton>
+                <ModeSwitch mode={mode} onChange={setMode} />
+              </div>
             </div>
             <TabsContent value="colors" className="flex flex-col gap-3">
               {BRANDING_GROUPS.map((group) => (
@@ -151,33 +181,13 @@ function BrandingEditor({ saved }: { saved: IGRPBranding | null }) {
           <LivePreview mode={mode} tokens={draft} logos={logos} />
         </div>
 
-        <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border bg-card p-4 shadow-sm">
-          <p className="text-sm text-muted-foreground" role="status">
-            {isDirty ? t("unsaved") : null}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <IGRPButton
-              type="button"
-              variant="ghost"
-              onClick={() =>
-                form.reset(toFormValues(null), { keepDefaultValues: true })
-              }
-            >
-              {t("actions.reset")}
-            </IGRPButton>
-            <IGRPButton
-              type="button"
-              variant="outline"
-              disabled={!isDirty}
-              onClick={() => form.reset(defaults)}
-            >
-              {t("actions.discard")}
-            </IGRPButton>
-            <IGRPButton type="submit" disabled={!isDirty || save.isPending}>
-              {save.isPending ? t("actions.saving") : t("actions.save")}
-            </IGRPButton>
-          </div>
-        </div>
+        <IGRPUnsavedChangesBar
+          dirty={isDirty}
+          pending={save.isPending}
+          submitLabel={t("actions.save")}
+          pendingLabel={t("actions.saving")}
+          onCancel={() => form.reset(defaults)}
+        />
       </form>
     </Form>
   );
