@@ -1753,7 +1753,7 @@
     "manageMenus": {
       "title": "Gerir Menus",
       "description": "Marque os menus do departamento e guarde.",
-      "allApps": "Todas aplicações",
+      "chooseApp": "Escolha uma aplicação",
       "label": "Menus",
       "appLabel": "Aplicação",
       "loadError": "Não foi possível carregar os menus.",

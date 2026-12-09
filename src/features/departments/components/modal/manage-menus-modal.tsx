@@ -95,7 +95,11 @@ export function ManageMenusModal({
       }));
   }, [available.data, assigned.data, selectedApp, formatLocale]);
 
-  const onSave = async (changes: IGRPAssignmentChange[]) => {
+  const onSave = async (
+    changes: IGRPAssignmentChange[],
+    // shortcut: the reason is not sent — the department add/remove API has no reason field; send it when the API takes one
+    _reason: string,
+  ) => {
     const codes = (on: boolean) =>
       changes.filter((c) => c.assigned === on).map((c) => c.id);
     const run = async (
@@ -142,7 +146,7 @@ export function ManageMenusModal({
           disabled={apps.isLoading}
         >
           <SelectTrigger aria-label={t("appLabel")}>
-            <SelectValue placeholder={t("allApps")} />
+            <SelectValue placeholder={t("chooseApp")} />
           </SelectTrigger>
           <SelectContent>
             {sortedApps.map((app) => (
@@ -168,7 +172,7 @@ export function ManageMenusModal({
             mode="batch"
             label={t("label")}
             items={items}
-            loading={loading}
+            loading={loading || !selectedApp}
             onSave={onSave}
           />
         )}

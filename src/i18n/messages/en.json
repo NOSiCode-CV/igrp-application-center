@@ -1753,7 +1753,7 @@
     "manageMenus": {
       "title": "Manage menus",
       "description": "Tick the department's menus, then save.",
-      "allApps": "All applications",
+      "chooseApp": "Choose an application",
       "label": "Menus",
       "appLabel": "Application",
       "loadError": "Could not load the menus.",

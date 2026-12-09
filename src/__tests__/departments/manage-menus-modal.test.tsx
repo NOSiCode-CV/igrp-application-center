@@ -91,6 +91,7 @@ describe("ManageMenusModal", () => {
     h.available = { data: undefined, isLoading: true, isError: false };
     h.assigned = { data: undefined, isLoading: true, isError: false };
     show();
+    expect(screen.getByText("A carregar…")).toBeTruthy();
     expect(screen.queryByText(/0 de 0/)).toBeNull();
   });
 });

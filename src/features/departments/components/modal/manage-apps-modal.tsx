@@ -84,7 +84,11 @@ export function ManageAppsModal({
     if (!result.success) throw new Error(result.error);
   };
 
-  const onSave = async (changes: IGRPAssignmentChange[]) => {
+  const onSave = async (
+    changes: IGRPAssignmentChange[],
+    // shortcut: the reason is not sent — the department add/remove API has no reason field; send it when the API takes one
+    _reason: string,
+  ) => {
     const codes = (on: boolean) =>
       changes.filter((c) => c.assigned === on).map((c) => c.id);
     try {

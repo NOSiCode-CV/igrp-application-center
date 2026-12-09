@@ -1753,7 +1753,7 @@
     "manageMenus": {
       "title": "Gérer les menus",
       "description": "Cochez les menus du département, puis enregistrez.",
-      "allApps": "Toutes les applications",
+      "chooseApp": "Choisissez une application",
       "label": "Menus",
       "appLabel": "Application",
       "loadError": "Impossible de charger les menus.",
