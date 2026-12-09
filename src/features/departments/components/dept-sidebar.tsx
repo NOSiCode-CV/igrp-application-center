@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 
 import {
   Button,
@@ -29,18 +29,21 @@ interface Props {
   onExpandedChange(ids: string[]): void;
   selectedCode: string | null;
   onSelect(code: string): void;
+  /** The detail, rendered beside the panel. */
+  children: ReactNode;
 }
 
 export function DepartmentSidebar({
   isOpen,
   onOpenChange,
+  children,
   ...contentProps
 }: Props) {
   const t = useTranslations("departments.sidebar");
   const triggerId = useId();
 
   return (
-    <>
+    <div className="flex h-full flex-col">
       <Button
         id={triggerId}
         type="button"
@@ -56,17 +59,20 @@ export function DepartmentSidebar({
         />
         {t("title")}
       </Button>
-      <IGRPResponsivePanel
-        side="left"
-        breakpoint="lg"
-        trigger={triggerId}
-        title={t("title")}
-        open={isOpen}
-        onOpenChange={onOpenChange}
-        className="w-80"
-      >
-        <DepartmentSidebarContent {...contentProps} />
-      </IGRPResponsivePanel>
-    </>
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <IGRPResponsivePanel
+          side="left"
+          breakpoint="lg"
+          trigger={triggerId}
+          title={t("title")}
+          open={isOpen}
+          onOpenChange={onOpenChange}
+          className="w-80"
+        >
+          <DepartmentSidebarContent {...contentProps} />
+        </IGRPResponsivePanel>
+        {children}
+      </div>
+    </div>
   );
 }

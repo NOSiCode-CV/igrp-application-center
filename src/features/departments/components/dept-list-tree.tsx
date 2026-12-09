@@ -94,25 +94,23 @@ export function DepartmentListTree() {
 
   return (
     <div className="flex flex-col overflow-hidden">
-      <div className="flex h-full flex-col lg:flex-row">
-        <DepartmentSidebar
-          filtered={filtered}
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          onCreate={() => dispatch({ type: "openCreate" })}
-          isOpen={isWide ? wideOpen : narrowOpen}
-          onOpenChange={isWide ? setWideOpen : setNarrowOpen}
-          isFiltering={isFiltering}
-          counts={counts}
-          departments={departments ?? []}
-          actions={actions}
-          expanded={searching ? collectIds(filtered) : expanded}
-          // While searching every branch is open; keep the saved ones untouched.
-          onExpandedChange={searching ? () => {} : setExpanded}
-          selectedCode={selectedCode}
-          onSelect={select}
-        />
-
+      <DepartmentSidebar
+        filtered={filtered}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        onCreate={() => dispatch({ type: "openCreate" })}
+        isOpen={isWide ? wideOpen : narrowOpen}
+        onOpenChange={isWide ? setWideOpen : setNarrowOpen}
+        isFiltering={isFiltering}
+        counts={counts}
+        departments={departments ?? []}
+        actions={actions}
+        expanded={searching ? collectIds(filtered) : expanded}
+        // While searching every branch is open; keep the saved ones untouched.
+        onExpandedChange={searching ? () => {} : setExpanded}
+        selectedCode={selectedCode}
+        onSelect={select}
+      >
         <div className="flex-1 overflow-y-auto">
           {showMainEmpty && (
             <IGRPEmptyState
@@ -140,7 +138,7 @@ export function DepartmentListTree() {
             />
           )}
         </div>
-      </div>
+      </DepartmentSidebar>
 
       <DepartmentDialogs
         state={dialog}

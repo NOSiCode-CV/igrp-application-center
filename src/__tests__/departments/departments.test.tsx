@@ -330,6 +330,15 @@ describe("DepartmentListTree responsive panel", () => {
     expect(screen.getByRole("treegrid")).toBeTruthy();
   });
 
+  it("puts the toggle button on its own row above the panel", () => {
+    renderWithIntl(<DepartmentListTree />);
+    const button = screen.getByRole("button", { name: "Departamentos" });
+    const aside = screen.getByRole("complementary");
+    // The row that holds the panel and the detail must not hold the button.
+    expect(aside.parentElement?.contains(button)).toBe(false);
+    expect(button.parentElement?.contains(aside)).toBe(true);
+  });
+
   it("changes the tab without a server round trip", async () => {
     setWidth(1280);
     const user = userEvent.setup();
