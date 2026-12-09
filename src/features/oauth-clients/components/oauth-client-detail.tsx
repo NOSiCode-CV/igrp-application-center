@@ -262,7 +262,9 @@ export function OAuthClientDetail({ id }: { id: string }) {
             <div className="flex flex-1 flex-col gap-1">
               <span className="font-medium">
                 {client.active
-                  ? t("activation.titleDeactivate")
+                  ? t("activation.titleDeactivate", {
+                      name: client.clientName || client.clientId,
+                    })
                   : t("activation.titleActivate")}
               </span>
               <span className="text-sm text-muted-foreground">

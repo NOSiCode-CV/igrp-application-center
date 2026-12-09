@@ -101,6 +101,11 @@ describe("OAuthClientDetail", () => {
     expect(screen.queryByRole("textbox", { name: "Client secret" })).toBeNull();
   });
 
+  it("names the client in the deactivate row of the danger zone", () => {
+    renderWith([]);
+    expect(screen.getByText("Desativar Nightly ETL?")).toBeInTheDocument();
+  });
+
   it("has one h1 and one way back", () => {
     renderWith([]);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
