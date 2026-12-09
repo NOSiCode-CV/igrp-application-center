@@ -113,12 +113,6 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => {
       ),
     IGRPIconList: {},
     IGRPButton: box("button"),
-    Dialog: ({ open, children }: Props) => (open ? (children as never) : null),
-    DialogContent: box("div", { role: "dialog" }),
-    DialogHeader: box("div"),
-    DialogFooter: box("div"),
-    DialogTitle: box("h2"),
-    DialogDescription: box("p"),
     FieldSet: box("fieldset"),
     FieldLegend: box("legend"),
     FieldSeparator: () => null,
@@ -132,7 +126,6 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => {
     FormDescription: box("p"),
     FormMessage: () => null,
     Input: box("input"),
-    ScrollArea: box("div"),
     Switch,
     RadioGroup,
     RadioGroupItem: ({ value, id }: Props) =>
@@ -148,9 +141,11 @@ vi.mock("@/features/applications/use-applications", () => ({
   useUpdateMenu: () => ({ mutateAsync: vi.fn() }),
 }));
 
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { MenuFormDialog } from "@/features/menus/components/menu-form-dialog";
+import pt from "@/i18n/messages/pt.json";
 
 import { renderWithIntl } from "../../helpers/intl";
 
@@ -164,6 +159,7 @@ const FOLDER = {
 
 function renderDialog(
   props: Partial<React.ComponentProps<typeof MenuFormDialog>> = {},
+  locale: "en" | "pt" = "en",
 ) {
   return renderWithIntl(
     <MenuFormDialog
@@ -176,13 +172,42 @@ function renderDialog(
       folderMenus={[FOLDER]}
       {...props}
     />,
-    { locale: "en" },
+    { locale },
   );
 }
 
 afterEach(cleanup);
 
 describe("MenuFormDialog", () => {
+  it("treats the type buttons as actions", () => {
+    renderDialog({}, "pt");
+    for (const name of [/^Grupo/, /^Pasta/, /^Página/]) {
+      expect(screen.getByRole("button", { name })).not.toHaveAttribute(
+        "aria-pressed",
+      );
+    }
+  });
+
+  it("uses PT-PT terms", () => {
+    renderDialog({}, "pt");
+    fireEvent.click(screen.getByRole("button", { name: /^Página/ }));
+    expect(
+      screen.getByRole("switch", { name: /Abrir num novo separador/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Tipo de página")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Ex.: Relatórios")).toBeInTheDocument();
+    // The parent combobox is stubbed here; its labels come from the catalog.
+    expect(pt.menus.form.groupOptional).toBe("Grupo (opcional)");
+    expect(pt.menus.form.noneRoot).toBe("Nenhum (nível principal)");
+  });
+
+  it("labels the edit submit «Guardar alterações»", () => {
+    renderDialog({ menu: FOLDER, openType: "edit" }, "pt");
+    expect(
+      screen.getByRole("button", { name: "Guardar alterações" }),
+    ).toBeInTheDocument();
+  });
+
   it("names the type picked in the first step", () => {
     renderDialog();
     expect(screen.getByRole("heading", { name: "New menu" })).toBeVisible();
@@ -207,6 +232,26 @@ describe("MenuFormDialog", () => {
 
     fireEvent.change(name, { target: { value: "Página Inicial 2" } });
     expect(code).toHaveValue("HOME_1");
+  });
+
+  it("validates the sanitized code, not the raw keystrokes", async () => {
+    renderDialog();
+    fireEvent.click(screen.getByRole("button", { name: /^Group/ }));
+    const code = screen.getByPlaceholderText("MENU_CODE");
+
+    const user = userEvent.setup();
+    await user.click(code);
+    await user.tab();
+    await user.click(code);
+    await user.keyboard("rel ab");
+
+    // Validation is async: let a stale raw-value error land before asserting.
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+
+    expect(code).toHaveValue("REL_AB");
+    expect(code).not.toHaveAttribute("aria-invalid", "true");
   });
 
   it("tells where an added page goes", () => {

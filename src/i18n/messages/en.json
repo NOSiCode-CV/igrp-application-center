@@ -824,7 +824,6 @@
       "viewTitle": "View menu",
       "editTitle": "Edit menu",
       "addFolderTitle": "Add folder",
-      "addMenuTitle": "Add menu",
       "newTitle": "New menu",
       "viewDescription": "View the menu details",
       "editDescription": "Update the details of this menu",
@@ -888,7 +887,6 @@
       "createGroup": "Create group",
       "createFolder": "Create folder",
       "createPage": "Create page",
-      "close": "Close",
       "parentType": "Place inside",
       "preview": {
         "label": "Preview in the menu",
@@ -898,11 +896,9 @@
     },
     "delete": {
       "description": "It's removed from the application's navigation. This can't be undone.",
-      "nameLabel": "To confirm, type <highlight>{name}</highlight>",
       "successTitle": "Menu deleted",
-      "success": "The menu \"{name}\" was deleted.",
+      "success": "{name} no longer appears in the navigation.",
       "errorTitle": "Error deleting.",
-      "deleting": "Deleting...",
       "titleGroup": "Delete this group?",
       "titleFolder": "Delete this folder?",
       "titlePage": "Delete this page?",
@@ -1041,7 +1037,7 @@
   "permissions": {
     "list": {
       "title": "Permissions",
-      "subtitle": "Manage and reorganize permissions.",
+      "subtitle": "Permissions that the roles in this department can use.",
       "manageResources": "Manage resources",
       "searchPlaceholder": "Search permissions…",
       "loading": "Loading permissions…",
@@ -1050,7 +1046,7 @@
       "columnPermission": "Permission",
       "columnDescription": "Description",
       "columnActive": "Active",
-      "noDescription": "N/A",
+      "noDescription": "No description",
       "removeLabel": "Remove permission {name}",
       "addLabel": "Add permission {name}"
     },
@@ -1143,7 +1139,7 @@
     },
     "list": {
       "title": "Roles",
-      "subtitle": "Manage and reorganize the roles.",
+      "subtitle": "Roles in this department and the permissions of each.",
       "newRole": "New role",
       "searchPlaceholder": "Search role…",
       "statusFilter": "Status",
@@ -1156,7 +1152,7 @@
       "columnRole": "Role",
       "columnDescription": "Description",
       "columnStatus": "Status",
-      "noDescription": "N/A"
+      "noDescription": "No description"
     },
     "row": {
       "collapse": "Collapse role",
@@ -1210,7 +1206,7 @@
       "selectOne": "Select permission {name}",
       "columnName": "Name",
       "columnDescription": "Description",
-      "noDescription": "N/A",
+      "noDescription": "No description",
       "filterPlaceholder": "Filter by name…",
       "selected": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
       "loading": "Loading permissions…",
@@ -1612,15 +1608,15 @@
       "description": "Organize departments and their associated roles, permissions and menus."
     },
     "error": {
-      "title": "Could not load departments",
-      "message": "An error occurred while fetching the list. Try again; if it persists, contact support.",
+      "title": "Could not load the departments.",
+      "message": "Could not fetch the list. Try again. If the problem persists, contact support.",
       "retry": "Try again",
       "ref": "Ref: {digest}"
     },
     "validation": {
       "codePattern": "The code must contain uppercase letters, numbers and underscores",
-      "codeMin": "Code is required (min 2 characters)",
-      "nameMin": "Name is required (min 2 characters)",
+      "codeMin": "Enter the code, e.g. DEPT_FINANCE.",
+      "nameMin": "Enter the department name.",
       "namePattern": "The name cannot contain special characters"
     },
     "unknownError": "Unknown error",
@@ -1628,32 +1624,28 @@
       "newDepartment": "New department",
       "edit": "Edit",
       "cancel": "Cancel",
-      "close": "Close",
-      "remove": "Remove",
-      "removing": "Removing…",
-      "saving": "Saving…",
-      "processing": "Processing…"
+      "saving": "Saving…"
     },
     "sidebar": {
-      "title": "Department management",
-      "summaryWithInactive": "{active} active · {inactive} inactive",
-      "summary": "{count, plural, =1 {# department} other {# departments}}",
+      "title": "Departments",
+      "summaryWithInactive": "{active, plural, =0 {0 active} other {# active}} · {inactive, plural, =0 {0 inactive} other {# inactive}}",
+      "summary": "{count, plural, =0 {No departments} =1 {# department} other {# departments}}",
+      "summaryNested": "{top, plural, =0 {No departments} =1 {# department} other {# departments}} ({total} with sub-departments)",
       "searchPlaceholder": "Search department…",
       "filtering": "Filtering…",
-      "openList": "Open department list",
-      "listTitle": "Departments"
+      "loading": "Loading departments…"
     },
     "tree": {
       "collapse": "Collapse department",
       "expand": "Expand department",
-      "inactive": "Inactive:",
+      "inactive": "Inactive",
       "createSub": "Create sub-department",
       "delete": "Delete"
     },
     "empty": {
       "sidebarEmpty": {
-        "title": "No departments",
-        "body": "Use the ''New department'' button to create the first department to organize roles and permissions."
+        "title": "No departments yet",
+        "body": "Departments group roles and permissions. Create the first one to get started."
       },
       "sidebarNoResults": {
         "title": "No departments found",
@@ -1673,34 +1665,32 @@
     },
     "form": {
       "titleEdit": "Edit department",
-      "titleCreateSub": "Create sub-department",
-      "titleCreate": "Create new department",
-      "descriptionEdit": "Update department",
-      "descriptionCreateSub": "Create a new sub-department",
-      "descriptionCreate": "Create a new department",
+      "titleCreateSub": "New subdepartment of {parent}",
+      "titleCreate": "New department",
       "name": "Name",
-      "namePlaceholder": "Department name",
+      "namePlaceholder": "E.g. Finance",
       "code": "Code",
-      "codePlaceholder": "Department code",
+      "codePlaceholder": "E.g. DEPT_FINANCE",
       "description": "Description",
       "descriptionPlaceholder": "Brief description of the department",
       "parent": "Parent department",
-      "parentPlaceholder": "Parent department",
       "status": "Status",
       "statusPlaceholder": "Select status",
-      "saveAndNew": "Save and new",
-      "save": "Save",
       "toast": {
         "updated": "Department updated",
         "created": "Department created",
         "updateErrorTitle": "Could not update the department",
         "createErrorTitle": "Could not create the department",
         "unknownError": "An unknown error occurred."
-      }
+      },
+      "dialogDescription": "Departments group roles, permissions and menus.",
+      "submitCreate": "Create department",
+      "submitEdit": "Save changes",
+      "submitAndAddAnother": "Create and add another"
     },
     "delete": {
       "title": "Delete department",
-      "description": "This action is irreversible. The department is deleted, along with the roles, permissions and menus associated with it.",
+      "description": "This action is irreversible. The department is deleted, along with the roles, permissions and menus associated with it.{count, plural, =0 {} =1 { Also deletes 1 subdepartment and its roles.} other { Also deletes # subdepartments and their roles.}} {count, plural, =0 {Users in this department lose their session.} other {Users in these departments lose their session.}}",
       "toast": {
         "successTitle": "Department deleted",
         "successDescription": "Department ''{name}'' was deleted.",
@@ -1714,7 +1704,7 @@
     },
     "menus": {
       "title": "Menus",
-      "subtitle": "Manage the department's applications, menus and roles.",
+      "subtitle": "Which roles see each menu of the department's applications.",
       "manage": "Manage menus",
       "allApps": "All applications",
       "searchPlaceholder": "Search menu…",
@@ -1747,50 +1737,27 @@
     },
     "manageApps": {
       "title": "Manage applications",
-      "description": "Add or remove the department's applications with one click.",
-      "searchPlaceholder": "Search by name, code or description…",
-      "emptyTitle": "No applications found",
-      "emptySearch": "Try adjusting your search terms",
-      "emptyNone": "There are no applications available",
-      "added": "Added",
-      "available": "Available",
-      "active": "Active",
-      "removeAria": "Remove {name} from the department",
-      "addAria": "Add {name} to the department",
-      "summary": "<b>{added}</b> of <b>{total}</b> applications added",
-      "removeTitle": "Remove application",
-      "removeDescription": "Are you sure you want to remove the application <b>{name}</b> from this department? This action cannot be undone.",
+      "description": "Tick the department's applications, then save.",
+      "label": "Applications",
+      "loadError": "Could not load the applications.",
+      "retry": "Try again",
       "toast": {
-        "addedTitle": "Application added",
-        "addErrorTitle": "Error adding",
-        "removedTitle": "Application removed",
-        "removeErrorTitle": "Error removing"
+        "saveErrorTitle": "Could not save the applications"
       }
     },
     "manageMenus": {
       "title": "Manage menus",
-      "description": "Add or remove the department's menus with one click.",
-      "searchPlaceholder": "Search by name, code or URL…",
-      "allApps": "All applications",
-      "loading": "Loading…",
-      "emptyTitle": "No menus found",
-      "emptyFilters": "Try adjusting your search filters",
-      "emptyNone": "There are no menus available",
-      "collapse": "Collapse menu",
-      "expand": "Expand menu",
-      "added": "Added",
-      "available": "Available",
-      "active": "Active",
-      "removeAria": "Remove {name} from the department",
-      "addAria": "Add {name} to the department",
-      "summary": "<b>{added}</b> of <b>{total}</b> menus added",
-      "removeTitle": "Remove menu",
-      "removeDescription": "Are you sure you want to remove the menu <b>{name}</b> from this department? This action cannot be undone.",
+      "description": "Tick the department's menus, then save.",
+      "chooseApp": "Choose an application",
+      "label": "Menus",
+      "appLabel": "Application",
+      "loadError": "Could not load the menus.",
+      "retry": "Try again",
+      "appsLoadError": "Could not load the applications.",
+      "noAppsTitle": "This department has no applications yet",
+      "noAppsDescription": "Add one in Manage applications.",
       "toast": {
-        "addedTitle": "Menu added",
-        "addErrorTitle": "Error adding",
-        "removedTitle": "Menu removed",
-        "removeErrorTitle": "Error removing"
+        "saveErrorTitle": "Could not save the menus"
       }
     }
   },

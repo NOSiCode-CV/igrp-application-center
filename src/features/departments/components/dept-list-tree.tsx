@@ -12,22 +12,19 @@ import {
   Button,
   IGRPEmptyState,
   IGRPIcon,
+  IGRPLoadingState,
 } from "@igrp/igrp-framework-react-design-system";
 import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
 import { closedDialog, dialogReducer } from "../dept-dialog-state";
-import type { DepartmentWithChildren } from "../dept-tree-utils";
+import { collectIds, type DeptTreeActions } from "../dept-tree-items";
 import { useDepartments } from "../use-departments";
 import { useDepartmentTree } from "../use-dept-tree";
+import { useIsWide } from "../use-is-wide";
 import { DepartmentDetail } from "./dept-detail";
 import { DepartmentDialogs } from "./dept-dialogs";
 import { DepartmentSidebar } from "./dept-sidebar";
-import {
-  DeptTreeContext,
-  type DeptTreeContextValue,
-} from "./dept-tree-context";
-import { DeptTreeSkeleton } from "./dept-tree-skeleton";
 
 export function DepartmentListTree() {
   const t = useTranslations("departments");
@@ -42,14 +39,18 @@ export function DepartmentListTree() {
   );
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [expanded, setExpanded] = useState<string[]>([]);
   const [explicitSelected, setExplicitSelected] = useState<string | null>(null);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  // The inline panel renders nothing when closed, so each mode keeps its own state.
+  const isWide = useIsWide();
+  const [wideOpen, setWideOpen] = useState(true);
+  const [narrowOpen, setNarrowOpen] = useState(false);
   const [dialog, dispatch] = useReducer(dialogReducer, closedDialog);
 
   const deferredSearchTerm = useDeferredValue(searchTerm);
   const isFiltering = searchTerm !== deferredSearchTerm;
 
+  const searching = deferredSearchTerm.length > 0;
   const { filtered } = useDepartmentTree(departments, deferredSearchTerm);
 
   // Derived: explicit user pick wins (if still present), otherwise default to first dept.
@@ -66,112 +67,84 @@ export function DepartmentListTree() {
 
   const select = useCallback((code: string) => {
     setExplicitSelected(code);
-    setIsSidebarOpen(false);
+    setNarrowOpen(false);
   }, []);
 
-  const toggle = useCallback((code: string) => {
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      next.has(code) ? next.delete(code) : next.add(code);
-      return next;
-    });
-  }, []);
-
-  const onEdit = useCallback(
-    (dept: DepartmentDTO) => dispatch({ type: "openEdit", dept }),
-    [],
-  );
-  const onCreateSub = useCallback(
-    (parent: DepartmentWithChildren) =>
-      dispatch({ type: "openCreateSub", parent }),
-    [],
-  );
-  const onDelete = useCallback(
-    (code: string, name: string) =>
-      dispatch({ type: "openDelete", code, name }),
-    [],
-  );
-
-  const searchActive = deferredSearchTerm.length > 0;
-
-  const treeCtx = useMemo<DeptTreeContextValue>(
+  const actions = useMemo<DeptTreeActions>(
     () => ({
-      selectedCode,
-      expanded,
-      searchActive,
-      select,
-      toggle,
-      onEdit,
-      onCreateSub,
-      onDelete,
+      onEdit: (dept) => dispatch({ type: "openEdit", dept }),
+      onCreateSub: (parent) => dispatch({ type: "openCreateSub", parent }),
+      onDelete: (dept) => dispatch({ type: "openDelete", dept }),
     }),
-    [
-      selectedCode,
-      expanded,
-      searchActive,
-      select,
-      toggle,
-      onEdit,
-      onCreateSub,
-      onDelete,
-    ],
+    [],
   );
 
-  if (isLoading) return <DeptTreeSkeleton />;
+  if (isLoading)
+    return (
+      <IGRPLoadingState
+        label={t("sidebar.loading")}
+        variant="tree"
+        showLabel
+        delayMs={0}
+      />
+    );
   if (error) throw error;
 
   const showMainEmpty = !selectedDepartment && (departments?.length ?? 0) === 0;
 
   return (
-    <DeptTreeContext value={treeCtx}>
-      <div className="flex flex-col overflow-hidden">
-        <div className="flex h-full">
-          <DepartmentSidebar
-            filtered={filtered}
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            onCreate={() => dispatch({ type: "openCreate" })}
-            isOpen={isSidebarOpen}
-            onOpenChange={setIsSidebarOpen}
-            isFiltering={isFiltering}
-            counts={counts}
-          />
-
-          <div className="flex-1 overflow-y-auto">
-            {showMainEmpty && (
-              <IGRPEmptyState
-                kind="first-time"
-                title={t("empty.main.title")}
-                description={t("empty.main.body")}
-                action={
-                  <Button onClick={() => dispatch({ type: "openCreate" })}>
-                    <IGRPIcon
-                      iconName="Plus"
-                      aria-hidden
-                      className="size-4"
-                      strokeWidth={2}
-                    />
-                    {t("actions.newDepartment")}
-                  </Button>
-                }
-              />
-            )}
-            {selectedDepartment && (
-              <DepartmentDetail
-                department={selectedDepartment}
-                onEdit={onEdit}
-                onManageApps={() => dispatch({ type: "openManageApps" })}
-              />
-            )}
-          </div>
+    <div className="flex flex-col overflow-hidden">
+      <DepartmentSidebar
+        filtered={filtered}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        onCreate={() => dispatch({ type: "openCreate" })}
+        isOpen={isWide ? wideOpen : narrowOpen}
+        onOpenChange={isWide ? setWideOpen : setNarrowOpen}
+        isFiltering={isFiltering}
+        counts={counts}
+        departments={departments ?? []}
+        actions={actions}
+        expanded={searching ? collectIds(filtered) : expanded}
+        // While searching every branch is open; keep the saved ones untouched.
+        onExpandedChange={searching ? () => {} : setExpanded}
+        selectedCode={selectedCode}
+        onSelect={select}
+      >
+        <div className="flex-1 overflow-y-auto">
+          {showMainEmpty && (
+            <IGRPEmptyState
+              kind="first-time"
+              title={t("empty.main.title")}
+              description={t("empty.main.body")}
+              action={
+                <Button onClick={() => dispatch({ type: "openCreate" })}>
+                  <IGRPIcon
+                    iconName="Plus"
+                    aria-hidden
+                    className="size-4"
+                    strokeWidth={2}
+                  />
+                  {t("actions.newDepartment")}
+                </Button>
+              }
+            />
+          )}
+          {selectedDepartment && (
+            <DepartmentDetail
+              department={selectedDepartment}
+              onEdit={actions.onEdit}
+              onManageApps={() => dispatch({ type: "openManageApps" })}
+            />
+          )}
         </div>
+      </DepartmentSidebar>
 
-        <DepartmentDialogs
-          state={dialog}
-          dispatch={dispatch}
-          selectedCode={selectedCode ?? ""}
-        />
-      </div>
-    </DeptTreeContext>
+      <DepartmentDialogs
+        state={dialog}
+        dispatch={dispatch}
+        selectedCode={selectedCode ?? ""}
+      />
+    </div>
   );
 }

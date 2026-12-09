@@ -4,6 +4,7 @@ import {
   IGRPAlertDialog,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
+import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
 import { useServerErrorMessage } from "@/i18n/server-error";
@@ -13,13 +14,16 @@ import { useDeleteDepartment } from "../use-departments";
 interface DepartmentDeleteDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  deptToDelete: { code: string; name: string };
+  deptToDelete: DepartmentDTO;
+  /** Subdepartments the API deletes together with this one. */
+  descendants: number;
 }
 
 export function DepartmentDeleteDialog({
   open,
   onOpenChange,
   deptToDelete,
+  descendants,
 }: DepartmentDeleteDialogProps) {
   const t = useTranslations("departments");
   const serverError = useServerErrorMessage();
@@ -63,7 +67,7 @@ export function DepartmentDeleteDialog({
       onOpenChange={onOpenChange}
       confirmText={deptToDelete.code}
       onAction={confirmDelete}
-      description={t("delete.description")}
+      description={t("delete.description", { count: descendants })}
       title={t("delete.title")}
       cancelLabel={t("actions.cancel")}
       actionLabel={t("tree.delete")}

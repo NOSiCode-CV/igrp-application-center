@@ -39,7 +39,9 @@ afterEach(cleanup);
 describe("RolesListTree", () => {
   it("renders in Portuguese by default", () => {
     renderWithIntl(<RolesListTree departmentCode="DEPT1" />);
-    expect(screen.getByText("Gerir e reorganizar os perfis.")).toBeTruthy();
+    expect(
+      screen.getByText("Perfis deste departamento e as permissões de cada um."),
+    ).toBeTruthy();
     expect(screen.getByText("Novo Perfil")).toBeTruthy();
   });
 
@@ -47,10 +49,12 @@ describe("RolesListTree", () => {
     renderWithIntl(<RolesListTree departmentCode="DEPT1" />, {
       locale: "en",
     });
-    expect(screen.getByText("Manage and reorganize the roles.")).toBeTruthy();
+    expect(
+      screen.getByText("Roles in this department and the permissions of each."),
+    ).toBeTruthy();
     expect(screen.getByText("New role")).toBeTruthy();
     expect(screen.getByText("Active")).toBeTruthy();
-    expect(screen.getByText("N/A")).toBeTruthy();
+    expect(screen.getByText("No description")).toBeTruthy();
   });
 });
 

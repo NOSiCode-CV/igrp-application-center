@@ -824,7 +824,6 @@
       "viewTitle": "Voir le menu",
       "editTitle": "Modifier le menu",
       "addFolderTitle": "Ajouter un dossier",
-      "addMenuTitle": "Ajouter un menu",
       "newTitle": "Nouveau menu",
       "viewDescription": "Voir les informations du menu",
       "editDescription": "Mettre à jour les détails de ce menu",
@@ -888,7 +887,6 @@
       "createGroup": "Créer le groupe",
       "createFolder": "Créer le dossier",
       "createPage": "Créer la page",
-      "close": "Fermer",
       "parentType": "Placer dans",
       "preview": {
         "label": "Aperçu dans le menu",
@@ -898,11 +896,9 @@
     },
     "delete": {
       "description": "Il disparaît de la navigation de l’application. Cette action est irréversible.",
-      "nameLabel": "Pour confirmer, saisissez <highlight>{name}</highlight>",
       "successTitle": "Menu supprimé",
-      "success": "Le menu « {name} » a été supprimé.",
+      "success": "{name} n’apparaît plus dans la navigation.",
       "errorTitle": "Erreur lors de la suppression.",
-      "deleting": "Suppression...",
       "titleGroup": "Supprimer ce groupe ?",
       "titleFolder": "Supprimer ce dossier ?",
       "titlePage": "Supprimer cette page ?",
@@ -1041,7 +1037,7 @@
   "permissions": {
     "list": {
       "title": "Permissions",
-      "subtitle": "Gérer et réorganiser les permissions.",
+      "subtitle": "Permissions que les rôles de ce département peuvent utiliser.",
       "manageResources": "Gérer les ressources",
       "searchPlaceholder": "Rechercher des permissions…",
       "loading": "Chargement des permissions…",
@@ -1050,7 +1046,7 @@
       "columnPermission": "Permission",
       "columnDescription": "Description",
       "columnActive": "Actif",
-      "noDescription": "N/D",
+      "noDescription": "Aucune description",
       "removeLabel": "Retirer la permission {name}",
       "addLabel": "Ajouter la permission {name}"
     },
@@ -1143,7 +1139,7 @@
     },
     "list": {
       "title": "Rôles",
-      "subtitle": "Gérer et réorganiser les rôles.",
+      "subtitle": "Rôles de ce département et permissions de chacun.",
       "newRole": "Nouveau rôle",
       "searchPlaceholder": "Rechercher un rôle…",
       "statusFilter": "Statut",
@@ -1156,7 +1152,7 @@
       "columnRole": "Rôle",
       "columnDescription": "Description",
       "columnStatus": "Statut",
-      "noDescription": "N/D"
+      "noDescription": "Aucune description"
     },
     "row": {
       "collapse": "Réduire le rôle",
@@ -1210,7 +1206,7 @@
       "selectOne": "Sélectionner la permission {name}",
       "columnName": "Nom",
       "columnDescription": "Description",
-      "noDescription": "N/D",
+      "noDescription": "Aucune description",
       "filterPlaceholder": "Filtrer par nom…",
       "selected": "{count, plural, =0 {Aucune sélection} one {# sélectionné} other {# sélectionnés}}",
       "loading": "Chargement des permissions…",
@@ -1619,8 +1615,8 @@
     },
     "validation": {
       "codePattern": "Le code doit contenir des majuscules, des chiffres et des tirets bas",
-      "codeMin": "Le code est obligatoire (min. 2 caractères)",
-      "nameMin": "Le nom est obligatoire (min. 2 caractères)",
+      "codeMin": "Indiquez le code, p. ex. DEPT_FINANCES.",
+      "nameMin": "Indiquez le nom du département.",
       "namePattern": "Le nom ne peut pas contenir de caractères spéciaux"
     },
     "unknownError": "Erreur inconnue",
@@ -1628,32 +1624,28 @@
       "newDepartment": "Nouveau département",
       "edit": "Modifier",
       "cancel": "Annuler",
-      "close": "Fermer",
-      "remove": "Retirer",
-      "removing": "Retrait en cours…",
-      "saving": "Enregistrement…",
-      "processing": "Traitement en cours…"
+      "saving": "Enregistrement…"
     },
     "sidebar": {
-      "title": "Gestion des départements",
-      "summaryWithInactive": "{active} actifs · {inactive} inactifs",
-      "summary": "{count, plural, one {# département} other {# départements}}",
+      "title": "Départements",
+      "summaryWithInactive": "{active, plural, =0 {0 actif} =1 {1 actif} other {# actifs}} · {inactive, plural, =0 {0 inactif} =1 {1 inactif} other {# inactifs}}",
+      "summary": "{count, plural, =0 {Aucun département} one {# département} other {# départements}}",
+      "summaryNested": "{top, plural, =0 {Aucun département} one {# département} other {# départements}} ({total} avec sous-départements)",
       "searchPlaceholder": "Rechercher un département…",
       "filtering": "Filtrage en cours…",
-      "openList": "Ouvrir la liste des départements",
-      "listTitle": "Départements"
+      "loading": "Chargement des départements…"
     },
     "tree": {
       "collapse": "Réduire le département",
       "expand": "Développer le département",
-      "inactive": "Inactif :",
+      "inactive": "Inactif",
       "createSub": "Créer un sous-département",
       "delete": "Supprimer"
     },
     "empty": {
       "sidebarEmpty": {
-        "title": "Aucun département",
-        "body": "Utilisez le bouton « Nouveau département » pour créer le premier département et organiser les rôles et permissions."
+        "title": "Aucun département pour le moment",
+        "body": "Les départements regroupent rôles et permissions. Créez le premier pour commencer."
       },
       "sidebarNoResults": {
         "title": "Aucun département trouvé",
@@ -1673,34 +1665,32 @@
     },
     "form": {
       "titleEdit": "Modifier le département",
-      "titleCreateSub": "Créer un sous-département",
-      "titleCreate": "Créer un nouveau département",
-      "descriptionEdit": "Mettre à jour le département",
-      "descriptionCreateSub": "Créer un nouveau sous-département",
-      "descriptionCreate": "Créer un nouveau département",
+      "titleCreateSub": "Nouveau sous-département de {parent}",
+      "titleCreate": "Nouveau département",
       "name": "Nom",
-      "namePlaceholder": "Nom du département",
+      "namePlaceholder": "Ex. : Finances",
       "code": "Code",
-      "codePlaceholder": "Code du département",
+      "codePlaceholder": "Ex. : DEPT_FINANCES",
       "description": "Description",
       "descriptionPlaceholder": "Brève description du département",
       "parent": "Département parent",
-      "parentPlaceholder": "Département parent",
       "status": "Statut",
       "statusPlaceholder": "Sélectionner le statut",
-      "saveAndNew": "Enregistrer et nouveau",
-      "save": "Enregistrer",
       "toast": {
         "updated": "Département mis à jour",
         "created": "Département créé",
         "updateErrorTitle": "Impossible de mettre à jour le département",
         "createErrorTitle": "Impossible de créer le département",
         "unknownError": "Une erreur inconnue s’est produite."
-      }
+      },
+      "dialogDescription": "Les départements regroupent rôles, permissions et menus.",
+      "submitCreate": "Créer le département",
+      "submitEdit": "Enregistrer les modifications",
+      "submitAndAddAnother": "Créer et ajouter un autre"
     },
     "delete": {
       "title": "Supprimer le département",
-      "description": "Cette action est irréversible. Le département est supprimé, ainsi que les rôles, permissions et menus qui lui sont associés.",
+      "description": "Cette action est irréversible. Le département est supprimé, ainsi que les rôles, permissions et menus qui lui sont associés.{count, plural, =0 {} =1 { Supprime aussi 1 sous-département et ses rôles.} other { Supprime aussi # sous-départements et leurs rôles.}} {count, plural, =0 {Les utilisateurs de ce département perdent leur session.} other {Les utilisateurs de ces départements perdent leur session.}}",
       "toast": {
         "successTitle": "Département supprimé",
         "successDescription": "Le département « {name} » a été supprimé.",
@@ -1714,7 +1704,7 @@
     },
     "menus": {
       "title": "Menus",
-      "subtitle": "Gérez les applications, menus et rôles du département.",
+      "subtitle": "Quels rôles voient chaque menu des applications du département.",
       "manage": "Gérer les menus",
       "allApps": "Toutes les applications",
       "searchPlaceholder": "Rechercher un menu…",
@@ -1747,50 +1737,27 @@
     },
     "manageApps": {
       "title": "Gérer les applications",
-      "description": "Ajoutez ou retirez des applications du département en un clic.",
-      "searchPlaceholder": "Rechercher par nom, code ou description…",
-      "emptyTitle": "Aucune application trouvée",
-      "emptySearch": "Essayez d’ajuster les termes de recherche",
-      "emptyNone": "Aucune application disponible",
-      "added": "Ajoutée",
-      "available": "Disponible",
-      "active": "Active",
-      "removeAria": "Retirer {name} du département",
-      "addAria": "Ajouter {name} au département",
-      "summary": "<b>{added}</b> sur <b>{total}</b> applications ajoutées",
-      "removeTitle": "Retirer l’application",
-      "removeDescription": "Voulez-vous vraiment retirer l’application <b>{name}</b> de ce département ? Cette action est irréversible.",
+      "description": "Cochez les applications du département, puis enregistrez.",
+      "label": "Applications",
+      "loadError": "Impossible de charger les applications.",
+      "retry": "Réessayer",
       "toast": {
-        "addedTitle": "Application ajoutée",
-        "addErrorTitle": "Erreur lors de l’ajout",
-        "removedTitle": "Application retirée",
-        "removeErrorTitle": "Erreur lors du retrait"
+        "saveErrorTitle": "Impossible d'enregistrer les applications"
       }
     },
     "manageMenus": {
       "title": "Gérer les menus",
-      "description": "Ajoutez ou retirez des menus du département en un clic.",
-      "searchPlaceholder": "Rechercher par nom, code ou URL…",
-      "allApps": "Toutes les applications",
-      "loading": "Chargement…",
-      "emptyTitle": "Aucun menu trouvé",
-      "emptyFilters": "Essayez d’ajuster les filtres de recherche",
-      "emptyNone": "Aucun menu disponible",
-      "collapse": "Réduire le menu",
-      "expand": "Développer le menu",
-      "added": "Ajouté",
-      "available": "Disponible",
-      "active": "Actif",
-      "removeAria": "Retirer {name} du département",
-      "addAria": "Ajouter {name} au département",
-      "summary": "<b>{added}</b> sur <b>{total}</b> menus ajoutés",
-      "removeTitle": "Retirer le menu",
-      "removeDescription": "Voulez-vous vraiment retirer le menu <b>{name}</b> de ce département ? Cette action est irréversible.",
+      "description": "Cochez les menus du département, puis enregistrez.",
+      "chooseApp": "Choisissez une application",
+      "label": "Menus",
+      "appLabel": "Application",
+      "loadError": "Impossible de charger les menus.",
+      "retry": "Réessayer",
+      "appsLoadError": "Impossible de charger les applications.",
+      "noAppsTitle": "Ce département n'a pas encore d'applications",
+      "noAppsDescription": "Ajoutez-en une dans Gérer les applications.",
       "toast": {
-        "addedTitle": "Menu ajouté",
-        "addErrorTitle": "Erreur lors de l’ajout",
-        "removedTitle": "Menu retiré",
-        "removeErrorTitle": "Erreur lors du retrait"
+        "saveErrorTitle": "Impossible d'enregistrer les menus"
       }
     }
   },

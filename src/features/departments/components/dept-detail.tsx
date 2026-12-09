@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
 
 import {
   Button,
@@ -31,7 +31,6 @@ export function DepartmentDetail({ department, onEdit, onManageApps }: Props) {
   const t = useTranslations("departments.detail");
   const tActions = useTranslations("departments.actions");
   const statusLabel = useStatusLabel();
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const tabs = useMemo<IGRPTabItem[]>(
@@ -56,15 +55,18 @@ export function DepartmentDetail({ department, onEdit, onManageApps }: Props) {
   );
 
   const requestedTab = searchParams.get("tab");
-  const activeTab =
-    requestedTab && tabs.some((t) => t.value === requestedTab)
+  const [activeTab, setActiveTab] = useState(
+    requestedTab && tabs.some((tab) => tab.value === requestedTab)
       ? requestedTab
-      : tabs[0].value;
+      : tabs[0].value,
+  );
 
+  // Local state plus a URL update the client router ignores: no server round trip.
   const handleTabChange = (next: string) => {
-    const params = new URLSearchParams(searchParams.toString());
+    setActiveTab(next);
+    const params = new URLSearchParams(window.location.search);
     params.set("tab", next);
-    router.replace(`?${params.toString()}`, { scroll: false });
+    window.history.replaceState(null, "", `?${params.toString()}`);
   };
 
   return (
@@ -72,9 +74,9 @@ export function DepartmentDetail({ department, onEdit, onManageApps }: Props) {
       <div className="flex flex-col lg:flex-row items-start justify-between mb-6 gap-4">
         <div className="w-full lg:w-auto">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-xl font-bold text-balance">
+            <h2 className="text-xl font-bold text-balance">
               {department.name}
-            </h1>
+            </h2>
             <IGRPStatusBadge
               status={entityStatus(department.status)}
               label={department.status ? statusLabel(department.status) : "—"}
