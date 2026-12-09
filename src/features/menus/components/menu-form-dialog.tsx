@@ -19,7 +19,6 @@ import {
   FieldSet,
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -29,7 +28,7 @@ import {
   IGRPFormDialog,
   IGRPIcon,
   IGRPIconPicker,
-  Input,
+  IGRPInputText,
   Switch,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
@@ -441,68 +440,43 @@ function MenuFormBody({
           <FieldSet>
             <FieldLegend variant="label">{t("sections.details")}</FieldLegend>
             <div className="grid grid-cols-1 items-start gap-4">
-              <FormField
-                control={form.control}
+              <IGRPInputText
                 name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className='after:content-["*"] after:text-destructive'>
-                      {t("name")}
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder={t("namePlaceholder")}
-                        autoComplete="off"
-                        {...field}
-                        onChange={(e) => {
-                          field.onChange(e);
-                          if (isCreate && !codeEdited.current) {
-                            form.setValue(
-                              "code",
-                              menuCodeFromName(e.target.value),
-                              { shouldValidate: form.formState.isSubmitted },
-                            );
-                          }
-                        }}
-                        disabled={isViewMode}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                label={t("name")}
+                required
+                placeholder={t("namePlaceholder")}
+                autoComplete="off"
+                onChange={(e) => {
+                  if (isCreate && !codeEdited.current) {
+                    form.setValue("code", menuCodeFromName(e.target.value), {
+                      shouldValidate: form.formState.isSubmitted,
+                    });
+                  }
+                }}
+                disabled={isViewMode}
               />
 
-              <FormField
-                control={form.control}
+              <IGRPInputText
                 name="code"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className='after:content-["*"] after:text-destructive'>
-                      {t("code")}
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder={t("codePlaceholder")}
-                        autoComplete="off"
-                        spellCheck={false}
-                        {...field}
-                        onChange={(e) => {
-                          const code = sanitizeMenuCode(e.target.value);
-                          // Clearing the field hands it back to the name.
-                          codeEdited.current = code !== "";
-                          field.onChange(code);
-                        }}
-                        disabled={isViewMode || isEditMode}
-                      />
-                    </FormControl>
-                    {!isViewMode && (
-                      <FormDescription>
-                        {isEditMode ? t("codeLocked") : t("codeHint")}
-                      </FormDescription>
-                    )}
-                    <FormMessage />
-                  </FormItem>
-                )}
+                label={t("code")}
+                required
+                placeholder={t("codePlaceholder")}
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(e) => {
+                  const code = sanitizeMenuCode(e.target.value);
+                  // Clearing the field hands it back to the name.
+                  codeEdited.current = code !== "";
+                  form.setValue("code", code);
+                }}
+                helperText={
+                  isViewMode
+                    ? undefined
+                    : isEditMode
+                      ? t("codeLocked")
+                      : t("codeHint")
+                }
+                disabled={isViewMode || isEditMode}
               />
             </div>
           </FieldSet>
