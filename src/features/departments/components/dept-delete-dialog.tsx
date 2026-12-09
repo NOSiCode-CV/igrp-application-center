@@ -67,17 +67,12 @@ export function DepartmentDeleteDialog({
       onOpenChange={onOpenChange}
       confirmText={deptToDelete.code}
       onAction={confirmDelete}
-      description={
-        <>
-          <p>{t("delete.description")}</p>
-          {descendants > 0 && (
-            <p>{t("delete.cascade", { count: descendants })}</p>
-          )}
-        </>
-      }
+      description={t("delete.description")}
       title={t("delete.title")}
       cancelLabel={t("actions.cancel")}
       actionLabel={t("tree.delete")}
-    />
+    >
+      {descendants > 0 && <p>{t("delete.cascade", { count: descendants })}</p>}
+    </IGRPAlertDialog>
   );
 }

@@ -29,6 +29,7 @@ afterEach(cleanup);
 describe("DepartmentDeleteDialog", () => {
   it("names the subdepartments that go with it", () => {
     show(2);
+    expect(document.body.querySelector("p p")).toBeNull();
     expect(
       screen.getByText("Também elimina 2 subdepartamentos e os perfis deles."),
     ).toBeTruthy();
