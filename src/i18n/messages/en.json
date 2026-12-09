@@ -1758,6 +1758,9 @@
       "appLabel": "Application",
       "loadError": "Could not load the menus.",
       "retry": "Try again",
+      "appsLoadError": "Could not load the applications.",
+      "noAppsTitle": "This department has no applications yet",
+      "noAppsDescription": "Add one in Manage applications.",
       "toast": {
         "saveErrorTitle": "Could not save the menus"
       }

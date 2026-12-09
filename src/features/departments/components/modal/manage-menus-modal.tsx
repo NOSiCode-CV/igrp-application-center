@@ -7,6 +7,7 @@ import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
   type IGRPAssignmentChange,
   IGRPAssignmentList,
+  IGRPEmptyState,
   IGRPFormDialog,
   IGRPInlineError,
   Select,
@@ -54,6 +55,8 @@ export function ManageMenusModal({
   const apps = useApplications({ departmentCode: departmentCode || "" });
 
   const isError = available.isError || assigned.isError;
+  // Settled with no application: nothing to choose, so no list to wait for.
+  const noApps = !apps.isLoading && !apps.isError && !apps.data?.length;
   const loading = available.isLoading || assigned.isLoading;
 
   // Start from a clean choice each time the dialog opens.
@@ -157,7 +160,19 @@ export function ManageMenusModal({
           </SelectContent>
         </Select>
 
-        {isError ? (
+        {apps.isError ? (
+          <IGRPInlineError
+            message={t("appsLoadError")}
+            retryLabel={t("retry")}
+            onRetry={() => apps.refetch()}
+          />
+        ) : noApps ? (
+          <IGRPEmptyState
+            kind="no-data"
+            title={t("noAppsTitle")}
+            description={t("noAppsDescription")}
+          />
+        ) : isError ? (
           <IGRPInlineError
             message={t("loadError")}
             retryLabel={t("retry")}
@@ -172,7 +187,7 @@ export function ManageMenusModal({
             mode="batch"
             label={t("label")}
             items={items}
-            loading={loading || !selectedApp}
+            loading={apps.isLoading || !selectedApp || loading}
             onSave={onSave}
           />
         )}

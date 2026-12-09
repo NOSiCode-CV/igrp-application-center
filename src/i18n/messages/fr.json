@@ -1758,6 +1758,9 @@
       "appLabel": "Application",
       "loadError": "Impossible de charger les menus.",
       "retry": "Réessayer",
+      "appsLoadError": "Impossible de charger les applications.",
+      "noAppsTitle": "Ce département n'a pas encore d'applications",
+      "noAppsDescription": "Ajoutez-en une dans Gérer les applications.",
       "toast": {
         "saveErrorTitle": "Impossible d'enregistrer les menus"
       }

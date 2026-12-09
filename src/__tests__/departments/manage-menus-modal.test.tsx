@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   assigned: {} as Record<string, unknown>,
   add: vi.fn(),
   remove: vi.fn(),
+  apps: {} as Record<string, unknown>,
 }));
 
 vi.mock("@/features/departments/use-departments", () => ({
@@ -16,10 +17,7 @@ vi.mock("@/features/departments/use-departments", () => ({
   useRemoveMenusFromDepartment: () => ({ mutateAsync: h.remove }),
 }));
 vi.mock("@/features/applications/use-applications", () => ({
-  useApplications: () => ({
-    data: [{ code: "APP", name: "App um", type: "INTERNAL" }],
-    isLoading: false,
-  }),
+  useApplications: () => h.apps,
 }));
 
 import { ManageMenusModal } from "@/features/departments/components/modal/manage-menus-modal";
@@ -39,6 +37,12 @@ const show = () =>
   );
 
 beforeEach(() => {
+  h.apps = {
+    data: [{ code: "APP", name: "App um", type: "INTERNAL" }],
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  };
   h.available = {
     data: [menu("NEW")],
     isLoading: false,
@@ -93,5 +97,24 @@ describe("ManageMenusModal", () => {
     show();
     expect(screen.getByText("A carregar…")).toBeTruthy();
     expect(screen.queryByText(/0 de 0/)).toBeNull();
+  });
+
+  it("shows an empty state when the department has no apps", () => {
+    h.apps = { data: [], isLoading: false, isError: false, refetch: vi.fn() };
+    show();
+    expect(
+      screen.getByText("Este departamento ainda não tem aplicações"),
+    ).toBeTruthy();
+    expect(screen.queryByText("A carregar…")).toBeNull();
+  });
+
+  it("shows the error when the apps query fails", async () => {
+    const refetch = vi.fn();
+    h.apps = { data: undefined, isLoading: false, isError: true, refetch };
+    const user = userEvent.setup();
+    show();
+    expect(screen.queryByText("A carregar…")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(refetch).toHaveBeenCalled();
   });
 });

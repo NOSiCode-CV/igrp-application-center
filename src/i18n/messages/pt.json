@@ -1758,6 +1758,9 @@
       "appLabel": "Aplicação",
       "loadError": "Não foi possível carregar os menus.",
       "retry": "Tentar novamente",
+      "appsLoadError": "Não foi possível carregar as aplicações.",
+      "noAppsTitle": "Este departamento ainda não tem aplicações",
+      "noAppsDescription": "Adicione uma em Gerir aplicações.",
       "toast": {
         "saveErrorTitle": "Não foi possível guardar os menus"
       }
