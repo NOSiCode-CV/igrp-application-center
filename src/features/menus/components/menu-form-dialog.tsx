@@ -449,7 +449,9 @@ function MenuFormBody({
                 onChange={(e) => {
                   if (isCreate && !codeEdited.current) {
                     form.setValue("code", menuCodeFromName(e.target.value), {
-                      shouldValidate: form.formState.isSubmitted,
+                      shouldValidate:
+                        form.formState.isSubmitted ||
+                        !!form.formState.touchedFields.code,
                     });
                   }
                 }}
@@ -467,7 +469,7 @@ function MenuFormBody({
                   const code = sanitizeMenuCode(e.target.value);
                   // Clearing the field hands it back to the name.
                   codeEdited.current = code !== "";
-                  form.setValue("code", code);
+                  form.setValue("code", code, { shouldValidate: true });
                 }}
                 helperText={
                   isViewMode

@@ -141,7 +141,8 @@ vi.mock("@/features/applications/use-applications", () => ({
   useUpdateMenu: () => ({ mutateAsync: vi.fn() }),
 }));
 
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { MenuFormDialog } from "@/features/menus/components/menu-form-dialog";
 import pt from "@/i18n/messages/pt.json";
@@ -231,6 +232,26 @@ describe("MenuFormDialog", () => {
 
     fireEvent.change(name, { target: { value: "Página Inicial 2" } });
     expect(code).toHaveValue("HOME_1");
+  });
+
+  it("validates the sanitized code, not the raw keystrokes", async () => {
+    renderDialog();
+    fireEvent.click(screen.getByRole("button", { name: /^Group/ }));
+    const code = screen.getByPlaceholderText("MENU_CODE");
+
+    const user = userEvent.setup();
+    await user.click(code);
+    await user.tab();
+    await user.click(code);
+    await user.keyboard("rel ab");
+
+    // Validation is async: let a stale raw-value error land before asserting.
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+
+    expect(code).toHaveValue("REL_AB");
+    expect(code).not.toHaveAttribute("aria-invalid", "true");
   });
 
   it("tells where an added page goes", () => {
