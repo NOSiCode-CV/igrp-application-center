@@ -4,14 +4,14 @@ export type DialogState =
   | { kind: "closed" }
   | { kind: "create"; parent: DepartmentDTO | null }
   | { kind: "edit"; dept: DepartmentDTO }
-  | { kind: "delete"; code: string; name: string }
+  | { kind: "delete"; dept: DepartmentDTO }
   | { kind: "manageApps" };
 
 export type DialogAction =
   | { type: "openCreate" }
   | { type: "openCreateSub"; parent: DepartmentDTO }
   | { type: "openEdit"; dept: DepartmentDTO }
-  | { type: "openDelete"; code: string; name: string }
+  | { type: "openDelete"; dept: DepartmentDTO }
   | { type: "openManageApps" }
   | { type: "close" };
 
@@ -29,7 +29,7 @@ export function dialogReducer(
     case "openEdit":
       return { kind: "edit", dept: action.dept };
     case "openDelete":
-      return { kind: "delete", code: action.code, name: action.name };
+      return { kind: "delete", dept: action.dept };
     case "openManageApps":
       return { kind: "manageApps" };
     case "close":

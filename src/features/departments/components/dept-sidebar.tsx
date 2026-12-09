@@ -10,8 +10,10 @@ import {
   SheetContent,
   SheetTitle,
 } from "@igrp/igrp-framework-react-design-system";
+import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
+import type { DeptTreeActions } from "../dept-tree-items";
 import type { DepartmentWithChildren } from "../dept-tree-utils";
 import { DepartmentSidebarContent } from "./dept-sidebar-content";
 
@@ -24,6 +26,12 @@ interface Props {
   onOpenChange(open: boolean): void;
   isFiltering: boolean;
   counts: { active: number; inactive: number };
+  departments: DepartmentDTO[];
+  actions: DeptTreeActions;
+  expanded: string[];
+  onExpandedChange(ids: string[]): void;
+  selectedCode: string | null;
+  onSelect(code: string): void;
 }
 
 export function DepartmentSidebar({
@@ -35,6 +43,12 @@ export function DepartmentSidebar({
   onOpenChange,
   isFiltering,
   counts,
+  departments,
+  actions,
+  expanded,
+  onExpandedChange,
+  selectedCode,
+  onSelect,
 }: Props) {
   const t = useTranslations("departments.sidebar");
   const contentProps = {
@@ -44,6 +58,12 @@ export function DepartmentSidebar({
     onCreate,
     isFiltering,
     counts,
+    departments,
+    actions,
+    expanded,
+    onExpandedChange,
+    selectedCode,
+    onSelect,
   };
 
   return (

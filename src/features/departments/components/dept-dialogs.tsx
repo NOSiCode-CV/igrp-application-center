@@ -27,7 +27,7 @@ export function DepartmentDialogs({ state, dispatch, selectedCode }: Props) {
         <DepartmentDeleteDialog
           open
           onOpenChange={(open) => !open && close()}
-          deptToDelete={{ code: state.code, name: state.name }}
+          deptToDelete={state.dept}
         />
       )}
 

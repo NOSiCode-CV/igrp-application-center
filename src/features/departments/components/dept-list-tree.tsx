@@ -17,16 +17,12 @@ import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
 import { closedDialog, dialogReducer } from "../dept-dialog-state";
-import type { DepartmentWithChildren } from "../dept-tree-utils";
+import type { DeptTreeActions } from "../dept-tree-items";
 import { useDepartments } from "../use-departments";
 import { useDepartmentTree } from "../use-dept-tree";
 import { DepartmentDetail } from "./dept-detail";
 import { DepartmentDialogs } from "./dept-dialogs";
 import { DepartmentSidebar } from "./dept-sidebar";
-import {
-  DeptTreeContext,
-  type DeptTreeContextValue,
-} from "./dept-tree-context";
 import { DeptTreeSkeleton } from "./dept-tree-skeleton";
 
 export function DepartmentListTree() {
@@ -42,7 +38,7 @@ export function DepartmentListTree() {
   );
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [expanded, setExpanded] = useState<string[]>([]);
   const [explicitSelected, setExplicitSelected] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [dialog, dispatch] = useReducer(dialogReducer, closedDialog);
@@ -69,52 +65,13 @@ export function DepartmentListTree() {
     setIsSidebarOpen(false);
   }, []);
 
-  const toggle = useCallback((code: string) => {
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      next.has(code) ? next.delete(code) : next.add(code);
-      return next;
-    });
-  }, []);
-
-  const onEdit = useCallback(
-    (dept: DepartmentDTO) => dispatch({ type: "openEdit", dept }),
-    [],
-  );
-  const onCreateSub = useCallback(
-    (parent: DepartmentWithChildren) =>
-      dispatch({ type: "openCreateSub", parent }),
-    [],
-  );
-  const onDelete = useCallback(
-    (code: string, name: string) =>
-      dispatch({ type: "openDelete", code, name }),
-    [],
-  );
-
-  const searchActive = deferredSearchTerm.length > 0;
-
-  const treeCtx = useMemo<DeptTreeContextValue>(
+  const actions = useMemo<DeptTreeActions>(
     () => ({
-      selectedCode,
-      expanded,
-      searchActive,
-      select,
-      toggle,
-      onEdit,
-      onCreateSub,
-      onDelete,
+      onEdit: (dept) => dispatch({ type: "openEdit", dept }),
+      onCreateSub: (parent) => dispatch({ type: "openCreateSub", parent }),
+      onDelete: (dept) => dispatch({ type: "openDelete", dept }),
     }),
-    [
-      selectedCode,
-      expanded,
-      searchActive,
-      select,
-      toggle,
-      onEdit,
-      onCreateSub,
-      onDelete,
-    ],
+    [],
   );
 
   if (isLoading) return <DeptTreeSkeleton />;
@@ -123,55 +80,59 @@ export function DepartmentListTree() {
   const showMainEmpty = !selectedDepartment && (departments?.length ?? 0) === 0;
 
   return (
-    <DeptTreeContext value={treeCtx}>
-      <div className="flex flex-col overflow-hidden">
-        <div className="flex h-full">
-          <DepartmentSidebar
-            filtered={filtered}
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            onCreate={() => dispatch({ type: "openCreate" })}
-            isOpen={isSidebarOpen}
-            onOpenChange={setIsSidebarOpen}
-            isFiltering={isFiltering}
-            counts={counts}
-          />
-
-          <div className="flex-1 overflow-y-auto">
-            {showMainEmpty && (
-              <IGRPEmptyState
-                kind="first-time"
-                title={t("empty.main.title")}
-                description={t("empty.main.body")}
-                action={
-                  <Button onClick={() => dispatch({ type: "openCreate" })}>
-                    <IGRPIcon
-                      iconName="Plus"
-                      aria-hidden
-                      className="size-4"
-                      strokeWidth={2}
-                    />
-                    {t("actions.newDepartment")}
-                  </Button>
-                }
-              />
-            )}
-            {selectedDepartment && (
-              <DepartmentDetail
-                department={selectedDepartment}
-                onEdit={onEdit}
-                onManageApps={() => dispatch({ type: "openManageApps" })}
-              />
-            )}
-          </div>
-        </div>
-
-        <DepartmentDialogs
-          state={dialog}
-          dispatch={dispatch}
-          selectedCode={selectedCode ?? ""}
+    <div className="flex flex-col overflow-hidden">
+      <div className="flex h-full">
+        <DepartmentSidebar
+          filtered={filtered}
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          onCreate={() => dispatch({ type: "openCreate" })}
+          isOpen={isSidebarOpen}
+          onOpenChange={setIsSidebarOpen}
+          isFiltering={isFiltering}
+          counts={counts}
+          departments={departments ?? []}
+          actions={actions}
+          expanded={expanded}
+          onExpandedChange={setExpanded}
+          selectedCode={selectedCode}
+          onSelect={select}
         />
+
+        <div className="flex-1 overflow-y-auto">
+          {showMainEmpty && (
+            <IGRPEmptyState
+              kind="first-time"
+              title={t("empty.main.title")}
+              description={t("empty.main.body")}
+              action={
+                <Button onClick={() => dispatch({ type: "openCreate" })}>
+                  <IGRPIcon
+                    iconName="Plus"
+                    aria-hidden
+                    className="size-4"
+                    strokeWidth={2}
+                  />
+                  {t("actions.newDepartment")}
+                </Button>
+              }
+            />
+          )}
+          {selectedDepartment && (
+            <DepartmentDetail
+              department={selectedDepartment}
+              onEdit={actions.onEdit}
+              onManageApps={() => dispatch({ type: "openManageApps" })}
+            />
+          )}
+        </div>
       </div>
-    </DeptTreeContext>
+
+      <DepartmentDialogs
+        state={dialog}
+        dispatch={dispatch}
+        selectedCode={selectedCode ?? ""}
+      />
+    </div>
   );
 }

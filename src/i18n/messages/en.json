@@ -1638,6 +1638,7 @@
       "title": "Department management",
       "summaryWithInactive": "{active} active · {inactive} inactive",
       "summary": "{count, plural, =1 {# department} other {# departments}}",
+      "summaryNested": "{top, plural, =0 {No departments} =1 {# department} other {# departments}} ({total} with sub-departments)",
       "searchPlaceholder": "Search department…",
       "filtering": "Filtering…",
       "openList": "Open department list",
@@ -1646,7 +1647,7 @@
     "tree": {
       "collapse": "Collapse department",
       "expand": "Expand department",
-      "inactive": "Inactive:",
+      "inactive": "Inactive",
       "createSub": "Create sub-department",
       "delete": "Delete"
     },

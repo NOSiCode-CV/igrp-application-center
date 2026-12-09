@@ -1638,6 +1638,7 @@
       "title": "Gestion des départements",
       "summaryWithInactive": "{active} actifs · {inactive} inactifs",
       "summary": "{count, plural, one {# département} other {# départements}}",
+      "summaryNested": "{top, plural, =0 {Aucun département} one {# département} other {# départements}} ({total} avec sous-départements)",
       "searchPlaceholder": "Rechercher un département…",
       "filtering": "Filtrage en cours…",
       "openList": "Ouvrir la liste des départements",
@@ -1646,7 +1647,7 @@
     "tree": {
       "collapse": "Réduire le département",
       "expand": "Développer le département",
-      "inactive": "Inactif :",
+      "inactive": "Inactif",
       "createSub": "Créer un sous-département",
       "delete": "Supprimer"
     },

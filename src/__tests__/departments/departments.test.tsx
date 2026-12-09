@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // Built once: unstable mocked query data makes vitest run out of memory.
@@ -15,6 +16,20 @@ const departments = {
   ],
   isLoading: false,
   error: null,
+};
+const nested = {
+  ...departments,
+  data: [
+    departments.data[0],
+    { ...departments.data[0], id: 2, code: "DEPT2", name: "Marketing" },
+    {
+      ...departments.data[0],
+      id: 3,
+      code: "DEPT3",
+      name: "Payroll",
+      parentCode: "DEPT1",
+    },
+  ],
 };
 const mutation = { mutateAsync: vi.fn(), isPending: false };
 const emptyQuery = { data: [], isLoading: false, error: null };
@@ -186,5 +201,53 @@ describe("DepartmentListTree search", () => {
     } finally {
       state.current = departments;
     }
+  });
+});
+
+describe("DepartmentListTree keyboard tree", () => {
+  afterEach(() => {
+    state.current = departments;
+  });
+  const renderNested = () => {
+    state.current = nested as never;
+    return renderWithIntl(<DepartmentListTree />);
+  };
+
+  it("moves with the arrows and marks only parents as expandable", async () => {
+    const user = userEvent.setup();
+    renderNested();
+    const items = () => screen.getAllByRole("row");
+    expect(items()).toHaveLength(2);
+    expect(items()[0].getAttribute("aria-expanded")).toBe("false");
+    expect(items()[1].hasAttribute("aria-expanded")).toBe(false);
+
+    items()[0].focus();
+    await user.keyboard("{ArrowRight}");
+    expect(items()[0].getAttribute("aria-expanded")).toBe("true");
+    await user.keyboard("{ArrowDown}");
+    await user.keyboard("{Enter}");
+    expect(items()[1].getAttribute("aria-selected")).toBe("true");
+    expect(items()[1].textContent).toContain("Payroll");
+  });
+
+  it("opens matching branches while searching and restores them after", async () => {
+    renderNested();
+    expect(screen.queryByRole("row", { name: /Payroll/ })).toBeNull();
+    const search = screen.getByRole("searchbox");
+    fireEvent.change(search, { target: { value: "payroll" } });
+    await waitFor(() =>
+      expect(screen.getByRole("row", { name: /Payroll/ })).toBeTruthy(),
+    );
+    fireEvent.change(search, { target: { value: "" } });
+    await waitFor(() =>
+      expect(screen.queryByRole("row", { name: /Payroll/ })).toBeNull(),
+    );
+  });
+
+  it("summarises top-level and total counts", () => {
+    renderNested();
+    expect(
+      screen.getByText("2 departamentos (3 com subdepartamentos)"),
+    ).toBeTruthy();
   });
 });

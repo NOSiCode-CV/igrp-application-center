@@ -1638,6 +1638,7 @@
       "title": "Gestão de Departamentos",
       "summaryWithInactive": "{active} ativos · {inactive} inativos",
       "summary": "{count, plural, =1 {# departamento} other {# departamentos}}",
+      "summaryNested": "{top, plural, =0 {Nenhum departamento} =1 {# departamento} other {# departamentos}} ({total} com subdepartamentos)",
       "searchPlaceholder": "Pesquisar departamento…",
       "filtering": "A filtrar…",
       "openList": "Abrir lista de departamentos",
@@ -1646,7 +1647,7 @@
     "tree": {
       "collapse": "Recolher departamento",
       "expand": "Expandir departamento",
-      "inactive": "Inativo:",
+      "inactive": "Inativo",
       "createSub": "Criar Sub-departamento",
       "delete": "Eliminar"
     },

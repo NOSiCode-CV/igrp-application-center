@@ -1,16 +1,25 @@
 "use client";
 
+import { useId } from "react";
+
 import {
   Button,
   cn,
   IGRPEmptyState,
   IGRPIcon,
   IGRPListToolbarSearch,
+  IGRPTreeView,
 } from "@igrp/igrp-framework-react-design-system";
+import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
+import {
+  collectIds,
+  countDepartments,
+  type DeptTreeActions,
+  toTreeViewItems,
+} from "../dept-tree-items";
 import type { DepartmentWithChildren } from "../dept-tree-utils";
-import DepartmentTreeItem from "./dept-tree-item";
 
 interface Props {
   filtered: DepartmentWithChildren[];
@@ -19,6 +28,12 @@ interface Props {
   onCreate(): void;
   isFiltering: boolean;
   counts: { active: number; inactive: number };
+  departments: DepartmentDTO[];
+  actions: DeptTreeActions;
+  expanded: string[];
+  onExpandedChange(ids: string[]): void;
+  selectedCode: string | null;
+  onSelect(code: string): void;
 }
 
 export function DepartmentSidebarContent({
@@ -28,13 +43,21 @@ export function DepartmentSidebarContent({
   onCreate,
   isFiltering,
   counts,
+  departments,
+  actions,
+  expanded,
+  onExpandedChange,
+  selectedCode,
+  onSelect,
 }: Props) {
   const t = useTranslations("departments");
+  const titleId = useId();
   const emptyKey = searchTerm ? "sidebarNoResults" : "sidebarEmpty";
+  const { top, total } = countDepartments(departments);
   return (
     <div className="flex flex-col h-full min-w-0">
       <div className="flex flex-col min-w-0">
-        <h2 className="text-xl font-bold tracking-tight truncate">
+        <h2 id={titleId} className="text-xl font-bold tracking-tight truncate">
           {t("sidebar.title")}
         </h2>
         <p className="text-muted-foreground text-sm mb-4">
@@ -43,7 +66,9 @@ export function DepartmentSidebarContent({
                 active: counts.active,
                 inactive: counts.inactive,
               })
-            : t("sidebar.summary", { count: counts.active })}
+            : total > top
+              ? t("sidebar.summaryNested", { top, total })
+              : t("sidebar.summary", { count: counts.active })}
         </p>
         <Button onClick={onCreate} className="w-full sm:w-auto">
           <IGRPIcon
@@ -84,19 +109,25 @@ export function DepartmentSidebarContent({
           isFiltering ? "opacity-70" : "opacity-100",
         )}
       >
-        {filtered.length === 0 ? (
-          <IGRPEmptyState
-            kind={searchTerm ? "no-results" : "no-data"}
-            title={t(
-              `empty.${searchTerm ? "sidebarNoResults" : "sidebarEmpty"}.title`,
-            )}
-            description={t(`empty.${emptyKey}.body`)}
-          />
-        ) : (
-          filtered.map((dept) => (
-            <DepartmentTreeItem key={dept.code} dept={dept} />
-          ))
-        )}
+        <IGRPTreeView
+          aria-labelledby={titleId}
+          items={toTreeViewItems(
+            filtered,
+            actions,
+            t as (key: string) => string,
+          )}
+          expandedIds={searchTerm ? collectIds(filtered) : expanded}
+          onExpandedChange={onExpandedChange}
+          selectedId={selectedCode ?? undefined}
+          onSelect={(item) => onSelect(item.id)}
+          emptyState={
+            <IGRPEmptyState
+              kind={searchTerm ? "no-results" : "no-data"}
+              title={t(`empty.${emptyKey}.title`)}
+              description={t(`empty.${emptyKey}.body`)}
+            />
+          }
+        />
       </div>
     </div>
   );

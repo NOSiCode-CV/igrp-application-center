@@ -36,9 +36,11 @@ describe("dialogReducer", () => {
   });
 
   it("opens delete", () => {
-    expect(
-      dialogReducer(closed, { type: "openDelete", code: "HR", name: "HR" }),
-    ).toEqual({ kind: "delete", code: "HR", name: "HR" });
+    const d = dept("HR");
+    expect(dialogReducer(closed, { type: "openDelete", dept: d })).toEqual({
+      kind: "delete",
+      dept: d,
+    });
   });
 
   it("opens manage apps", () => {

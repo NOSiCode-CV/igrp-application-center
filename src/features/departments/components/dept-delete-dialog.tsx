@@ -4,6 +4,7 @@ import {
   IGRPAlertDialog,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
+import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
 import { useServerErrorMessage } from "@/i18n/server-error";
@@ -13,7 +14,7 @@ import { useDeleteDepartment } from "../use-departments";
 interface DepartmentDeleteDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  deptToDelete: { code: string; name: string };
+  deptToDelete: DepartmentDTO;
 }
 
 export function DepartmentDeleteDialog({
