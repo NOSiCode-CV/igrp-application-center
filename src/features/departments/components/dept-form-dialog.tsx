@@ -240,8 +240,7 @@ export function DepartmentFormDialog({
             rows={2}
             disabled={isLoading}
           />
-          // shortcut: IGRPInputText shows the form value (the code), not its
-          value prop; Label + Input until the DS has a read-only display field.
+          {/* shortcut: IGRPInputText shows the form code, not its value prop; Label + Input until the DS has a read-only field. */}
           {isSubDepartment && (
             <div className="flex flex-col gap-2">
               <Label htmlFor={PARENT_ID}>{t("parent")}</Label>
