@@ -255,7 +255,6 @@
       "loading": "Chargement...",
       "loadError": "Erreur lors du chargement des données",
       "tabs": {
-        "label": "Sections de l'utilisateur",
         "roles": "Rôles",
         "departments": "Départements",
         "applications": "Applications",
@@ -263,7 +262,15 @@
         "sessions": "Sessions",
         "audit": "Audit",
         "metadata": "Métadonnées"
-      }
+      },
+      "back": "Retour aux utilisateurs",
+      "fallbackTitle": "Utilisateur",
+      "notFoundTitle": "Utilisateur introuvable",
+      "notFoundDescription": "Cet utilisateur n'existe pas ou a été supprimé. Revenez à la liste pour en choisir un autre.",
+      "nameLabel": "nom",
+      "nameRequired": "Indiquez le nom.",
+      "copyEmail": "Copier l'email",
+      "emailCopied": "Email copié"
     },
     "applications": {
       "searchLabel": "Rechercher une application",
@@ -289,7 +296,8 @@
     "avatar": {
       "uploadNoPath": "Téléversement sans chemin",
       "updated": "Photo mise à jour",
-      "updateFailed": "Erreur lors de la mise à jour de la photo"
+      "updateFailed": "Erreur lors de la mise à jour de la photo",
+      "change": "Changer la photo de {name}"
     },
     "validation": {
       "emailInvalid": "Indiquez un email valide, p. ex. nom@domaine.cv.",
@@ -402,10 +410,10 @@
     },
     "signature": {
       "title": "Signature numérique",
-      "description": "Téléversez votre signature pour les documents officiels",
+      "description": "Signature utilisée sur les documents officiels.",
       "alt": "Signature",
       "clickToUpload": "Cliquez pour téléverser",
-      "hint": "PNG, JPG jusqu’à 5 Mo",
+      "hint": "PNG ou JPG, jusqu'à 5 Mo.",
       "toasts": {
         "loadFailed": "Erreur lors du chargement de la signature",
         "updated": "Signature mise à jour",

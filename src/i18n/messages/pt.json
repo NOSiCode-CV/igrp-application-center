@@ -255,7 +255,6 @@
       "loading": "A carregar...",
       "loadError": "Não foi possível carregar os dados.",
       "tabs": {
-        "label": "Secções do utilizador",
         "roles": "Perfis",
         "departments": "Departamentos",
         "applications": "Aplicações",
@@ -263,7 +262,15 @@
         "sessions": "Sessões",
         "audit": "Auditoria",
         "metadata": "Metadados"
-      }
+      },
+      "back": "Voltar a Utilizadores",
+      "fallbackTitle": "Utilizador",
+      "notFoundTitle": "Utilizador não encontrado",
+      "notFoundDescription": "Este utilizador não existe ou foi removido. Volte à lista para escolher outro.",
+      "nameLabel": "nome",
+      "nameRequired": "Indique o nome.",
+      "copyEmail": "Copiar email",
+      "emailCopied": "Email copiado"
     },
     "applications": {
       "searchLabel": "Pesquisar aplicação",
@@ -289,7 +296,8 @@
     "avatar": {
       "uploadNoPath": "Não foi possível guardar a fotografia. Tente novamente.",
       "updated": "Foto atualizada",
-      "updateFailed": "Não foi possível atualizar a fotografia"
+      "updateFailed": "Não foi possível atualizar a fotografia",
+      "change": "Alterar fotografia de {name}"
     },
     "validation": {
       "emailInvalid": "Indique um email válido, p. ex. nome@dominio.cv.",
@@ -402,10 +410,10 @@
     },
     "signature": {
       "title": "Assinatura Digital",
-      "description": "Carregue sua assinatura para documentos oficiais",
+      "description": "Assinatura usada em documentos oficiais.",
       "alt": "Assinatura",
       "clickToUpload": "Clique para carregar",
-      "hint": "PNG, JPG até 5MB",
+      "hint": "PNG ou JPG, até 5 MB.",
       "toasts": {
         "loadFailed": "Não foi possível carregar a assinatura",
         "updated": "Assinatura atualizada",

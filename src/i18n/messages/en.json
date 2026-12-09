@@ -255,7 +255,6 @@
       "loading": "Loading...",
       "loadError": "Error loading data",
       "tabs": {
-        "label": "User sections",
         "roles": "Roles",
         "departments": "Departments",
         "applications": "Applications",
@@ -263,7 +262,15 @@
         "sessions": "Sessions",
         "audit": "Audit",
         "metadata": "Metadata"
-      }
+      },
+      "back": "Back to Users",
+      "fallbackTitle": "User",
+      "notFoundTitle": "User not found",
+      "notFoundDescription": "This user does not exist or was removed. Go back to the list to pick another.",
+      "nameLabel": "name",
+      "nameRequired": "Enter the name.",
+      "copyEmail": "Copy email",
+      "emailCopied": "Email copied"
     },
     "applications": {
       "searchLabel": "Search application",
@@ -289,7 +296,8 @@
     "avatar": {
       "uploadNoPath": "Upload returned no path",
       "updated": "Photo updated",
-      "updateFailed": "Error updating photo"
+      "updateFailed": "Error updating photo",
+      "change": "Change photo of {name}"
     },
     "validation": {
       "emailInvalid": "Enter a valid email, e.g. name@domain.cv.",
@@ -402,10 +410,10 @@
     },
     "signature": {
       "title": "Digital signature",
-      "description": "Upload your signature for official documents",
+      "description": "Signature used on official documents.",
       "alt": "Signature",
       "clickToUpload": "Click to upload",
-      "hint": "PNG, JPG up to 5MB",
+      "hint": "PNG or JPG, up to 5 MB.",
       "toasts": {
         "loadFailed": "Error loading signature",
         "updated": "Signature updated",

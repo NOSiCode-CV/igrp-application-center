@@ -5,7 +5,8 @@ import { Suspense } from "react";
 
 import {
   IGRPButton,
-  IGRPTabs,
+  IGRPDetailPage,
+  type IGRPDetailPageProps,
   Skeleton,
 } from "@igrp/igrp-framework-react-design-system";
 import type { IGRPUserDTO } from "@igrp/platform-access-management-client-ts";
@@ -67,6 +68,8 @@ type TabValue =
 
 interface UserDetailsTabsProps {
   user: IGRPUserDTO;
+  back: IGRPDetailPageProps["back"];
+  entity: IGRPDetailPageProps["entity"];
 }
 
 const TAB_VALUES: TabValue[] = [
@@ -79,7 +82,7 @@ const TAB_VALUES: TabValue[] = [
   "metadata",
 ];
 
-export function UserDetailsTabs({ user }: UserDetailsTabsProps) {
+export function UserDetailsTabs({ user, back, entity }: UserDetailsTabsProps) {
   const searchParams = useSearchParams();
   const t = useTranslations("users.detail.tabs");
 
@@ -99,18 +102,20 @@ export function UserDetailsTabs({ user }: UserDetailsTabsProps) {
     metadata: <UserMetadataPanel userId={user.id} />,
   };
 
-  // The DS mounts only the current item's content, which keeps panels lazy.
+  // The DS mounts only the active section, which keeps panels lazy.
   return (
-    <IGRPTabs
-      as="nav"
-      aria-label={t("label")}
-      value={active}
-      items={TAB_VALUES.map((value) => ({
-        value,
+    <IGRPDetailPage
+      back={back}
+      entity={entity}
+      tabs={TAB_VALUES.map((value) => ({
+        id: value,
         href: `?tab=${value}`,
         label: t(value),
-        content: <TabPanel>{panels[value]}</TabPanel>,
       }))}
-    />
+      activeTab={active}
+      status="ready"
+    >
+      <TabPanel>{panels[active]}</TabPanel>
+    </IGRPDetailPage>
   );
 }

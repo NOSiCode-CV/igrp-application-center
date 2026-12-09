@@ -69,9 +69,10 @@ const ana = (status: string) =>
 
 describe("UserStatusToggle", () => {
   it("invokes updateStatus with INACTIVE when toggling an active user", async () => {
-    render(<UserStatusToggle user={ana("ACTIVE")} />, { wrapper });
-
-    await userEvent.click(screen.getByRole("button", { name: /desativar/i }));
+    render(
+      <UserStatusToggle user={ana("ACTIVE")} open onOpenChange={() => {}} />,
+      { wrapper },
+    );
 
     const dialog = screen.getByRole("alertdialog");
     await userEvent.click(
@@ -84,8 +85,10 @@ describe("UserStatusToggle", () => {
   });
 
   it("deactivate names the user and the consequence", async () => {
-    render(<UserStatusToggle user={ana("ACTIVE")} />, { wrapper });
-    await userEvent.click(screen.getByRole("button", { name: /desativar/i }));
+    render(
+      <UserStatusToggle user={ana("ACTIVE")} open onOpenChange={() => {}} />,
+      { wrapper },
+    );
     const dialog = screen.getByRole("alertdialog");
     expect(
       within(dialog).getByText("Desativar Ana Lopes?"),
@@ -101,8 +104,10 @@ describe("UserStatusToggle", () => {
   });
 
   it("activate uses the primary action", async () => {
-    render(<UserStatusToggle user={ana("INACTIVE")} />, { wrapper });
-    await userEvent.click(screen.getByRole("button", { name: /ativar/i }));
+    render(
+      <UserStatusToggle user={ana("INACTIVE")} open onOpenChange={() => {}} />,
+      { wrapper },
+    );
     const dialog = screen.getByRole("alertdialog");
     expect(within(dialog).getByText("Ativar Ana Lopes?")).toBeInTheDocument();
     expect(
@@ -119,8 +124,10 @@ describe("UserStatusToggle", () => {
     const reportError = vi.fn();
     vi.stubGlobal("reportError", reportError);
     mutateAsync.mockRejectedValueOnce(new Error("boom"));
-    render(<UserStatusToggle user={ana("ACTIVE")} />, { wrapper });
-    await userEvent.click(screen.getByRole("button", { name: /desativar/i }));
+    render(
+      <UserStatusToggle user={ana("ACTIVE")} open onOpenChange={() => {}} />,
+      { wrapper },
+    );
     await userEvent.click(
       within(screen.getByRole("alertdialog")).getByRole("button", {
         name: "Desativar utilizador",
