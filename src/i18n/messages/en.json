@@ -1619,8 +1619,8 @@
     },
     "validation": {
       "codePattern": "The code must contain uppercase letters, numbers and underscores",
-      "codeMin": "Code is required (min 2 characters)",
-      "nameMin": "Name is required (min 2 characters)",
+      "codeMin": "Enter the code, e.g. DEPT_FINANCE.",
+      "nameMin": "Enter the department name.",
       "namePattern": "The name cannot contain special characters"
     },
     "unknownError": "Unknown error",
@@ -1673,30 +1673,28 @@
     },
     "form": {
       "titleEdit": "Edit department",
-      "titleCreateSub": "Create sub-department",
-      "titleCreate": "Create new department",
-      "descriptionEdit": "Update department",
-      "descriptionCreateSub": "Create a new sub-department",
-      "descriptionCreate": "Create a new department",
+      "titleCreateSub": "New subdepartment of {parent}",
+      "titleCreate": "New department",
       "name": "Name",
-      "namePlaceholder": "Department name",
+      "namePlaceholder": "E.g. Finance",
       "code": "Code",
-      "codePlaceholder": "Department code",
+      "codePlaceholder": "E.g. DEPT_FINANCE",
       "description": "Description",
       "descriptionPlaceholder": "Brief description of the department",
       "parent": "Parent department",
-      "parentPlaceholder": "Parent department",
       "status": "Status",
       "statusPlaceholder": "Select status",
-      "saveAndNew": "Save and new",
-      "save": "Save",
       "toast": {
         "updated": "Department updated",
         "created": "Department created",
         "updateErrorTitle": "Could not update the department",
         "createErrorTitle": "Could not create the department",
         "unknownError": "An unknown error occurred."
-      }
+      },
+      "dialogDescription": "Departments group roles, permissions and menus.",
+      "submitCreate": "Create department",
+      "submitEdit": "Save changes",
+      "submitAndAddAnother": "Create and add another"
     },
     "delete": {
       "title": "Delete department",

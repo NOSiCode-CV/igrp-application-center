@@ -19,8 +19,8 @@ export function makeDepartmentSchema(t: DepartmentsValidationTranslator) {
       id: z.number().optional(),
       code: z
         .string()
-        .regex(/^[A-Z0-9_]+$/, t("codePattern"))
-        .min(2, t("codeMin")),
+        .min(2, t("codeMin"))
+        .regex(/^[A-Z0-9_]+$/, t("codePattern")),
       name: z
         .string()
         .min(2, t("nameMin"))

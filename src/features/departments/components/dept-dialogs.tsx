@@ -20,7 +20,7 @@ export function DepartmentDialogs({ state, dispatch, selectedCode }: Props) {
         open={state.kind === "create" || state.kind === "edit"}
         onOpenChange={(open) => !open && close()}
         department={state.kind === "edit" ? state.dept : null}
-        parentDeptId={state.kind === "create" ? state.parent : null}
+        parent={state.kind === "create" ? state.parent : null}
       />
 
       {state.kind === "delete" && (

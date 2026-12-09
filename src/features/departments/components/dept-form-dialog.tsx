@@ -1,31 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-  IGRPButton,
-  IGRPIcon,
-  Input,
+  IGRPDialogFormFooter,
+  IGRPFormDialog,
+  IGRPInputText,
+  IGRPTextarea,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Textarea,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
@@ -47,8 +40,10 @@ interface DepartmentCreateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   department: DepartmentDTO | null;
-  parentDeptId?: DepartmentDTO | null;
+  parent?: DepartmentDTO | null;
 }
+
+const FORM_ID = "department-form";
 
 const defaultValues = {
   name: "",
@@ -62,16 +57,15 @@ export function DepartmentFormDialog({
   open,
   onOpenChange,
   department,
-  parentDeptId,
+  parent,
 }: DepartmentCreateDialogProps) {
   const t = useTranslations("departments.form");
   const serverError = useServerErrorMessage();
   const tv = useTranslations("departments.validation");
-  const tActions = useTranslations("departments.actions");
   const statusOptions = useStatusOptions();
   const departmentSchema = useMemo(() => makeDepartmentSchema(tv), [tv]);
   const { igrpToast } = useIGRPToast();
-  const [shouldClose, setShouldClose] = useState(false);
+  const addAnother = useRef(false);
   const { mutateAsync: createDepartment, isPending: isCreating } =
     useCreateDepartment();
   const { mutateAsync: updateDepartment, isPending: isUpdating } =
@@ -97,10 +91,10 @@ export function DepartmentFormDialog({
     } else {
       form.reset({
         ...defaultValues,
-        parentCode: parentDeptId?.code ?? "",
+        parentCode: parent?.code ?? "",
       });
     }
-  }, [open, department, parentDeptId, form]);
+  }, [open, department, parent, form]);
 
   useEffect(() => {
     if (!open) {
@@ -127,6 +121,8 @@ export function DepartmentFormDialog({
   const isLoading = isCreating || isUpdating;
 
   const onSubmit = async (values: DepartmentArgs) => {
+    const stayOpen = addAnother.current;
+    addAnother.current = false;
     const payload = normalizeDepartment(values);
 
     try {
@@ -151,14 +147,11 @@ export function DepartmentFormDialog({
         title: department ? t("toast.updated") : t("toast.created"),
       });
 
-      if (shouldClose) {
+      if (stayOpen) {
+        form.reset({ ...defaultValues, parentCode: parent?.code ?? "" });
+      } else {
         onOpenChange(false);
         form.reset();
-      } else {
-        form.reset({
-          ...defaultValues,
-          parentCode: parentDeptId?.code ?? "",
-        });
       }
     } catch (error) {
       igrpToast({
@@ -175,207 +168,116 @@ export function DepartmentFormDialog({
     }
   };
 
-  const isSubDepartment = Boolean(parentDeptId?.code);
+  const isSubDepartment = Boolean(parent?.code);
+  const parentName = parent?.name || parent?.code || "";
 
-  const titleTxt = department
+  const title = department
     ? t("titleEdit")
     : isSubDepartment
-      ? t("titleCreateSub")
+      ? t("titleCreateSub", { parent: parentName })
       : t("titleCreate");
 
-  const descriptionTxt = department
-    ? t("descriptionEdit")
-    : isSubDepartment
-      ? t("descriptionCreateSub")
-      : t("descriptionCreate");
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false}>
-        <DialogHeader>
-          <DialogTitle>{titleTxt}</DialogTitle>
-          <DialogDescription>{descriptionTxt}</DialogDescription>
-        </DialogHeader>
+    <IGRPFormDialog
+      size="md"
+      open={open}
+      onOpenChange={onOpenChange}
+      title={title}
+      description={t("dialogDescription")}
+      dirtyGuard
+      dirty={form.formState.isDirty}
+      footer={
+        <IGRPDialogFormFooter
+          form={FORM_ID}
+          submitLabel={department ? t("submitEdit") : t("submitCreate")}
+          pending={isLoading}
+          onSubmitAndAddAnother={
+            department
+              ? undefined
+              : () => {
+                  addAnother.current = true;
+                }
+          }
+          submitAndAddAnotherLabel={t("submitAndAddAnother")}
+        />
+      }
+    >
+      <Form {...form}>
+        <form
+          id={FORM_ID}
+          noValidate
+          onSubmit={form.handleSubmit(onSubmit, () => {
+            // An invalid add-another must not leak into the next plain submit.
+            addAnother.current = false;
+          })}
+          className="flex flex-col gap-4"
+        >
+          <IGRPInputText
+            name="name"
+            label={t("name")}
+            placeholder={t("namePlaceholder")}
+            required
+            disabled={isLoading}
+            autoComplete="off"
+            onChange={(e) => suggestCode(e.target.value)}
+          />
 
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="flex flex-col gap-4"
-          >
+          <IGRPInputText
+            name="code"
+            label={t("code")}
+            placeholder={t("codePlaceholder")}
+            required
+            disabled={isLoading || !!department}
+            autoComplete="off"
+            onFocus={() => form.trigger("code")}
+          />
+
+          <IGRPTextarea
+            name="description"
+            label={t("description")}
+            placeholder={t("descriptionPlaceholder")}
+            rows={2}
+            disabled={isLoading}
+          />
+
+          {isSubDepartment && (
+            <IGRPInputText
+              name="parentCode"
+              label={t("parent")}
+              value={parentName}
+              disabled
+              readOnly
+            />
+          )}
+
+          {department && (
             <FormField
               control={form.control}
-              name="name"
+              name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className='after:content-["*"] after:text-destructive'>
-                    {t("name")}
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder={t("namePlaceholder")}
-                      value={field.value ?? ""}
-                      onChange={(e) => {
-                        field.onChange(e);
-                        suggestCode(e.target.value);
-                      }}
-                      onBlur={field.onBlur}
-                      name={field.name}
-                      ref={field.ref}
-                      required
-                      disabled={isLoading}
-                      className="placeholder:truncate border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary/30"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="code"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className='after:content-["*"] after:text-destructive'>
-                    {t("code")}
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder={t("codePlaceholder")}
-                      required
-                      disabled={isLoading || !!department}
-                      {...field}
-                      onFocus={() => form.trigger("code")}
-                      className="placeholder:truncate border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary/30"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="">{t("description")}</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder={t("descriptionPlaceholder")}
-                      rows={2}
-                      disabled={isLoading}
-                      value={field.value ?? ""}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                      name={field.name}
-                      ref={field.ref}
-                      className="resize-none placeholder:truncate border-primary/30 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary/30"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {isSubDepartment && (
-              <FormField
-                control={form.control}
-                name="parentCode"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("parent")}</FormLabel>
+                  <FormLabel>{t("status")}</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
-                      <Input
-                        {...field}
-                        value={
-                          parentDeptId?.name ||
-                          parentDeptId?.description ||
-                          parentDeptId?.code ||
-                          ""
-                        }
-                        disabled
-                        placeholder={t("parentPlaceholder")}
-                        className="bg-muted border-primary/30"
-                      />
+                      <SelectTrigger className="w-full truncate">
+                        <SelectValue placeholder={t("statusPlaceholder")} />
+                      </SelectTrigger>
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-
-            {department && (
-              <FormField
-                control={form.control}
-                name="status"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("status")}</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="w-full truncate">
-                          <SelectValue placeholder={t("statusPlaceholder")} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {statusOptions.map((status) => (
-                          <SelectItem key={status.value} value={status.value}>
-                            {status.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-
-            <DialogFooter className="pt-6 flex justify-between">
-              <IGRPButton
-                variant="outline"
-                onClick={() => {
-                  form.reset(defaultValues);
-                  onOpenChange(false);
-                }}
-                type="button"
-                disabled={isLoading}
-                showIcon
-                iconPlacement="start"
-                iconName="X"
-              >
-                {tActions("cancel")}
-              </IGRPButton>
-
-              <div className="flex gap-1">
-                {!department && (
-                  <Button
-                    type="submit"
-                    variant="outline"
-                    disabled={isLoading}
-                    onClick={() => setShouldClose(false)}
-                    className="flex items-center gap-1"
-                  >
-                    <IGRPIcon iconName="Save" aria-hidden className="size-4" />
-                    {isLoading ? tActions("saving") : t("saveAndNew")}
-                  </Button>
-                )}
-
-                <Button
-                  type="submit"
-                  disabled={isLoading}
-                  onClick={() => setShouldClose(true)}
-                  className="flex items-center gap-1"
-                >
-                  <IGRPIcon iconName="Save" aria-hidden className="size-4" />
-                  {isLoading ? tActions("saving") : t("save")}
-                </Button>
-              </div>
-            </DialogFooter>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+                    <SelectContent>
+                      {statusOptions.map((status) => (
+                        <SelectItem key={status.value} value={status.value}>
+                          {status.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+        </form>
+      </Form>
+    </IGRPFormDialog>
   );
 }

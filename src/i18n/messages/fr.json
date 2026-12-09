@@ -1619,8 +1619,8 @@
     },
     "validation": {
       "codePattern": "Le code doit contenir des majuscules, des chiffres et des tirets bas",
-      "codeMin": "Le code est obligatoire (min. 2 caractères)",
-      "nameMin": "Le nom est obligatoire (min. 2 caractères)",
+      "codeMin": "Indiquez le code, p. ex. DEPT_FINANCES.",
+      "nameMin": "Indiquez le nom du département.",
       "namePattern": "Le nom ne peut pas contenir de caractères spéciaux"
     },
     "unknownError": "Erreur inconnue",
@@ -1673,30 +1673,28 @@
     },
     "form": {
       "titleEdit": "Modifier le département",
-      "titleCreateSub": "Créer un sous-département",
-      "titleCreate": "Créer un nouveau département",
-      "descriptionEdit": "Mettre à jour le département",
-      "descriptionCreateSub": "Créer un nouveau sous-département",
-      "descriptionCreate": "Créer un nouveau département",
+      "titleCreateSub": "Nouveau sous-département de {parent}",
+      "titleCreate": "Nouveau département",
       "name": "Nom",
-      "namePlaceholder": "Nom du département",
+      "namePlaceholder": "Ex. : Finances",
       "code": "Code",
-      "codePlaceholder": "Code du département",
+      "codePlaceholder": "Ex. : DEPT_FINANCES",
       "description": "Description",
       "descriptionPlaceholder": "Brève description du département",
       "parent": "Département parent",
-      "parentPlaceholder": "Département parent",
       "status": "Statut",
       "statusPlaceholder": "Sélectionner le statut",
-      "saveAndNew": "Enregistrer et nouveau",
-      "save": "Enregistrer",
       "toast": {
         "updated": "Département mis à jour",
         "created": "Département créé",
         "updateErrorTitle": "Impossible de mettre à jour le département",
         "createErrorTitle": "Impossible de créer le département",
         "unknownError": "Une erreur inconnue s’est produite."
-      }
+      },
+      "dialogDescription": "Les départements regroupent rôles, permissions et menus.",
+      "submitCreate": "Créer le département",
+      "submitEdit": "Enregistrer les modifications",
+      "submitAndAddAnother": "Créer et ajouter un autre"
     },
     "delete": {
       "title": "Supprimer le département",

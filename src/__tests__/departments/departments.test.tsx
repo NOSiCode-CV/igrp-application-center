@@ -139,9 +139,9 @@ describe("Department dialogs", () => {
       <DepartmentFormDialog open onOpenChange={() => {}} department={null} />,
       { locale: "en" },
     );
-    expect(screen.getByText("Create new department")).toBeTruthy();
-    expect(screen.getByPlaceholderText("Department name")).toBeTruthy();
-    expect(screen.getByText("Save and new")).toBeTruthy();
+    expect(screen.getByText("New department")).toBeTruthy();
+    expect(screen.getByPlaceholderText("E.g. Finance")).toBeTruthy();
+    expect(screen.getByText("Create and add another")).toBeTruthy();
   });
 
   it("suggests a code from the name until the code is edited", async () => {
@@ -149,9 +149,9 @@ describe("Department dialogs", () => {
       <DepartmentFormDialog open onOpenChange={() => {}} department={null} />,
       { locale: "en" },
     );
-    const name = screen.getByPlaceholderText("Department name");
+    const name = screen.getByPlaceholderText("E.g. Finance");
     const code = screen.getByPlaceholderText(
-      "Department code",
+      "E.g. DEPT_FINANCE",
     ) as HTMLInputElement;
 
     fireEvent.change(name, {

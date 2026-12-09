@@ -1619,8 +1619,8 @@
     },
     "validation": {
       "codePattern": "O código deve conter maiusculas, números e sublinhados",
-      "codeMin": "Código é obrigatório (min 2 carateres)",
-      "nameMin": "Nome é obrigatório (min 2 carateres)",
+      "codeMin": "Indique o código, p. ex. DEPT_FINANCAS.",
+      "nameMin": "Indique o nome do departamento.",
       "namePattern": "O nome não pode conter caracteres especiais"
     },
     "unknownError": "Ocorreu um erro. Tente novamente.",
@@ -1672,31 +1672,29 @@
       "manageApps": "Gerir Aplicações"
     },
     "form": {
-      "titleEdit": "Editar Departamento",
-      "titleCreateSub": "Criar Sub Departamento",
-      "titleCreate": "Criar Novo Departamento",
-      "descriptionEdit": "Atualizar Departamento",
-      "descriptionCreateSub": "Criar um novo sub departamento",
-      "descriptionCreate": "Criar um novo departamento",
+      "titleEdit": "Editar departamento",
+      "titleCreateSub": "Novo subdepartamento de {parent}",
+      "titleCreate": "Novo departamento",
       "name": "Nome",
-      "namePlaceholder": "Nome do Departamento",
+      "namePlaceholder": "Ex.: Finanças",
       "code": "Código",
-      "codePlaceholder": "Código do Departamento",
+      "codePlaceholder": "Ex.: DEPT_FINANCAS",
       "description": "Descrição",
       "descriptionPlaceholder": "Breve descrição do departamento",
       "parent": "Departamento Pai",
-      "parentPlaceholder": "Departamento pai",
       "status": "Estado",
       "statusPlaceholder": "Selecionar estado",
-      "saveAndNew": "Guardar e Novo",
-      "save": "Guardar",
       "toast": {
         "updated": "Departamento atualizado",
         "created": "Departamento criado",
         "updateErrorTitle": "Não foi possível atualizar o departamento",
         "createErrorTitle": "Não foi possível criar o departamento",
         "unknownError": "Ocorreu um erro. Tente novamente."
-      }
+      },
+      "dialogDescription": "Os departamentos agrupam perfis, permissões e menus.",
+      "submitCreate": "Criar departamento",
+      "submitEdit": "Guardar alterações",
+      "submitAndAddAnother": "Criar e adicionar outro"
     },
     "delete": {
       "title": "Eliminar departamento",
