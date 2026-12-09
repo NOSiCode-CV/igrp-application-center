@@ -1,5 +1,7 @@
-import { DeptTreeSkeleton } from "@/features/departments/components/dept-tree-skeleton";
+import { IGRPLoadingState } from "@igrp/igrp-framework-react-design-system";
+import { getTranslations } from "next-intl/server";
 
-export default function Loading() {
-  return <DeptTreeSkeleton />;
+export default async function DepartmentsLoading() {
+  const t = await getTranslations("departments.sidebar");
+  return <IGRPLoadingState label={t("loading")} variant="tree" showLabel />;
 }

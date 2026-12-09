@@ -20,12 +20,11 @@ export const PAGE_HEADER_PROPS = {
     "items-stretch sm:flex-col sm:items-stretch md:flex-row md:items-center",
   pageHeaderContentClassName: "min-w-0",
   headlineClassName:
-    "min-w-0 text-foreground [&_h1]:truncate [&_h1]:text-2xl [&_h1]:font-bold [&_p]:text-muted-foreground",
+    "min-w-0 text-foreground [&_h1]:break-words [&_h1]:text-2xl [&_h1]:font-bold [&_p]:text-muted-foreground",
   headlineContentClassName: "min-w-0",
   backButtonVariant: "ghost",
   backButtonSize: "sm",
   backButtonClassName: "h-8 gap-1 px-2",
-  backButtonAriaLabel: "Voltar",
 } satisfies Partial<IGRPPageHeaderProps>;
 
 /** Wrapper for the header's right-hand actions. */

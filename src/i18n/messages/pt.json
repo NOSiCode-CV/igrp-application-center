@@ -1041,7 +1041,7 @@
   "permissions": {
     "list": {
       "title": "Permissões",
-      "subtitle": "Gerir e reorganizar as permissões.",
+      "subtitle": "Permissões que os perfis deste departamento podem usar.",
       "manageResources": "Gerir Recursos",
       "searchPlaceholder": "Pesquisar permissões…",
       "loading": "A carregar permissões…",
@@ -1143,7 +1143,7 @@
     },
     "list": {
       "title": "Perfis",
-      "subtitle": "Gerir e reorganizar os perfis.",
+      "subtitle": "Perfis deste departamento e as permissões de cada um.",
       "newRole": "Novo Perfil",
       "searchPlaceholder": "Pesquisar perfil…",
       "statusFilter": "Estado",
@@ -1625,7 +1625,7 @@
     },
     "unknownError": "Ocorreu um erro. Tente novamente.",
     "actions": {
-      "newDepartment": "Novo Departamento",
+      "newDepartment": "Novo departamento",
       "edit": "Editar",
       "cancel": "Cancelar",
       "close": "Fechar",
@@ -1635,14 +1635,13 @@
       "processing": "A processar…"
     },
     "sidebar": {
-      "title": "Gestão de Departamentos",
+      "title": "Departamentos",
       "summaryWithInactive": "{active} ativos · {inactive} inativos",
       "summary": "{count, plural, =1 {# departamento} other {# departamentos}}",
       "summaryNested": "{top, plural, =0 {Nenhum departamento} =1 {# departamento} other {# departamentos}} ({total} com subdepartamentos)",
       "searchPlaceholder": "Pesquisar departamento…",
       "filtering": "A filtrar…",
-      "openList": "Abrir lista de departamentos",
-      "listTitle": "Departamentos"
+      "loading": "A carregar departamentos…"
     },
     "tree": {
       "collapse": "Recolher departamento",
@@ -1653,8 +1652,8 @@
     },
     "empty": {
       "sidebarEmpty": {
-        "title": "Nenhum departamento",
-        "body": "Use o botão 'Novo Departamento' para criar o primeiro departamento para organizar perfis e permissões."
+        "title": "Ainda não há departamentos",
+        "body": "Os departamentos agrupam perfis e permissões. Crie o primeiro para começar."
       },
       "sidebarNoResults": {
         "title": "Nenhum departamento encontrado",
@@ -1715,7 +1714,7 @@
     },
     "menus": {
       "title": "Menus",
-      "subtitle": "Faça a gestão de aplicações, menus e perfis do departamento.",
+      "subtitle": "Que perfis veem cada menu das aplicações do departamento.",
       "manage": "Gerir Menus",
       "allApps": "Todas as aplicações",
       "searchPlaceholder": "Pesquisar menu…",

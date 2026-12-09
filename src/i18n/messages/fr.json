@@ -1041,7 +1041,7 @@
   "permissions": {
     "list": {
       "title": "Permissions",
-      "subtitle": "Gérer et réorganiser les permissions.",
+      "subtitle": "Permissions que les rôles de ce département peuvent utiliser.",
       "manageResources": "Gérer les ressources",
       "searchPlaceholder": "Rechercher des permissions…",
       "loading": "Chargement des permissions…",
@@ -1143,7 +1143,7 @@
     },
     "list": {
       "title": "Rôles",
-      "subtitle": "Gérer et réorganiser les rôles.",
+      "subtitle": "Rôles de ce département et permissions de chacun.",
       "newRole": "Nouveau rôle",
       "searchPlaceholder": "Rechercher un rôle…",
       "statusFilter": "Statut",
@@ -1635,14 +1635,13 @@
       "processing": "Traitement en cours…"
     },
     "sidebar": {
-      "title": "Gestion des départements",
+      "title": "Départements",
       "summaryWithInactive": "{active} actifs · {inactive} inactifs",
       "summary": "{count, plural, one {# département} other {# départements}}",
       "summaryNested": "{top, plural, =0 {Aucun département} one {# département} other {# départements}} ({total} avec sous-départements)",
       "searchPlaceholder": "Rechercher un département…",
       "filtering": "Filtrage en cours…",
-      "openList": "Ouvrir la liste des départements",
-      "listTitle": "Départements"
+      "loading": "Chargement des départements…"
     },
     "tree": {
       "collapse": "Réduire le département",
@@ -1653,8 +1652,8 @@
     },
     "empty": {
       "sidebarEmpty": {
-        "title": "Aucun département",
-        "body": "Utilisez le bouton « Nouveau département » pour créer le premier département et organiser les rôles et permissions."
+        "title": "Aucun département pour le moment",
+        "body": "Les départements regroupent rôles et permissions. Créez le premier pour commencer."
       },
       "sidebarNoResults": {
         "title": "Aucun département trouvé",
@@ -1715,7 +1714,7 @@
     },
     "menus": {
       "title": "Menus",
-      "subtitle": "Gérez les applications, menus et rôles du département.",
+      "subtitle": "Quels rôles voient chaque menu des applications du département.",
       "manage": "Gérer les menus",
       "allApps": "Toutes les applications",
       "searchPlaceholder": "Rechercher un menu…",

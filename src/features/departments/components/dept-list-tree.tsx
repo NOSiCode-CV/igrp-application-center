@@ -12,6 +12,7 @@ import {
   Button,
   IGRPEmptyState,
   IGRPIcon,
+  IGRPLoadingState,
 } from "@igrp/igrp-framework-react-design-system";
 import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
@@ -20,10 +21,10 @@ import { closedDialog, dialogReducer } from "../dept-dialog-state";
 import { collectIds, type DeptTreeActions } from "../dept-tree-items";
 import { useDepartments } from "../use-departments";
 import { useDepartmentTree } from "../use-dept-tree";
+import { useIsWide } from "../use-is-wide";
 import { DepartmentDetail } from "./dept-detail";
 import { DepartmentDialogs } from "./dept-dialogs";
 import { DepartmentSidebar } from "./dept-sidebar";
-import { DeptTreeSkeleton } from "./dept-tree-skeleton";
 
 export function DepartmentListTree() {
   const t = useTranslations("departments");
@@ -40,7 +41,10 @@ export function DepartmentListTree() {
   const [searchTerm, setSearchTerm] = useState("");
   const [expanded, setExpanded] = useState<string[]>([]);
   const [explicitSelected, setExplicitSelected] = useState<string | null>(null);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  // The inline panel renders nothing when closed, so each mode keeps its own state.
+  const isWide = useIsWide();
+  const [wideOpen, setWideOpen] = useState(true);
+  const [narrowOpen, setNarrowOpen] = useState(false);
   const [dialog, dispatch] = useReducer(dialogReducer, closedDialog);
 
   const deferredSearchTerm = useDeferredValue(searchTerm);
@@ -63,7 +67,7 @@ export function DepartmentListTree() {
 
   const select = useCallback((code: string) => {
     setExplicitSelected(code);
-    setIsSidebarOpen(false);
+    setNarrowOpen(false);
   }, []);
 
   const actions = useMemo<DeptTreeActions>(
@@ -75,21 +79,29 @@ export function DepartmentListTree() {
     [],
   );
 
-  if (isLoading) return <DeptTreeSkeleton />;
+  if (isLoading)
+    return (
+      <IGRPLoadingState
+        label={t("sidebar.loading")}
+        variant="tree"
+        showLabel
+        delayMs={0}
+      />
+    );
   if (error) throw error;
 
   const showMainEmpty = !selectedDepartment && (departments?.length ?? 0) === 0;
 
   return (
     <div className="flex flex-col overflow-hidden">
-      <div className="flex h-full">
+      <div className="flex h-full flex-col lg:flex-row">
         <DepartmentSidebar
           filtered={filtered}
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
           onCreate={() => dispatch({ type: "openCreate" })}
-          isOpen={isSidebarOpen}
-          onOpenChange={setIsSidebarOpen}
+          isOpen={isWide ? wideOpen : narrowOpen}
+          onOpenChange={isWide ? setWideOpen : setNarrowOpen}
           isFiltering={isFiltering}
           counts={counts}
           departments={departments ?? []}

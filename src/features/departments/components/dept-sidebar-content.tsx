@@ -1,7 +1,5 @@
 "use client";
 
-import { useId } from "react";
-
 import {
   Button,
   cn,
@@ -50,7 +48,6 @@ export function DepartmentSidebarContent({
   onSelect,
 }: Props) {
   const t = useTranslations("departments");
-  const titleId = useId();
   const emptyKey = searchTerm ? "sidebarNoResults" : "sidebarEmpty";
   const { top, total } = countDepartments(departments);
   const inactive =
@@ -69,9 +66,6 @@ export function DepartmentSidebarContent({
   return (
     <div className="flex flex-col h-full min-w-0">
       <div className="flex flex-col min-w-0">
-        <h2 id={titleId} className="text-xl font-bold tracking-tight truncate">
-          {t("sidebar.title")}
-        </h2>
         <p className="text-muted-foreground text-sm mb-4">{summary}</p>
         <Button onClick={onCreate} className="w-full sm:w-auto">
           <IGRPIcon
@@ -113,7 +107,7 @@ export function DepartmentSidebarContent({
         )}
       >
         <IGRPTreeView
-          aria-labelledby={titleId}
+          aria-label={t("sidebar.title")}
           items={toTreeViewItems(
             filtered,
             actions,

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Built once: unstable mocked query data makes vitest run out of memory.
 const departments = {
@@ -35,8 +35,9 @@ const mutation = { mutateAsync: vi.fn(), isPending: false };
 const emptyQuery = { data: [], isLoading: false, error: null };
 const state = { current: departments };
 
+const replace = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  useRouter: () => ({ replace, push: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -75,18 +76,35 @@ import { renderWithIntl } from "../helpers/intl";
 
 afterEach(cleanup);
 
+// jsdom has no layout: answer `(min-width: Npx)` from a width chosen per test.
+const originalMatchMedia = window.matchMedia;
+function setWidth(width: number) {
+  window.matchMedia = ((query: string) => {
+    const min = Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? 0);
+    return {
+      matches: width >= min,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+  }) as never;
+}
+// Wide by default: the tree column is open without a click.
+beforeEach(() => setWidth(1280));
+afterEach(() => {
+  window.matchMedia = originalMatchMedia;
+});
+
 describe("DepartmentListTree", () => {
   it("renders in Portuguese by default", () => {
     renderWithIntl(<DepartmentListTree />);
-    expect(screen.getAllByText("Novo Departamento").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Novo departamento").length).toBeGreaterThan(0);
     expect(screen.getByText("Sem descrição.")).toBeTruthy();
   });
 
   it("renders in English", () => {
     renderWithIntl(<DepartmentListTree />, { locale: "en" });
-    expect(screen.getAllByText("Department management").length).toBeGreaterThan(
-      0,
-    );
+    expect(screen.getAllByText("Departments").length).toBeGreaterThan(0);
     expect(screen.getAllByText("New department").length).toBeGreaterThan(0);
     expect(screen.getAllByPlaceholderText("Search department…").length).toBe(1);
     expect(screen.getByText("1 department")).toBeTruthy();
@@ -280,5 +298,66 @@ describe("DepartmentListTree keyboard tree", () => {
     await user.keyboard("{ArrowLeft}");
     fireEvent.change(search, { target: { value: "" } });
     await waitFor(() => expect(screen.getAllByRole("row")).toHaveLength(3));
+  });
+});
+
+describe("DepartmentListTree responsive panel", () => {
+  afterEach(() => {
+    state.current = departments;
+  });
+
+  it("opens one panel and closes it on select when narrow", async () => {
+    setWidth(700);
+    state.current = nested as never;
+    const user = userEvent.setup();
+    renderWithIntl(<DepartmentListTree />);
+    const button = screen.getByRole("button", { name: "Departamentos" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(button);
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    await user.click(screen.getByRole("row", { name: /Marketing/ }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("keeps the tree column open on select when wide", async () => {
+    setWidth(1280);
+    state.current = nested as never;
+    const user = userEvent.setup();
+    renderWithIntl(<DepartmentListTree />);
+    expect(screen.getByRole("treegrid")).toBeTruthy();
+    await user.click(screen.getByRole("row", { name: /Marketing/ }));
+    expect(screen.getByRole("treegrid")).toBeTruthy();
+  });
+
+  it("changes the tab without a server round trip", async () => {
+    setWidth(1280);
+    const user = userEvent.setup();
+    renderWithIntl(<DepartmentListTree />);
+    const tab = screen.getByRole("tab", { name: "Permissões" });
+    await user.click(tab);
+    expect(tab.getAttribute("aria-selected")).toBe("true");
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("shows the empty state of the board", () => {
+    setWidth(1280);
+    state.current = emptyQuery as never;
+    renderWithIntl(<DepartmentListTree />);
+    expect(screen.getAllByText("Ainda não há departamentos").length).toBe(1);
+    expect(
+      screen.getByText(
+        "Os departamentos agrupam perfis e permissões. Crie o primeiro para começar.",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getAllByRole("button", { name: "Novo departamento" }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("announces loading to screen readers", () => {
+    state.current = { data: undefined, isLoading: true, error: null } as never;
+    renderWithIntl(<DepartmentListTree />);
+    expect(screen.getByRole("status").textContent).toBeTruthy();
   });
 });
