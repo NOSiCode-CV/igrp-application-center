@@ -74,9 +74,28 @@ describe("oauthClientFormSchema", () => {
         ...valid,
         grantTypes: ["client_credentials"],
         redirectUris: [],
-        scopes: [],
+        scopes: ["api.read"],
       }),
     ).toEqual([]);
+  });
+
+  it("requires at least one scope for a machine client", () => {
+    expect(
+      issues({
+        ...valid,
+        grantTypes: ["client_credentials"],
+        redirectUris: [],
+        scopes: [],
+      }),
+    ).toContain("scopes: Indique pelo menos um scope.");
+  });
+
+  it("keeps the web defaults when authorization_code is chosen", () => {
+    expect(emptyOAuthClientFormValues().scopes).toEqual([
+      "openid",
+      "email",
+      "profile",
+    ]);
   });
 
   it("rejects plain http outside localhost", () => {

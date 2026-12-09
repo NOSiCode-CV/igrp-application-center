@@ -3,15 +3,15 @@
 import {
   type Dispatch,
   type ReactNode,
+  type RefObject,
   useEffect,
   useId,
   useState,
 } from "react";
 
 import {
-  Button,
   IGRPCombobox,
-  IGRPIcon,
+  IGRPInlineError,
   Label,
   RadioGroup,
   RadioGroupItem,
@@ -25,19 +25,27 @@ export function WizardClientStep({
   state,
   dispatch,
   available,
+  loadFailed,
+  onRetry,
   mode,
   onModeChange,
   newClientForm,
   onDirtyChange,
+  nextRef,
 }: {
   state: WizardState;
   dispatch: Dispatch<WizardAction>;
   available: readonly OAuthClientDTO[];
+  /** The client or account list failed to load: say so instead of "none". */
+  loadFailed: boolean;
+  onRetry: () => Promise<unknown>;
   mode: "existing" | "new";
   onModeChange: (mode: "existing" | "new") => void;
   newClientForm: ReactNode;
   /** A client picked here but not yet confirmed with Continuar. */
   onDirtyChange?: (dirty: boolean) => void;
+  /** The wizard's Continuar runs whatever the current step puts here. */
+  nextRef: RefObject<(() => void | Promise<void>) | null>;
 }) {
   const t = useTranslations("serviceAccounts");
   const id = useId();
@@ -48,7 +56,17 @@ export function WizardClientStep({
     value: c.id,
     label: c.clientName ? `${c.clientName} — ${c.clientId}` : c.clientId,
   }));
+  const [tried, setTried] = useState(false);
   const dirty = oauthClientId !== initial;
+  useEffect(() => {
+    nextRef.current = () => {
+      if (!oauthClientId) return setTried(true);
+      dispatch({
+        type: "chooseClient",
+        client: { kind: "existing", oauthClientId },
+      });
+    };
+  });
   useEffect(() => {
     onDirtyChange?.(dirty);
     return () => onDirtyChange?.(false);
@@ -56,14 +74,8 @@ export function WizardClientStep({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1.5">
-        <h3 className="text-lg font-semibold">{t("shared.oauthClient")}</h3>
-        <p className="text-sm text-muted-foreground">
-          {t("clientStep.description")}
-        </p>
-      </div>
-
       <RadioGroup
+        aria-label={t("shared.oauthClient")}
         value={mode}
         onValueChange={(value) => onModeChange(value as "existing" | "new")}
         className="flex flex-col gap-3"
@@ -83,10 +95,17 @@ export function WizardClientStep({
       </RadioGroup>
 
       {mode === "existing" ? (
-        <>
+        loadFailed ? (
+          <IGRPInlineError
+            message={t("clientStep.loadError")}
+            onRetry={onRetry}
+          />
+        ) : (
           <div className="flex flex-col gap-1.5">
             <IGRPCombobox
               id={`${id}-client`}
+              label={t("shared.oauthClient")}
+              labelClassName="sr-only"
               variant="single"
               showSearch={clientOptions.length >= 6}
               options={clientOptions}
@@ -100,26 +119,15 @@ export function WizardClientStep({
             />
             {available.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                {t("clientStep.none")}
+                {t("clientStep.noneReason")}
+              </p>
+            ) : tried && !oauthClientId ? (
+              <p role="alert" className="text-sm text-destructive">
+                {t("clientStep.pickRequired")}
               </p>
             ) : null}
           </div>
-          <div className="flex justify-end">
-            <Button
-              disabled={!oauthClientId}
-              onClick={() =>
-                oauthClientId &&
-                dispatch({
-                  type: "chooseClient",
-                  client: { kind: "existing", oauthClientId },
-                })
-              }
-            >
-              {t("shared.continue")}
-              <IGRPIcon iconName="ArrowRight" aria-hidden="true" />
-            </Button>
-          </div>
-        </>
+        )
       ) : (
         newClientForm
       )}

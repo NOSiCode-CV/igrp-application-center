@@ -56,6 +56,7 @@ export const useAvailableOAuthClients = () => {
     data,
     isLoading: clients.isLoading || accounts.isLoading,
     isError: clients.isError || accounts.isError,
+    refetch: () => Promise.all([clients.refetch(), accounts.refetch()]),
   };
 };
 

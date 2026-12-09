@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CopyClientIdButton } from "@/features/accounts/components/account-cells";
 import { OAuthClientRowActions } from "@/features/oauth-clients/components/oauth-client-columns";
 
 const base = {
@@ -26,6 +27,11 @@ const handlers = {
 beforeEach(() => vi.clearAllMocks());
 
 describe("OAuthClientRowActions", () => {
+  it("copy button is 32 px (icon-sm)", () => {
+    render(<CopyClientIdButton clientId="etl-runner-m2m" onCopy={vi.fn()} />);
+    expect(screen.getByRole("button")).toHaveAttribute("data-size", "icon-sm");
+  });
+
   it("hides delete when a service account is linked", async () => {
     const linked = {
       id: "sa1",

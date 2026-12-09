@@ -36,6 +36,7 @@ vi.mock("@/actions/roles", () => ({
   getRoleByCode: vi.fn(),
 }));
 
+import { ServiceAccountAccess } from "@/features/service-accounts/components/service-account-access";
 import { ServiceAccountDetail } from "@/features/service-accounts/components/service-account-detail";
 
 const account = {
@@ -62,18 +63,21 @@ const client = {
   redirectUris: [],
 };
 
-function renderDetail() {
+function renderDetail(acc: Record<string, unknown> = account) {
   const qc = new QueryClient({
     defaultOptions: {
       queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
     },
   });
-  qc.setQueryData(serviceAccountKeys.detail("sa1"), account);
+  qc.setQueryData(serviceAccountKeys.detail("sa1"), acc);
   qc.setQueryData(oauthClientKeys.detail("c1"), client);
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={qc}>{children}</QueryClientProvider>
   );
-  render(<ServiceAccountDetail id="sa1" />, { wrapper });
+  render(
+    <ServiceAccountDetail id="sa1" main={<ServiceAccountAccess id="sa1" />} />,
+    { wrapper },
+  );
 }
 
 beforeEach(() => vi.clearAllMocks());
@@ -82,7 +86,7 @@ describe("ServiceAccountDetail", () => {
   it("shows the header and the linked client", () => {
     renderDetail();
     expect(
-      screen.getByRole("heading", { level: 2, name: "Nightly Invoice ETL" }),
+      screen.getByRole("heading", { level: 1, name: "Nightly Invoice ETL" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Ativa")).toBeInTheDocument();
     expect(
@@ -140,5 +144,35 @@ describe("ServiceAccountDetail", () => {
     expect(
       screen.getByText(/Desativa também o cliente OAuth etl-runner-m2m/),
     ).toBeInTheDocument();
+  });
+
+  it("labels the metrics in full", () => {
+    renderDetail();
+    expect(screen.getByText("Permissões via perfis")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("effective-direct").previousElementSibling,
+    ).toHaveTextContent("Permissões diretas");
+    expect(screen.getByText("Total (sem repetidos)")).toBeInTheDocument();
+  });
+
+  it("says «Sem aplicação» when the account has none", () => {
+    renderDetail({ ...account, applicationCode: undefined });
+    expect(screen.getByText("Sem aplicação")).toBeInTheDocument();
+  });
+
+  it("names the link to the client", () => {
+    renderDetail();
+    expect(screen.getByRole("link", { name: "Abrir cliente" })).toHaveAttribute(
+      "href",
+      "/settings/accounts/clients/c1",
+    );
+  });
+
+  it("has one h1 and one way back", () => {
+    renderDetail();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(
+      screen.getAllByRole("link", { name: "Contas de serviço" }),
+    ).toHaveLength(1);
   });
 });

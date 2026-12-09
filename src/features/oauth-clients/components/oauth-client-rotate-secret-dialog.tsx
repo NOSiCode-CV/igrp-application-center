@@ -75,6 +75,8 @@ export function OAuthClientRotateSecretDialog({
     rotated.current = true;
     if (result.data.clientSecret) setSecret(result.data.clientSecret);
     else setMissingSecret(true);
+    // The secret now lives only in `secret`; drop it from the MutationCache.
+    resetRotate();
   }
 
   function requestClose(next: boolean) {
@@ -94,17 +96,23 @@ export function OAuthClientRotateSecretDialog({
           if (o || !rotated.current) onOpenChange(o);
         }}
         title={t("rotate.confirmTitle")}
-        description={
-          linkedAccountName
-            ? t("rotate.descriptionLinked", { name: linkedAccountName })
-            : t("rotate.description")
-        }
+        description={t("rotate.consequences.secret")}
         onAction={confirmRotate}
         actionLabel={t("actions.rotateSecret")}
         cancelLabel={t("actions.cancel")}
         iconName="KeyRound"
         variant="destructive"
-      />
+      >
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
+          <li>{t("rotate.consequences.tokens")}</li>
+          <li>{t("rotate.consequences.clientId")}</li>
+          {linkedAccountName ? (
+            <li>
+              {t("rotate.consequenceLinked", { name: linkedAccountName })}
+            </li>
+          ) : null}
+        </ul>
+      </IGRPAlertDialog>
     );
   }
 
@@ -190,7 +198,7 @@ export function OAuthClientRotateSecretDialog({
           <AlertDialogFooter>
             <AlertDialogCancel>{t("rotate.closeBack")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => onOpenChange(false)}>
-              {t("rotate.closeAnyway")}
+              {t("rotate.closeConfirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

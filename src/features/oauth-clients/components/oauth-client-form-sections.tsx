@@ -148,34 +148,29 @@ export function OAuthClientFormSections({
         title={t("form.basicTitle")}
         description={t("form.basicDescription")}
       >
-        <FormField
-          control={form.control}
-          name="clientId"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>
-                {mode === "create"
-                  ? t("form.clientIdRequired")
-                  : t("form.clientId")}
-              </FormLabel>
-              <FormControl>
-                <Input
-                  {...field}
-                  className="font-mono"
-                  readOnly={mode === "edit"}
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-              </FormControl>
-              <FormDescription>
-                {mode === "create"
-                  ? t("form.clientIdHelpCreate")
-                  : t("form.clientIdHelpEdit")}
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {mode === "create" ? (
+          <FormField
+            control={form.control}
+            name="clientId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("form.clientIdRequired")}</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    className="font-mono"
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                </FormControl>
+                <FormDescription>
+                  {t("form.clientIdHelpCreate")}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ) : null}
         <FormField
           control={form.control}
           name="clientName"
@@ -190,16 +185,12 @@ export function OAuthClientFormSections({
           )}
         />
         {mode === "edit" ? (
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">{t("secret.label")}</span>
-            <div className="flex h-9 items-center gap-2.5 rounded-md border border-input bg-muted px-3 text-sm text-muted-foreground">
-              <IGRPIcon iconName="Lock" className="size-4" aria-hidden="true" />
-              {t("form.secretHidden")}
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {t("form.secretHelp")}
-            </p>
-          </div>
+          <dl className="flex flex-col gap-1">
+            <dt className="text-sm font-medium">{t("detail.secretTerm")}</dt>
+            <dd className="text-sm text-muted-foreground">
+              {t("detail.secretDescription")}
+            </dd>
+          </dl>
         ) : null}
         <IGRPTextarea
           name="description"
@@ -364,7 +355,13 @@ export function OAuthClientFormSections({
               value={field.value}
               onValueChange={field.onChange}
               placeholder={t("form.scopesPlaceholder")}
-              helperText={t("form.scopesHelp")}
+              helperText={
+                grantTypes.length === 1 &&
+                grantTypes[0] === "client_credentials"
+                  ? t("form.scopesHelpMachine")
+                  : t("form.scopesHelp")
+              }
+              required
               validate={rejectSpaces}
               error={fieldState.error?.message}
             />

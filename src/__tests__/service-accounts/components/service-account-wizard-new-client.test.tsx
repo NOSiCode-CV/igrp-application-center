@@ -88,9 +88,13 @@ function renderWizard(initialOAuthClientId?: string) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={qc}>{children}</QueryClientProvider>
   );
-  render(<ServiceAccountWizard initialOAuthClientId={initialOAuthClientId} />, {
-    wrapper,
-  });
+  render(
+    <>
+      <a href="/settings">Definições</a>
+      <ServiceAccountWizard initialOAuthClientId={initialOAuthClientId} />
+    </>,
+    { wrapper },
+  );
   return qc;
 }
 
@@ -103,6 +107,10 @@ async function fillNewClientAndIdentity({ inactive = false } = {}) {
   );
   await userEvent.type(screen.getByLabelText(/Client ID/), "nightly-etl-m2m");
   await userEvent.type(screen.getByLabelText("Nome *"), "Nightly ETL client");
+  await userEvent.type(
+    screen.getByRole("textbox", { name: /^Scopes/ }),
+    "api.read{Enter}",
+  );
   await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
   await userEvent.type(screen.getByLabelText("Nome *"), "Nightly Invoice ETL");
   if (inactive) {
@@ -152,7 +160,7 @@ describe("ServiceAccountWizard — new client", () => {
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     const done = await screen.findByRole("button", {
-      name: "Concluir — ver conta",
+      name: "Ver conta de serviço",
     });
     expect(done).toBeDisabled();
     // The secret lives only in component state, not the MutationCache.
@@ -164,30 +172,98 @@ describe("ServiceAccountWizard — new client", () => {
     expect(push).toHaveBeenCalledWith("/settings/accounts/services/sa9");
   });
 
-  it("removes the header Cancelar link and warns once a client has been registered", async () => {
-    vi.mocked(createServiceAccountWithNewClient).mockResolvedValueOnce({
-      success: true,
-      data: {
-        client: {
-          id: "c9",
-          clientId: "nightly-etl-m2m",
-          clientSecret: "s3cret",
-        } as never,
-        account: { id: "sa9", name: "Nightly Invoice ETL" } as never,
-      },
+  describe("on the result step", () => {
+    async function createWithSecret() {
+      vi.mocked(createServiceAccountWithNewClient).mockResolvedValueOnce({
+        success: true,
+        data: {
+          client: {
+            id: "c9",
+            clientId: "nightly-etl-m2m",
+            clientSecret: "s3cret",
+          } as never,
+          account: { id: "sa9", name: "Nightly Invoice ETL" } as never,
+        },
+      });
+      const qc = await fillNewClientAndIdentity();
+      await userEvent.click(
+        screen.getByRole("button", { name: "Criar conta" }),
+      );
+      await screen.findByRole("button", { name: "Ver conta de serviço" });
+      return qc;
+    }
+
+    it("drops the wizard footer once a client has been registered", async () => {
+      await fillNewClientAndIdentity();
+      expect(
+        screen.getByRole("button", { name: "Cancelar" }),
+      ).toBeInTheDocument();
+      vi.mocked(createServiceAccountWithNewClient).mockResolvedValueOnce({
+        success: true,
+        data: {
+          client: { id: "c9", clientSecret: "s3cret" } as never,
+          account: { id: "sa9" } as never,
+        },
+      });
+      await userEvent.click(
+        screen.getByRole("button", { name: "Criar conta" }),
+      );
+      await screen.findByRole("button", { name: "Ver conta de serviço" });
+      expect(
+        screen.queryByRole("button", { name: "Cancelar" }),
+      ).not.toBeInTheDocument();
     });
-    await fillNewClientAndIdentity();
-    expect(screen.getByRole("link", { name: /Cancelar/ })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
-    await screen.findByRole("button", { name: "Concluir — ver conta" });
-    expect(
-      screen.queryByRole("link", { name: /Cancelar/ }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "O cliente OAuth já foi registado. Guarde o segredo antes de sair desta página.",
-      ),
-    ).toBeInTheDocument();
+
+    it("asks before an in-app link leaves the new secret", async () => {
+      vi.mocked(createServiceAccountWithNewClient).mockResolvedValueOnce({
+        success: true,
+        data: {
+          client: { id: "c9", clientSecret: "s3cret" } as never,
+          account: { id: "sa9" } as never,
+        },
+      });
+      await fillNewClientAndIdentity();
+      await userEvent.click(
+        screen.getByRole("button", { name: "Criar conta" }),
+      );
+      await screen.findByRole("button", { name: "Ver conta de serviço" });
+      await userEvent.click(screen.getByRole("link", { name: "Definições" }));
+      const dialog = await screen.findByRole("alertdialog", {
+        name: "Sair sem guardar?",
+      });
+      expect(dialog).toHaveTextContent(
+        "O segredo não volta a ser mostrado. Se não o guardou, terá de gerar outro.",
+      );
+      expect(push).not.toHaveBeenCalled();
+    });
+
+    it("keeps one h1 and asks before its back link leaves the new secret", async () => {
+      await createWithSecret();
+      expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+      expect(
+        screen.getByRole("heading", {
+          level: 2,
+          name: "Conta de serviço criada",
+        }),
+      ).toBeInTheDocument();
+      await userEvent.click(
+        screen.getByRole("link", { name: "Contas de serviço" }),
+      );
+      expect(
+        await screen.findByRole("alertdialog", { name: "Sair sem guardar?" }),
+      ).toBeInTheDocument();
+      expect(push).not.toHaveBeenCalled();
+    });
+
+    it("moves focus to the result title and keeps the secret out of the query cache", async () => {
+      const qc = await createWithSecret();
+      expect(
+        screen.getByRole("heading", { name: "Conta de serviço criada" }),
+      ).toHaveFocus();
+      for (const q of qc.getQueryCache().getAll()) {
+        expect(JSON.stringify(q.state.data ?? null)).not.toContain("s3cret");
+      }
+    });
   });
 
   it("still shows the secret when the account step fails, and retries on that client", async () => {
@@ -224,7 +300,7 @@ describe("ServiceAccountWizard — new client", () => {
       ),
     );
     const done = await screen.findByRole("button", {
-      name: "Concluir — ver conta",
+      name: "Ver conta de serviço",
     });
     // The secret is still on screen, and leaving still needs the tick.
     expect(screen.getByLabelText("Client secret")).toHaveValue("s3cret");
@@ -306,5 +382,40 @@ describe("ServiceAccountWizard — new client", () => {
       "aria-invalid",
       "true",
     );
+    await waitFor(() =>
+      expect(screen.getByLabelText(/Client ID/)).toHaveFocus(),
+    );
+  });
+
+  it("sends API field errors back to step 1, on their field", async () => {
+    vi.mocked(createServiceAccountWithNewClient).mockResolvedValueOnce({
+      success: false,
+      failedStep: "client",
+      status: 400,
+      error: "clientName: demasiado longo",
+      fieldSummary: "Erros de validação",
+      fieldErrors: { clientName: "demasiado longo" },
+    });
+    await fillNewClientAndIdentity();
+    await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
+    expect(await screen.findByText("demasiado longo")).toBeInTheDocument();
+    const name = screen.getByLabelText("Nome *");
+    expect(name).toHaveValue("Nightly ETL client");
+    expect(name).toHaveAttribute("aria-invalid", "true");
+    await waitFor(() => expect(name).toHaveFocus());
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: "Erros de validação" }),
+    );
+  });
+
+  it("has one h1 and one way back", () => {
+    renderWizard();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Nova conta de serviço" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Contas de serviço" }),
+    ).toHaveAttribute("href", "/settings/accounts/services");
   });
 });

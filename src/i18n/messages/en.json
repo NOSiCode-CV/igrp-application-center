@@ -61,7 +61,7 @@
       "hide": "Hide",
       "show": "Show",
       "copy": "Copy",
-      "hint": "Hidden by default so it does not show up in screen shares. Copy always copies the full value."
+      "hint": "The value is hidden so it does not show up in screen shares. The Copy button always copies the full value."
     },
     "multiSelect": {
       "placeholder": "Select options",
@@ -1302,6 +1302,7 @@
       "descriptionMax": "Up to 140 characters.",
       "grantTypesRequired": "Choose at least one grant type.",
       "redirectRequired": "Add at least one redirect URI.",
+      "scopesRequired": "Enter at least one scope.",
       "redirectNotAllowed": "“{uri}” is not allowed. Use https:// (or http://localhost).",
       "noWhitespace": "No spaces. Press Enter after each value."
     },
@@ -1334,7 +1335,7 @@
     },
     "activation": {
       "titleActivate": "Activate client",
-      "titleDeactivate": "Deactivate client",
+      "titleDeactivate": "Deactivate {name}?",
       "descActivateLinked": "The client and the service account “{name}” can authenticate again.",
       "descActivate": "The client can request tokens again.",
       "descDeactivateLinked": "The client and the service account “{name}” can no longer authenticate until they are reactivated.",
@@ -1347,7 +1348,8 @@
       "errorDeactivateStep": "Could not deactivate (failed: {step})",
       "retry": "{error} Try again.",
       "stepClient": "OAuth client",
-      "stepServiceAccount": "service account"
+      "stepServiceAccount": "service account",
+      "confirmDeactivate": "Deactivate client"
     },
     "delete": {
       "errorTitle": "Could not delete",
@@ -1358,40 +1360,40 @@
     },
     "rotate": {
       "confirmTitle": "Generate new secret",
-      "description": "The current secret stops working immediately. Tokens already issued remain valid until they expire. The client ID does not change: only the secret has to be distributed again.",
-      "descriptionLinked": "The current secret stops working immediately, for the service account “{name}” too. Tokens already issued remain valid until they expire. The client ID does not change: only the secret has to be distributed again.",
       "errorTitle": "Could not generate a new secret",
       "doneTitle": "New secret generated",
       "doneWithSecret": "The previous secret of <id>{clientId}</id> no longer works. Update the applications that use this client.",
       "doneWithoutSecret": "The previous secret of <id>{clientId}</id> no longer works. The server did not return the new secret.",
       "missingAlert": "Generate another secret. Until then, no application can authenticate with this client.",
-      "closeTitle": "Close without confirming?",
-      "closeDescription": "You will not be able to see this secret again. Close anyway?",
-      "closeBack": "Back",
-      "closeAnyway": "Close anyway"
+      "closeTitle": "Close without saving the secret?",
+      "closeDescription": "The new secret will not be shown again. If you did not save it, you will have to generate another.",
+      "closeBack": "Back to the secret",
+      "closeConfirm": "Close anyway",
+      "consequences": {
+        "secret": "The current secret stops working immediately.",
+        "tokens": "Tokens already issued remain valid until they expire.",
+        "clientId": "The client ID does not change."
+      },
+      "consequenceLinked": "It also stops working for the service account {name}."
     },
     "create": {
       "noteInfo": "The secret is shown only once, at the end of the registration.",
-      "noteCreated": "The OAuth client has been registered. Save the secret before leaving this page.",
-      "title": "Register OAuth2 client",
-      "submit": "Register",
+      "title": "Register OAuth client",
+      "submit": "Register client",
       "submitting": "Registering…",
       "conflict": "A client with this client ID already exists.",
       "errorTitle": "Could not register the client",
-      "leaveTitle": "Leave without registering the client?",
       "leaveDescription": "The data you filled in has not been saved. If you leave now, you will lose it.",
-      "leaveCancel": "Keep editing",
-      "leaveAction": "Leave and discard",
       "doneTitle": "Client registered",
       "doneWithSecret": "The client <id>{clientId}</id> can now request tokens. Save the credentials before leaving.",
-      "doneWithoutSecret": "The client <id>{clientId}</id> was created, but without usable credentials.",
+      "doneWithoutSecret": "The client <id>{clientId}</id> was registered, but the server did not return the secret. Generate a new secret in the client details before using it.",
       "rotateHint": "If the secret is exposed, generate a new one in the client details.",
-      "finish": "Done — view details",
-      "missingAlert": "The server did not return the secret. Generate a new one in the client details."
+      "finish": "View client",
+      "back": "OAuth clients",
+      "secretLeave": "The secret is not shown again. If you did not save it, you will have to generate another one."
     },
     "detail": {
       "back": "OAuth clients",
-      "clientId": "Client ID",
       "duplicateAccounts": "This client has more than one linked service account. This should not happen. Contact support.",
       "saveErrorTitle": "Could not save",
       "savedTitle": "Changes saved",
@@ -1403,7 +1405,15 @@
       "rotateDescription": "The current secret stops working immediately. Use it if the secret was exposed or lost.",
       "deactivateLinked": "Also deactivates the service account “{name}”. The identity can no longer authenticate.",
       "deleteTitle": "Delete client",
-      "deleteDescription": "Removes the record. The credentials stop working immediately and it cannot be recovered."
+      "deleteDescription": "Removes the record. The credentials stop working immediately and it cannot be recovered.",
+      "secretTerm": "Client secret",
+      "secretDescription": "Shown only once, when you register the client or generate a new secret.",
+      "breadcrumbSettings": "Settings",
+      "breadcrumbAccounts": "Accounts and services",
+      "loading": "Loading the OAuth client…",
+      "notFoundTitle": "Client not found",
+      "notFoundDescription": "This OAuth client does not exist or was deleted. Go back to the list to pick another.",
+      "loadError": "Could not load the OAuth client."
     },
     "serviceAccount": {
       "title": "Service account",
@@ -1415,13 +1425,9 @@
     "form": {
       "basicTitle": "Basic information",
       "basicDescription": "How the client is identified on the authorization server.",
-      "clientId": "Client ID",
       "clientIdRequired": "Client ID *",
       "clientIdHelpCreate": "Lowercase letters, numbers and hyphens. It cannot be changed later.",
-      "clientIdHelpEdit": "Set at registration. It cannot be changed.",
       "name": "Name *",
-      "secretHidden": "Shown only once, when it is generated",
-      "secretHelp": "The server stores only an encrypted version, so nobody can read it again. If it was exposed, generate a new one in the danger zone.",
       "description": "Description",
       "application": "Application",
       "applicationPlaceholder": "Select application",
@@ -1442,6 +1448,7 @@
       "scopesDescription": "Information the client can request.",
       "scopesPlaceholder": "Add scope…",
       "scopesHelp": "Press Enter to add each value.",
+      "scopesHelpMachine": "A machine client needs at least one scope, for example the name of the API it accesses.",
       "ttlTitle": "Token lifetime",
       "ttlDescription": "Leave blank to use the server's values.",
       "ttlAccessToken": "Access token",
@@ -1790,7 +1797,7 @@
   "serviceAccounts": {
     "meta": {
       "listTitle": "Service accounts",
-      "listDescription": "Machine identities that authenticate through client_credentials.",
+      "listDescription": "Systems that reach the APIs without a user.",
       "newTitle": "New service account",
       "detailTitle": "{name} · Service accounts",
       "detailFallback": "Service account"
@@ -1832,7 +1839,7 @@
       "copyClientId": "Copy client ID",
       "noApplication": "No application"
     },
-    "accessSummary": "{roles, plural, one {# role} other {# roles}} · {direct, plural, one {# direct} other {# direct}}",
+    "accessSummary": "{roles, plural, =0 {{direct, plural, =0 {No access} one {# direct permission} other {# direct permissions}}} one {# role{direct, plural, =0 {} one { · # direct permission} other { · # direct permissions}}} other {# roles{direct, plural, =0 {} one { · # direct permission} other { · # direct permissions}}}}",
     "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
     "validation": {
       "nameRequired": "Enter the name.",
@@ -1841,7 +1848,7 @@
     },
     "list": {
       "emptyTitle": "There are no service accounts yet",
-      "emptyDescription": "A service account wraps a client_credentials OAuth client and gives it roles and permissions, so a system can reach the APIs without a user.",
+      "emptyDescription": "A service account gives roles and permissions to a system that reaches the APIs without a user. It uses a machine-type OAuth client.",
       "emptyAction": "Create the first service account",
       "noMatches": "No account matches the filters."
     },
@@ -1867,17 +1874,21 @@
     },
     "detail": {
       "back": "Service accounts",
-      "authenticatesAs": "Authenticates as",
       "dangerZone": "Danger zone",
       "activateTitle": "Activate account",
       "deactivateTitle": "Deactivate account",
       "activateDescription": "Also reactivates the OAuth client {clientId}.",
       "deactivateDescription": "Also deactivates the OAuth client {clientId}. The identity can no longer authenticate.",
       "deleteTitle": "Delete account",
-      "deleteDescription": "Removes the account and, by default, the OAuth client. They cannot be recovered."
+      "deleteDescription": "Removes the account and, by default, the OAuth client. They cannot be recovered.",
+      "breadcrumbSettings": "Settings",
+      "breadcrumbAccounts": "Accounts and services",
+      "notFoundTitle": "Service account not found",
+      "notFoundDescription": "This service account does not exist or was deleted. Go back to the list to choose another.",
+      "loadError": "Could not load the service account."
     },
     "clientCard": {
-      "open": "Open",
+      "open": "Open client",
       "errorTitle": "Could not load the OAuth client.",
       "errorMessage": "Try again. If the problem persists, contact support.",
       "name": "Name",
@@ -1896,9 +1907,9 @@
       "description": "What the account can do: the permissions of its roles added to the direct permissions.",
       "hideList": "Hide list",
       "showList": "View full list",
-      "fromRoles": "From roles",
-      "direct": "Direct",
-      "total": "Total (unique)",
+      "fromRoles": "Permissions via roles",
+      "direct": "Direct permissions",
+      "total": "Total (without duplicates)",
       "loadError": "Could not load the permissions of the roles, so the counts are incomplete.",
       "retry": "Try again",
       "via": "via {roles}"
@@ -1946,7 +1957,7 @@
     },
     "activation": {
       "titleActivate": "Activate service account",
-      "titleDeactivate": "Deactivate service account",
+      "titleDeactivate": "Deactivate {name}?",
       "descActivate": "The account “{name}” and the OAuth client {clientId} can authenticate again.",
       "descDeactivate": "The account “{name}” and the OAuth client {clientId} can no longer authenticate until they are reactivated.",
       "toastActivated": "Account activated",
@@ -1955,7 +1966,8 @@
       "errorDeactivate": "Could not deactivate (failed: {step})",
       "retry": "{error} Try again.",
       "stepClient": "OAuth client",
-      "stepServiceAccount": "service account"
+      "stepServiceAccount": "service account",
+      "confirmDeactivate": "Deactivate account"
     },
     "delete": {
       "successBoth": "Account and client deleted",
@@ -1969,13 +1981,10 @@
       "buttonBoth": "Delete account and client",
       "buttonAccount": "Delete account",
       "alsoClient": "Also delete the OAuth client <mono>{clientId}</mono>",
-      "alsoClientHint": "Without the account, the client can still authenticate."
+      "alsoClientHint": "If you leave it unchecked, the OAuth client stays active and can still authenticate without the account."
     },
     "wizard": {
-      "stepsLabel": "Steps",
       "stepAccess": "Roles and permissions",
-      "stepCurrent": ", current step",
-      "stepDone": ", completed",
       "noteInfo": "Nothing is created until you confirm in the last step.",
       "unavailable": "This client cannot get a service account: it already has one, or it does not use client_credentials. Choose another one in step 1.",
       "newSummary": "New: {clientId}",
@@ -1984,19 +1993,18 @@
       "failedTitle": "Could not create the account",
       "alreadyHasAccount": "This OAuth client already has a service account. Choose another client in step 1.",
       "createdTitle": "Service account created",
-      "leaveTitle": "Leave without creating the account?",
-      "leaveDescription": "The data you entered has not been saved yet. If you leave now, you will lose it.",
-      "leaveCancel": "Keep filling in",
-      "leaveAction": "Leave and discard"
+      "leaveDescription": "The data you entered has not been saved yet. If you leave now, you will lose it."
     },
     "clientStep": {
-      "description": "The account authenticates as this client. Only client_credentials clients without a service account are listed.",
+      "description": "The account authenticates with this client. Only machine-type clients that do not have a service account yet are listed.",
       "modeExisting": "Use an existing OAuth client",
       "modeNew": "Register a new OAuth client",
       "placeholder": "Select a client",
       "search": "Search client…",
       "empty": "No client found.",
-      "none": "No clients available. Register a new client."
+      "loadError": "Could not load the OAuth clients.",
+      "noneReason": "There are no machine clients without a service account. Register a new one.",
+      "pickRequired": "Choose a client to continue."
     },
     "identityStep": {
       "description": "How this account appears to administrators.",
@@ -2016,7 +2024,7 @@
       "missingSecret": "The server did not return the secret. Deactivate this client and register a new one.",
       "accountFailed": "The service account was not created: {error} The client already exists; you can try to create the account again with the same data.",
       "retry": "Try creating the account again",
-      "finish": "Finish — view account"
+      "finish": "View service account"
     }
   }
 }

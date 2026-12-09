@@ -61,7 +61,7 @@
       "hide": "Ocultar",
       "show": "Mostrar",
       "copy": "Copiar",
-      "hint": "Oculto por defeito, para não aparecer em partilhas de ecrã. Copiar copia sempre o valor completo."
+      "hint": "O valor fica oculto para não aparecer em partilhas de ecrã. O botão Copiar copia sempre o valor completo."
     },
     "multiSelect": {
       "placeholder": "Selecione as opções",
@@ -1302,6 +1302,7 @@
       "descriptionMax": "Até 140 caracteres.",
       "grantTypesRequired": "Escolha pelo menos um grant type.",
       "redirectRequired": "Adicione pelo menos um URI de redirecionamento.",
+      "scopesRequired": "Indique pelo menos um scope.",
       "redirectNotAllowed": "«{uri}» não é permitido. Use https:// (ou http://localhost).",
       "noWhitespace": "Sem espaços. Prima Enter depois de cada valor."
     },
@@ -1334,7 +1335,7 @@
     },
     "activation": {
       "titleActivate": "Ativar cliente",
-      "titleDeactivate": "Desativar cliente",
+      "titleDeactivate": "Desativar {name}?",
       "descActivateLinked": "O cliente e a conta de serviço «{name}» voltam a poder autenticar.",
       "descActivate": "O cliente volta a poder pedir tokens.",
       "descDeactivateLinked": "O cliente e a conta de serviço «{name}» deixam de conseguir autenticar até serem reativados.",
@@ -1347,7 +1348,8 @@
       "errorDeactivateStep": "Não foi possível desativar (falhou: {step})",
       "retry": "{error} Tente novamente.",
       "stepClient": "cliente OAuth",
-      "stepServiceAccount": "conta de serviço"
+      "stepServiceAccount": "conta de serviço",
+      "confirmDeactivate": "Desativar cliente"
     },
     "delete": {
       "errorTitle": "Não foi possível eliminar",
@@ -1358,40 +1360,40 @@
     },
     "rotate": {
       "confirmTitle": "Gerar novo segredo",
-      "description": "O segredo atual deixa de funcionar de imediato. Os tokens já emitidos continuam válidos até expirarem. O client ID não muda: só o segredo tem de ser distribuído de novo.",
-      "descriptionLinked": "O segredo atual deixa de funcionar de imediato, também para a conta de serviço «{name}». Os tokens já emitidos continuam válidos até expirarem. O client ID não muda: só o segredo tem de ser distribuído de novo.",
       "errorTitle": "Não foi possível gerar um novo segredo",
       "doneTitle": "Novo segredo gerado",
       "doneWithSecret": "O segredo anterior de <id>{clientId}</id> já não funciona. Atualize as aplicações que usam este cliente.",
       "doneWithoutSecret": "O segredo anterior de <id>{clientId}</id> já não funciona. O servidor não devolveu o novo segredo.",
       "missingAlert": "Gere outro segredo. Até lá, nenhuma aplicação consegue autenticar com este cliente.",
-      "closeTitle": "Fechar sem confirmar?",
-      "closeDescription": "Não poderá voltar a ver este segredo. Fechar mesmo assim?",
-      "closeBack": "Voltar",
-      "closeAnyway": "Fechar mesmo assim"
+      "closeTitle": "Fechar sem guardar o segredo?",
+      "closeDescription": "O novo segredo não volta a ser mostrado. Se não o guardou, terá de gerar outro.",
+      "closeBack": "Voltar ao segredo",
+      "closeConfirm": "Fechar mesmo assim",
+      "consequences": {
+        "secret": "O segredo atual deixa de funcionar de imediato.",
+        "tokens": "Os tokens já emitidos continuam válidos até expirarem.",
+        "clientId": "O ID do cliente não muda."
+      },
+      "consequenceLinked": "Também deixa de funcionar para a conta de serviço {name}."
     },
     "create": {
       "noteInfo": "O segredo é mostrado uma única vez, no fim do registo.",
-      "noteCreated": "O cliente OAuth já foi registado. Guarde o segredo antes de sair desta página.",
-      "title": "Registar cliente OAuth2",
-      "submit": "Registar",
+      "title": "Registar cliente OAuth",
+      "submit": "Registar cliente",
       "submitting": "A registar…",
       "conflict": "Já existe um cliente com este client ID.",
       "errorTitle": "Não foi possível registar o cliente",
-      "leaveTitle": "Sair sem registar o cliente?",
       "leaveDescription": "Os dados que preencheu ainda não foram guardados. Se sair agora, vai perdê-los.",
-      "leaveCancel": "Continuar a preencher",
-      "leaveAction": "Sair e descartar",
       "doneTitle": "Cliente registado",
       "doneWithSecret": "O cliente <id>{clientId}</id> já pode pedir tokens. Guarde as credenciais antes de sair.",
-      "doneWithoutSecret": "O cliente <id>{clientId}</id> foi criado, mas sem credenciais utilizáveis.",
+      "doneWithoutSecret": "O cliente <id>{clientId}</id> foi registado, mas o servidor não devolveu o segredo. Gere um novo segredo nos detalhes do cliente antes de o usar.",
       "rotateHint": "Se o segredo for exposto, gere um novo nos detalhes do cliente.",
-      "finish": "Concluir — ver detalhes",
-      "missingAlert": "O servidor não devolveu o segredo. Gere um novo nos detalhes do cliente."
+      "finish": "Ver cliente",
+      "back": "Clientes OAuth",
+      "secretLeave": "O segredo não volta a ser mostrado. Se não o guardou, terá de gerar outro."
     },
     "detail": {
       "back": "Clientes OAuth",
-      "clientId": "Client ID",
       "duplicateAccounts": "Este cliente tem mais do que uma conta de serviço associada. Isto não devia acontecer. Contacte o suporte.",
       "saveErrorTitle": "Não foi possível guardar",
       "savedTitle": "Alterações guardadas",
@@ -1403,7 +1405,15 @@
       "rotateDescription": "O segredo atual deixa de funcionar de imediato. Use-o se o segredo foi exposto ou perdido.",
       "deactivateLinked": "Desativa também a conta de serviço «{name}». A identidade deixa de conseguir autenticar.",
       "deleteTitle": "Eliminar cliente",
-      "deleteDescription": "Remove o registo. As credenciais deixam de funcionar de imediato e não é possível recuperá-lo."
+      "deleteDescription": "Remove o registo. As credenciais deixam de funcionar de imediato e não é possível recuperá-lo.",
+      "secretTerm": "Client secret",
+      "secretDescription": "Mostrado apenas uma vez, ao registar ou ao gerar um novo segredo.",
+      "breadcrumbSettings": "Definições",
+      "breadcrumbAccounts": "Contas e serviços",
+      "loading": "A carregar o cliente OAuth…",
+      "notFoundTitle": "Cliente não encontrado",
+      "notFoundDescription": "Este cliente OAuth não existe ou foi eliminado. Volte à lista para escolher outro.",
+      "loadError": "Não foi possível carregar o cliente OAuth."
     },
     "serviceAccount": {
       "title": "Conta de serviço",
@@ -1415,13 +1425,9 @@
     "form": {
       "basicTitle": "Informação básica",
       "basicDescription": "Como o cliente é identificado no servidor de autorização.",
-      "clientId": "Client ID",
       "clientIdRequired": "Client ID *",
       "clientIdHelpCreate": "Minúsculas, números e hífenes. Não pode ser alterado depois.",
-      "clientIdHelpEdit": "Definido no registo. Não pode ser alterado.",
       "name": "Nome *",
-      "secretHidden": "Mostrado apenas uma vez, quando é gerado",
-      "secretHelp": "O servidor guarda só uma versão cifrada, por isso ninguém o pode voltar a ler. Se foi exposto, gere um novo na zona de perigo.",
       "description": "Descrição",
       "application": "Aplicação",
       "applicationPlaceholder": "Selecionar aplicação",
@@ -1442,6 +1448,7 @@
       "scopesDescription": "Informação que o cliente pode pedir.",
       "scopesPlaceholder": "Adicionar scope…",
       "scopesHelp": "Prima Enter para acrescentar cada valor.",
+      "scopesHelpMachine": "Um cliente de máquina precisa de pelo menos um scope, por exemplo o nome da API a que acede.",
       "ttlTitle": "Duração dos tokens",
       "ttlDescription": "Deixe em branco para usar os valores do servidor.",
       "ttlAccessToken": "Access token",
@@ -1790,7 +1797,7 @@
   "serviceAccounts": {
     "meta": {
       "listTitle": "Contas de Serviço",
-      "listDescription": "Identidades de máquina que autenticam via client_credentials.",
+      "listDescription": "Sistemas que acedem às APIs sem utilizador.",
       "newTitle": "Nova conta de serviço",
       "detailTitle": "{name} · Contas de Serviço",
       "detailFallback": "Conta de serviço"
@@ -1832,7 +1839,7 @@
       "copyClientId": "Copiar client ID",
       "noApplication": "Sem aplicação"
     },
-    "accessSummary": "{roles, plural, =1 {# perfil} other {# perfis}} · {direct, plural, =1 {# direta} other {# diretas}}",
+    "accessSummary": "{roles, plural, =0 {{direct, plural, =0 {Sem acesso} =1 {# permissão direta} other {# permissões diretas}}} =1 {# perfil{direct, plural, =0 {} =1 { · # permissão direta} other { · # permissões diretas}}} other {# perfis{direct, plural, =0 {} =1 { · # permissão direta} other { · # permissões diretas}}}}",
     "permissionCount": "{count, plural, =1 {# permissão} other {# permissões}}",
     "validation": {
       "nameRequired": "Indique o nome.",
@@ -1841,7 +1848,7 @@
     },
     "list": {
       "emptyTitle": "Ainda não há contas de serviço",
-      "emptyDescription": "Uma conta de serviço envolve um cliente OAuth client_credentials e dá-lhe perfis e permissões, para que um sistema aceda às APIs sem utilizador.",
+      "emptyDescription": "Uma conta de serviço dá perfis e permissões a um sistema que acede às APIs sem utilizador. Usa um cliente OAuth do tipo máquina.",
       "emptyAction": "Criar a primeira conta de serviço",
       "noMatches": "Nenhuma conta corresponde aos filtros."
     },
@@ -1867,17 +1874,21 @@
     },
     "detail": {
       "back": "Contas de serviço",
-      "authenticatesAs": "Autentica como",
       "dangerZone": "Zona de perigo",
       "activateTitle": "Ativar conta",
       "deactivateTitle": "Desativar conta",
       "activateDescription": "Reativa também o cliente OAuth {clientId}.",
       "deactivateDescription": "Desativa também o cliente OAuth {clientId}. A identidade deixa de conseguir autenticar.",
       "deleteTitle": "Eliminar conta",
-      "deleteDescription": "Remove a conta e, por defeito, o cliente OAuth. Não é possível recuperá-los."
+      "deleteDescription": "Remove a conta e, por defeito, o cliente OAuth. Não é possível recuperá-los.",
+      "breadcrumbSettings": "Definições",
+      "breadcrumbAccounts": "Contas e serviços",
+      "notFoundTitle": "Conta de serviço não encontrada",
+      "notFoundDescription": "Esta conta de serviço não existe ou foi eliminada. Volte à lista para escolher outra.",
+      "loadError": "Não foi possível carregar a conta de serviço."
     },
     "clientCard": {
-      "open": "Abrir",
+      "open": "Abrir cliente",
       "errorTitle": "Não foi possível carregar o cliente OAuth.",
       "errorMessage": "Tente novamente. Se o problema persistir, contacte o suporte.",
       "name": "Nome",
@@ -1896,9 +1907,9 @@
       "description": "O que a conta pode fazer: as permissões dos seus perfis somadas às permissões diretas.",
       "hideList": "Ocultar lista",
       "showList": "Ver lista completa",
-      "fromRoles": "De perfis",
-      "direct": "Diretas",
-      "total": "Total únicas",
+      "fromRoles": "Permissões via perfis",
+      "direct": "Permissões diretas",
+      "total": "Total (sem repetidos)",
       "loadError": "Não foi possível carregar as permissões dos perfis, por isso as contagens estão incompletas.",
       "retry": "Tentar novamente",
       "via": "via {roles}"
@@ -1946,7 +1957,7 @@
     },
     "activation": {
       "titleActivate": "Ativar conta de serviço",
-      "titleDeactivate": "Desativar conta de serviço",
+      "titleDeactivate": "Desativar {name}?",
       "descActivate": "A conta «{name}» e o cliente OAuth {clientId} voltam a poder autenticar.",
       "descDeactivate": "A conta «{name}» e o cliente OAuth {clientId} deixam de conseguir autenticar até serem reativados.",
       "toastActivated": "Conta ativada",
@@ -1955,7 +1966,8 @@
       "errorDeactivate": "Não foi possível desativar (falhou: {step})",
       "retry": "{error} Tente novamente.",
       "stepClient": "cliente OAuth",
-      "stepServiceAccount": "conta de serviço"
+      "stepServiceAccount": "conta de serviço",
+      "confirmDeactivate": "Desativar conta"
     },
     "delete": {
       "successBoth": "Conta e cliente eliminados",
@@ -1969,13 +1981,10 @@
       "buttonBoth": "Eliminar conta e cliente",
       "buttonAccount": "Eliminar conta",
       "alsoClient": "Eliminar também o cliente OAuth <mono>{clientId}</mono>",
-      "alsoClientHint": "Sem a conta, o cliente continua a conseguir autenticar."
+      "alsoClientHint": "Se não marcar, o cliente OAuth fica ativo e continua a poder autenticar sem a conta."
     },
     "wizard": {
-      "stepsLabel": "Passos",
       "stepAccess": "Perfis e permissões",
-      "stepCurrent": ", passo atual",
-      "stepDone": ", concluído",
       "noteInfo": "Nada é criado até confirmar no último passo.",
       "unavailable": "Este cliente não pode receber uma conta de serviço: já tem uma, ou não usa client_credentials. Escolha outro no passo 1.",
       "newSummary": "Novo: {clientId}",
@@ -1984,19 +1993,18 @@
       "failedTitle": "Não foi possível criar a conta",
       "alreadyHasAccount": "Este cliente OAuth já tem uma conta de serviço. Escolha outro cliente no passo 1.",
       "createdTitle": "Conta de serviço criada",
-      "leaveTitle": "Sair sem criar a conta?",
-      "leaveDescription": "Os dados que preencheu ainda não foram guardados. Se sair agora, vai perdê-los.",
-      "leaveCancel": "Continuar a preencher",
-      "leaveAction": "Sair e descartar"
+      "leaveDescription": "Os dados que preencheu ainda não foram guardados. Se sair agora, vai perdê-los."
     },
     "clientStep": {
-      "description": "A conta autentica como este cliente. Só aparecem clientes client_credentials sem conta de serviço.",
+      "description": "A conta autentica com este cliente. Só aparecem clientes do tipo máquina que ainda não têm conta de serviço.",
       "modeExisting": "Usar um cliente OAuth existente",
       "modeNew": "Registar um novo cliente OAuth",
       "placeholder": "Selecionar cliente",
       "search": "Pesquisar cliente…",
       "empty": "Nenhum cliente encontrado.",
-      "none": "Não há clientes disponíveis. Registe um novo cliente."
+      "loadError": "Não foi possível carregar os clientes OAuth.",
+      "noneReason": "Não há clientes do tipo máquina sem conta de serviço. Registe um novo.",
+      "pickRequired": "Escolha um cliente para continuar."
     },
     "identityStep": {
       "description": "Como esta conta aparece aos administradores.",
@@ -2016,7 +2024,7 @@
       "missingSecret": "O servidor não devolveu o segredo. Desative este cliente e registe um novo.",
       "accountFailed": "A conta de serviço não foi criada: {error} O cliente já existe; pode tentar criar a conta novamente com os mesmos dados.",
       "retry": "Tentar criar a conta novamente",
-      "finish": "Concluir — ver conta"
+      "finish": "Ver conta de serviço"
     }
   }
 }

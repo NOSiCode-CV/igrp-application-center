@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { igrpAssertAuthorize } from "@igrp/framework-next";
+import { IGRPPageBreadcrumbs } from "@igrp/framework-next-ui";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getTranslations } from "next-intl/server";
 
@@ -9,7 +10,7 @@ import {
   getOAuthClientCached,
   prefetchOAuthClient,
 } from "@/features/oauth-clients/prefetch";
-import { CLIENT_VIEW_PERMISSION } from "@/lib/constants";
+import { CLIENT_VIEW_PERMISSION, ROUTES } from "@/lib/constants";
 import { getQueryClient } from "@/providers/query-client.server";
 
 export async function generateMetadata({
@@ -37,8 +38,20 @@ export default async function OAuthClientDetailPage({
   const { id } = await params;
   const queryClient = getQueryClient();
   await prefetchOAuthClient(queryClient, id);
+  const t = await getTranslations("oauthClients");
+  const result = await getOAuthClientCached(id);
+  const name = result.success
+    ? result.data.clientName || result.data.clientId
+    : t("meta.detailFallback");
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
+      <IGRPPageBreadcrumbs
+        items={[
+          { label: t("detail.breadcrumbSettings"), href: "/settings" },
+          { label: t("detail.breadcrumbAccounts"), href: ROUTES.OAUTH_CLIENTS },
+          { label: name, href: `${ROUTES.OAUTH_CLIENTS}/${id}` },
+        ]}
+      />
       <OAuthClientDetail id={id} />
     </HydrationBoundary>
   );

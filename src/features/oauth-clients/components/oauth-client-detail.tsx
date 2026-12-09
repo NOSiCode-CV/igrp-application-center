@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -11,8 +10,9 @@ import {
   AlertDescription,
   Button,
   Form,
-  IGRPIcon,
+  IGRPDetailPage,
   IGRPUnsavedChangesBar,
+  useIGRPLeaveGuard,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
@@ -21,15 +21,17 @@ import { type Resolver, useForm } from "react-hook-form";
 import { useLinkedServiceAccount } from "@/features/service-accounts/use-service-accounts";
 import { useServerErrorMessage } from "@/i18n/server-error";
 import { ROUTES } from "@/lib/constants";
+import { HttpStatusError } from "@/lib/errors";
+import { applyFieldErrors } from "@/lib/form-errors";
 
 import { getDeleteBlockedReason } from "../lib/oauth-client-utils";
 import {
+  CLIENT_FIELD_RENAME,
   makeOAuthClientSchemas,
   type OAuthClientFormValues,
   toFormValues,
   toUpdateRequest,
 } from "../oauth-client-schemas";
-import { useCopyClientId } from "../use-copy-client-id";
 import { useOAuthClient, useUpdateOAuthClient } from "../use-oauth-clients";
 import { OAuthClientActivationDialog } from "./oauth-client-activation-dialog";
 import { ActiveBadge, ClientKindBadge } from "./oauth-client-badges";
@@ -65,8 +67,7 @@ export function OAuthClientDetail({ id }: { id: string }) {
 
   const router = useRouter();
   const { igrpToast } = useIGRPToast();
-  const copyClientId = useCopyClientId();
-  const { data: client } = useOAuthClient(id);
+  const { data: client, isError, error, refetch } = useOAuthClient(id);
   const linked = useLinkedServiceAccount(id);
   const update = useUpdateOAuthClient();
   const [dialog, setDialog] = useState<
@@ -90,19 +91,33 @@ export function OAuthClientDetail({ id }: { id: string }) {
     if (client && !form.formState.isDirty) form.reset(toFormValues(client));
   }, [client, form]);
 
-  // Leaving with unsaved edits asks first (spec §4.5).
+  // Leaving with unsaved edits asks first (spec §4.5): links, Back and unload.
   const isDirty = form.formState.isDirty;
-  useEffect(() => {
-    if (!isDirty) return;
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = ""; // older browsers only prompt when this is set
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [isDirty]);
+  const { dialog: leaveDialog } = useIGRPLeaveGuard(isDirty, {
+    description: t("create.leaveDescription"),
+  });
 
-  if (!client) return null; // page-critical data is prefetched; error.tsx covers failure
+  if (!client) {
+    return (
+      <IGRPDetailPage
+        back={{ href: ROUTES.OAUTH_CLIENTS, label: t("detail.back") }}
+        entity={{ title: t("meta.detailFallback") }}
+        status={
+          !isError
+            ? "loading"
+            : error instanceof HttpStatusError && error.status === 404
+              ? "not-found"
+              : "error"
+        }
+        loadingLabel={t("detail.loading")}
+        notFound={{
+          title: t("detail.notFoundTitle"),
+          description: t("detail.notFoundDescription"),
+        }}
+        error={{ message: t("detail.loadError"), onRetry: () => refetch() }}
+      />
+    );
+  }
 
   async function onSubmit(values: OAuthClientFormValues) {
     if (!client) return;
@@ -111,11 +126,18 @@ export function OAuthClientDetail({ id }: { id: string }) {
       request: toUpdateRequest(client, values),
     });
     if (!result.success) {
+      const marked = applyFieldErrors(
+        form,
+        result.fieldErrors,
+        CLIENT_FIELD_RENAME,
+      );
       igrpToast({
         id: "oauth-clients.update",
         type: "error",
         title: t("detail.saveErrorTitle"),
-        description: serverError(result.error),
+        description: serverError(
+          marked ? (result.fieldSummary ?? result.error) : result.error,
+        ),
       });
       return;
     }
@@ -148,49 +170,24 @@ export function OAuthClientDetail({ id }: { id: string }) {
         : undefined;
 
   return (
-    <div className="flex flex-col gap-6">
-      <Link
-        href={ROUTES.OAUTH_CLIENTS}
-        className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <IGRPIcon iconName="ArrowLeft" className="size-4" aria-hidden="true" />
-        {t("detail.back")}
-      </Link>
-      <header className="flex items-center gap-4">
-        <div className="flex size-13 items-center justify-center rounded-xl bg-info-subtle text-info-subtle-foreground">
-          <IGRPIcon iconName="KeyRound" className="size-6" aria-hidden="true" />
-        </div>
-        <div className="flex flex-1 flex-col gap-1.5">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            {client.clientName || client.clientId}
-          </h2>
-          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-            <ClientKindBadge grantTypes={client.grantTypes} />
-            <span className="inline-flex items-center gap-1">
-              {t("detail.clientId")}{" "}
-              <span className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-foreground">
-                {client.clientId}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label={t("actions.copyClientId")}
-                onClick={() => copyClientId(client.clientId)}
-              >
-                <IGRPIcon
-                  iconName="Copy"
-                  className="size-3.5"
-                  aria-hidden="true"
-                />
-              </Button>
-            </span>
+    <IGRPDetailPage
+      back={{ href: ROUTES.OAUTH_CLIENTS, label: t("detail.back") }}
+      entity={{
+        title: client.clientName || client.clientId,
+        status: (
+          <>
             <ActiveBadge active={client.active} />
-          </div>
-        </div>
-      </header>
-
+            <ClientKindBadge grantTypes={client.grantTypes} />
+          </>
+        ),
+        identifier: {
+          label: "Client ID",
+          value: client.clientId,
+          copyable: true,
+        },
+      }}
+      status="ready"
+    >
       {linked.duplicate ? (
         <Alert variant="destructive">
           <AlertDescription>{t("detail.duplicateAccounts")}</AlertDescription>
@@ -341,6 +338,7 @@ export function OAuthClientDetail({ id }: { id: string }) {
           onDeleted={() => router.push(ROUTES.OAUTH_CLIENTS)}
         />
       ) : null}
-    </div>
+      {leaveDialog}
+    </IGRPDetailPage>
   );
 }

@@ -7,6 +7,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createOAuthClient } from "@/actions/oauth-clients";
 
+const { toast } = vi.hoisted(() => ({ toast: vi.fn() }));
+vi.mock("@igrp/igrp-framework-react-design-system", async (orig) => ({
+  ...(await orig<object>()),
+  useIGRPToast: () => ({ igrpToast: toast }),
+}));
+
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
@@ -72,7 +78,9 @@ describe("OAuthClientCreate", () => {
         .getAllByRole("listitem")
         .some((li) => li.textContent?.includes("https://a.gov.cv/cb")),
     ).toBe(true);
-    await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
     await waitFor(() => expect(createOAuthClient).toHaveBeenCalled());
     expect(vi.mocked(createOAuthClient).mock.calls[0][0].redirectUris).toEqual([
       "https://a.gov.cv/cb",
@@ -92,7 +100,7 @@ describe("OAuthClientCreate", () => {
 
   it("rejects a scope with spaces and does not add it", async () => {
     renderPage();
-    const input = screen.getByRole("textbox", { name: "Scopes" });
+    const input = screen.getByRole("textbox", { name: /^Scopes/ });
     await userEvent.type(input, "openid email{Enter}");
     expect(
       await screen.findByText("Sem espaços. Prima Enter depois de cada valor."),
@@ -122,6 +130,28 @@ describe("OAuthClientCreate", () => {
     ).toBeInTheDocument();
   });
 
+  it("does not send a machine client without scopes", async () => {
+    renderPage();
+    await userEvent.type(screen.getByLabelText(/^Client ID/), "svc");
+    await userEvent.type(screen.getByLabelText(/^Nome/), "Svc");
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /authorization_code/ }),
+    );
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /refresh_token/ }),
+    );
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /client_credentials/ }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
+    expect(
+      await screen.findByText("Indique pelo menos um scope."),
+    ).toBeInTheDocument();
+    expect(createOAuthClient).not.toHaveBeenCalled();
+  });
+
   it("puts a 409 on the clientId field", async () => {
     vi.mocked(createOAuthClient).mockResolvedValueOnce({
       success: false,
@@ -130,13 +160,57 @@ describe("OAuthClientCreate", () => {
     });
     renderPage();
     await fillValidWebClient();
-    await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
     expect(
       await screen.findByText("Já existe um cliente com este client ID."),
     ).toBeInTheDocument();
   });
 
-  it("shows the secret once, with Concluir disabled until confirmed", async () => {
+  it("puts each API field error on its field", async () => {
+    vi.mocked(createOAuthClient).mockResolvedValueOnce({
+      success: false,
+      status: 400,
+      error: "redirectUris: URI inválido",
+      fieldSummary: "Erros de validação",
+      fieldErrors: { redirectUris: "URI inválido" },
+    });
+    renderPage();
+    await fillValidWebClient();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
+    expect(await screen.findByText("URI inválido")).toBeInTheDocument();
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: "Erros de validação" }),
+    );
+  });
+
+  it("shows the full error when no field error matched a form field", async () => {
+    toast.mockClear();
+    vi.mocked(createOAuthClient).mockResolvedValueOnce({
+      success: false,
+      status: 400,
+      error: "desconhecido: valor inválido",
+      fieldSummary: "Erros de validação",
+      fieldErrors: { desconhecido: "valor inválido" },
+    });
+    renderPage();
+    await fillValidWebClient();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: "desconhecido: valor inválido",
+        }),
+      ),
+    );
+  });
+
+  it("shows the secret once, with Ver cliente disabled until confirmed", async () => {
     vi.mocked(createOAuthClient).mockResolvedValueOnce({
       success: true,
       data: {
@@ -154,12 +228,14 @@ describe("OAuthClientCreate", () => {
     });
     renderPage();
     await fillValidWebClient();
-    await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
 
     expect(
       await screen.findByText("Este segredo não volta a ser mostrado."),
     ).toBeInTheDocument();
-    const done = screen.getByRole("button", { name: /Concluir/ });
+    const done = screen.getByRole("button", { name: "Ver cliente" });
     expect(done).toBeDisabled();
     await userEvent.click(
       screen.getByRole("checkbox", {
@@ -189,7 +265,9 @@ describe("OAuthClientCreate", () => {
     });
     renderPage();
     await fillValidWebClient();
-    await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
     await screen.findByText("Este segredo não volta a ser mostrado.");
 
     const unload = () => {
@@ -208,34 +286,32 @@ describe("OAuthClientCreate", () => {
 
   it("cancels straight to the list while only the defaults are set", async () => {
     renderPage();
-    const cancel = screen.getByRole("link", { name: "Cancelar" });
-    expect(cancel).toHaveAttribute("href", "/settings/accounts/clients");
-    cancel.addEventListener("click", (e) => e.preventDefault()); // no router in jsdom
-    await userEvent.click(cancel);
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(push).toHaveBeenCalledWith("/settings/accounts/clients");
   });
 
   it("asks before cancelling once a field is filled", async () => {
     renderPage();
     await userEvent.type(screen.getByLabelText(/^Nome/), "Invoice App");
-    await userEvent.click(screen.getByRole("link", { name: "Cancelar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
 
     const dialog = await screen.findByRole("alertdialog", {
-      name: "Sair sem registar o cliente?",
+      name: "Sair sem guardar?",
     });
     expect(dialog).toHaveTextContent(
       "Os dados que preencheu ainda não foram guardados. Se sair agora, vai perdê-los.",
     );
     await userEvent.click(
-      screen.getByRole("button", { name: "Continuar a preencher" }),
+      screen.getByRole("button", { name: "Continuar a editar" }),
     );
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(screen.getByLabelText(/^Nome/)).toHaveValue("Invoice App");
     expect(push).not.toHaveBeenCalled();
 
-    await userEvent.click(screen.getByRole("link", { name: "Cancelar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     await userEvent.click(
-      await screen.findByRole("button", { name: "Sair e descartar" }),
+      await screen.findByRole("button", { name: "Sair sem guardar" }),
     );
     expect(push).toHaveBeenCalledWith("/settings/accounts/clients");
   });
@@ -244,14 +320,20 @@ describe("OAuthClientCreate", () => {
     vi.mocked(createOAuthClient).mockReturnValueOnce(new Promise(() => {}));
     renderPage();
     await fillValidWebClient();
-    await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
+    const pending = await screen.findByRole("button", { name: "A registar…" });
+    expect(pending).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("names the page «Registar cliente OAuth»", () => {
+    renderPage();
     expect(
-      await screen.findByRole("button", { name: "A registar…" }),
-    ).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled();
-    expect(
-      screen.queryByRole("link", { name: "Cancelar" }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("heading", { name: "Registar cliente OAuth" }),
+    ).toBeInTheDocument();
   });
 
   it("says so when the server returns no secret, and still leads to the details", async () => {
@@ -271,14 +353,16 @@ describe("OAuthClientCreate", () => {
     });
     renderPage();
     await fillValidWebClient();
-    await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
 
     expect(
       await screen.findByText(
-        "O servidor não devolveu o segredo. Gere um novo nos detalhes do cliente.",
+        /mas o servidor não devolveu o segredo\. Gere um novo segredo nos detalhes/,
       ),
     ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Ver detalhes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Ver cliente" }));
     expect(push).toHaveBeenCalledWith("/settings/accounts/clients/u1");
   });
 
@@ -290,7 +374,9 @@ describe("OAuthClientCreate", () => {
     await userEvent.click(
       screen.getByRole("checkbox", { name: /refresh_token/ }),
     );
-    await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
 
     const message = await screen.findByText(
       "Escolha pelo menos um grant type.",
@@ -354,7 +440,9 @@ describe("OAuthClientCreate", () => {
     renderPage();
     await userEvent.type(screen.getByLabelText(/^Client ID/), "my-invoice");
     await userEvent.type(screen.getByLabelText(/^Nome/), "Invoice App");
-    await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
 
     const message = await screen.findByText(
       "Adicione pelo menos um URI de redirecionamento.",
@@ -364,5 +452,87 @@ describe("OAuthClientCreate", () => {
     expect(redirectInput.getAttribute("aria-describedby")).toContain(
       message.id,
     );
+  });
+
+  describe("after registering with a secret", () => {
+    const SECRET_OK = {
+      success: true as const,
+      data: {
+        id: "u1",
+        clientId: "my-invoice",
+        clientSecret: "s3cret",
+        active: true,
+        accessTokenTtl: 1,
+        refreshTokenTtl: 1,
+        authorizationCodeTtl: 1,
+        scopes: [],
+        redirectUris: [],
+        grantTypes: [],
+      },
+    };
+    async function registerWithSecret() {
+      vi.mocked(createOAuthClient).mockResolvedValueOnce(SECRET_OK);
+      const qc = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      render(
+        <QueryClientProvider client={qc}>
+          <a href="/settings">Definições</a>
+          <OAuthClientCreate />
+        </QueryClientProvider>,
+      );
+      await fillValidWebClient();
+      await userEvent.click(
+        screen.getByRole("button", { name: "Registar cliente" }),
+      );
+      await screen.findByText("Este segredo não volta a ser mostrado.");
+      return qc;
+    }
+
+    it("asks before an in-app link leaves the new secret", async () => {
+      await registerWithSecret();
+      await userEvent.click(screen.getByRole("link", { name: "Definições" }));
+      const dialog = await screen.findByRole("alertdialog", {
+        name: "Sair sem guardar?",
+      });
+      expect(dialog).toHaveTextContent(
+        "O segredo não volta a ser mostrado. Se não o guardou, terá de gerar outro.",
+      );
+      expect(push).not.toHaveBeenCalled();
+      await userEvent.click(
+        screen.getByRole("button", { name: "Continuar a editar" }),
+      );
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(screen.getByDisplayValue(/^•+$|s3cret/)).toBeInTheDocument();
+    });
+
+    it("keeps one h1 and asks before its back link leaves the new secret", async () => {
+      await registerWithSecret();
+      expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+      expect(
+        screen.getByRole("heading", { level: 2, name: "Cliente registado" }),
+      ).toBeInTheDocument();
+      await userEvent.click(
+        screen.getByRole("link", { name: "Clientes OAuth" }),
+      );
+      expect(
+        await screen.findByRole("alertdialog", { name: "Sair sem guardar?" }),
+      ).toBeInTheDocument();
+      expect(push).not.toHaveBeenCalled();
+    });
+
+    it("moves focus to the result title", async () => {
+      await registerWithSecret();
+      expect(
+        screen.getByRole("heading", { name: "Cliente registado" }),
+      ).toHaveFocus();
+    });
+
+    it("keeps the secret out of the query cache", async () => {
+      const qc = await registerWithSecret();
+      for (const q of qc.getQueryCache().getAll()) {
+        expect(JSON.stringify(q.state.data ?? null)).not.toContain("s3cret");
+      }
+    });
   });
 });
