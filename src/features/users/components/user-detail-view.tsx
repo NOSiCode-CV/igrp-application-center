@@ -73,7 +73,7 @@ function UserDetailReady({
 
   const isSelf = currentUser?.id === user.id;
   const isActive = user.status === "ACTIVE";
-  const name = user.name || user.email || "";
+  const name = user.name || user.email || t("notAvailable");
 
   const saveName = async (value: string) => {
     const res = await updateUser({
@@ -91,15 +91,23 @@ function UserDetailReady({
     });
   };
 
-  const copyEmail = () =>
-    void navigator.clipboard?.writeText(user.email ?? "").then(() =>
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(user.email ?? "");
       igrpToast({
         id: "users.email-copy",
         type: "success",
         title: t("detail.emailCopied"),
         duration: 4000,
-      }),
-    );
+      });
+    } catch {
+      igrpToast({
+        id: "users.email-copy",
+        type: "error",
+        title: t("detail.copyEmailFailed"),
+      });
+    }
+  };
 
   return (
     <>
@@ -127,7 +135,7 @@ function UserDetailReady({
               id: "copy-email",
               label: t("detail.copyEmail"),
               iconName: "Copy",
-              onSelect: copyEmail,
+              onSelect: () => void copyEmail(),
               hidden: !user.email,
             },
             {

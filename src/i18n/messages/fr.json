@@ -270,7 +270,8 @@
       "nameLabel": "nom",
       "nameRequired": "Indiquez le nom.",
       "copyEmail": "Copier l'email",
-      "emailCopied": "Email copié"
+      "emailCopied": "Email copié",
+      "copyEmailFailed": "Impossible de copier l'email"
     },
     "applications": {
       "searchLabel": "Rechercher une application",

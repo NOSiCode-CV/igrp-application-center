@@ -7,6 +7,7 @@ import { UserDetailView } from "@/features/users/components/user-detail-view";
 
 import { IntlWrapper } from "../../helpers/intl";
 
+const toast = vi.hoisted(() => vi.fn());
 const updateUser = vi.fn().mockResolvedValue({ success: true });
 const state = {
   user: { id: "u1", name: "Ana Lopes", email: "ana@x.cv", status: "ACTIVE" },
@@ -29,6 +30,12 @@ vi.mock("@/features/users/use-users", () => ({
     mutateAsync: vi.fn().mockResolvedValue({ success: true }),
     isPending: false,
   }),
+}));
+vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
+  ...(await vi.importActual<object>(
+    "@igrp/igrp-framework-react-design-system",
+  )),
+  useIGRPToast: () => ({ igrpToast: toast }),
 }));
 vi.mock("@/features/files/use-files", () => ({
   useFiles: () => ({ data: undefined, isLoading: false }),
@@ -70,6 +77,8 @@ describe("UserDetailView", () => {
     state.isError = false;
     state.isPending = false;
     updateUser.mockClear();
+    toast.mockClear();
+    state.user = { ...state.user, name: "Ana Lopes", email: "ana@x.cv" };
   });
 
   it("shows back link, name, status and one h1", () => {
@@ -148,5 +157,33 @@ describe("UserDetailView", () => {
       screen.getByRole("link", { name: "Voltar a Utilizadores" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+  });
+
+  it("falls back to N/A when the user has no name and no email", () => {
+    state.user = { ...state.user, name: "", email: "" };
+    render(<UserDetailView id="u1" />, { wrapper });
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("N/A");
+  });
+
+  it.each([
+    ["success", undefined, "success"],
+    ["failure", new Error("denied"), "error"],
+  ])("copy email %s toasts %s", async (_n, err, type) => {
+    const writeText = vi.fn(() =>
+      err ? Promise.reject(err) : Promise.resolve(),
+    );
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    render(<UserDetailView id="u1" />, { wrapper });
+    await userEvent.click(screen.getByRole("button", { name: /mais ações/i }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Copiar email" }),
+    );
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type })),
+    );
+    expect(writeText).toHaveBeenCalledWith("ana@x.cv");
   });
 });
