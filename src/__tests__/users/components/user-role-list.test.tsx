@@ -133,10 +133,12 @@ describe("UserRoleList", () => {
     expect(
       screen.getByText("Único superadministrador: não pode ser revogado"),
     ).toBeInTheDocument();
-    // Only the Gestor row has a revoke action.
     expect(
-      screen.getAllByRole("button", { name: "Revogar perfil" }),
-    ).toHaveLength(1);
+      screen.getByRole("button", { name: "Revogar Gestor" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Revogar Superadmin" }),
+    ).not.toBeInTheDocument();
   });
 
   it("revoke asks with the department name", async () => {
@@ -144,7 +146,7 @@ describe("UserRoleList", () => {
     renderList();
     // One action: the DS shows a direct button, not a ⋯ menu.
     await userEvent.click(
-      screen.getByRole("button", { name: "Revogar perfil" }),
+      screen.getByRole("button", { name: "Revogar Gestor" }),
     );
     const dialog = await screen.findByRole("alertdialog");
     expect(

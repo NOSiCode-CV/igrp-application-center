@@ -543,7 +543,8 @@
         "role": "Profil",
         "department": "Département",
         "actions": "Actions"
-      }
+      },
+      "revokeRow": "Révoquer {role}"
     },
     "emptyCell": "—"
   },

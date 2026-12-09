@@ -127,7 +127,9 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
             actions={[
               {
                 id: "revoke",
-                label: t("roleList.revoke"),
+                label: t("roleList.revokeRow", {
+                  role: row.original.name ?? row.original.code,
+                }),
                 iconName: "ShieldOff",
                 tone: "destructive",
                 onSelect: () => setRoleToRevoke(row.original),
