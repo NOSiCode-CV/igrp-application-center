@@ -10,6 +10,7 @@ import {
   IGRPEmptyState,
   IGRPFormDialog,
   IGRPInlineError,
+  IGRPLabel,
   Select,
   SelectContent,
   SelectItem,
@@ -143,12 +144,13 @@ export function ManageMenusModal({
       description={t("description")}
     >
       <div className="flex flex-col gap-3">
+        <IGRPLabel label={t("appLabel")} id="manage-menus-app" />
         <Select
           value={selectedApp}
           onValueChange={setSelectedApp}
           disabled={apps.isLoading}
         >
-          <SelectTrigger aria-label={t("appLabel")}>
+          <SelectTrigger id="manage-menus-app">
             <SelectValue placeholder={t("chooseApp")} />
           </SelectTrigger>
           <SelectContent>

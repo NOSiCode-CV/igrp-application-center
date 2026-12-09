@@ -27,18 +27,19 @@ const show = (descendants: number) =>
 afterEach(cleanup);
 
 describe("DepartmentDeleteDialog", () => {
-  it("names the subdepartments that go with it", () => {
+  it("puts the subdepartments in the dialog description", () => {
     show(2);
     expect(document.body.querySelector("p p")).toBeNull();
-    expect(
-      screen.getByText("Também elimina 2 subdepartamentos e os perfis deles."),
-    ).toBeTruthy();
+    const dialog = screen.getByRole("alertdialog");
+    expect(dialog).toHaveAccessibleDescription(/2 subdepartamentos/);
+    expect(dialog).toHaveAccessibleDescription(/destes departamentos/);
   });
 
   it("says nothing about subdepartments for a leaf", () => {
     show(0);
-    expect(screen.queryByText(/Também elimina/)).toBeNull();
-    expect(screen.getByText(pt.departments.delete.description)).toBeTruthy();
+    const dialog = screen.getByRole("alertdialog");
+    expect(dialog).not.toHaveAccessibleDescription(/Também elimina/);
+    expect(dialog).toHaveAccessibleDescription(/deste departamento perdem/);
   });
 
   it("still asks for the code", async () => {

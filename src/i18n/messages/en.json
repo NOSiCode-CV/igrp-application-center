@@ -1046,7 +1046,7 @@
       "columnPermission": "Permission",
       "columnDescription": "Description",
       "columnActive": "Active",
-      "noDescription": "N/A",
+      "noDescription": "No description",
       "removeLabel": "Remove permission {name}",
       "addLabel": "Add permission {name}"
     },
@@ -1152,7 +1152,7 @@
       "columnRole": "Role",
       "columnDescription": "Description",
       "columnStatus": "Status",
-      "noDescription": "N/A"
+      "noDescription": "No description"
     },
     "row": {
       "collapse": "Collapse role",
@@ -1206,7 +1206,7 @@
       "selectOne": "Select permission {name}",
       "columnName": "Name",
       "columnDescription": "Description",
-      "noDescription": "N/A",
+      "noDescription": "No description",
       "filterPlaceholder": "Filter by name…",
       "selected": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
       "loading": "Loading permissions…",
@@ -1629,7 +1629,7 @@
     "sidebar": {
       "title": "Departments",
       "summaryWithInactive": "{active, plural, =0 {0 active} other {# active}} · {inactive, plural, =0 {0 inactive} other {# inactive}}",
-      "summary": "{count, plural, =1 {# department} other {# departments}}",
+      "summary": "{count, plural, =0 {No departments} =1 {# department} other {# departments}}",
       "summaryNested": "{top, plural, =0 {No departments} =1 {# department} other {# departments}} ({total} with sub-departments)",
       "searchPlaceholder": "Search department…",
       "filtering": "Filtering…",
@@ -1690,8 +1690,7 @@
     },
     "delete": {
       "title": "Delete department",
-      "description": "This action is irreversible. The department is deleted, along with the roles, permissions and menus associated with it. Users in these departments lose their session.",
-      "cascade": "{count, plural, =0 {} =1 {Also deletes 1 subdepartment and its roles.} other {Also deletes # subdepartments and their roles.}}",
+      "description": "This action is irreversible. The department is deleted, along with the roles, permissions and menus associated with it.{count, plural, =0 {} =1 { Also deletes 1 subdepartment and its roles.} other { Also deletes # subdepartments and their roles.}} {count, plural, =0 {Users in this department lose their session.} other {Users in these departments lose their session.}}",
       "toast": {
         "successTitle": "Department deleted",
         "successDescription": "Department ''{name}'' was deleted.",

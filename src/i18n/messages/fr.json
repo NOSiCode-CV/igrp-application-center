@@ -1046,7 +1046,7 @@
       "columnPermission": "Permission",
       "columnDescription": "Description",
       "columnActive": "Actif",
-      "noDescription": "N/D",
+      "noDescription": "Aucune description",
       "removeLabel": "Retirer la permission {name}",
       "addLabel": "Ajouter la permission {name}"
     },
@@ -1152,7 +1152,7 @@
       "columnRole": "Rôle",
       "columnDescription": "Description",
       "columnStatus": "Statut",
-      "noDescription": "N/D"
+      "noDescription": "Aucune description"
     },
     "row": {
       "collapse": "Réduire le rôle",
@@ -1206,7 +1206,7 @@
       "selectOne": "Sélectionner la permission {name}",
       "columnName": "Nom",
       "columnDescription": "Description",
-      "noDescription": "N/D",
+      "noDescription": "Aucune description",
       "filterPlaceholder": "Filtrer par nom…",
       "selected": "{count, plural, =0 {Aucune sélection} one {# sélectionné} other {# sélectionnés}}",
       "loading": "Chargement des permissions…",
@@ -1629,7 +1629,7 @@
     "sidebar": {
       "title": "Départements",
       "summaryWithInactive": "{active, plural, =0 {0 actif} =1 {1 actif} other {# actifs}} · {inactive, plural, =0 {0 inactif} =1 {1 inactif} other {# inactifs}}",
-      "summary": "{count, plural, one {# département} other {# départements}}",
+      "summary": "{count, plural, =0 {Aucun département} one {# département} other {# départements}}",
       "summaryNested": "{top, plural, =0 {Aucun département} one {# département} other {# départements}} ({total} avec sous-départements)",
       "searchPlaceholder": "Rechercher un département…",
       "filtering": "Filtrage en cours…",
@@ -1690,8 +1690,7 @@
     },
     "delete": {
       "title": "Supprimer le département",
-      "description": "Cette action est irréversible. Le département est supprimé, ainsi que les rôles, permissions et menus qui lui sont associés. Les utilisateurs de ces départements perdent leur session.",
-      "cascade": "{count, plural, =0 {} =1 {Supprime aussi 1 sous-département et ses rôles.} other {Supprime aussi # sous-départements et leurs rôles.}}",
+      "description": "Cette action est irréversible. Le département est supprimé, ainsi que les rôles, permissions et menus qui lui sont associés.{count, plural, =0 {} =1 { Supprime aussi 1 sous-département et ses rôles.} other { Supprime aussi # sous-départements et leurs rôles.}} {count, plural, =0 {Les utilisateurs de ce département perdent leur session.} other {Les utilisateurs de ces départements perdent leur session.}}",
       "toast": {
         "successTitle": "Département supprimé",
         "successDescription": "Le département « {name} » a été supprimé.",

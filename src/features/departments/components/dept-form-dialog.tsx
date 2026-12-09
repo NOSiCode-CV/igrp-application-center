@@ -231,7 +231,6 @@ export function DepartmentFormDialog({
             required
             disabled={isLoading || !!department}
             autoComplete="off"
-            onFocus={() => form.trigger("code")}
           />
           <IGRPTextarea
             name="description"

@@ -74,9 +74,9 @@ export function DepartmentDetail({ department, onEdit, onManageApps }: Props) {
       <div className="flex flex-col lg:flex-row items-start justify-between mb-6 gap-4">
         <div className="w-full lg:w-auto">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-xl font-bold text-balance">
+            <h2 className="text-xl font-bold text-balance">
               {department.name}
-            </h1>
+            </h2>
             <IGRPStatusBadge
               status={entityStatus(department.status)}
               label={department.status ? statusLabel(department.status) : "—"}

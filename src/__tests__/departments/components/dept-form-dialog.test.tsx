@@ -48,15 +48,9 @@ describe("DepartmentFormDialog validation timing", () => {
     await user.tab();
     expect(await screen.findByText(nameRequired)).toBeTruthy();
 
-    // The code field validates itself once on focus (onFocus -> trigger).
-    // Typing must not re-validate it: the message stays the one from focus.
+    // Tabbing into an empty Código must not show its error before the user leaves it.
     await user.click(code);
-    const onFocus = (await screen.findAllByRole("alert")).map(
-      (e) => e.textContent,
-    );
-    await user.keyboard("a");
-    const afterTyping = screen.getAllByRole("alert").map((e) => e.textContent);
-    expect(afterTyping).toEqual(onFocus);
+    expect(screen.queryByText(/Indique o código/)).toBeNull();
   });
 
   it("shows schema messages instead of the browser balloon", async () => {
