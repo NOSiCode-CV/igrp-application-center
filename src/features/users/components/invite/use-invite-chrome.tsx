@@ -24,3 +24,13 @@ export function useInviteChrome(): Pick<
     ),
   };
 }
+
+/** The three accept-flow steps, as the card layout wants them. */
+export function useInviteSteps() {
+  const t = useTranslations("users.invite.accept.steps");
+  return [
+    { id: "email", title: t("email.label") },
+    { id: "code", title: t("code.label") },
+    { id: "accept", title: t("accept.label") },
+  ];
+}

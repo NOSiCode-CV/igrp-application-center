@@ -175,8 +175,9 @@
         "rolesPickDepartment": "Choisissez d’abord un département pour voir les rôles disponibles."
       },
       "accept": {
+        "pageTitle": "Invitation",
         "errors": {
-          "emailValidation": "Erreur lors de la validation de l’e-mail",
+          "emailValidation": "Impossible de valider l’e-mail. Vérifiez l’adresse et réessayez.",
           "invalidCode": "Code invalide"
         },
         "toasts": {
@@ -205,19 +206,22 @@
             "label": "Code",
             "sub": "Vérification"
           },
+          "accept": {
+            "label": "Accepter"
+          },
           "confirm": {
             "label": "Confirmer",
             "sub": "Invitation"
           }
         },
         "emailStep": {
-          "eyebrow": "Confirmation",
-          "title": "Bienvenue",
-          "description": "Saisissez votre e-mail pour accéder à l’invitation.",
+          "title": "Confirmez votre e-mail",
+          "description": "Vous avez reçu une invitation pour le département {department}. Indiquez l’e-mail où vous l’avez reçue.",
+          "descriptionNoDepartment": "Indiquez l’e-mail où vous avez reçu l’invitation.",
           "emailLabel": "E-mail",
-          "emailPlaceholder": "exemple@email.cv",
-          "submit": "Envoyer le code",
-          "submitting": "Envoi…"
+          "emailPlaceholder": "nom@organisation.cv",
+          "formatError": "Indiquez un e-mail valide, p. ex. nom@domaine.cv.",
+          "submit": "Continuer"
         },
         "otpStep": {
           "eyebrow": "Vérification",
@@ -255,18 +259,17 @@
           "signOut": "Se déconnecter"
         },
         "rejectedStep": {
-          "eyebrow": "Refusée",
           "title": "Invitation refusée",
-          "description": "Vous avez choisi de ne pas accepter l’accès à ce module."
+          "description": "Vous avez refusé l’accès à cette application. Si vous changez d’avis, demandez une nouvelle invitation à l’administrateur."
         },
         "responseStep": {
-          "eyebrow": "Invitation",
-          "title": "Accepter l’accès",
+          "title": "Accepter l’invitation",
           "description": "Vérifiez les détails avant de confirmer.",
           "email": "E-mail",
           "department": "Département",
           "roles": "Rôles",
           "accept": "Accepter l’invitation",
+          "invitedBy": "Invité par",
           "processing": "Traitement…",
           "reject": "Refuser",
           "rejectConfirm": {

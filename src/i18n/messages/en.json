@@ -175,8 +175,9 @@
         "rolesPickDepartment": "Choose a department first to see the available roles."
       },
       "accept": {
+        "pageTitle": "Invitation",
         "errors": {
-          "emailValidation": "Error validating email",
+          "emailValidation": "We could not validate the email. Check the address and try again.",
           "invalidCode": "Invalid code"
         },
         "toasts": {
@@ -205,19 +206,22 @@
             "label": "Code",
             "sub": "Verification"
           },
+          "accept": {
+            "label": "Accept"
+          },
           "confirm": {
             "label": "Confirm",
             "sub": "Invitation"
           }
         },
         "emailStep": {
-          "eyebrow": "Confirmation",
-          "title": "Welcome",
-          "description": "Enter your email to access the invitation.",
+          "title": "Confirm your email",
+          "description": "You received an invitation to the {department} department. Enter the email where you received it.",
+          "descriptionNoDepartment": "Enter the email where you received the invitation.",
           "emailLabel": "Email",
-          "emailPlaceholder": "example@email.cv",
-          "submit": "Send code",
-          "submitting": "Sending…"
+          "emailPlaceholder": "name@organisation.cv",
+          "formatError": "Enter a valid email, e.g. name@domain.cv.",
+          "submit": "Continue"
         },
         "otpStep": {
           "eyebrow": "Verification",
@@ -255,20 +259,19 @@
           "signOut": "Sign out"
         },
         "rejectedStep": {
-          "eyebrow": "Rejected",
-          "title": "Invitation rejected",
-          "description": "You chose not to accept access to this module."
+          "title": "Invitation declined",
+          "description": "You declined access to this application. If you change your mind, ask the administrator for a new invitation."
         },
         "responseStep": {
-          "eyebrow": "Invitation",
-          "title": "Accept access",
+          "title": "Accept the invitation",
           "description": "Review the details before confirming.",
           "email": "Email",
           "department": "Department",
           "roles": "Roles",
           "accept": "Accept invitation",
+          "invitedBy": "Invited by",
           "processing": "Processing…",
-          "reject": "Reject",
+          "reject": "Decline",
           "rejectConfirm": {
             "title": "Reject invitation?",
             "description": "This action cannot be undone. You will need to ask the administrator for a new invitation if you change your mind.",

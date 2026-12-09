@@ -9,12 +9,9 @@ export type UsersValidationTranslator = (
   key: keyof Messages["users"]["validation"],
 ) => string;
 
-const makeEmailSchema = (t: UsersValidationTranslator) =>
-  z.email({ message: t("emailInvalid") }).max(254);
-
-export const makeInviteEmailFormSchema = (t: UsersValidationTranslator) =>
+export const makeInviteEmailFormSchema = (message: string) =>
   z.object({
-    email: makeEmailSchema(t),
+    email: z.email({ message }).max(254),
   });
 export type InviteEmailFormArgs = z.infer<
   ReturnType<typeof makeInviteEmailFormSchema>

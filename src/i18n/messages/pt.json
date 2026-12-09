@@ -175,8 +175,9 @@
         "rolesPickDepartment": "Escolha primeiro um departamento para ver os perfis disponíveis."
       },
       "accept": {
+        "pageTitle": "Convite",
         "errors": {
-          "emailValidation": "Não foi possível validar o email.",
+          "emailValidation": "Não foi possível validar o email. Confirme o endereço e tente novamente.",
           "invalidCode": "Código inválido"
         },
         "toasts": {
@@ -205,19 +206,22 @@
             "label": "Código",
             "sub": "Verificação"
           },
+          "accept": {
+            "label": "Aceitar"
+          },
           "confirm": {
             "label": "Confirmar",
             "sub": "Convite"
           }
         },
         "emailStep": {
-          "eyebrow": "Confirmação",
-          "title": "Bem-vindo",
-          "description": "Introduza o seu email para aceder ao convite.",
+          "title": "Confirme o seu email",
+          "description": "Recebeu um convite para o departamento {department}. Indique o email onde o recebeu.",
+          "descriptionNoDepartment": "Indique o email onde recebeu o convite.",
           "emailLabel": "Email",
-          "emailPlaceholder": "exemplo@email.cv",
-          "submit": "Enviar código",
-          "submitting": "A enviar…"
+          "emailPlaceholder": "nome@organizacao.cv",
+          "formatError": "Indique um email válido, p. ex. nome@dominio.cv.",
+          "submit": "Continuar"
         },
         "otpStep": {
           "eyebrow": "Verificação",
@@ -255,20 +259,19 @@
           "signOut": "Terminar sessão"
         },
         "rejectedStep": {
-          "eyebrow": "Rejeitado",
-          "title": "Convite rejeitado",
-          "description": "Optou por não aceitar o acesso a este módulo."
+          "title": "Convite recusado",
+          "description": "Recusou o acesso a esta aplicação. Se mudar de ideias, peça um novo convite ao administrador."
         },
         "responseStep": {
-          "eyebrow": "Convite",
-          "title": "Aceitar Acesso",
-          "description": "Revise os detalhes antes de confirmar.",
+          "title": "Aceitar o convite",
+          "description": "Reveja os detalhes antes de confirmar.",
           "email": "Email",
           "department": "Departamento",
           "roles": "Perfis",
-          "accept": "Aceitar Convite",
+          "accept": "Aceitar convite",
+          "invitedBy": "Convidado por",
           "processing": "A processar…",
-          "reject": "Rejeitar",
+          "reject": "Recusar",
           "rejectConfirm": {
             "title": "Rejeitar convite?",
             "description": "Esta ação não pode ser desfeita. Terá de solicitar um novo convite ao administrador se mudar de ideias.",

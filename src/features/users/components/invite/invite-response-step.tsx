@@ -11,13 +11,12 @@ import {
   AlertDialogTitle,
   Badge,
   Button,
+  IGRPAuthCardLayout,
   IGRPIcon,
-  type IGRPIconProps,
-  Separator,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { InviteStepHeader } from "./invite-step-header";
+import { useInviteChrome, useInviteSteps } from "./use-invite-chrome";
 
 interface CodeDescriptionLike {
   code?: string;
@@ -26,6 +25,7 @@ interface CodeDescriptionLike {
 
 export interface InvitationLike {
   email: string;
+  invitedBy?: string;
   department?: CodeDescriptionLike[] | CodeDescriptionLike | null;
   roles?: CodeDescriptionLike[] | null;
 }
@@ -46,8 +46,12 @@ function toArray(
 
 export function toInvitationLike(dto: unknown): InvitationLike {
   const record = (dto ?? {}) as Record<string, unknown>;
+  // The API InvitationDTO carries the address in identifierValue.
+  const email = record.identifierValue ?? record.email;
   return {
-    email: typeof record.email === "string" ? record.email : "",
+    email: typeof email === "string" ? email : "",
+    invitedBy:
+      typeof record.invitedBy === "string" ? record.invitedBy : undefined,
     department: record.department as InvitationLike["department"],
     roles: record.roles as InvitationLike["roles"],
   };
@@ -61,94 +65,74 @@ export function InviteResponseStep({
 }: InviteResponseStepProps) {
   const t = useTranslations("users.invite.accept.responseStep");
   const tc = useTranslations("common.actions");
+  const chrome = useInviteChrome();
+  const steps = useInviteSteps();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const departments = toArray(invitation.department);
   const roles = invitation.roles ?? [];
 
   return (
     <>
-      <div className="flex flex-col gap-8">
-        <InviteStepHeader
-          icon="Mail"
-          eyebrow={t("eyebrow")}
-          title={t("title")}
-          description={t("description")}
-        />
-
-        <dl className="flex flex-col gap-5 rounded-2xl border border-border/60 bg-muted/30 p-5">
-          <InvitationRow icon="Mail" label={t("email")}>
+      <IGRPAuthCardLayout
+        {...chrome}
+        title={t("title")}
+        description={t("description")}
+        steps={steps}
+        current="accept"
+        footer={
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <Button
+              variant="outline"
+              onClick={() => setConfirmOpen(true)}
+              disabled={isSubmitting}
+            >
+              {t("reject")}
+            </Button>
+            <Button onClick={onAccept} disabled={isSubmitting}>
+              {isSubmitting ? (
+                <IGRPIcon
+                  iconName="LoaderCircle"
+                  data-icon="inline-start"
+                  className="animate-spin"
+                />
+              ) : null}
+              {isSubmitting ? t("processing") : t("accept")}
+            </Button>
+          </div>
+        }
+      >
+        <dl className="flex flex-col gap-4 text-sm">
+          <InvitationRow label={t("email")}>
             <span className="font-medium text-foreground">
               {invitation.email}
             </span>
           </InvitationRow>
-
           {departments.length > 0 ? (
-            <>
-              <Separator />
-              <InvitationRow icon="Building2" label={t("department")}>
-                <div className="flex flex-wrap gap-1.5">
-                  {departments.map((dept) => (
-                    <Badge
-                      key={dept.code ?? dept.description}
-                      variant="secondary"
-                    >
-                      {dept.description || dept.code}
-                    </Badge>
-                  ))}
-                </div>
-              </InvitationRow>
-            </>
+            <InvitationRow label={t("department")}>
+              {departments.map((d) => d.description || d.code).join(", ")}
+            </InvitationRow>
           ) : null}
-
           {roles.length > 0 ? (
-            <>
-              <Separator />
-              <InvitationRow icon="Shield" label={t("roles")}>
-                <div className="flex flex-wrap gap-1.5">
-                  {roles.map((role) => (
-                    <Badge
-                      key={role.code ?? role.description}
-                      variant="secondary"
-                    >
-                      {role.description || role.code}
-                    </Badge>
-                  ))}
-                </div>
-              </InvitationRow>
-            </>
+            <InvitationRow label={t("roles")}>
+              <div className="flex flex-wrap gap-1.5">
+                {roles.map((role) => (
+                  <Badge
+                    key={role.code ?? role.description}
+                    variant="secondary"
+                  >
+                    {role.description || role.code}
+                  </Badge>
+                ))}
+              </div>
+            </InvitationRow>
+          ) : null}
+          {invitation.invitedBy ? (
+            <InvitationRow label={t("invitedBy")}>
+              {invitation.invitedBy}
+            </InvitationRow>
           ) : null}
         </dl>
-
-        <div className="flex flex-col gap-3">
-          <Button
-            size="lg"
-            className="w-full"
-            onClick={onAccept}
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? (
-              <IGRPIcon
-                iconName="LoaderCircle"
-                data-icon="inline-start"
-                className="animate-spin"
-              />
-            ) : (
-              <IGRPIcon iconName="Check" data-icon="inline-start" />
-            )}
-            {isSubmitting ? t("processing") : t("accept")}
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            className="w-full"
-            onClick={() => setConfirmOpen(true)}
-            disabled={isSubmitting}
-          >
-            <IGRPIcon iconName="X" data-icon="inline-start" />
-            {t("reject")}
-          </Button>
-        </div>
-      </div>
+      </IGRPAuthCardLayout>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
@@ -184,28 +168,16 @@ export function InviteResponseStep({
 }
 
 function InvitationRow({
-  icon,
   label,
   children,
 }: {
-  icon: IGRPIconProps["iconName"];
   label: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3">
-      <IGRPIcon
-        iconName={icon}
-        aria-hidden="true"
-        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-        strokeWidth={1.75}
-      />
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <dt className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-          {label}
-        </dt>
-        <dd className="text-sm">{children}</dd>
-      </div>
+    <div className="flex flex-col gap-1">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd>{children}</dd>
     </div>
   );
 }

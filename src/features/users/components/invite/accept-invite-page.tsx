@@ -4,7 +4,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 
 import {
-  IGRPIcon,
+  IGRPAuthCardLayout,
+  IGRPLoadingState,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import { useSession } from "next-auth/react";
@@ -19,7 +20,7 @@ import {
 } from "@/features/users/use-users";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
-import { InviteCardShell, type InviteStepIndex } from "./invite-card-shell";
+import { InviteCardShell } from "./invite-card-shell";
 import { InviteEmailStep } from "./invite-email-step";
 import { InviteErrorState } from "./invite-error-state";
 import {
@@ -32,6 +33,7 @@ import {
 import { InviteOtpStep } from "./invite-otp-step";
 import { InviteRejectedStep } from "./invite-rejected-step";
 import { InviteResponseStep, toInvitationLike } from "./invite-response-step";
+import { useInviteChrome, useInviteSteps } from "./use-invite-chrome";
 
 const ERROR_KIND_BY_STEP: Partial<
   Record<Step["kind"], "invalid" | "mismatch" | "expired">
@@ -40,20 +42,6 @@ const ERROR_KIND_BY_STEP: Partial<
   "email-mismatch": "mismatch",
   "token-expired": "expired",
 };
-
-function stepIndex(kind: Step["kind"]): InviteStepIndex | undefined {
-  switch (kind) {
-    case "email-entry":
-    case "email-auto-submit":
-      return 0;
-    case "otp-entry":
-      return 1;
-    case "response":
-      return 2;
-    default:
-      return undefined;
-  }
-}
 
 export function AcceptInvitePage() {
   const searchParams = useSearchParams();
@@ -80,6 +68,26 @@ export function AcceptInvitePage() {
   });
 
   const [step, dispatch] = useReducer(inviteFlowReducer, initialStep);
+  const chrome = useInviteChrome();
+  const steps = useInviteSteps();
+  const invitationLike = invitation ? toInvitationLike(invitation) : null;
+  const dept = [invitationLike?.department ?? []].flat()[0];
+  const departmentName = dept?.description || dept?.code;
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const firstStepRef = useRef(true);
+  // shortcut: o DS não foca o h1 ao mudar de passo, mudar quando IGRPAuthCardLayout tiver autoFocusTitle
+  // biome-ignore lint/correctness/useExhaustiveDependencies: step.kind is the trigger
+  useEffect(() => {
+    if (firstStepRef.current) {
+      firstStepRef.current = false;
+      return;
+    }
+    const h1 = rootRef.current?.querySelector("h1");
+    if (!h1) return;
+    h1.tabIndex = -1;
+    h1.focus();
+  }, [step.kind]);
 
   const autoSubmittedEmailRef = useRef<string | null>(null);
 
@@ -143,6 +151,8 @@ export function AcceptInvitePage() {
         dispatch({ type: "token-expired", message });
       } else if (cls === "mismatch") {
         dispatch({ type: "email-mismatch", message });
+      } else if (cls === "invalid") {
+        dispatch({ type: "invitation-invalid", message });
       } else {
         dispatch({
           type: "email-error",
@@ -160,6 +170,8 @@ export function AcceptInvitePage() {
         dispatch({ type: "token-expired", message });
       } else if (cls === "mismatch") {
         dispatch({ type: "email-mismatch", message });
+      } else if (cls === "invalid") {
+        dispatch({ type: "invitation-invalid", message });
       } else {
         dispatch({
           type: "otp-error",
@@ -342,6 +354,10 @@ export function AcceptInvitePage() {
               dispatch({ type: "token-expired", message: result.error });
               return;
             }
+            if (cls === "invalid") {
+              dispatch({ type: "invitation-invalid", message: result.error });
+              return;
+            }
             igrpToast({
               type: "error",
               id: "invite.auto-verify",
@@ -362,6 +378,10 @@ export function AcceptInvitePage() {
             dispatch({ type: "token-expired", message });
             return;
           }
+          if (cls === "invalid") {
+            dispatch({ type: "invitation-invalid", message });
+            return;
+          }
           igrpToast({
             type: "error",
             id: "invite.auto-verify",
@@ -380,8 +400,19 @@ export function AcceptInvitePage() {
     (step.kind === "response" && !invitation && !isLoadingInvitation
       ? "invalid"
       : undefined);
+
+  const loadingLabel =
+    step.kind === "bootstrapping"
+      ? t("loading.validatingInvite")
+      : step.kind === "email-auto-submit"
+        ? t("loading.validatingEmail")
+        : step.kind === "response" && isLoadingInvitation
+          ? t("loading.loadingInvite")
+          : null;
+
+  let content: React.ReactNode = null;
   if (errorKind) {
-    return (
+    content = (
       <InviteErrorState
         kind={errorKind}
         signedInEmail={currentUser?.email ?? session?.user?.email ?? undefined}
@@ -389,30 +420,30 @@ export function AcceptInvitePage() {
         onSignOut={handleSignOut}
       />
     );
-  }
-
-  return (
-    <InviteCardShell step={stepIndex(step.kind)}>
-      {step.kind === "bootstrapping" || step.kind === "email-auto-submit" ? (
-        <LoadingState
-          label={
-            step.kind === "bootstrapping"
-              ? t("loading.validatingInvite")
-              : t("loading.validatingEmail")
-          }
-        />
-      ) : null}
-
-      {step.kind === "email-entry" ? (
-        <InviteEmailStep
-          defaultEmail={currentUser?.email ?? session?.user?.email ?? undefined}
-          error={step.error}
-          isSubmitting={validateEmail.isPending}
-          onSubmit={handleEmailSubmit}
-        />
-      ) : null}
-
-      {step.kind === "otp-entry" ? (
+  } else if (loadingLabel) {
+    content = (
+      <IGRPAuthCardLayout
+        {...chrome}
+        title={loadingLabel}
+        steps={steps}
+        current={step.kind === "response" ? "accept" : "email"}
+      >
+        <IGRPLoadingState label={loadingLabel} />
+      </IGRPAuthCardLayout>
+    );
+  } else if (step.kind === "email-entry") {
+    content = (
+      <InviteEmailStep
+        defaultEmail={currentUser?.email ?? session?.user?.email ?? undefined}
+        department={departmentName}
+        error={step.error}
+        isSubmitting={validateEmail.isPending}
+        onSubmit={handleEmailSubmit}
+      />
+    );
+  } else if (step.kind === "otp-entry") {
+    content = (
+      <InviteCardShell step={1}>
         <InviteOtpStep
           email={step.email}
           otpError={step.otpError}
@@ -423,37 +454,20 @@ export function AcceptInvitePage() {
           onResend={handleResend}
           onChangeEmail={handleChangeEmail}
         />
-      ) : null}
+      </InviteCardShell>
+    );
+  } else if (step.kind === "response" && invitationLike) {
+    content = (
+      <InviteResponseStep
+        invitation={invitationLike}
+        isSubmitting={respond.isPending}
+        onAccept={handleAccept}
+        onReject={handleReject}
+      />
+    );
+  } else if (step.kind === "rejected") {
+    content = <InviteRejectedStep onBackHome={goHome} />;
+  }
 
-      {step.kind === "response" ? (
-        invitation ? (
-          <InviteResponseStep
-            invitation={toInvitationLike(invitation)}
-            isSubmitting={respond.isPending}
-            onAccept={handleAccept}
-            onReject={handleReject}
-          />
-        ) : isLoadingInvitation ? (
-          <LoadingState label={t("loading.loadingInvite")} />
-        ) : null
-      ) : null}
-
-      {step.kind === "rejected" ? (
-        <InviteRejectedStep onBackHome={goHome} />
-      ) : null}
-    </InviteCardShell>
-  );
-}
-
-export function LoadingState({ label }: { label: string }) {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex flex-col items-center justify-center gap-4 py-8 text-center text-muted-foreground"
-    >
-      <IGRPIcon iconName="Loader2" className="size-8 animate-spin text-link" />
-      <p className="text-sm">{label}</p>
-    </div>
-  );
+  return <div ref={rootRef}>{content}</div>;
 }
