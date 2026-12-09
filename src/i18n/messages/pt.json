@@ -233,26 +233,25 @@
         },
         "errorStates": {
           "invalid": {
-            "eyebrow": "Erro",
-            "title": "Convite inválido",
-            "description": "Não foi possível encontrar este convite. O link pode estar incorreto."
+            "title": "Este convite não é válido",
+            "description": "Pode já ter sido usado ou a ligação estar incompleta. Abra novamente a ligação do email ou peça um novo convite ao administrador."
           },
           "mismatch": {
-            "eyebrow": "Conta diferente",
-            "title": "Convite não corresponde",
-            "description": "Este convite não foi enviado para a conta com que iniciou sessão."
+            "title": "O convite é para outra conta",
+            "description": "Entrou como <strong>{email}</strong>, mas o convite foi enviado para outro email. Entre com a conta certa para o aceitar.",
+            "descriptionNoEmail": "O convite foi enviado para outro email. Entre com a conta certa para o aceitar."
           },
           "expired": {
-            "eyebrow": "Expirado",
-            "title": "Convite expirado",
-            "description": "Este convite já expirou. Solicite um novo convite ao administrador."
+            "title": "O convite expirou",
+            "description": "O prazo deste convite terminou. Peça um novo convite ao administrador."
           }
         },
         "useAnotherAccount": "Usar outra conta",
         "pendingState": {
-          "eyebrow": "Pendente",
-          "title": "Convite pendente",
-          "description": "Tem um convite pendente. Verifique o seu email para encontrar o link e continuar.",
+          "title": "Tem um convite por aceitar",
+          "description": "Abra a ligação que recebeu por email para continuar.",
+          "signedInAs": "Entrou como <strong>{email}</strong>.",
+          "spamHint": "Se o email não chegou, confirme a pasta de spam ou peça um novo convite ao administrador da sua organização.",
           "signOut": "Terminar sessão"
         },
         "rejectedStep": {
@@ -281,6 +280,9 @@
         "pending": "Pendente",
         "canceled": "Cancelado",
         "rejected": "Rejeitado"
+      },
+      "pendingState": {
+        "pageTitle": "Convite por aceitar"
       }
     },
     "detail": {

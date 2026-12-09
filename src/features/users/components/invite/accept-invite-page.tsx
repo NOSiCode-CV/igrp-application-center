@@ -33,6 +33,14 @@ import { InviteOtpStep } from "./invite-otp-step";
 import { InviteRejectedStep } from "./invite-rejected-step";
 import { InviteResponseStep, toInvitationLike } from "./invite-response-step";
 
+const ERROR_KIND_BY_STEP: Partial<
+  Record<Step["kind"], "invalid" | "mismatch" | "expired">
+> = {
+  "invalid-invitation": "invalid",
+  "email-mismatch": "mismatch",
+  "token-expired": "expired",
+};
+
 function stepIndex(kind: Step["kind"]): InviteStepIndex | undefined {
   switch (kind) {
     case "email-entry":
@@ -366,6 +374,23 @@ export function AcceptInvitePage() {
     );
   }, [stepEmail, token]);
 
+  // The error state owns its own card, so it renders outside the shell.
+  const errorKind =
+    ERROR_KIND_BY_STEP[step.kind] ??
+    (step.kind === "response" && !invitation && !isLoadingInvitation
+      ? "invalid"
+      : undefined);
+  if (errorKind) {
+    return (
+      <InviteErrorState
+        kind={errorKind}
+        signedInEmail={currentUser?.email ?? session?.user?.email ?? undefined}
+        onBackHome={goHome}
+        onSignOut={handleSignOut}
+      />
+    );
+  }
+
   return (
     <InviteCardShell step={stepIndex(step.kind)}>
       {step.kind === "bootstrapping" || step.kind === "email-auto-submit" ? (
@@ -375,33 +400,6 @@ export function AcceptInvitePage() {
               ? t("loading.validatingInvite")
               : t("loading.validatingEmail")
           }
-        />
-      ) : null}
-
-      {step.kind === "invalid-invitation" ? (
-        <InviteErrorState
-          kind="invalid"
-          description={step.message}
-          onBackHome={goHome}
-          onSignOut={handleSignOut}
-        />
-      ) : null}
-
-      {step.kind === "email-mismatch" ? (
-        <InviteErrorState
-          kind="mismatch"
-          description={step.message}
-          onBackHome={goHome}
-          onSignOut={handleSignOut}
-        />
-      ) : null}
-
-      {step.kind === "token-expired" ? (
-        <InviteErrorState
-          kind="expired"
-          description={step.message}
-          onBackHome={goHome}
-          onSignOut={handleSignOut}
         />
       ) : null}
 
@@ -437,13 +435,7 @@ export function AcceptInvitePage() {
           />
         ) : isLoadingInvitation ? (
           <LoadingState label={t("loading.loadingInvite")} />
-        ) : (
-          <InviteErrorState
-            kind="invalid"
-            onBackHome={goHome}
-            onSignOut={handleSignOut}
-          />
-        )
+        ) : null
       ) : null}
 
       {step.kind === "rejected" ? (

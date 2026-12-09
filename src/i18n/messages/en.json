@@ -233,26 +233,25 @@
         },
         "errorStates": {
           "invalid": {
-            "eyebrow": "Error",
-            "title": "Invalid invitation",
-            "description": "This invitation could not be found. The link may be incorrect."
+            "title": "This invitation is not valid",
+            "description": "It may already have been used, or the link may be incomplete. Open the link from the email again or ask the administrator for a new invitation."
           },
           "mismatch": {
-            "eyebrow": "Different account",
-            "title": "Invitation does not match",
-            "description": "This invitation was not sent to the account you are signed in with."
+            "title": "The invitation is for another account",
+            "description": "Signed in as <strong>{email}</strong>, but the invitation was sent to a different email. Sign in with the right account to accept it.",
+            "descriptionNoEmail": "The invitation was sent to a different email. Sign in with the right account to accept it."
           },
           "expired": {
-            "eyebrow": "Expired",
-            "title": "Invitation expired",
-            "description": "This invitation has expired. Ask the administrator for a new invitation."
+            "title": "The invitation has expired",
+            "description": "This invitation has passed its deadline. Ask the administrator for a new invitation."
           }
         },
         "useAnotherAccount": "Use another account",
         "pendingState": {
-          "eyebrow": "Pending",
-          "title": "Pending invitation",
-          "description": "You have a pending invitation. Check your email for the link to continue.",
+          "title": "You have an invitation to accept",
+          "description": "Open the link you received by email to continue.",
+          "signedInAs": "Signed in as <strong>{email}</strong>.",
+          "spamHint": "If the email did not arrive, check your spam folder or ask your organisation's administrator for a new invitation.",
           "signOut": "Sign out"
         },
         "rejectedStep": {
@@ -281,6 +280,9 @@
         "pending": "Pending",
         "canceled": "Canceled",
         "rejected": "Rejected"
+      },
+      "pendingState": {
+        "pageTitle": "Invitation pending"
       }
     },
     "detail": {

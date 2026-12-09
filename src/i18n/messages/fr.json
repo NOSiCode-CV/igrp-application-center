@@ -233,26 +233,25 @@
         },
         "errorStates": {
           "invalid": {
-            "eyebrow": "Erreur",
-            "title": "Invitation invalide",
-            "description": "Impossible de trouver cette invitation. Le lien est peut-être incorrect."
+            "title": "Cette invitation n’est pas valide",
+            "description": "Elle a peut-être déjà été utilisée ou le lien est incomplet. Rouvrez le lien de l’e-mail ou demandez une nouvelle invitation à l’administrateur."
           },
           "mismatch": {
-            "eyebrow": "Compte différent",
-            "title": "L’invitation ne correspond pas",
-            "description": "Cette invitation n’a pas été envoyée au compte avec lequel vous êtes connecté."
+            "title": "L’invitation est destinée à un autre compte",
+            "description": "Connecté en tant que <strong>{email}</strong>, mais l’invitation a été envoyée à un autre e-mail. Connectez-vous avec le bon compte pour l’accepter.",
+            "descriptionNoEmail": "L’invitation a été envoyée à un autre e-mail. Connectez-vous avec le bon compte pour l’accepter."
           },
           "expired": {
-            "eyebrow": "Expirée",
-            "title": "Invitation expirée",
-            "description": "Cette invitation a expiré. Demandez une nouvelle invitation à l’administrateur."
+            "title": "L’invitation a expiré",
+            "description": "Le délai de cette invitation est terminé. Demandez une nouvelle invitation à l’administrateur."
           }
         },
         "useAnotherAccount": "Utiliser un autre compte",
         "pendingState": {
-          "eyebrow": "En attente",
-          "title": "Invitation en attente",
-          "description": "Vous avez une invitation en attente. Consultez votre e-mail pour trouver le lien et continuer.",
+          "title": "Vous avez une invitation à accepter",
+          "description": "Ouvrez le lien reçu par e-mail pour continuer.",
+          "signedInAs": "Connecté en tant que <strong>{email}</strong>.",
+          "spamHint": "Si l’e-mail n’est pas arrivé, vérifiez votre dossier de courrier indésirable ou demandez une nouvelle invitation à l’administrateur de votre organisation.",
           "signOut": "Se déconnecter"
         },
         "rejectedStep": {
@@ -281,6 +280,9 @@
         "pending": "En attente",
         "canceled": "Annulée",
         "rejected": "Refusée"
+      },
+      "pendingState": {
+        "pageTitle": "Invitation en attente"
       }
     },
     "detail": {
