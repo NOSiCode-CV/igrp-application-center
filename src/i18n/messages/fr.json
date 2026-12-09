@@ -824,7 +824,6 @@
       "viewTitle": "Voir le menu",
       "editTitle": "Modifier le menu",
       "addFolderTitle": "Ajouter un dossier",
-      "addMenuTitle": "Ajouter un menu",
       "newTitle": "Nouveau menu",
       "viewDescription": "Voir les informations du menu",
       "editDescription": "Mettre à jour les détails de ce menu",
@@ -1629,7 +1628,7 @@
     },
     "sidebar": {
       "title": "Départements",
-      "summaryWithInactive": "{active} actifs · {inactive} inactifs",
+      "summaryWithInactive": "{active, plural, =0 {0 actif} =1 {1 actif} other {# actifs}} · {inactive, plural, =0 {0 inactif} =1 {1 inactif} other {# inactifs}}",
       "summary": "{count, plural, one {# département} other {# départements}}",
       "summaryNested": "{top, plural, =0 {Aucun département} one {# département} other {# départements}} ({total} avec sous-départements)",
       "searchPlaceholder": "Rechercher un département…",

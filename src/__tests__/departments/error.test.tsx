@@ -39,10 +39,10 @@ describe("DepartmentsError", () => {
     render(<DepartmentsError error={new Error("boom")} reset={() => {}} />);
     expect(
       screen.getByRole("heading", {
-        name: /não foi possível carregar departamentos/i,
+        name: /não foi possível carregar os departamentos\./i,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/tenta novamente/i)).toBeInTheDocument();
+    expect(screen.getByText(/contacte o suporte/i)).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /tentar novamente/i }),
     ).toBeInTheDocument();

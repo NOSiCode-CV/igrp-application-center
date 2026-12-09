@@ -824,7 +824,6 @@
       "viewTitle": "View menu",
       "editTitle": "Edit menu",
       "addFolderTitle": "Add folder",
-      "addMenuTitle": "Add menu",
       "newTitle": "New menu",
       "viewDescription": "View the menu details",
       "editDescription": "Update the details of this menu",
@@ -1609,8 +1608,8 @@
       "description": "Organize departments and their associated roles, permissions and menus."
     },
     "error": {
-      "title": "Could not load departments",
-      "message": "An error occurred while fetching the list. Try again; if it persists, contact support.",
+      "title": "Could not load the departments.",
+      "message": "Could not fetch the list. Try again. If the problem persists, contact support.",
       "retry": "Try again",
       "ref": "Ref: {digest}"
     },
@@ -1629,7 +1628,7 @@
     },
     "sidebar": {
       "title": "Departments",
-      "summaryWithInactive": "{active} active · {inactive} inactive",
+      "summaryWithInactive": "{active, plural, =0 {0 active} other {# active}} · {inactive, plural, =0 {0 inactive} other {# inactive}}",
       "summary": "{count, plural, =1 {# department} other {# departments}}",
       "summaryNested": "{top, plural, =0 {No departments} =1 {# department} other {# departments}} ({total} with sub-departments)",
       "searchPlaceholder": "Search department…",

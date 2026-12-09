@@ -279,7 +279,7 @@ describe("DepartmentListTree keyboard tree", () => {
     renderWithIntl(<DepartmentListTree />);
     expect(
       screen.getByText(
-        "2 departamentos (3 com subdepartamentos) · 2 ativos · 1 inativos",
+        "2 departamentos (3 com subdepartamentos) · 2 ativos · 1 inativo",
       ),
     ).toBeTruthy();
   });
