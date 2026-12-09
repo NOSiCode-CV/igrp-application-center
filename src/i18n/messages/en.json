@@ -63,18 +63,6 @@
       "copy": "Copy",
       "hint": "The value is hidden so it does not show up in screen shares. The Copy button always copies the full value."
     },
-    "multiSelect": {
-      "placeholder": "Select options",
-      "empty": "No options available.",
-      "search": "Search…",
-      "selectedCount": "{count} options selected",
-      "counter": "{selected} of {total}",
-      "max": " (max. {max})",
-      "selectAll": "Select all",
-      "clear": "Clear",
-      "done": "Done",
-      "remove": "Remove {label}"
-    },
     "dataTable": {
       "empty": "No results!",
       "rowsPerPage": "Rows per page",
@@ -144,45 +132,43 @@
       "backToList": "Back to the user list"
     },
     "invite": {
+      "chrome": {
+        "appName": "Application Center"
+      },
       "form": {
-        "localeLabel": "Invitee language",
+        "localeLabel": "Email language",
         "title": "Invite user",
-        "description": "Send an email invitation to a new user.",
-        "userInfo": "User information",
+        "description": "We send an invitation by email. The person chooses the account to sign in with.",
         "emailLabel": "Email",
-        "emailPlaceholder": "e.g. john@email.com",
-        "assignRoles": "Assign roles",
-        "assignRolesHint": "Select a department and roles for the user (optional).",
+        "emailPlaceholder": "e.g. name@organisation.cv",
         "departmentLabel": "Department",
-        "departmentPlaceholder": "Select department",
-        "departmentEmpty": "Department not found.",
-        "search": "Search...",
-        "none": "None",
+        "departmentPlaceholder": "Choose the department",
         "rolesLabel": "Roles",
         "rolesEmpty": "No roles found.",
-        "selectRoles": "Select roles",
+        "selectRoles": "Choose at least one role",
         "submit": "Send invitation",
-        "submitting": "Sending...",
+        "submitting": "Sending…",
         "toasts": {
           "inviteFailed": "Invitation failed",
           "inviteFailedWithReason": "Invitation failed: {reason}",
           "inviteSent": "Invitation sent"
         },
         "rolesNoneInDepartment": "This department has no roles yet.",
-        "rolesPickDepartment": "Choose a department first to see the available roles."
+        "rolesPickDepartment": "Choose the department first.",
+        "departmentSearch": "Search department…"
       },
       "accept": {
+        "pageTitle": "Invitation",
         "errors": {
-          "emailValidation": "Error validating email",
-          "invalidCode": "Invalid code"
+          "emailValidation": "We could not validate the email. Check the address and try again."
         },
         "toasts": {
           "resendFailed": "The code could not be resent",
-          "resendSuccess": "New code sent",
+          "otpFailed": "The code could not be verified",
           "acceptFailed": "Error accepting invitation",
           "accepted": "Invitation accepted",
-          "acceptedDescription": "You now have access to the application.",
-          "rejectFailed": "Error rejecting invitation",
+          "acceptedDescription": "You can now use the applications this invitation gives you access to.",
+          "rejectFailed": "Error declining invitation",
           "autoVerifyFailed": "Automatic email verification failed",
           "autoVerifyMismatch": "Your account email does not match the invitation.",
           "autoVerifyUnavailable": "The email could not be verified automatically."
@@ -193,84 +179,66 @@
           "loadingInvite": "Loading invitation…"
         },
         "steps": {
-          "stepOf": "Step {current} of {total}",
           "email": {
-            "label": "Email",
-            "sub": "Confirmation"
+            "label": "Email"
           },
           "code": {
-            "label": "Code",
-            "sub": "Verification"
+            "label": "Code"
           },
-          "confirm": {
-            "label": "Confirm",
-            "sub": "Invitation"
+          "accept": {
+            "label": "Accept"
           }
         },
         "emailStep": {
-          "eyebrow": "Confirmation",
-          "title": "Welcome",
-          "description": "Enter your email to access the invitation.",
+          "title": "Confirm your email",
+          "description": "You received an invitation to the {department} department. Enter the email where you received it.",
+          "descriptionNoDepartment": "Enter the email where you received the invitation.",
           "emailLabel": "Email",
-          "emailPlaceholder": "example@email.cv",
-          "submit": "Send code",
-          "submitting": "Sending…"
-        },
-        "otpStep": {
-          "eyebrow": "Verification",
-          "title": "Access code",
-          "description": "We sent a 6-digit code to <strong>{email}</strong>.",
-          "codeLabel": "OTP code",
-          "submit": "Verify code",
-          "submitting": "Verifying…",
-          "resend": "Resend code",
-          "resending": "Resending…",
-          "resendIn": "Resend in {seconds}s",
-          "changeEmail": "Change email"
+          "emailPlaceholder": "name@organisation.cv",
+          "formatError": "Enter a valid email, e.g. name@domain.cv.",
+          "submit": "Continue"
         },
         "errorStates": {
           "invalid": {
-            "eyebrow": "Error",
-            "title": "Invalid invitation",
-            "description": "This invitation could not be found. The link may be incorrect."
+            "title": "This invitation is not valid",
+            "description": "It may already have been used, or the link may be incomplete. Open the link from the email again or ask the administrator for a new invitation."
           },
           "mismatch": {
-            "eyebrow": "Different account",
-            "title": "Invitation does not match",
-            "description": "This invitation was not sent to the account you are signed in with."
+            "title": "The invitation is for another account",
+            "description": "Signed in as <strong>{email}</strong>, but the invitation was sent to a different email. Sign in with the right account to accept it.",
+            "descriptionNoEmail": "The invitation was sent to a different email. Sign in with the right account to accept it."
           },
           "expired": {
-            "eyebrow": "Expired",
-            "title": "Invitation expired",
-            "description": "This invitation has expired. Ask the administrator for a new invitation."
+            "title": "The invitation has expired",
+            "description": "This invitation has passed its deadline. Ask the administrator for a new invitation."
           }
         },
         "useAnotherAccount": "Use another account",
         "pendingState": {
-          "eyebrow": "Pending",
-          "title": "Pending invitation",
-          "description": "You have a pending invitation. Check your email for the link to continue.",
+          "title": "You have an invitation to accept",
+          "description": "Open the link you received by email to continue.",
+          "signedInAs": "Signed in as <strong>{email}</strong>.",
+          "spamHint": "If the email did not arrive, check your spam folder or ask your organisation's administrator for a new invitation.",
           "signOut": "Sign out"
         },
         "rejectedStep": {
-          "eyebrow": "Rejected",
-          "title": "Invitation rejected",
-          "description": "You chose not to accept access to this module."
+          "title": "Invitation declined",
+          "description": "You declined access to this application. If you change your mind, ask the administrator for a new invitation."
         },
         "responseStep": {
-          "eyebrow": "Invitation",
-          "title": "Accept access",
+          "title": "Accept the invitation",
           "description": "Review the details before confirming.",
           "email": "Email",
           "department": "Department",
           "roles": "Roles",
           "accept": "Accept invitation",
+          "invitedBy": "Invited by",
           "processing": "Processing…",
-          "reject": "Reject",
+          "reject": "Decline",
           "rejectConfirm": {
-            "title": "Reject invitation?",
-            "description": "This action cannot be undone. You will need to ask the administrator for a new invitation if you change your mind.",
-            "confirm": "Reject invitation"
+            "title": "Decline the invitation?",
+            "description": "You will not have access to this application. To join later, you will need to ask the administrator for a new invitation.",
+            "confirm": "Decline invitation"
           }
         }
       },
@@ -278,6 +246,9 @@
         "pending": "Pending",
         "canceled": "Canceled",
         "rejected": "Rejected"
+      },
+      "pendingState": {
+        "pageTitle": "Invitation pending"
       }
     },
     "detail": {
@@ -321,9 +292,9 @@
       "updateFailed": "Error updating photo"
     },
     "validation": {
-      "emailInvalid": "Invalid email",
-      "emailRequired": "Email is required",
-      "otpDigits": "Code must have 6 digits"
+      "emailInvalid": "Enter a valid email, e.g. name@domain.cv.",
+      "departmentRequired": "Choose the department.",
+      "rolesRequired": "Choose at least one role."
     },
     "columns": {
       "name": "Name",

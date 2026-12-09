@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 
-import { InviteCardShell } from "@/features/users/components/invite/invite-card-shell";
 import { InviteErrorState } from "@/features/users/components/invite/invite-error-state";
 import {
   classifyInviteError,
@@ -17,6 +16,7 @@ const KIND_BY_CLASS: Record<
 > = {
   expired: "expired",
   mismatch: "mismatch",
+  invalid: "invalid",
   other: "invalid",
 };
 
@@ -44,12 +44,10 @@ export default function InviteSegmentError({
   const kind = KIND_BY_CLASS[classifyInviteError(error?.message)];
 
   return (
-    <InviteCardShell>
-      <InviteErrorState
-        kind={kind}
-        onBackHome={() => router.push("/")}
-        onSignOut={handleSignOut}
-      />
-    </InviteCardShell>
+    <InviteErrorState
+      kind={kind}
+      onBackHome={() => router.push("/")}
+      onSignOut={handleSignOut}
+    />
   );
 }

@@ -63,18 +63,6 @@
       "copy": "Copier",
       "hint": "La valeur est masquée pour ne pas apparaître dans les partages d’écran. Le bouton Copier copie toujours la valeur complète."
     },
-    "multiSelect": {
-      "placeholder": "Sélectionnez les options",
-      "empty": "Aucune option disponible.",
-      "search": "Rechercher…",
-      "selectedCount": "{count} options sélectionnées",
-      "counter": "{selected} sur {total}",
-      "max": " (max. {max})",
-      "selectAll": "Tout sélectionner",
-      "clear": "Effacer",
-      "done": "Terminer",
-      "remove": "Retirer {label}"
-    },
     "dataTable": {
       "empty": "Aucun résultat !",
       "rowsPerPage": "Lignes par page",
@@ -144,44 +132,42 @@
       "backToList": "Retour à la liste des utilisateurs"
     },
     "invite": {
+      "chrome": {
+        "appName": "Centre d'applications"
+      },
       "form": {
-        "localeLabel": "Langue de l’invité",
+        "localeLabel": "Langue de l’email",
         "title": "Inviter un utilisateur",
-        "description": "Envoyez une invitation par e-mail à un nouvel utilisateur.",
-        "userInfo": "Informations de l’utilisateur",
-        "emailLabel": "E-mail",
-        "emailPlaceholder": "Ex. : jean@email.com",
-        "assignRoles": "Attribuer des rôles",
-        "assignRolesHint": "Sélectionnez un département et des rôles pour l’utilisateur (facultatif).",
+        "description": "Nous envoyons une invitation par email. La personne choisit le compte avec lequel elle se connecte.",
+        "emailLabel": "Email",
+        "emailPlaceholder": "Ex. : nom@organisation.cv",
         "departmentLabel": "Département",
-        "departmentPlaceholder": "Sélectionner un département",
-        "departmentEmpty": "Département introuvable.",
-        "search": "Rechercher...",
-        "none": "Aucun",
+        "departmentPlaceholder": "Choisissez le département",
         "rolesLabel": "Rôles",
         "rolesEmpty": "Aucun rôle trouvé.",
-        "selectRoles": "Sélectionner des rôles",
+        "selectRoles": "Choisissez au moins un rôle",
         "submit": "Envoyer l’invitation",
-        "submitting": "Envoi...",
+        "submitting": "Envoi…",
         "toasts": {
           "inviteFailed": "Échec de l’invitation",
           "inviteFailedWithReason": "Échec de l’invitation : {reason}",
           "inviteSent": "Invitation envoyée"
         },
         "rolesNoneInDepartment": "Ce département n’a encore aucun rôle.",
-        "rolesPickDepartment": "Choisissez d’abord un département pour voir les rôles disponibles."
+        "rolesPickDepartment": "Choisissez d’abord le département.",
+        "departmentSearch": "Rechercher un département…"
       },
       "accept": {
+        "pageTitle": "Invitation",
         "errors": {
-          "emailValidation": "Erreur lors de la validation de l’e-mail",
-          "invalidCode": "Code invalide"
+          "emailValidation": "Impossible de valider l’e-mail. Vérifiez l’adresse et réessayez."
         },
         "toasts": {
           "resendFailed": "Impossible de renvoyer le code",
-          "resendSuccess": "Nouveau code envoyé",
+          "otpFailed": "Impossible de vérifier le code",
           "acceptFailed": "Erreur lors de l’acceptation de l’invitation",
           "accepted": "Invitation acceptée",
-          "acceptedDescription": "Vous avez maintenant accès à l’application.",
+          "acceptedDescription": "Vous pouvez maintenant utiliser les applications auxquelles l’invitation vous donne accès.",
           "rejectFailed": "Erreur lors du refus de l’invitation",
           "autoVerifyFailed": "La vérification automatique de l’e-mail a échoué",
           "autoVerifyMismatch": "L’e-mail de votre compte ne correspond pas à l’invitation.",
@@ -193,83 +179,65 @@
           "loadingInvite": "Chargement de l’invitation…"
         },
         "steps": {
-          "stepOf": "Étape {current} sur {total}",
           "email": {
-            "label": "E-mail",
-            "sub": "Confirmation"
+            "label": "E-mail"
           },
           "code": {
-            "label": "Code",
-            "sub": "Vérification"
+            "label": "Code"
           },
-          "confirm": {
-            "label": "Confirmer",
-            "sub": "Invitation"
+          "accept": {
+            "label": "Accepter"
           }
         },
         "emailStep": {
-          "eyebrow": "Confirmation",
-          "title": "Bienvenue",
-          "description": "Saisissez votre e-mail pour accéder à l’invitation.",
+          "title": "Confirmez votre e-mail",
+          "description": "Vous avez reçu une invitation pour le département {department}. Indiquez l’e-mail où vous l’avez reçue.",
+          "descriptionNoDepartment": "Indiquez l’e-mail où vous avez reçu l’invitation.",
           "emailLabel": "E-mail",
-          "emailPlaceholder": "exemple@email.cv",
-          "submit": "Envoyer le code",
-          "submitting": "Envoi…"
-        },
-        "otpStep": {
-          "eyebrow": "Vérification",
-          "title": "Code d’accès",
-          "description": "Nous avons envoyé un code à 6 chiffres à <strong>{email}</strong>.",
-          "codeLabel": "Code OTP",
-          "submit": "Vérifier le code",
-          "submitting": "Vérification…",
-          "resend": "Renvoyer le code",
-          "resending": "Renvoi…",
-          "resendIn": "Renvoyer dans {seconds} s",
-          "changeEmail": "Modifier l’e-mail"
+          "emailPlaceholder": "nom@organisation.cv",
+          "formatError": "Indiquez un e-mail valide, p. ex. nom@domaine.cv.",
+          "submit": "Continuer"
         },
         "errorStates": {
           "invalid": {
-            "eyebrow": "Erreur",
-            "title": "Invitation invalide",
-            "description": "Impossible de trouver cette invitation. Le lien est peut-être incorrect."
+            "title": "Cette invitation n’est pas valide",
+            "description": "Elle a peut-être déjà été utilisée ou le lien est incomplet. Rouvrez le lien de l’e-mail ou demandez une nouvelle invitation à l’administrateur."
           },
           "mismatch": {
-            "eyebrow": "Compte différent",
-            "title": "L’invitation ne correspond pas",
-            "description": "Cette invitation n’a pas été envoyée au compte avec lequel vous êtes connecté."
+            "title": "L’invitation est destinée à un autre compte",
+            "description": "Connecté en tant que <strong>{email}</strong>, mais l’invitation a été envoyée à un autre e-mail. Connectez-vous avec le bon compte pour l’accepter.",
+            "descriptionNoEmail": "L’invitation a été envoyée à un autre e-mail. Connectez-vous avec le bon compte pour l’accepter."
           },
           "expired": {
-            "eyebrow": "Expirée",
-            "title": "Invitation expirée",
-            "description": "Cette invitation a expiré. Demandez une nouvelle invitation à l’administrateur."
+            "title": "L’invitation a expiré",
+            "description": "Le délai de cette invitation est terminé. Demandez une nouvelle invitation à l’administrateur."
           }
         },
         "useAnotherAccount": "Utiliser un autre compte",
         "pendingState": {
-          "eyebrow": "En attente",
-          "title": "Invitation en attente",
-          "description": "Vous avez une invitation en attente. Consultez votre e-mail pour trouver le lien et continuer.",
+          "title": "Vous avez une invitation à accepter",
+          "description": "Ouvrez le lien reçu par e-mail pour continuer.",
+          "signedInAs": "Connecté en tant que <strong>{email}</strong>.",
+          "spamHint": "Si l’e-mail n’est pas arrivé, vérifiez votre dossier de courrier indésirable ou demandez une nouvelle invitation à l’administrateur de votre organisation.",
           "signOut": "Se déconnecter"
         },
         "rejectedStep": {
-          "eyebrow": "Refusée",
           "title": "Invitation refusée",
-          "description": "Vous avez choisi de ne pas accepter l’accès à ce module."
+          "description": "Vous avez refusé l’accès à cette application. Si vous changez d’avis, demandez une nouvelle invitation à l’administrateur."
         },
         "responseStep": {
-          "eyebrow": "Invitation",
-          "title": "Accepter l’accès",
+          "title": "Accepter l’invitation",
           "description": "Vérifiez les détails avant de confirmer.",
           "email": "E-mail",
           "department": "Département",
           "roles": "Rôles",
           "accept": "Accepter l’invitation",
+          "invitedBy": "Invité par",
           "processing": "Traitement…",
           "reject": "Refuser",
           "rejectConfirm": {
             "title": "Refuser l’invitation ?",
-            "description": "Cette action est irréversible. Si vous changez d’avis, vous devrez demander une nouvelle invitation à l’administrateur.",
+            "description": "Vous n’aurez pas accès à cette application. Pour la rejoindre plus tard, vous devrez demander une nouvelle invitation à l’administrateur.",
             "confirm": "Refuser l’invitation"
           }
         }
@@ -278,6 +246,9 @@
         "pending": "En attente",
         "canceled": "Annulée",
         "rejected": "Refusée"
+      },
+      "pendingState": {
+        "pageTitle": "Invitation en attente"
       }
     },
     "detail": {
@@ -321,9 +292,9 @@
       "updateFailed": "Erreur lors de la mise à jour de la photo"
     },
     "validation": {
-      "emailInvalid": "E-mail invalide",
-      "emailRequired": "E-mail obligatoire",
-      "otpDigits": "Le code doit contenir 6 chiffres"
+      "emailInvalid": "Indiquez un email valide, p. ex. nom@domaine.cv.",
+      "departmentRequired": "Choisissez le département.",
+      "rolesRequired": "Choisissez au moins un rôle."
     },
     "columns": {
       "name": "Nom",

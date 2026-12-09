@@ -1,9 +1,12 @@
 "use client";
 
-import { Button, IGRPIcon } from "@igrp/igrp-framework-react-design-system";
+import {
+  Button,
+  IGRPAuthCardLayout,
+} from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { InviteStepHeader } from "./invite-step-header";
+import { useInviteChrome } from "./use-invite-chrome";
 
 interface InviteRejectedStepProps {
   onBackHome: () => void;
@@ -12,19 +15,20 @@ interface InviteRejectedStepProps {
 export function InviteRejectedStep({ onBackHome }: InviteRejectedStepProps) {
   const t = useTranslations("users.invite.accept.rejectedStep");
   const tc = useTranslations("common.actions");
+  const chrome = useInviteChrome();
   return (
-    <div className="flex flex-col gap-8">
-      <InviteStepHeader
-        icon="Ban"
-        eyebrow={t("eyebrow")}
-        title={t("title")}
-        description={t("description")}
-        tone="neutral"
-      />
-      <Button variant="outline" size="lg" onClick={onBackHome}>
-        <IGRPIcon iconName="ArrowLeft" data-icon="inline-start" />
-        {tc("backHome")}
-      </Button>
-    </div>
+    <IGRPAuthCardLayout
+      {...chrome}
+      title={t("title")}
+      footer={
+        <Button variant="outline" onClick={onBackHome}>
+          {tc("backHome")}
+        </Button>
+      }
+    >
+      <p role="status" className="text-sm text-muted-foreground">
+        {t("description")}
+      </p>
+    </IGRPAuthCardLayout>
   );
 }

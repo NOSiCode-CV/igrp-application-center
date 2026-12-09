@@ -1,23 +1,20 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { getTranslations } from "next-intl/server";
 
-import {
-  AcceptInvitePage,
-  LoadingState,
-} from "@/features/users/components/invite/accept-invite-page";
-import { InviteCardShell } from "@/features/users/components/invite/invite-card-shell";
+import { AcceptInvitePage } from "@/features/users/components/invite/accept-invite-page";
+import { InviteSuspenseFallback } from "@/features/users/components/invite/invite-suspense-fallback";
 
-export default async function Page() {
-  const t = await getTranslations("users.invite.accept.loading");
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: (await getTranslations("users.invite.accept"))("pageTitle"),
+  };
+}
+
+export default function Page() {
   return (
-    <Suspense
-      fallback={
-        <InviteCardShell>
-          <LoadingState label={t("validatingInvite")} />
-        </InviteCardShell>
-      }
-    >
+    <Suspense fallback={<InviteSuspenseFallback />}>
       <AcceptInvitePage />
     </Suspense>
   );

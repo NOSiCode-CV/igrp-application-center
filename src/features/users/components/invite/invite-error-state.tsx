@@ -2,72 +2,58 @@
 
 import {
   Button,
-  IGRPIcon,
-  type IGRPIconProps,
+  IGRPAuthCardLayout,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
-import { InviteStepHeader } from "./invite-step-header";
+import { useInviteChrome } from "./use-invite-chrome";
 
 export type InviteErrorKind = "invalid" | "mismatch" | "expired";
 interface InviteErrorStateProps {
   kind: InviteErrorKind;
-  description?: string;
+  signedInEmail?: string;
   onBackHome: () => void;
   onSignOut?: () => void;
 }
 
-const COPY: Record<
-  InviteErrorKind,
-  {
-    icon: IGRPIconProps["iconName"];
-  }
-> = {
-  invalid: {
-    icon: "TriangleAlert",
-  },
-  mismatch: {
-    icon: "MailX",
-  },
-  expired: {
-    icon: "Clock",
-  },
-};
-
 export function InviteErrorState({
   kind,
-  description,
+  signedInEmail,
   onBackHome,
   onSignOut,
 }: InviteErrorStateProps) {
-  const copy = COPY[kind];
-
   const t = useTranslations("users.invite.accept");
   const tc = useTranslations("common.actions");
+  const chrome = useInviteChrome();
+
+  const description =
+    kind === "mismatch" && !signedInEmail
+      ? t("errorStates.mismatch.descriptionNoEmail")
+      : t.rich(`errorStates.${kind}.description`, {
+          email: signedInEmail ?? "",
+          strong: (c) => <strong>{c}</strong>,
+        });
 
   return (
-    <div className="flex flex-col gap-8">
-      <InviteStepHeader
-        icon={copy.icon}
-        eyebrow={t(`errorStates.${kind}.eyebrow`)}
-        title={t(`errorStates.${kind}.title`)}
-        description={description ?? t(`errorStates.${kind}.description`)}
-        tone="destructive"
-      />
-      <div className="flex flex-col gap-3">
-        {kind !== "mismatch" ? (
-          <Button variant="outline" size="lg" onClick={onBackHome}>
-            <IGRPIcon iconName="ArrowLeft" data-icon="inline-start" />
+    <IGRPAuthCardLayout
+      {...chrome}
+      title={t(`errorStates.${kind}.title`)}
+      description={description}
+      footer={
+        <>
+          <Button
+            variant={kind === "mismatch" ? "ghost" : "default"}
+            onClick={onBackHome}
+          >
             {tc("backHome")}
           </Button>
-        ) : null}
-        {onSignOut ? (
-          <Button size="lg" onClick={onSignOut} variant="destructive">
-            <IGRPIcon iconName="LogOut" data-icon="inline-start" />
-            {t("useAnotherAccount")}
-          </Button>
-        ) : null}
-      </div>
-    </div>
+          {kind === "mismatch" && onSignOut ? (
+            <Button onClick={onSignOut}>{t("useAnotherAccount")}</Button>
+          ) : null}
+        </>
+      }
+    >
+      {null}
+    </IGRPAuthCardLayout>
   );
 }

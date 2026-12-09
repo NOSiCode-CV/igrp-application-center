@@ -63,18 +63,6 @@
       "copy": "Copiar",
       "hint": "O valor fica oculto para não aparecer em partilhas de ecrã. O botão Copiar copia sempre o valor completo."
     },
-    "multiSelect": {
-      "placeholder": "Selecione as opções",
-      "empty": "Sem opções disponíveis.",
-      "search": "Pesquisar…",
-      "selectedCount": "{count} opções selecionadas",
-      "counter": "{selected} de {total}",
-      "max": " (máx. {max})",
-      "selectAll": "Selecionar tudo",
-      "clear": "Limpar",
-      "done": "Concluir",
-      "remove": "Remover {label}"
-    },
     "dataTable": {
       "empty": "Sem resultados.",
       "rowsPerPage": "Linhas por página",
@@ -144,45 +132,43 @@
       "backToList": "Voltar à lista de utilizadores"
     },
     "invite": {
+      "chrome": {
+        "appName": "Centro de Aplicações"
+      },
       "form": {
-        "localeLabel": "Idioma do convidado",
-        "title": "Convidar Utilizador",
-        "description": "Envie um convite por e-mail para um novo utilizador.",
-        "userInfo": "Informação do Utilizador",
-        "emailLabel": "E-mail",
-        "emailPlaceholder": "Ex: joao@email.com",
-        "assignRoles": "Atribuir Perfis",
-        "assignRolesHint": "Selecione departamento e perfis para o utilizador (opcional).",
+        "localeLabel": "Idioma do email",
+        "title": "Convidar utilizador",
+        "description": "Enviamos um convite por email. A pessoa escolhe a conta com que entra.",
+        "emailLabel": "Email",
+        "emailPlaceholder": "Ex.: nome@organizacao.cv",
         "departmentLabel": "Departamento",
-        "departmentPlaceholder": "Selecionar departamento",
-        "departmentEmpty": "Departamento não encontrado.",
-        "search": "Procurar...",
-        "none": "Nenhum",
+        "departmentPlaceholder": "Escolha o departamento",
         "rolesLabel": "Perfis",
         "rolesEmpty": "Nenhum perfil encontrado.",
-        "selectRoles": "Selecionar perfis",
-        "submit": "Enviar Convite",
-        "submitting": "A enviar...",
+        "selectRoles": "Escolha pelo menos um perfil",
+        "submit": "Enviar convite",
+        "submitting": "A enviar…",
         "toasts": {
           "inviteFailed": "Não foi possível convidar o utilizador",
           "inviteFailedWithReason": "{reason}",
           "inviteSent": "Convite enviado"
         },
         "rolesNoneInDepartment": "Este departamento ainda não tem perfis.",
-        "rolesPickDepartment": "Escolha primeiro um departamento para ver os perfis disponíveis."
+        "rolesPickDepartment": "Escolha primeiro o departamento.",
+        "departmentSearch": "Pesquisar departamento…"
       },
       "accept": {
+        "pageTitle": "Convite",
         "errors": {
-          "emailValidation": "Não foi possível validar o email.",
-          "invalidCode": "Código inválido"
+          "emailValidation": "Não foi possível validar o email. Confirme o endereço e tente novamente."
         },
         "toasts": {
           "resendFailed": "Não foi possível reenviar o código",
-          "resendSuccess": "Novo código enviado",
+          "otpFailed": "Não foi possível verificar o código",
           "acceptFailed": "Não foi possível aceitar o convite",
           "accepted": "Convite aceite",
-          "acceptedDescription": "Tem agora acesso à aplicação.",
-          "rejectFailed": "Não foi possível rejeitar o convite",
+          "acceptedDescription": "Já pode usar as aplicações a que o convite lhe dá acesso.",
+          "rejectFailed": "Não foi possível recusar o convite",
           "autoVerifyFailed": "Não foi possível verificar o email automaticamente",
           "autoVerifyMismatch": "O email da sua conta não corresponde ao convite.",
           "autoVerifyUnavailable": "Não foi possível verificar o email automaticamente."
@@ -193,84 +179,66 @@
           "loadingInvite": "A carregar convite…"
         },
         "steps": {
-          "stepOf": "Passo {current} de {total}",
           "email": {
-            "label": "Email",
-            "sub": "Confirmação"
+            "label": "Email"
           },
           "code": {
-            "label": "Código",
-            "sub": "Verificação"
+            "label": "Código"
           },
-          "confirm": {
-            "label": "Confirmar",
-            "sub": "Convite"
+          "accept": {
+            "label": "Aceitar"
           }
         },
         "emailStep": {
-          "eyebrow": "Confirmação",
-          "title": "Bem-vindo",
-          "description": "Introduza o seu email para aceder ao convite.",
+          "title": "Confirme o seu email",
+          "description": "Recebeu um convite para o departamento {department}. Indique o email onde o recebeu.",
+          "descriptionNoDepartment": "Indique o email onde recebeu o convite.",
           "emailLabel": "Email",
-          "emailPlaceholder": "exemplo@email.cv",
-          "submit": "Enviar código",
-          "submitting": "A enviar…"
-        },
-        "otpStep": {
-          "eyebrow": "Verificação",
-          "title": "Código de acesso",
-          "description": "Enviámos um código de 6 dígitos para <strong>{email}</strong>.",
-          "codeLabel": "Código OTP",
-          "submit": "Verificar código",
-          "submitting": "A verificar…",
-          "resend": "Reenviar código",
-          "resending": "A reenviar…",
-          "resendIn": "Reenviar em {seconds}s",
-          "changeEmail": "Alterar email"
+          "emailPlaceholder": "nome@organizacao.cv",
+          "formatError": "Indique um email válido, p. ex. nome@dominio.cv.",
+          "submit": "Continuar"
         },
         "errorStates": {
           "invalid": {
-            "eyebrow": "Erro",
-            "title": "Convite inválido",
-            "description": "Não foi possível encontrar este convite. O link pode estar incorreto."
+            "title": "Este convite não é válido",
+            "description": "Pode já ter sido usado ou a ligação estar incompleta. Abra novamente a ligação do email ou peça um novo convite ao administrador."
           },
           "mismatch": {
-            "eyebrow": "Conta diferente",
-            "title": "Convite não corresponde",
-            "description": "Este convite não foi enviado para a conta com que iniciou sessão."
+            "title": "O convite é para outra conta",
+            "description": "Entrou como <strong>{email}</strong>, mas o convite foi enviado para outro email. Entre com a conta certa para o aceitar.",
+            "descriptionNoEmail": "O convite foi enviado para outro email. Entre com a conta certa para o aceitar."
           },
           "expired": {
-            "eyebrow": "Expirado",
-            "title": "Convite expirado",
-            "description": "Este convite já expirou. Solicite um novo convite ao administrador."
+            "title": "O convite expirou",
+            "description": "O prazo deste convite terminou. Peça um novo convite ao administrador."
           }
         },
         "useAnotherAccount": "Usar outra conta",
         "pendingState": {
-          "eyebrow": "Pendente",
-          "title": "Convite pendente",
-          "description": "Tem um convite pendente. Verifique o seu email para encontrar o link e continuar.",
+          "title": "Tem um convite por aceitar",
+          "description": "Abra a ligação que recebeu por email para continuar.",
+          "signedInAs": "Entrou como <strong>{email}</strong>.",
+          "spamHint": "Se o email não chegou, confirme a pasta de spam ou peça um novo convite ao administrador da sua organização.",
           "signOut": "Terminar sessão"
         },
         "rejectedStep": {
-          "eyebrow": "Rejeitado",
-          "title": "Convite rejeitado",
-          "description": "Optou por não aceitar o acesso a este módulo."
+          "title": "Convite recusado",
+          "description": "Recusou o acesso a esta aplicação. Se mudar de ideias, peça um novo convite ao administrador."
         },
         "responseStep": {
-          "eyebrow": "Convite",
-          "title": "Aceitar Acesso",
-          "description": "Revise os detalhes antes de confirmar.",
+          "title": "Aceitar o convite",
+          "description": "Reveja os detalhes antes de confirmar.",
           "email": "Email",
           "department": "Departamento",
           "roles": "Perfis",
-          "accept": "Aceitar Convite",
+          "accept": "Aceitar convite",
+          "invitedBy": "Convidado por",
           "processing": "A processar…",
-          "reject": "Rejeitar",
+          "reject": "Recusar",
           "rejectConfirm": {
-            "title": "Rejeitar convite?",
-            "description": "Esta ação não pode ser desfeita. Terá de solicitar um novo convite ao administrador se mudar de ideias.",
-            "confirm": "Rejeitar convite"
+            "title": "Recusar o convite?",
+            "description": "Não fica com acesso a esta aplicação. Para entrar mais tarde, terá de pedir um novo convite ao administrador.",
+            "confirm": "Recusar convite"
           }
         }
       },
@@ -278,6 +246,9 @@
         "pending": "Pendente",
         "canceled": "Cancelado",
         "rejected": "Rejeitado"
+      },
+      "pendingState": {
+        "pageTitle": "Convite por aceitar"
       }
     },
     "detail": {
@@ -321,9 +292,9 @@
       "updateFailed": "Não foi possível atualizar a fotografia"
     },
     "validation": {
-      "emailInvalid": "Email inválido",
-      "emailRequired": "Email obrigatório",
-      "otpDigits": "Código deve ter 6 dígitos"
+      "emailInvalid": "Indique um email válido, p. ex. nome@dominio.cv.",
+      "departmentRequired": "Escolha o departamento.",
+      "rolesRequired": "Escolha pelo menos um perfil."
     },
     "columns": {
       "name": "Nome",
