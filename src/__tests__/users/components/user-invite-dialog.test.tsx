@@ -1,104 +1,34 @@
-// FE-6 (FR-28): the invitee-language combobox defaults to the current locale
-// and the submitted InviteUserDTO carries `locale`.
+// M21: the invite dialog on the design system, department and roles required.
 
-import type { ReactNode } from "react";
-
-import type { IGRPLocale } from "@igrp/framework-next/i18n";
-import { igrpMergeMessages } from "@igrp/framework-next/i18n/messages";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mutate = vi.fn();
+const rolesByDept: Record<string, { code: string; name: string }[]> = {
+  FIN: [
+    { code: "ADMIN", name: "Administrador" },
+    { code: "READER", name: "Leitor" },
+  ],
+  HR: [{ code: "RH", name: "Recursos humanos" }],
+};
 
 vi.mock("@/features/users/use-users", () => ({
   useInviteUser: () => ({ mutate, isPending: false }),
 }));
 vi.mock("@/features/departments/use-departments", () => ({
-  useDepartments: () => ({ data: [], isLoading: false, error: null }),
-  useRoles: () => ({ data: [], error: null }),
+  useDepartments: () => ({
+    data: [
+      { code: "FIN", name: "Finanças" },
+      { code: "HR", name: "Pessoal" },
+    ],
+    isLoading: false,
+    error: null,
+  }),
+  useRoles: (code: string) => ({ data: rolesByDept[code] ?? [], error: null }),
 }));
 
-vi.mock("@igrp/igrp-framework-react-design-system", async (importOriginal) => {
-  const rhf = await import("react-hook-form");
-  const Pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
-  const Div = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
-  return {
-    ...(await importOriginal<object>()),
-    Badge: Div,
-    Button: ({
-      children,
-      onClick,
-      disabled,
-      type,
-    }: {
-      children?: ReactNode;
-      onClick?: () => void;
-      disabled?: boolean;
-      type?: "button" | "submit";
-    }) => (
-      <button type={type ?? "button"} onClick={onClick} disabled={disabled}>
-        {children}
-      </button>
-    ),
-    Command: Div,
-    CommandEmpty: Div,
-    CommandGroup: Div,
-    CommandInput: () => null,
-    CommandItem: Div,
-    CommandList: Div,
-    Dialog: ({ open, children }: { open?: boolean; children?: ReactNode }) =>
-      open ? <div role="dialog">{children}</div> : null,
-    DialogContent: Div,
-    DialogDescription: Div,
-    DialogFooter: Div,
-    DialogHeader: Div,
-    DialogTitle: Div,
-    Form: rhf.FormProvider,
-    FormControl: Pass,
-    FormField: rhf.Controller,
-    FormItem: Div,
-    FormLabel: ({ children }: { children?: ReactNode }) => (
-      <span>{children}</span>
-    ),
-    FormMessage: () => null,
-    IGRPCombobox: ({
-      name,
-      label,
-      options,
-    }: {
-      name: string;
-      label: string;
-      options: { value: string; label: string }[];
-    }) => {
-      const { field } = rhf.useController({ name });
-      return (
-        <select
-          aria-label={label}
-          value={field.value}
-          onChange={(e) => field.onChange(e.target.value)}
-        >
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      );
-    },
-    IGRPIcon: () => null,
-    Input: (props: Record<string, unknown>) => <input {...props} />,
-    Popover: Div,
-    PopoverContent: Div,
-    PopoverTrigger: Pass,
-    useIGRPToast: () => ({ igrpToast: vi.fn() }),
-  };
-});
-
 import { UserInviteDialog } from "@/features/users/components/user-invite-dialog";
-import en from "@/i18n/messages/en.json";
-import fr from "@/i18n/messages/fr.json";
-import pt from "@/i18n/messages/pt.json";
 
 import { renderWithIntl } from "../../helpers/intl";
 
@@ -106,60 +36,78 @@ beforeEach(() => {
   mutate.mockReset();
 });
 
-async function fillAndSubmit(locale: IGRPLocale = "pt") {
-  const form = (
-    igrpMergeMessages({ defaultLocale: "pt" }, locale, {
-      pt,
-      en,
-      fr,
-    }) as typeof pt
-  ).users.invite.form;
-  await userEvent.type(
-    // the default normalizer turns the rendered U+202F into a plain space
-    screen.getByPlaceholderText(form.emailPlaceholder.replace(/\s+/g, " ")),
-    "ana@example.com",
-  );
-  const submit = screen.getByRole("button", { name: form.submit });
-  await waitFor(() => expect(submit).toBeEnabled());
-  await userEvent.click(submit);
-  await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
-  return mutate.mock.calls[0]?.[0] as { user: Record<string, unknown> };
+const nbsp = (s: string) => s.replace(/\s+/g, " ");
+
+async function pick(trigger: RegExp, option: string) {
+  await userEvent.click(screen.getByRole("combobox", { name: trigger }));
+  await userEvent.click(await screen.findByText(option));
 }
 
-describe("UserInviteDialog — invitee language", () => {
-  it("labels the combobox from messages and defaults to the current locale", () => {
-    renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />, {
-      locale: "en",
-    });
-    const combobox = screen.getByLabelText("Invitee language");
-    expect(combobox).toHaveValue("en");
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
-      "Português",
-      "English",
-      "Français",
-    ]);
-  });
-
-  it("sends the preselected locale in the DTO", async () => {
-    renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />, {
-      locale: "fr",
-    });
-    const { user } = await fillAndSubmit("fr");
-    expect(user).toEqual({
-      email: "ana@example.com",
-      departmentCode: "",
-      roles: [],
-      locale: "fr",
-    });
-  });
-
-  it("sends the locale chosen by the inviter", async () => {
+describe("UserInviteDialog (M21)", () => {
+  it("uses PT-PT sentence case", () => {
     renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
-    await userEvent.selectOptions(
-      screen.getByLabelText("Idioma do convidado"),
-      "en",
+    expect(screen.getByText("Convidar utilizador")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Enviar convite" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
+  });
+
+  it("shows field errors on an empty submit", async () => {
+    renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
+    const submit = screen.getByRole("button", { name: "Enviar convite" });
+    expect(submit).toBeEnabled();
+    await userEvent.click(submit);
+    expect(
+      await screen.findByText(
+        "Indique um email válido, p. ex. nome@dominio.cv.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("Escolha o departamento.")).toBeTruthy();
+    expect(mutate).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByPlaceholderText(nbsp("Ex.: nome@organizacao.cv")),
+      ),
     );
-    const { user } = await fillAndSubmit();
-    expect(user.locale).toBe("en");
+  });
+
+  it("disables roles until a department is picked", async () => {
+    renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
+    const roles = screen.getByRole("combobox", { name: /Perfis/ });
+    expect(roles).toBeDisabled();
+    expect(screen.getByText("Escolha primeiro o departamento.")).toBeTruthy();
+    await pick(/Departamento/, "Finanças");
+    expect(screen.getByRole("combobox", { name: /Perfis/ })).toBeEnabled();
+    expect(screen.queryByText("Escolha primeiro o departamento.")).toBeNull();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Enviar convite" }),
+    );
+    expect(
+      await screen.findByText("Escolha pelo menos um perfil."),
+    ).toBeTruthy();
+  });
+
+  it("sends department, roles and locale", async () => {
+    renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
+    await userEvent.type(
+      screen.getByPlaceholderText(nbsp("Ex.: nome@organizacao.cv")),
+      "ana@example.com",
+    );
+    await pick(/Departamento/, "Finanças");
+    await userEvent.click(screen.getByRole("combobox", { name: /Perfis/ }));
+    const list = await screen.findByRole("listbox");
+    await userEvent.click(within(list).getByText("Leitor"));
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Enviar convite" }),
+    );
+    await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
+    expect(mutate.mock.calls[0]?.[0]).toEqual({
+      user: {
+        email: "ana@example.com",
+        departmentCode: "FIN",
+        roles: ["READER"],
+        locale: "pt",
+      },
+    });
   });
 });

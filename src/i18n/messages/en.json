@@ -148,22 +148,16 @@
         "appName": "Application Center"
       },
       "form": {
-        "localeLabel": "Invitee language",
+        "localeLabel": "Email language",
         "title": "Invite user",
-        "description": "Send an email invitation to a new user.",
-        "userInfo": "User information",
+        "description": "We send an invitation by email. The person chooses the account to sign in with.",
         "emailLabel": "Email",
-        "emailPlaceholder": "e.g. john@email.com",
-        "assignRoles": "Assign roles",
-        "assignRolesHint": "Select a department and roles for the user (optional).",
+        "emailPlaceholder": "e.g. name@organisation.cv",
         "departmentLabel": "Department",
-        "departmentPlaceholder": "Select department",
-        "departmentEmpty": "Department not found.",
-        "search": "Search...",
-        "none": "None",
+        "departmentPlaceholder": "Choose the department",
         "rolesLabel": "Roles",
         "rolesEmpty": "No roles found.",
-        "selectRoles": "Select roles",
+        "selectRoles": "Choose at least one role",
         "submit": "Send invitation",
         "submitting": "Sending...",
         "toasts": {
@@ -172,7 +166,8 @@
           "inviteSent": "Invitation sent"
         },
         "rolesNoneInDepartment": "This department has no roles yet.",
-        "rolesPickDepartment": "Choose a department first to see the available roles."
+        "rolesPickDepartment": "Choose the department first.",
+        "departmentSearch": "Search department…"
       },
       "accept": {
         "pageTitle": "Invitation",
@@ -308,8 +303,9 @@
       "updateFailed": "Error updating photo"
     },
     "validation": {
-      "emailInvalid": "Invalid email",
-      "emailRequired": "Email is required"
+      "emailInvalid": "Enter a valid email, e.g. name@domain.cv.",
+      "departmentRequired": "Choose the department.",
+      "rolesRequired": "Choose at least one role."
     },
     "columns": {
       "name": "Name",

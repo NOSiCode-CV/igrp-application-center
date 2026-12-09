@@ -148,23 +148,17 @@
         "appName": "Centro de Aplicações"
       },
       "form": {
-        "localeLabel": "Idioma do convidado",
-        "title": "Convidar Utilizador",
-        "description": "Envie um convite por e-mail para um novo utilizador.",
-        "userInfo": "Informação do Utilizador",
-        "emailLabel": "E-mail",
-        "emailPlaceholder": "Ex: joao@email.com",
-        "assignRoles": "Atribuir Perfis",
-        "assignRolesHint": "Selecione departamento e perfis para o utilizador (opcional).",
+        "localeLabel": "Idioma do email",
+        "title": "Convidar utilizador",
+        "description": "Enviamos um convite por email. A pessoa escolhe a conta com que entra.",
+        "emailLabel": "Email",
+        "emailPlaceholder": "Ex.: nome@organizacao.cv",
         "departmentLabel": "Departamento",
-        "departmentPlaceholder": "Selecionar departamento",
-        "departmentEmpty": "Departamento não encontrado.",
-        "search": "Procurar...",
-        "none": "Nenhum",
+        "departmentPlaceholder": "Escolha o departamento",
         "rolesLabel": "Perfis",
         "rolesEmpty": "Nenhum perfil encontrado.",
-        "selectRoles": "Selecionar perfis",
-        "submit": "Enviar Convite",
+        "selectRoles": "Escolha pelo menos um perfil",
+        "submit": "Enviar convite",
         "submitting": "A enviar...",
         "toasts": {
           "inviteFailed": "Não foi possível convidar o utilizador",
@@ -172,7 +166,8 @@
           "inviteSent": "Convite enviado"
         },
         "rolesNoneInDepartment": "Este departamento ainda não tem perfis.",
-        "rolesPickDepartment": "Escolha primeiro um departamento para ver os perfis disponíveis."
+        "rolesPickDepartment": "Escolha primeiro o departamento.",
+        "departmentSearch": "Pesquisar departamento…"
       },
       "accept": {
         "pageTitle": "Convite",
@@ -308,8 +303,9 @@
       "updateFailed": "Não foi possível atualizar a fotografia"
     },
     "validation": {
-      "emailInvalid": "Email inválido",
-      "emailRequired": "Email obrigatório"
+      "emailInvalid": "Indique um email válido, p. ex. nome@dominio.cv.",
+      "departmentRequired": "Escolha o departamento.",
+      "rolesRequired": "Escolha pelo menos um perfil."
     },
     "columns": {
       "name": "Nome",

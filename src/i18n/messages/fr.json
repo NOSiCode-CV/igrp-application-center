@@ -148,23 +148,17 @@
         "appName": "Centre d'applications"
       },
       "form": {
-        "localeLabel": "Langue de l’invité",
+        "localeLabel": "Langue de l'email",
         "title": "Inviter un utilisateur",
-        "description": "Envoyez une invitation par e-mail à un nouvel utilisateur.",
-        "userInfo": "Informations de l’utilisateur",
-        "emailLabel": "E-mail",
-        "emailPlaceholder": "Ex. : jean@email.com",
-        "assignRoles": "Attribuer des rôles",
-        "assignRolesHint": "Sélectionnez un département et des rôles pour l’utilisateur (facultatif).",
+        "description": "Nous envoyons une invitation par email. La personne choisit le compte avec lequel elle se connecte.",
+        "emailLabel": "Email",
+        "emailPlaceholder": "Ex. : nom@organisation.cv",
         "departmentLabel": "Département",
-        "departmentPlaceholder": "Sélectionner un département",
-        "departmentEmpty": "Département introuvable.",
-        "search": "Rechercher...",
-        "none": "Aucun",
+        "departmentPlaceholder": "Choisissez le département",
         "rolesLabel": "Rôles",
         "rolesEmpty": "Aucun rôle trouvé.",
-        "selectRoles": "Sélectionner des rôles",
-        "submit": "Envoyer l’invitation",
+        "selectRoles": "Choisissez au moins un rôle",
+        "submit": "Envoyer l'invitation",
         "submitting": "Envoi...",
         "toasts": {
           "inviteFailed": "Échec de l’invitation",
@@ -172,7 +166,8 @@
           "inviteSent": "Invitation envoyée"
         },
         "rolesNoneInDepartment": "Ce département n’a encore aucun rôle.",
-        "rolesPickDepartment": "Choisissez d’abord un département pour voir les rôles disponibles."
+        "rolesPickDepartment": "Choisissez d'abord le département.",
+        "departmentSearch": "Rechercher un département…"
       },
       "accept": {
         "pageTitle": "Invitation",
@@ -308,8 +303,9 @@
       "updateFailed": "Erreur lors de la mise à jour de la photo"
     },
     "validation": {
-      "emailInvalid": "E-mail invalide",
-      "emailRequired": "E-mail obligatoire"
+      "emailInvalid": "Indiquez un email valide, p. ex. nom@domaine.cv.",
+      "departmentRequired": "Choisissez le département.",
+      "rolesRequired": "Choisissez au moins un rôle."
     },
     "columns": {
       "name": "Nom",
