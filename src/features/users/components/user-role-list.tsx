@@ -23,7 +23,7 @@ import { SUPER_ADMIN_ROLE_CODE } from "@/features/roles/role-constants";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import { useAddUserRole, useRemoveUserRole, useUserRoles } from "../use-users";
-import { UserRolesDialog } from "./user-role-dialog";
+import { UserAssignRolesDialog } from "./user-assign-roles-dialog";
 
 export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
   const { igrpToast } = useIGRPToast();
@@ -181,10 +181,11 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
       )}
 
       {assignDialogOpen && (
-        <UserRolesDialog
+        <UserAssignRolesDialog
           open={assignDialogOpen}
           onOpenChange={setAssignDialogOpen}
-          id={user.id}
+          userId={user.id}
+          userName={userLabel}
         />
       )}
 

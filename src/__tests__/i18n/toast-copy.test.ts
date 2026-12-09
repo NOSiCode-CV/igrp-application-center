@@ -57,13 +57,11 @@ describe("toast copy (Toasts board)", () => {
   });
 
   it.each([
-    [2, 1, "2 perfis atribuídos, 1 removido."],
-    [1, 0, "1 perfil atribuído."],
-    [0, 2, "2 perfis removidos."],
-  ])("counts roles (%i added, %i removed)", (added, removed, text) => {
-    expect(
-      t("users.roleDialog.toasts.updatedDescription", { added, removed }),
-    ).toBe(text);
+    [2, "2 perfis atribuídos."],
+    [1, "1 perfil atribuído."],
+    [0, "Nenhum perfil atribuído."],
+  ])("counts assigned roles (%i)", (count, text) => {
+    expect(t("users.assignRoles.toast", { count })).toBe(text);
   });
 
   it("counts permissions with the right gender", () => {
@@ -74,7 +72,7 @@ describe("toast copy (Toasts board)", () => {
     );
   });
 
-  it.each([["users.roleDialog.selectedCount"], ["roles.permissions.selected"]])(
+  it.each([["roles.permissions.selected"]])(
     "counts the selection in %s",
     (key) => {
       expect(t(key, { count: 0 })).toBe("Nenhum selecionado");

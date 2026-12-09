@@ -481,43 +481,13 @@
       }
     },
     "unknownError": "An unknown error occurred.",
-    "roleDialog": {
-      "title": "Add or remove roles",
-      "selectAll": "Select all",
-      "selectRow": "Select row",
-      "columns": {
-        "name": "Name",
-        "description": "Description",
-        "status": "Status"
-      },
-      "filterPlaceholder": "Filter by name...",
-      "filterLabel": "Filter by name",
-      "departments": {
-        "loading": "Loading departments...",
-        "loadError": "Error loading departments",
-        "empty": "No departments",
-        "placeholder": "Select department",
-        "search": "Search department...",
-        "notFound": "No department found."
-      },
-      "expiresAt": "Expiration (optional)",
-      "selectDepartmentHint": "Select a department to list the roles.",
-      "loadingRoles": "Loading roles...",
-      "loadRolesError": "An error occurred while loading the user's roles.",
-      "selectedCount": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
-      "clear": "Clear",
-      "save": "Save",
-      "saving": "Saving...",
-      "toasts": {
-        "selectDepartmentFirst": "Select a department first.",
-        "noChanges": "No changes",
-        "noChangesDescription": "Nothing to add or remove.",
-        "updated": "Roles updated",
-        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# role removed} other {# roles removed}}} other {{added, plural, =0 {} one {# role added} other {# roles added}}{removed, plural, =0 {} other {, # removed}}}}.",
-        "updateFailed": "Failed to update roles"
-      },
-      "departmentScope": "Showing only the roles of the {department} department. Roles in other departments are not changed here.",
-      "pickDepartment": "Choose a department to see the roles you can assign."
+    "assignRoles": {
+      "title": "Assign roles to {user}",
+      "scopeLabel": "Department",
+      "loadError": "Could not load the list.",
+      "empty": "This department has no roles.",
+      "confirm": "Assign roles",
+      "toast": "{count, plural, =0 {No roles assigned.} one {# role assigned.} other {# roles assigned.}}"
     },
     "roleList": {
       "loading": "Loading roles…",

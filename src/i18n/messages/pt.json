@@ -481,43 +481,13 @@
       }
     },
     "unknownError": "Ocorreu um erro. Tente novamente.",
-    "roleDialog": {
-      "title": "Adicionar ou Remover Perfis",
-      "selectAll": "Selecionar tudo",
-      "selectRow": "Selecionar linha",
-      "columns": {
-        "name": "Nome",
-        "description": "Descrição",
-        "status": "Estado"
-      },
-      "filterPlaceholder": "Filtrar por nome...",
-      "filterLabel": "Filtrar por nome",
-      "departments": {
-        "loading": "A carregar departamentos...",
-        "loadError": "Não foi possível carregar os departamentos",
-        "empty": "Sem departamentos",
-        "placeholder": "Selecionar departamento",
-        "search": "Procurar departamento...",
-        "notFound": "Nenhum departamento encontrado."
-      },
-      "expiresAt": "Expiração (opcional)",
-      "selectDepartmentHint": "Selecione um departamento para listar os perfis.",
-      "loadingRoles": "A carregar perfis...",
-      "loadRolesError": "Ocorreu um erro a carregar perfis do utilizador.",
-      "selectedCount": "{count, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}",
-      "clear": "Limpar",
-      "save": "Guardar",
-      "saving": "A guardar…",
-      "toasts": {
-        "selectDepartmentFirst": "Selecione um departamento primeiro.",
-        "noChanges": "Sem alterações",
-        "noChangesDescription": "Nada para adicionar ou remover.",
-        "updated": "Perfis atualizados",
-        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# perfil removido} other {# perfis removidos}}} other {{added, plural, =0 {} one {# perfil atribuído} other {# perfis atribuídos}}{removed, plural, =0 {} one {, # removido} other {, # removidos}}}}.",
-        "updateFailed": "Não foi possível atualizar os perfis"
-      },
-      "departmentScope": "A mostrar apenas os perfis do departamento {department}. Os perfis de outros departamentos não são alterados aqui.",
-      "pickDepartment": "Escolha um departamento para ver os perfis que pode atribuir."
+    "assignRoles": {
+      "title": "Atribuir perfis a {user}",
+      "scopeLabel": "Departamento",
+      "loadError": "Não foi possível carregar a lista.",
+      "empty": "Este departamento não tem perfis.",
+      "confirm": "Atribuir perfis",
+      "toast": "{count, plural, =0 {Nenhum perfil atribuído.} one {# perfil atribuído.} other {# perfis atribuídos.}}"
     },
     "roleList": {
       "loading": "A carregar perfis…",

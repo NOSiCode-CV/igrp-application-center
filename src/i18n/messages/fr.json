@@ -481,43 +481,13 @@
       }
     },
     "unknownError": "Une erreur inconnue s’est produite.",
-    "roleDialog": {
-      "title": "Ajouter ou retirer des rôles",
-      "selectAll": "Tout sélectionner",
-      "selectRow": "Sélectionner la ligne",
-      "columns": {
-        "name": "Nom",
-        "description": "Description",
-        "status": "Statut"
-      },
-      "filterPlaceholder": "Filtrer par nom...",
-      "filterLabel": "Filtrer par nom",
-      "departments": {
-        "loading": "Chargement des départements...",
-        "loadError": "Erreur lors du chargement des départements",
-        "empty": "Aucun département",
-        "placeholder": "Sélectionner un département",
-        "search": "Rechercher un département...",
-        "notFound": "Aucun département trouvé."
-      },
-      "expiresAt": "Expiration (facultatif)",
-      "selectDepartmentHint": "Sélectionnez un département pour afficher les rôles.",
-      "loadingRoles": "Chargement des rôles...",
-      "loadRolesError": "Une erreur s’est produite lors du chargement des rôles de l’utilisateur.",
-      "selectedCount": "{count, plural, =0 {Aucune sélection} one {# sélectionné} other {# sélectionnés}}",
-      "clear": "Effacer",
-      "save": "Enregistrer",
-      "saving": "Enregistrement...",
-      "toasts": {
-        "selectDepartmentFirst": "Sélectionnez d’abord un département.",
-        "noChanges": "Aucune modification",
-        "noChangesDescription": "Rien à ajouter ni à retirer.",
-        "updated": "Rôles mis à jour",
-        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# rôle retiré} other {# rôles retirés}}} other {{added, plural, =0 {} one {# rôle ajouté} other {# rôles ajoutés}}{removed, plural, =0 {} other {, # retirés}}}}.",
-        "updateFailed": "Échec de la mise à jour des rôles"
-      },
-      "departmentScope": "Seuls les rôles du département {department} sont affichés. Les rôles des autres départements ne sont pas modifiés ici.",
-      "pickDepartment": "Choisissez un département pour voir les rôles que vous pouvez attribuer."
+    "assignRoles": {
+      "title": "Attribuer des profils à {user}",
+      "scopeLabel": "Département",
+      "loadError": "Impossible de charger la liste.",
+      "empty": "Ce département n'a aucun profil.",
+      "confirm": "Attribuer les profils",
+      "toast": "{count, plural, =0 {Aucun profil attribué.} one {# profil attribué.} other {# profils attribués.}}"
     },
     "roleList": {
       "loading": "Chargement des rôles…",

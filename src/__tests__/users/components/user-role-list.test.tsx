@@ -70,8 +70,8 @@ vi.mock("@/features/departments/use-departments", () => ({
   }),
 }));
 
-vi.mock("@/features/users/components/user-role-dialog", () => ({
-  UserRolesDialog: () => null,
+vi.mock("@/features/users/components/user-assign-roles-dialog", () => ({
+  UserAssignRolesDialog: () => null,
 }));
 
 import UserRoleList from "@/features/users/components/user-role-list";
