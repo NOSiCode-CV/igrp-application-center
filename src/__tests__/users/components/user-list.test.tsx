@@ -1,7 +1,19 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  igrpToast: vi.fn(),
+  updateStatus: vi.fn(),
+  search: { current: "" },
+}));
+
+// The tab lives in the URL; drive a real query string.
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/settings/users",
+  useSearchParams: () => new URLSearchParams(mocks.search.current),
+}));
 
 // Mock the DS surface inline — the real package has heavy transitive imports
 // (server-only, IGRP framework wiring) that break under vitest/jsdom.
@@ -60,19 +72,7 @@ vi.mock("@igrp/igrp-framework-react-design-system", async (importOriginal) => {
       <div>{children}</div>
     ),
     IGRPUserAvatar: () => null,
-    Tabs: ({ children }: { children?: React.ReactNode }) => (
-      <div>{children}</div>
-    ),
-    TabsContent: ({ children }: { children?: React.ReactNode }) => (
-      <div>{children}</div>
-    ),
-    TabsList: ({ children }: { children?: React.ReactNode }) => (
-      <div>{children}</div>
-    ),
-    TabsTrigger: ({ children }: { children?: React.ReactNode }) => (
-      <div>{children}</div>
-    ),
-    useIGRPToast: () => ({ igrpToast: vi.fn() }),
+    useIGRPToast: () => ({ igrpToast: mocks.igrpToast }),
   };
 });
 
@@ -87,6 +87,7 @@ vi.mock("@/features/users/use-users", () => ({
       { id: "u1", name: null, email: "ana@x.cv", status: "ACTIVE" },
       { id: "me", name: "Eu", email: "eu@x.cv", status: "ACTIVE" },
       { id: "u3", name: "Rui", email: "rui@x.cv", status: "ACTIVE" },
+      { id: "u4", name: "Ana Lopes", email: "lopes@x.cv", status: "ACTIVE" },
     ],
     error: null,
   }),
@@ -97,6 +98,16 @@ vi.mock("@/features/users/use-users", () => ({
         identifierValue: "pending@x.cv",
         status: "PENDING",
         invitationDate: "2026-05-01",
+        department: { code: "DEPT_X", description: "Finanças" },
+        expiry: "2026-06-15T12:00:00Z",
+        invitationUrl: "https://x.cv/invite/1",
+      },
+      {
+        id: 3,
+        identifierValue: "noexpiry@x.cv",
+        status: "PENDING",
+        invitationDate: "2026-05-01",
+        department: { code: "DEPT_Y", description: "Obras" },
       },
       {
         id: 2,
@@ -107,7 +118,10 @@ vi.mock("@/features/users/use-users", () => ({
     ],
     isLoading: false,
   }),
-  useUpdateUserStatus: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateUserStatus: () => ({
+    mutateAsync: mocks.updateStatus,
+    isPending: false,
+  }),
   useCancelUserInvitation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useResendUserInvitation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
@@ -123,20 +137,163 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 function renderList() {
-  render(
+  return render(
     <UserList initialUsers={[]} initialInvitations={[]} currentUserId="me" />,
     { wrapper },
   );
 }
 
+beforeEach(() => {
+  mocks.search.current = "";
+  mocks.igrpToast.mockClear();
+  mocks.updateStatus.mockReset();
+});
+
+describe("UserList tabs and columns", () => {
+  it("tabs are links that keep the tab in the URL", () => {
+    mocks.search.current = "tab=pending";
+    renderList();
+    const nav = screen.getByRole("navigation");
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((l) => l.getAttribute("href"))).toEqual([
+      "?tab=active",
+      "?tab=pending",
+      "?tab=canceled",
+    ]);
+    expect(links[0]).toHaveTextContent("Ativos");
+    expect(links[1]).toHaveTextContent("Pendentes");
+    expect(links[2]).toHaveTextContent("Cancelados");
+    expect(links[1]).toHaveAttribute("aria-current", "page");
+    expect(links[0]).not.toHaveAttribute("aria-current");
+    expect(screen.getByText("pending@x.cv")).toBeInTheDocument();
+    expect(screen.queryByText("Rui")).not.toBeInTheDocument();
+  });
+
+  it("the user name links to the detail", () => {
+    renderList();
+    expect(screen.getByRole("link", { name: /Ana Lopes/ })).toHaveAttribute(
+      "href",
+      "/settings/users/u4",
+    );
+  });
+
+  it("pending invitations show email, department and expiry", () => {
+    mocks.search.current = "tab=pending";
+    renderList();
+    expect(screen.getByText("Finanças")).toBeInTheDocument();
+    expect(screen.getByText("Obras")).toBeInTheDocument();
+    expect(screen.getByText("15/06/2026")).toBeInTheDocument();
+    expect(screen.getByText("—")).toBeInTheDocument();
+  });
+
+  it("invitation menu uses sentence case", async () => {
+    mocks.search.current = "tab=pending";
+    renderList();
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Ações para o convite de pending@x.cv",
+      }),
+    );
+    for (const name of [
+      "Copiar ligação do convite",
+      "Reenviar convite",
+      "Cancelar convite",
+    ]) {
+      expect(screen.getByRole("menuitem", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("copying the link shows one toast", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    mocks.search.current = "tab=pending";
+    renderList();
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Ações para o convite de pending@x.cv",
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Copiar ligação do convite" }),
+    );
+    expect(writeText).toHaveBeenCalledWith("https://x.cv/invite/1");
+    expect(mocks.igrpToast).toHaveBeenCalledTimes(1);
+    const arg = mocks.igrpToast.mock.calls[0][0];
+    expect(arg).toMatchObject({
+      id: "invite.copy",
+      type: "success",
+      title: "Ligação copiada",
+    });
+    expect(arg.description).toBeUndefined();
+  });
+
+  it("tells the user when the link could not be copied", async () => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: vi.fn().mockRejectedValue(new Error("no")) },
+      configurable: true,
+    });
+    mocks.search.current = "tab=pending";
+    renderList();
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Ações para o convite de pending@x.cv",
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Copiar ligação do convite" }),
+    );
+    expect(mocks.igrpToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "error",
+        title: "Não foi possível copiar",
+        description: "Copie a ligação manualmente.",
+      }),
+    );
+  });
+});
+
+describe("UserList status dialog", () => {
+  it("keeps the dialog open when the status update is rejected", async () => {
+    // The DS reports the rejection with reportError; keep it out of the run.
+    const swallow = (e: ErrorEvent) => e.preventDefault();
+    window.addEventListener("error", swallow);
+    mocks.updateStatus.mockRejectedValue(new Error("boom"));
+    renderList();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Ações para Rui" }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Desativar utilizador" }),
+    );
+    const dialog = screen.getByRole("alertdialog");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Desativar utilizador" }),
+    );
+    expect(mocks.updateStatus).toHaveBeenCalled();
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    window.removeEventListener("error", swallow);
+  });
+});
+
 describe("UserList row menus", () => {
   it("offers Reenviar on a pending invite and no menu on a canceled one", async () => {
-    renderList();
+    mocks.search.current = "tab=canceled";
+    const view = renderList();
     expect(
-      screen.queryByRole("button", { name: "Ações para canceled@x.cv" }),
+      screen.queryByRole("button", {
+        name: "Ações para o convite de canceled@x.cv",
+      }),
     ).not.toBeInTheDocument();
+    view.unmount();
+    mocks.search.current = "tab=pending";
+    renderList();
     await userEvent.click(
-      screen.getByRole("button", { name: "Ações para pending@x.cv" }),
+      screen.getByRole("button", {
+        name: "Ações para o convite de pending@x.cv",
+      }),
     );
     expect(
       screen.getByRole("menuitem", { name: /Reenviar convite/ }),
@@ -173,9 +330,12 @@ describe("UserList row menus", () => {
   });
 
   it("cancel invitation dialog names the email", async () => {
+    mocks.search.current = "tab=pending";
     renderList();
     await userEvent.click(
-      screen.getByRole("button", { name: "Ações para pending@x.cv" }),
+      screen.getByRole("button", {
+        name: "Ações para o convite de pending@x.cv",
+      }),
     );
     await userEvent.click(
       screen.getByRole("menuitem", { name: /Cancelar convite/ }),

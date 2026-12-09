@@ -299,29 +299,29 @@
     "columns": {
       "name": "Name",
       "email": "Email",
-      "invitationDate": "Invitation date",
       "status": "Status",
       "actions": "Actions",
       "activate": "Activate user",
       "deactivate": "Deactivate user",
-      "manage": "Manage"
+      "manage": "Manage",
+      "department": "Department",
+      "expiry": "Expires on"
     },
     "invitations": {
       "actions": {
-        "copyUrl": "Copy URL",
+        "copyUrl": "Copy invitation link",
         "resend": "Resend invitation",
         "cancel": "Cancel invitation"
       },
       "toasts": {
-        "urlCopied": "URL copied",
-        "urlCopiedDescription": "Invitation URL copied to the clipboard.",
+        "urlCopied": "Link copied",
         "urlUnavailable": "Invitation unavailable",
-        "urlUnavailableDescription": "Invitation URL is not available.",
+        "urlUnavailableDescription": "The invitation link is not available.",
         "resent": "Invitation resent",
         "resendFailed": "Invitation not resent",
         "resendFailedDescription": "The invitation could not be resent.",
         "copyFailed": "Could not copy",
-        "copyFailedDescription": "The browser blocked access to the clipboard. Copy the URL manually."
+        "copyFailedDescription": "Copy the link manually."
       },
       "cancelDialog": {
         "title": "Cancel the invitation?",
@@ -329,7 +329,8 @@
         "action": "Cancel invitation",
         "keep": "Keep invitation",
         "pending": "Canceling…"
-      }
+      },
+      "rowLabel": "the invitation for {email}"
     },
     "statusDialog": {
       "deactivate": {
@@ -346,19 +347,20 @@
       }
     },
     "list": {
-      "title": "User management",
-      "description": "View and manage all system users.",
+      "title": "Users",
+      "description": "Invite users and manage their accounts and access.",
       "inviteUser": "Invite user",
-      "loadingInvitations": "Loading invitations...",
+      "loadingInvitations": "Loading invitations…",
       "tabs": {
-        "active": "Active users",
-        "pending": "Pending invitations ({count})",
-        "canceled": "Canceled invitations ({count})"
+        "label": "User lists",
+        "active": "Active",
+        "pending": "Pending",
+        "canceled": "Canceled"
       },
       "filters": {
-        "searchByNameOrEmail": "Search by name or email...",
+        "searchByNameOrEmail": "Search by name or email…",
         "status": "Status",
-        "searchByEmailPlaceholder": "Search by email..."
+        "searchByEmailPlaceholder": "Search by email…"
       },
       "toasts": {
         "statusChanged": "Status changed",
@@ -368,8 +370,7 @@
         "tryAgain": "Try again."
       },
       "staleWarning": "This list may be out of date: the last refresh failed.",
-      "refresh": "Refresh",
-      "refreshing": "Refreshing..."
+      "refresh": "Refresh"
     },
     "notAvailable": "N/A",
     "favorites": {
@@ -532,7 +533,8 @@
         "title": "Revoke role",
         "description": "Revoke “{role}” from {user} in the {department} department? The user loses the access this role grants."
       }
-    }
+    },
+    "emptyCell": "—"
   },
   "workspace": {
     "title": "Application Center",

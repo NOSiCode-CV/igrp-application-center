@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { igrpAssertAuthorize } from "@igrp/framework-next";
+import { getTranslations } from "next-intl/server";
 
 import { getUserInvitations, getUsers } from "@/actions/user";
 import { UserList } from "@/features/users/components/user-list";
@@ -10,10 +11,10 @@ import { HttpStatusError } from "@/lib/errors";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Utilizadores",
-  description: "Gerir utilizadores, convites e perfis.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("users.list");
+  return { title: t("title"), description: t("description") };
+}
 
 export default async function UserPage() {
   // Refuse before any data is fetched; the AM API enforces the same permission.

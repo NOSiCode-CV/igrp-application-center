@@ -299,66 +299,68 @@
     "columns": {
       "name": "Nom",
       "email": "E-mail",
-      "invitationDate": "Date de l’invitation",
       "status": "Statut",
       "actions": "Actions",
       "activate": "Activer l'utilisateur",
       "deactivate": "Désactiver l'utilisateur",
-      "manage": "Gérer"
+      "manage": "Gérer",
+      "department": "Département",
+      "expiry": "Expire le"
     },
     "invitations": {
       "actions": {
-        "copyUrl": "Copier l’URL",
+        "copyUrl": "Copier le lien de l’invitation",
         "resend": "Renvoyer l’invitation",
         "cancel": "Annuler l’invitation"
       },
       "toasts": {
-        "urlCopied": "URL copiée",
-        "urlCopiedDescription": "URL de l’invitation copiée dans le presse-papiers.",
+        "urlCopied": "Lien copié",
         "urlUnavailable": "Invitation indisponible",
-        "urlUnavailableDescription": "URL de l’invitation indisponible.",
+        "urlUnavailableDescription": "Le lien de l’invitation n’est pas disponible.",
         "resent": "Invitation renvoyée",
         "resendFailed": "Invitation non renvoyée",
         "resendFailedDescription": "Impossible de renvoyer l’invitation.",
         "copyFailed": "Impossible de copier",
-        "copyFailedDescription": "Le navigateur a bloqué l’accès au presse-papiers. Copiez l’URL manuellement."
+        "copyFailedDescription": "Copiez le lien manuellement."
       },
       "cancelDialog": {
-        "title": "Annuler l'invitation ?",
-        "description": "L'invitation pour {identifier} cesse de fonctionner. Pour donner accès à cette personne, vous devrez envoyer une nouvelle invitation.",
-        "action": "Annuler l'invitation",
-        "keep": "Conserver l'invitation",
+        "title": "Annuler l’invitation ?",
+        "description": "L’invitation pour {identifier} cesse de fonctionner. Pour donner accès à cette personne, vous devrez envoyer une nouvelle invitation.",
+        "action": "Annuler l’invitation",
+        "keep": "Conserver l’invitation",
         "pending": "Annulation…"
-      }
+      },
+      "rowLabel": "l’invitation pour {email}"
     },
     "statusDialog": {
       "deactivate": {
         "title": "Désactiver {name} ?",
-        "description": "L'utilisateur ne peut plus se connecter à la plateforme. Les attributions de profil sont conservées et vous pouvez réactiver le compte plus tard.",
-        "action": "Désactiver l'utilisateur",
+        "description": "L’utilisateur ne peut plus se connecter à la plateforme. Les attributions de profil sont conservées et vous pouvez réactiver le compte plus tard.",
+        "action": "Désactiver l’utilisateur",
         "pending": "Désactivation…"
       },
       "activate": {
         "title": "Activer {name} ?",
-        "description": "L'utilisateur peut de nouveau se connecter avec les profils qu'il avait déjà.",
-        "action": "Activer l'utilisateur",
+        "description": "L’utilisateur peut de nouveau se connecter avec les profils qu’il avait déjà.",
+        "action": "Activer l’utilisateur",
         "pending": "Activation…"
       }
     },
     "list": {
-      "title": "Gestion des utilisateurs",
-      "description": "Consultez et gérez tous les utilisateurs du système.",
+      "title": "Utilisateurs",
+      "description": "Invitez des utilisateurs et gérez leurs comptes et leurs accès.",
       "inviteUser": "Inviter un utilisateur",
-      "loadingInvitations": "Chargement des invitations...",
+      "loadingInvitations": "Chargement des invitations…",
       "tabs": {
-        "active": "Utilisateurs actifs",
-        "pending": "Invitations en attente ({count})",
-        "canceled": "Invitations annulées ({count})"
+        "label": "Listes d’utilisateurs",
+        "active": "Actifs",
+        "pending": "En attente",
+        "canceled": "Annulées"
       },
       "filters": {
-        "searchByNameOrEmail": "Rechercher par nom ou e-mail...",
+        "searchByNameOrEmail": "Rechercher par nom ou e-mail…",
         "status": "Statut",
-        "searchByEmailPlaceholder": "Rechercher par e-mail..."
+        "searchByEmailPlaceholder": "Rechercher par e-mail…"
       },
       "toasts": {
         "statusChanged": "Statut modifié",
@@ -368,8 +370,7 @@
         "tryAgain": "Veuillez réessayer."
       },
       "staleWarning": "Cette liste n’est peut-être pas à jour : la dernière actualisation a échoué.",
-      "refresh": "Actualiser",
-      "refreshing": "Actualisation..."
+      "refresh": "Actualiser"
     },
     "notAvailable": "N/D",
     "favorites": {
@@ -532,7 +533,8 @@
         "title": "Révoquer le rôle",
         "description": "Révoquer « {role} » de {user} dans le département {department} ? L’utilisateur perd les accès accordés par ce rôle."
       }
-    }
+    },
+    "emptyCell": "—"
   },
   "workspace": {
     "title": "Centre d’applications",

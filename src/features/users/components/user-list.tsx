@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
@@ -9,13 +10,11 @@ import {
   IGRPDataTable,
   type IGRPDataTableClientFilterListProps,
   IGRPFacetFilter,
+  IGRPInlineError,
   IGRPListToolbarSearch,
   IGRPLoadingState,
   IGRPPageHeader,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
+  IGRPTabs,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import type {
@@ -45,6 +44,9 @@ interface UserListProps {
   currentUserId?: string;
 }
 
+const LIST_TABS = ["active", "pending", "canceled"] as const;
+type ListTab = (typeof LIST_TABS)[number];
+
 type DialogState =
   | { kind: "none" }
   | { kind: "status"; user: IGRPUserDTO; newStatus: "ACTIVE" | "INACTIVE" }
@@ -61,13 +63,22 @@ export function UserList({
   const statusOptions = useStatusOptions();
   const { igrpToast } = useIGRPToast();
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+  // `dialog` keeps its last content while `dialogOpen` is false, so the text
+  // does not change during the close animation.
   const [dialog, setDialog] = useState<DialogState>({ kind: "none" });
-  const closeDialog = useCallback(() => setDialog({ kind: "none" }), []);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const closeDialog = useCallback(() => setDialogOpen(false), []);
 
   const statusKey =
     dialog.kind === "status" && dialog.newStatus === "ACTIVE"
       ? "activate"
       : "deactivate";
+
+  const searchParams = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const tab: ListTab = LIST_TABS.includes(requestedTab as ListTab)
+    ? (requestedTab as ListTab)
+    : "active";
 
   const updateStatusMutation = useUpdateUserStatus();
   const cancelUserInvitationMutation = useCancelUserInvitation();
@@ -76,7 +87,6 @@ export function UserList({
     data: users = initialUsers,
     error,
     refetch,
-    isFetching,
   } = useUsers(undefined, {
     initialData: initialUsers,
   });
@@ -99,12 +109,14 @@ export function UserList({
   const handleStatusClick = useCallback(
     (user: IGRPUserDTO, newStatus: "ACTIVE" | "INACTIVE") => {
       setDialog({ kind: "status", user, newStatus });
+      setDialogOpen(true);
     },
     [],
   );
 
   const handleCancelClick = useCallback((invitation: InvitationDTO) => {
     setDialog({ kind: "cancel", invitation });
+    setDialogOpen(true);
   }, []);
 
   const activeColumns = useMemo(
@@ -217,6 +229,25 @@ export function UserList({
     });
   };
 
+  const invitationsTable = (data: InvitationDTO[]) =>
+    isLoadingInvites ? (
+      <IGRPLoadingState label={t("list.loadingInvitations")} showLabel />
+    ) : (
+      <IGRPDataTable<InvitationDTO, unknown>
+        showFilter
+        showPagination
+        mobile="cards"
+        getRowLabel={(i) =>
+          t("invitations.rowLabel", { email: i.identifierValue })
+        }
+        rowTitle={(i) => i.identifierValue}
+        columns={inviteColumns}
+        data={data}
+        clientFilters={inviteFilters}
+        tableHeaderClassName="bg-muted"
+      />
+    );
+
   return (
     <div className="flex flex-col gap-6">
       <IGRPPageHeader
@@ -238,76 +269,52 @@ export function UserList({
       </IGRPPageHeader>
 
       {error && (
-        <div
-          role="status"
-          className="flex flex-col gap-3 rounded-lg bg-warning-subtle px-4 py-3 text-sm text-warning-subtle-foreground sm:flex-row sm:items-center sm:justify-between"
-        >
-          <span>{t("list.staleWarning")}</span>
-          <IGRPButton
-            variant="outline"
-            size="sm"
-            showIcon
-            iconName="RotateCw"
-            disabled={isFetching}
-            onClick={() => refetch()}
-          >
-            {isFetching ? t("list.refreshing") : t("list.refresh")}
-          </IGRPButton>
-        </div>
+        <IGRPInlineError
+          message={t("list.staleWarning")}
+          onRetry={() => refetch()}
+          retryLabel={t("list.refresh")}
+        />
       )}
 
-      <Tabs defaultValue="active" className="flex flex-col gap-6">
-        <TabsList>
-          <TabsTrigger value="active">{t("list.tabs.active")}</TabsTrigger>
-          <TabsTrigger value="pending">
-            {t("list.tabs.pending", { count: pendingData.length })}
-          </TabsTrigger>
-          <TabsTrigger value="canceled">
-            {t("list.tabs.canceled", { count: canceledData.length })}
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="active">
-          <IGRPDataTable<IGRPUserDTO, unknown>
-            showFilter
-            showPagination
-            columns={activeColumns}
-            data={users}
-            clientFilters={activeFilters}
-            tableHeaderClassName="bg-muted"
-          />
-        </TabsContent>
-
-        <TabsContent value="pending">
-          {isLoadingInvites ? (
-            <IGRPLoadingState label={t("list.loadingInvitations")} showLabel />
-          ) : (
-            <IGRPDataTable<InvitationDTO, unknown>
-              showFilter
-              showPagination
-              columns={inviteColumns}
-              data={pendingData}
-              clientFilters={inviteFilters}
-              tableHeaderClassName="bg-muted"
-            />
-          )}
-        </TabsContent>
-
-        <TabsContent value="canceled">
-          {isLoadingInvites ? (
-            <IGRPLoadingState label={t("list.loadingInvitations")} showLabel />
-          ) : (
-            <IGRPDataTable<InvitationDTO, unknown>
-              showFilter
-              showPagination
-              columns={inviteColumns}
-              data={canceledData}
-              clientFilters={inviteFilters}
-              tableHeaderClassName="bg-muted"
-            />
-          )}
-        </TabsContent>
-      </Tabs>
+      <IGRPTabs
+        as="nav"
+        aria-label={t("list.tabs.label")}
+        value={tab}
+        items={[
+          {
+            value: "active",
+            href: "?tab=active",
+            label: t("list.tabs.active"),
+            badge: users.length,
+            content: (
+              <IGRPDataTable<IGRPUserDTO, unknown>
+                showFilter
+                showPagination
+                mobile="cards"
+                getRowLabel={(u) => u.name || u.email}
+                rowTitle={(u) => u.name || u.email}
+                columns={activeColumns}
+                data={users}
+                clientFilters={activeFilters}
+                tableHeaderClassName="bg-muted"
+              />
+            ),
+          },
+          {
+            value: "pending",
+            href: "?tab=pending",
+            label: t("list.tabs.pending"),
+            badge: pendingData.length,
+            content: invitationsTable(pendingData),
+          },
+          {
+            value: "canceled",
+            href: "?tab=canceled",
+            label: t("list.tabs.canceled"),
+            content: invitationsTable(canceledData),
+          },
+        ]}
+      />
 
       <UserInviteDialog
         open={inviteDialogOpen}
@@ -315,7 +322,7 @@ export function UserList({
       />
 
       <IGRPAlertDialog
-        open={dialog.kind === "status"}
+        open={dialogOpen && dialog.kind === "status"}
         onOpenChange={(open) => !open && closeDialog()}
         title={
           dialog.kind === "status"
@@ -340,7 +347,7 @@ export function UserList({
       />
 
       <IGRPAlertDialog
-        open={dialog.kind === "cancel"}
+        open={dialogOpen && dialog.kind === "cancel"}
         onOpenChange={(open) => !open && closeDialog()}
         title={t("invitations.cancelDialog.title")}
         description={

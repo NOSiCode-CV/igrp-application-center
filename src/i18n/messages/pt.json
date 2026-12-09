@@ -299,29 +299,29 @@
     "columns": {
       "name": "Nome",
       "email": "Email",
-      "invitationDate": "Data do Convite",
       "status": "Estado",
       "actions": "Ações",
       "activate": "Ativar utilizador",
       "deactivate": "Desativar utilizador",
-      "manage": "Gerir"
+      "manage": "Gerir",
+      "department": "Departamento",
+      "expiry": "Expira em"
     },
     "invitations": {
       "actions": {
-        "copyUrl": "Copiar URL",
+        "copyUrl": "Copiar ligação do convite",
         "resend": "Reenviar convite",
         "cancel": "Cancelar convite"
       },
       "toasts": {
-        "urlCopied": "URL copiado",
-        "urlCopiedDescription": "URL do convite copiado para a área de transferência.",
+        "urlCopied": "Ligação copiada",
         "urlUnavailable": "Convite não disponível",
-        "urlUnavailableDescription": "URL do convite não disponível.",
+        "urlUnavailableDescription": "Ligação do convite não disponível.",
         "resent": "Convite reenviado",
         "resendFailed": "Convite não reenviado",
         "resendFailedDescription": "Não foi possível reenviar o convite.",
         "copyFailed": "Não foi possível copiar",
-        "copyFailedDescription": "O browser bloqueou o acesso à área de transferência. Copie o URL manualmente."
+        "copyFailedDescription": "Copie a ligação manualmente."
       },
       "cancelDialog": {
         "title": "Cancelar o convite?",
@@ -329,7 +329,8 @@
         "action": "Cancelar convite",
         "keep": "Manter convite",
         "pending": "A cancelar…"
-      }
+      },
+      "rowLabel": "o convite de {email}"
     },
     "statusDialog": {
       "deactivate": {
@@ -346,19 +347,20 @@
       }
     },
     "list": {
-      "title": "Gestão de Utilizadores",
-      "description": "Ver e gerir todos os utilizadores do sistema.",
-      "inviteUser": "Convidar Utilizador",
-      "loadingInvitations": "A carregar convites...",
+      "title": "Utilizadores",
+      "description": "Convide utilizadores e faça a gestão das contas e dos acessos.",
+      "inviteUser": "Convidar utilizador",
+      "loadingInvitations": "A carregar convites…",
       "tabs": {
-        "active": "Utilizadores Ativos",
-        "pending": "Convites Pendentes ({count})",
-        "canceled": "Convites Cancelados ({count})"
+        "label": "Listas de utilizadores",
+        "active": "Ativos",
+        "pending": "Pendentes",
+        "canceled": "Cancelados"
       },
       "filters": {
-        "searchByNameOrEmail": "Pesquisar por nome ou email...",
+        "searchByNameOrEmail": "Pesquisar por nome ou email…",
         "status": "Estado",
-        "searchByEmailPlaceholder": "Pesquisar por email..."
+        "searchByEmailPlaceholder": "Pesquisar por email…"
       },
       "toasts": {
         "statusChanged": "Estado alterado",
@@ -368,8 +370,7 @@
         "tryAgain": "Tente novamente."
       },
       "staleWarning": "Esta lista pode estar desatualizada: a última atualização falhou.",
-      "refresh": "Atualizar",
-      "refreshing": "A atualizar..."
+      "refresh": "Atualizar"
     },
     "notAvailable": "N/A",
     "favorites": {
@@ -532,7 +533,8 @@
         "title": "Revogar perfil",
         "description": "Revogar «{role}» de {user} no departamento {department}? O utilizador perde os acessos que este perfil concede."
       }
-    }
+    },
+    "emptyCell": "—"
   },
   "workspace": {
     "title": "Centro de Aplicações",
