@@ -15,12 +15,15 @@ interface DepartmentDeleteDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   deptToDelete: DepartmentDTO;
+  /** Subdepartments the API deletes together with this one. */
+  descendants: number;
 }
 
 export function DepartmentDeleteDialog({
   open,
   onOpenChange,
   deptToDelete,
+  descendants,
 }: DepartmentDeleteDialogProps) {
   const t = useTranslations("departments");
   const serverError = useServerErrorMessage();
@@ -64,7 +67,14 @@ export function DepartmentDeleteDialog({
       onOpenChange={onOpenChange}
       confirmText={deptToDelete.code}
       onAction={confirmDelete}
-      description={t("delete.description")}
+      description={
+        <>
+          <p>{t("delete.description")}</p>
+          {descendants > 0 && (
+            <p>{t("delete.cascade", { count: descendants })}</p>
+          )}
+        </>
+      }
       title={t("delete.title")}
       cancelLabel={t("actions.cancel")}
       actionLabel={t("tree.delete")}

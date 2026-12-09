@@ -1698,7 +1698,8 @@
     },
     "delete": {
       "title": "Delete department",
-      "description": "This action is irreversible. The department is deleted, along with the roles, permissions and menus associated with it.",
+      "description": "This action is irreversible. The department is deleted, along with the roles, permissions and menus associated with it. Users in these departments lose their session.",
+      "cascade": "{count, plural, =0 {} =1 {Also deletes 1 subdepartment and its roles.} other {Also deletes # subdepartments and their roles.}}",
       "toast": {
         "successTitle": "Department deleted",
         "successDescription": "Department ''{name}'' was deleted.",

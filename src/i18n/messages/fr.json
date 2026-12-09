@@ -1698,7 +1698,8 @@
     },
     "delete": {
       "title": "Supprimer le département",
-      "description": "Cette action est irréversible. Le département est supprimé, ainsi que les rôles, permissions et menus qui lui sont associés.",
+      "description": "Cette action est irréversible. Le département est supprimé, ainsi que les rôles, permissions et menus qui lui sont associés. Les utilisateurs de ces départements perdent leur session.",
+      "cascade": "{count, plural, =0 {} =1 {Supprime aussi 1 sous-département et ses rôles.} other {Supprime aussi # sous-départements et leurs rôles.}}",
       "toast": {
         "successTitle": "Département supprimé",
         "successDescription": "Le département « {name} » a été supprimé.",

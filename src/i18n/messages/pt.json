@@ -1698,7 +1698,8 @@
     },
     "delete": {
       "title": "Eliminar departamento",
-      "description": "Esta ação é irreversível. O departamento é eliminado, juntamente com os perfis, permissões e menus que lhe estão associados.",
+      "description": "Esta ação é irreversível. O departamento é eliminado, juntamente com os perfis, permissões e menus que lhe estão associados. Os utilizadores destes departamentos perdem a sessão.",
+      "cascade": "{count, plural, =0 {} =1 {Também elimina 1 subdepartamento e os perfis dele.} other {Também elimina # subdepartamentos e os perfis deles.}}",
       "toast": {
         "successTitle": "Departamento eliminado",
         "successDescription": "{name} foi eliminado.",
