@@ -191,6 +191,7 @@ export function UserInviteDialog({
         <IGRPDialogFormFooter
           form={FORM_ID}
           submitLabel={t("submit")}
+          pendingLabel={t("submitting")}
           pending={isInviting}
         />
       }

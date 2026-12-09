@@ -63,18 +63,6 @@
       "copy": "Copiar",
       "hint": "O valor fica oculto para não aparecer em partilhas de ecrã. O botão Copiar copia sempre o valor completo."
     },
-    "multiSelect": {
-      "placeholder": "Selecione as opções",
-      "empty": "Sem opções disponíveis.",
-      "search": "Pesquisar…",
-      "selectedCount": "{count} opções selecionadas",
-      "counter": "{selected} de {total}",
-      "max": " (máx. {max})",
-      "selectAll": "Selecionar tudo",
-      "clear": "Limpar",
-      "done": "Concluir",
-      "remove": "Remover {label}"
-    },
     "dataTable": {
       "empty": "Sem resultados.",
       "rowsPerPage": "Linhas por página",

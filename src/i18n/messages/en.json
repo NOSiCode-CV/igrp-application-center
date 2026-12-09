@@ -63,18 +63,6 @@
       "copy": "Copy",
       "hint": "The value is hidden so it does not show up in screen shares. The Copy button always copies the full value."
     },
-    "multiSelect": {
-      "placeholder": "Select options",
-      "empty": "No options available.",
-      "search": "Search…",
-      "selectedCount": "{count} options selected",
-      "counter": "{selected} of {total}",
-      "max": " (max. {max})",
-      "selectAll": "Select all",
-      "clear": "Clear",
-      "done": "Done",
-      "remove": "Remove {label}"
-    },
     "dataTable": {
       "empty": "No results!",
       "rowsPerPage": "Rows per page",

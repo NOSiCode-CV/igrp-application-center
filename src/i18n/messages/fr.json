@@ -63,18 +63,6 @@
       "copy": "Copier",
       "hint": "La valeur est masquée pour ne pas apparaître dans les partages d’écran. Le bouton Copier copie toujours la valeur complète."
     },
-    "multiSelect": {
-      "placeholder": "Sélectionnez les options",
-      "empty": "Aucune option disponible.",
-      "search": "Rechercher…",
-      "selectedCount": "{count} options sélectionnées",
-      "counter": "{selected} sur {total}",
-      "max": " (max. {max})",
-      "selectAll": "Tout sélectionner",
-      "clear": "Effacer",
-      "done": "Terminer",
-      "remove": "Retirer {label}"
-    },
     "dataTable": {
       "empty": "Aucun résultat !",
       "rowsPerPage": "Lignes par page",
@@ -148,7 +136,7 @@
         "appName": "Centre d'applications"
       },
       "form": {
-        "localeLabel": "Langue de l'email",
+        "localeLabel": "Langue de l’email",
         "title": "Inviter un utilisateur",
         "description": "Nous envoyons une invitation par email. La personne choisit le compte avec lequel elle se connecte.",
         "emailLabel": "Email",
@@ -158,7 +146,7 @@
         "rolesLabel": "Rôles",
         "rolesEmpty": "Aucun rôle trouvé.",
         "selectRoles": "Choisissez au moins un rôle",
-        "submit": "Envoyer l'invitation",
+        "submit": "Envoyer l’invitation",
         "submitting": "Envoi...",
         "toasts": {
           "inviteFailed": "Échec de l’invitation",
@@ -166,7 +154,7 @@
           "inviteSent": "Invitation envoyée"
         },
         "rolesNoneInDepartment": "Ce département n’a encore aucun rôle.",
-        "rolesPickDepartment": "Choisissez d'abord le département.",
+        "rolesPickDepartment": "Choisissez d’abord le département.",
         "departmentSearch": "Rechercher un département…"
       },
       "accept": {

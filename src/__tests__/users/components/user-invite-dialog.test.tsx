@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mutate = vi.fn();
+const state = { pending: false };
 const rolesByDept: Record<string, { code: string; name: string }[]> = {
   FIN: [
     { code: "ADMIN", name: "Administrador" },
@@ -14,7 +15,7 @@ const rolesByDept: Record<string, { code: string; name: string }[]> = {
 };
 
 vi.mock("@/features/users/use-users", () => ({
-  useInviteUser: () => ({ mutate, isPending: false }),
+  useInviteUser: () => ({ mutate, isPending: state.pending }),
 }));
 vi.mock("@/features/departments/use-departments", () => ({
   useDepartments: () => ({
@@ -34,6 +35,7 @@ import { renderWithIntl } from "../../helpers/intl";
 
 beforeEach(() => {
   mutate.mockReset();
+  state.pending = false;
 });
 
 const nbsp = (s: string) => s.replace(/\s+/g, " ");
@@ -109,5 +111,31 @@ describe("UserInviteDialog (M21)", () => {
         locale: "pt",
       },
     });
+  });
+
+  it("labels the pending button «A enviar…»", () => {
+    state.pending = true;
+    renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
+    expect(screen.getByRole("button", { name: /A enviar/ })).toBeTruthy();
+  });
+
+  it("sends the locale the inviter chose", async () => {
+    renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
+    await userEvent.type(
+      screen.getByPlaceholderText(nbsp("Ex.: nome@organizacao.cv")),
+      "ana@example.com",
+    );
+    await pick(/Departamento/, "Finanças");
+    await userEvent.click(screen.getByRole("combobox", { name: /Perfis/ }));
+    await userEvent.click(
+      within(await screen.findByRole("listbox")).getByText("Leitor"),
+    );
+    await userEvent.keyboard("{Escape}");
+    await pick(/Idioma do email/, "Français");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Enviar convite" }),
+    );
+    await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
+    expect(mutate.mock.calls[0]?.[0].user.locale).toBe("fr");
   });
 });
