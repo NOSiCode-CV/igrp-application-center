@@ -177,12 +177,10 @@
       "accept": {
         "pageTitle": "Invitation",
         "errors": {
-          "emailValidation": "We could not validate the email. Check the address and try again.",
-          "invalidCode": "Invalid code"
+          "emailValidation": "We could not validate the email. Check the address and try again."
         },
         "toasts": {
           "resendFailed": "The code could not be resent",
-          "resendSuccess": "New code sent",
           "acceptFailed": "Error accepting invitation",
           "accepted": "Invitation accepted",
           "acceptedDescription": "You now have access to the application.",
@@ -197,21 +195,14 @@
           "loadingInvite": "Loading invitation…"
         },
         "steps": {
-          "stepOf": "Step {current} of {total}",
           "email": {
-            "label": "Email",
-            "sub": "Confirmation"
+            "label": "Email"
           },
           "code": {
-            "label": "Code",
-            "sub": "Verification"
+            "label": "Code"
           },
           "accept": {
             "label": "Accept"
-          },
-          "confirm": {
-            "label": "Confirm",
-            "sub": "Invitation"
           }
         },
         "emailStep": {
@@ -222,18 +213,6 @@
           "emailPlaceholder": "name@organisation.cv",
           "formatError": "Enter a valid email, e.g. name@domain.cv.",
           "submit": "Continue"
-        },
-        "otpStep": {
-          "eyebrow": "Verification",
-          "title": "Access code",
-          "description": "We sent a 6-digit code to <strong>{email}</strong>.",
-          "codeLabel": "OTP code",
-          "submit": "Verify code",
-          "submitting": "Verifying…",
-          "resend": "Resend code",
-          "resending": "Resending…",
-          "resendIn": "Resend in {seconds}s",
-          "changeEmail": "Change email"
         },
         "errorStates": {
           "invalid": {

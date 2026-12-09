@@ -6,6 +6,8 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import {
   IGRPAuthCardLayout,
   IGRPLoadingState,
+  IGRPOtpField,
+  type IGRPOtpResult,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import { useSession } from "next-auth/react";
@@ -20,17 +22,14 @@ import {
 } from "@/features/users/use-users";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
-import { InviteCardShell } from "./invite-card-shell";
 import { InviteEmailStep } from "./invite-email-step";
 import { InviteErrorState } from "./invite-error-state";
 import {
   classifyInviteError,
   initialStep,
   inviteFlowReducer,
-  RESEND_COOLDOWN_MS,
   type Step,
 } from "./invite-flow-state";
-import { InviteOtpStep } from "./invite-otp-step";
 import { InviteRejectedStep } from "./invite-rejected-step";
 import { InviteResponseStep, toInvitationLike } from "./invite-response-step";
 import { useInviteChrome, useInviteSteps } from "./use-invite-chrome";
@@ -163,25 +162,6 @@ export function AcceptInvitePage() {
     [t],
   );
 
-  const dispatchOtpFailure = useCallback(
-    (message: string | undefined) => {
-      const cls = classifyInviteError(message);
-      if (cls === "expired") {
-        dispatch({ type: "token-expired", message });
-      } else if (cls === "mismatch") {
-        dispatch({ type: "email-mismatch", message });
-      } else if (cls === "invalid") {
-        dispatch({ type: "invitation-invalid", message });
-      } else {
-        dispatch({
-          type: "otp-error",
-          message: message ?? t("errors.invalidCode"),
-        });
-      }
-    },
-    [t],
-  );
-
   const handleEmailSubmit = useCallback(
     (email: string) => {
       if (!token) return;
@@ -203,67 +183,54 @@ export function AcceptInvitePage() {
   );
 
   const handleOtpSubmit = useCallback(
-    (otpCode: string) => {
-      if (!token) return;
-      validateOtp.mutate(
-        { token, otpCode },
-        {
-          onSuccess: (result) => {
-            if (!result.success) {
-              dispatchOtpFailure(result.error);
-              return;
-            }
-            dispatch({ type: "otp-validated" });
-          },
-          onError: (err) => dispatchOtpFailure((err as Error).message),
-        },
-      );
+    async (otpCode: string): Promise<IGRPOtpResult> => {
+      if (!token) return { error: "invalid" };
+      let error: string | undefined;
+      try {
+        const result = await validateOtp.mutateAsync({ token, otpCode });
+        if (result.success) {
+          dispatch({ type: "otp-validated" });
+          return { ok: true };
+        }
+        error = result.error;
+      } catch (err) {
+        error = (err as Error).message;
+      }
+      const cls = classifyInviteError(error);
+      if (cls === "expired")
+        dispatch({ type: "token-expired", message: error });
+      else if (cls === "mismatch")
+        dispatch({ type: "email-mismatch", message: error });
+      else if (cls === "invalid")
+        dispatch({ type: "invitation-invalid", message: error });
+      return { error: "invalid" };
     },
-    [token, validateOtp, dispatchOtpFailure],
+    [token, validateOtp],
   );
 
-  const handleResend = useCallback(() => {
+  const handleResend = useCallback(async () => {
     if (step.kind !== "otp-entry" || !token) return;
-    const email = step.email;
-    validateEmail.mutate(
-      { token, email },
-      {
-        onSuccess: (result) => {
-          if (!result.success) {
-            if (classifyInviteError(result.error) === "expired") {
-              dispatch({ type: "token-expired", message: result.error });
-              return;
-            }
-            igrpToast({
-              type: "error",
-              id: "invite.resend",
-              title: t("toasts.resendFailed"),
-              description: serverError(result.error),
-            });
-            return;
-          }
-          dispatch({ type: "resend-sent" });
-          igrpToast({
-            type: "success",
-            id: "invite.resend",
-            title: t("toasts.resendSuccess"),
-          });
-        },
-        onError: (err) => {
-          const message = (err as Error).message;
-          if (classifyInviteError(message) === "expired") {
-            dispatch({ type: "token-expired", message });
-            return;
-          }
-          igrpToast({
-            type: "error",
-            id: "invite.resend",
-            title: t("toasts.resendFailed"),
-            description: serverError(message),
-          });
-        },
-      },
-    );
+    let error: string | undefined;
+    try {
+      const result = await validateEmail.mutateAsync({
+        token,
+        email: step.email,
+      });
+      if (result.success) return;
+      error = result.error;
+    } catch (err) {
+      error = (err as Error).message;
+    }
+    if (classifyInviteError(error) === "expired") {
+      dispatch({ type: "token-expired", message: error });
+      return;
+    }
+    igrpToast({
+      type: "error",
+      id: "invite.resend",
+      title: t("toasts.resendFailed"),
+      description: serverError(error),
+    });
   }, [step, token, validateEmail, t, serverError, igrpToast]);
 
   const handleChangeEmail = useCallback(
@@ -443,18 +410,13 @@ export function AcceptInvitePage() {
     );
   } else if (step.kind === "otp-entry") {
     content = (
-      <InviteCardShell step={1}>
-        <InviteOtpStep
-          email={step.email}
-          otpError={step.otpError}
-          isSubmitting={validateOtp.isPending}
-          isResending={validateEmail.isPending}
-          cooldownUntil={step.lastSentAt + RESEND_COOLDOWN_MS}
-          onSubmit={handleOtpSubmit}
-          onResend={handleResend}
-          onChangeEmail={handleChangeEmail}
-        />
-      </InviteCardShell>
+      <IGRPOtpField
+        {...chrome}
+        destination={step.email}
+        onSubmit={handleOtpSubmit}
+        onResend={handleResend}
+        onSwitchAccount={handleChangeEmail}
+      />
     );
   } else if (step.kind === "response" && invitationLike) {
     content = (

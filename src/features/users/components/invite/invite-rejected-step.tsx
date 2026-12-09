@@ -15,9 +15,10 @@ interface InviteRejectedStepProps {
 export function InviteRejectedStep({ onBackHome }: InviteRejectedStepProps) {
   const t = useTranslations("users.invite.accept.rejectedStep");
   const tc = useTranslations("common.actions");
+  const chrome = useInviteChrome();
   return (
     <IGRPAuthCardLayout
-      {...useInviteChrome()}
+      {...chrome}
       title={t("title")}
       footer={
         <Button variant="outline" onClick={onBackHome}>

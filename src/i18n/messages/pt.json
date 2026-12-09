@@ -177,12 +177,10 @@
       "accept": {
         "pageTitle": "Convite",
         "errors": {
-          "emailValidation": "Não foi possível validar o email. Confirme o endereço e tente novamente.",
-          "invalidCode": "Código inválido"
+          "emailValidation": "Não foi possível validar o email. Confirme o endereço e tente novamente."
         },
         "toasts": {
           "resendFailed": "Não foi possível reenviar o código",
-          "resendSuccess": "Novo código enviado",
           "acceptFailed": "Não foi possível aceitar o convite",
           "accepted": "Convite aceite",
           "acceptedDescription": "Tem agora acesso à aplicação.",
@@ -197,21 +195,14 @@
           "loadingInvite": "A carregar convite…"
         },
         "steps": {
-          "stepOf": "Passo {current} de {total}",
           "email": {
-            "label": "Email",
-            "sub": "Confirmação"
+            "label": "Email"
           },
           "code": {
-            "label": "Código",
-            "sub": "Verificação"
+            "label": "Código"
           },
           "accept": {
             "label": "Aceitar"
-          },
-          "confirm": {
-            "label": "Confirmar",
-            "sub": "Convite"
           }
         },
         "emailStep": {
@@ -222,18 +213,6 @@
           "emailPlaceholder": "nome@organizacao.cv",
           "formatError": "Indique um email válido, p. ex. nome@dominio.cv.",
           "submit": "Continuar"
-        },
-        "otpStep": {
-          "eyebrow": "Verificação",
-          "title": "Código de acesso",
-          "description": "Enviámos um código de 6 dígitos para <strong>{email}</strong>.",
-          "codeLabel": "Código OTP",
-          "submit": "Verificar código",
-          "submitting": "A verificar…",
-          "resend": "Reenviar código",
-          "resending": "A reenviar…",
-          "resendIn": "Reenviar em {seconds}s",
-          "changeEmail": "Alterar email"
         },
         "errorStates": {
           "invalid": {

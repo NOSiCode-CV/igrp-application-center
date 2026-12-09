@@ -42,7 +42,7 @@ describe("inviteFlowReducer invitation-invalid", () => {
   it("moves an in-flight step to invalid-invitation", () => {
     for (const state of [
       { kind: "email-entry" },
-      { kind: "otp-entry", email: "a@b.cv", lastSentAt: 0 },
+      { kind: "otp-entry", email: "a@b.cv" },
     ] as const)
       expect(
         inviteFlowReducer(state as Step, {

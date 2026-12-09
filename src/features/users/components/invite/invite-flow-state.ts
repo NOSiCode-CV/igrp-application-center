@@ -5,12 +5,7 @@ export type Step =
   | { kind: "token-expired"; message?: string }
   | { kind: "email-auto-submit"; email: string }
   | { kind: "email-entry"; error?: string }
-  | {
-      kind: "otp-entry";
-      email: string;
-      otpError?: string;
-      lastSentAt: number;
-    }
+  | { kind: "otp-entry"; email: string }
   | { kind: "response" }
   | { kind: "rejected" };
 
@@ -26,12 +21,8 @@ export type Action =
   | { type: "token-expired"; message?: string }
   | { type: "invitation-invalid"; message?: string }
   | { type: "otp-validated" }
-  | { type: "otp-error"; message: string }
-  | { type: "resend-sent" }
   | { type: "change-email" }
   | { type: "rejected" };
-
-export const RESEND_COOLDOWN_MS = 60_000;
 
 export const initialStep: Step = { kind: "bootstrapping" };
 
@@ -102,11 +93,7 @@ export function inviteFlowReducer(state: Step, action: Action): Step {
     case "email-validated":
       if (state.kind !== "email-entry" && state.kind !== "email-auto-submit")
         return state;
-      return {
-        kind: "otp-entry",
-        email: action.email,
-        lastSentAt: Date.now(),
-      };
+      return { kind: "otp-entry", email: action.email };
 
     case "email-error":
       if (state.kind !== "email-entry" && state.kind !== "email-auto-submit")
@@ -152,23 +139,6 @@ export function inviteFlowReducer(state: Step, action: Action): Step {
     case "otp-validated":
       if (state.kind !== "otp-entry") return state;
       return { kind: "response" };
-
-    case "otp-error":
-      if (state.kind !== "otp-entry") return state;
-      return {
-        kind: "otp-entry",
-        email: state.email,
-        otpError: action.message,
-        lastSentAt: state.lastSentAt,
-      };
-
-    case "resend-sent":
-      if (state.kind !== "otp-entry") return state;
-      return {
-        kind: "otp-entry",
-        email: state.email,
-        lastSentAt: Date.now(),
-      };
 
     case "change-email":
       if (state.kind !== "otp-entry") return state;

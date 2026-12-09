@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
 import { AcceptInvitePage } from "@/features/users/components/invite/accept-invite-page";
+import { InviteSuspenseFallback } from "@/features/users/components/invite/invite-suspense-fallback";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -13,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Page() {
   return (
-    <Suspense>
+    <Suspense fallback={<InviteSuspenseFallback />}>
       <AcceptInvitePage />
     </Suspense>
   );

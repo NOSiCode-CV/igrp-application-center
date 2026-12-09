@@ -177,12 +177,10 @@
       "accept": {
         "pageTitle": "Invitation",
         "errors": {
-          "emailValidation": "Impossible de valider l’e-mail. Vérifiez l’adresse et réessayez.",
-          "invalidCode": "Code invalide"
+          "emailValidation": "Impossible de valider l’e-mail. Vérifiez l’adresse et réessayez."
         },
         "toasts": {
           "resendFailed": "Impossible de renvoyer le code",
-          "resendSuccess": "Nouveau code envoyé",
           "acceptFailed": "Erreur lors de l’acceptation de l’invitation",
           "accepted": "Invitation acceptée",
           "acceptedDescription": "Vous avez maintenant accès à l’application.",
@@ -197,21 +195,14 @@
           "loadingInvite": "Chargement de l’invitation…"
         },
         "steps": {
-          "stepOf": "Étape {current} sur {total}",
           "email": {
-            "label": "E-mail",
-            "sub": "Confirmation"
+            "label": "E-mail"
           },
           "code": {
-            "label": "Code",
-            "sub": "Vérification"
+            "label": "Code"
           },
           "accept": {
             "label": "Accepter"
-          },
-          "confirm": {
-            "label": "Confirmer",
-            "sub": "Invitation"
           }
         },
         "emailStep": {
@@ -222,18 +213,6 @@
           "emailPlaceholder": "nom@organisation.cv",
           "formatError": "Indiquez un e-mail valide, p. ex. nom@domaine.cv.",
           "submit": "Continuer"
-        },
-        "otpStep": {
-          "eyebrow": "Vérification",
-          "title": "Code d’accès",
-          "description": "Nous avons envoyé un code à 6 chiffres à <strong>{email}</strong>.",
-          "codeLabel": "Code OTP",
-          "submit": "Vérifier le code",
-          "submitting": "Vérification…",
-          "resend": "Renvoyer le code",
-          "resending": "Renvoi…",
-          "resendIn": "Renvoyer dans {seconds} s",
-          "changeEmail": "Modifier l’e-mail"
         },
         "errorStates": {
           "invalid": {

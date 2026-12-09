@@ -22,6 +22,9 @@ vi.mock("next-auth/react", () => ({
 const emailResult = vi.hoisted(() => ({
   value: { success: true } as { success: boolean; error?: string },
 }));
+const otpResult = vi.hoisted(() => ({
+  value: { success: true } as { success: boolean; error?: string },
+}));
 const invitation = {
   identifierValue: "ana@exemplo.cv",
   invitedBy: "Rui Costa",
@@ -44,7 +47,11 @@ vi.mock("@/features/users/use-users", () => ({
       o: { onSuccess: (r: typeof emailResult.value) => void },
     ) => o.onSuccess(emailResult.value),
   }),
-  useValidateInvitationOtp: () => ({ isPending: false, mutate: vi.fn() }),
+  useValidateInvitationOtp: () => ({
+    isPending: false,
+    mutate: vi.fn(),
+    mutateAsync: async () => otpResult.value,
+  }),
   useRespondUserInvitation: () => ({ isPending: false, mutate: vi.fn() }),
 }));
 
@@ -59,6 +66,52 @@ async function openEmailStep() {
 describe("AcceptInvitePage", () => {
   beforeEach(() => {
     emailResult.value = { success: true };
+    otpResult.value = { success: true };
+  });
+
+  async function openOtpStep() {
+    await openEmailStep();
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "ana@exemplo.cv" },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    });
+    await screen.findByRole("heading", { name: "Código de verificação" });
+  }
+
+  async function submitCode() {
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "123456" },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Verificar" }));
+    });
+  }
+
+  it("keeps the code step on a wrong code", async () => {
+    otpResult.value = { success: false, error: "Código inválido" };
+    await openOtpStep();
+    await submitCode();
+    expect(await screen.findByText(/O código não está correto/)).toBeTruthy();
+    expect(screen.getByRole("textbox")).toBeTruthy();
+  });
+
+  it("leaves the code step when the invitation expired", async () => {
+    otpResult.value = { success: false, error: "Convite expirado" };
+    await openOtpStep();
+    await submitCode();
+    expect(
+      await screen.findByRole("heading", { name: "O convite expirou" }),
+    ).toBeTruthy();
+  });
+
+  it("goes back to the email step on switch account", async () => {
+    await openOtpStep();
+    fireEvent.click(screen.getByRole("button", { name: /outra conta/i }));
+    expect(
+      await screen.findByRole("heading", { name: "Confirme o seu email" }),
+    ).toBeTruthy();
   });
 
   it("shows the invalid invitation when the email check says not found", async () => {
@@ -83,7 +136,7 @@ describe("AcceptInvitePage", () => {
     });
     await waitFor(() => {
       const h1 = screen.getByRole("heading", { level: 1 });
-      expect(h1.textContent).toBe("Código de acesso");
+      expect(h1.textContent).toBe("Código de verificação");
       expect(document.activeElement).toBe(h1);
     });
   });
