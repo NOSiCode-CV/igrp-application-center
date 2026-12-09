@@ -183,7 +183,7 @@
           "resendFailed": "Não foi possível reenviar o código",
           "acceptFailed": "Não foi possível aceitar o convite",
           "accepted": "Convite aceite",
-          "acceptedDescription": "Tem agora acesso à aplicação.",
+          "acceptedDescription": "Já pode usar as aplicações a que o convite lhe dá acesso.",
           "rejectFailed": "Não foi possível rejeitar o convite",
           "autoVerifyFailed": "Não foi possível verificar o email automaticamente",
           "autoVerifyMismatch": "O email da sua conta não corresponde ao convite.",
@@ -252,9 +252,9 @@
           "processing": "A processar…",
           "reject": "Recusar",
           "rejectConfirm": {
-            "title": "Rejeitar convite?",
-            "description": "Esta ação não pode ser desfeita. Terá de solicitar um novo convite ao administrador se mudar de ideias.",
-            "confirm": "Rejeitar convite"
+            "title": "Recusar o convite?",
+            "description": "Não fica com acesso a esta aplicação. Para entrar mais tarde, terá de pedir um novo convite ao administrador.",
+            "confirm": "Recusar convite"
           }
         }
       },
@@ -309,8 +309,7 @@
     },
     "validation": {
       "emailInvalid": "Email inválido",
-      "emailRequired": "Email obrigatório",
-      "otpDigits": "Código deve ter 6 dígitos"
+      "emailRequired": "Email obrigatório"
     },
     "columns": {
       "name": "Nome",

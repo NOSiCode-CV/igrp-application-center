@@ -16,11 +16,3 @@ export const makeInviteEmailFormSchema = (message: string) =>
 export type InviteEmailFormArgs = z.infer<
   ReturnType<typeof makeInviteEmailFormSchema>
 >;
-
-export const makeInviteOtpFormSchema = (t: UsersValidationTranslator) =>
-  z.object({
-    otpCode: z.string().regex(/^\d{6}$/, { message: t("otpDigits") }),
-  });
-export type InviteOtpFormArgs = z.infer<
-  ReturnType<typeof makeInviteOtpFormSchema>
->;

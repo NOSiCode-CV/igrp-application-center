@@ -47,9 +47,8 @@ describe("inviteFlowReducer invitation-invalid", () => {
       expect(
         inviteFlowReducer(state as Step, {
           type: "invitation-invalid",
-          message: "x",
         }),
-      ).toEqual({ kind: "invalid-invitation", message: "x" });
+      ).toEqual({ kind: "invalid-invitation" });
   });
 
   it("ignores the action on a terminal step", () => {

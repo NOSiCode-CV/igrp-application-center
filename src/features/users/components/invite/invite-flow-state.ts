@@ -1,8 +1,8 @@
 export type Step =
   | { kind: "bootstrapping" }
-  | { kind: "invalid-invitation"; message?: string }
-  | { kind: "email-mismatch"; message?: string }
-  | { kind: "token-expired"; message?: string }
+  | { kind: "invalid-invitation" }
+  | { kind: "email-mismatch" }
+  | { kind: "token-expired" }
   | { kind: "email-auto-submit"; email: string }
   | { kind: "email-entry"; error?: string }
   | { kind: "otp-entry"; email: string }
@@ -12,14 +12,14 @@ export type Step =
 export type Action =
   | { type: "bootstrap-ok-has-email"; email: string }
   | { type: "bootstrap-ok-no-claim" }
-  | { type: "bootstrap-fail"; message?: string }
-  | { type: "bootstrap-expired"; message?: string }
+  | { type: "bootstrap-fail" }
+  | { type: "bootstrap-expired" }
   | { type: "email-validated"; email: string }
   | { type: "email-error"; message: string }
   | { type: "auto-submit-failed" }
-  | { type: "email-mismatch"; message?: string }
-  | { type: "token-expired"; message?: string }
-  | { type: "invitation-invalid"; message?: string }
+  | { type: "email-mismatch" }
+  | { type: "token-expired" }
+  | { type: "invitation-invalid" }
   | { type: "otp-validated" }
   | { type: "change-email" }
   | { type: "rejected" };
@@ -84,11 +84,11 @@ export function inviteFlowReducer(state: Step, action: Action): Step {
 
     case "bootstrap-fail":
       if (state.kind !== "bootstrapping") return state;
-      return { kind: "invalid-invitation", message: action.message };
+      return { kind: "invalid-invitation" };
 
     case "bootstrap-expired":
       if (state.kind !== "bootstrapping") return state;
-      return { kind: "token-expired", message: action.message };
+      return { kind: "token-expired" };
 
     case "email-validated":
       if (state.kind !== "email-entry" && state.kind !== "email-auto-submit")
@@ -116,7 +116,7 @@ export function inviteFlowReducer(state: Step, action: Action): Step {
         state.kind !== "otp-entry"
       )
         return state;
-      return { kind: "email-mismatch", message: action.message };
+      return { kind: "email-mismatch" };
 
     case "token-expired":
       if (
@@ -125,7 +125,7 @@ export function inviteFlowReducer(state: Step, action: Action): Step {
         state.kind !== "otp-entry"
       )
         return state;
-      return { kind: "token-expired", message: action.message };
+      return { kind: "token-expired" };
 
     case "invitation-invalid":
       if (
@@ -134,7 +134,7 @@ export function inviteFlowReducer(state: Step, action: Action): Step {
         state.kind !== "otp-entry"
       )
         return state;
-      return { kind: "invalid-invitation", message: action.message };
+      return { kind: "invalid-invitation" };
 
     case "otp-validated":
       if (state.kind !== "otp-entry") return state;

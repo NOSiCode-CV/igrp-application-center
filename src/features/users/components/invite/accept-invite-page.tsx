@@ -112,9 +112,9 @@ export function AcceptInvitePage() {
     if (invitationError || !invitation) {
       const message = (invitationError as Error | null)?.message;
       if (classifyInviteError(message) === "expired") {
-        dispatch({ type: "bootstrap-expired", message });
+        dispatch({ type: "bootstrap-expired" });
       } else {
-        dispatch({ type: "bootstrap-fail", message });
+        dispatch({ type: "bootstrap-fail" });
       }
       return;
     }
@@ -147,11 +147,11 @@ export function AcceptInvitePage() {
     (message: string | undefined) => {
       const cls = classifyInviteError(message);
       if (cls === "expired") {
-        dispatch({ type: "token-expired", message });
+        dispatch({ type: "token-expired" });
       } else if (cls === "mismatch") {
-        dispatch({ type: "email-mismatch", message });
+        dispatch({ type: "email-mismatch" });
       } else if (cls === "invalid") {
-        dispatch({ type: "invitation-invalid", message });
+        dispatch({ type: "invitation-invalid" });
       } else {
         dispatch({
           type: "email-error",
@@ -197,12 +197,9 @@ export function AcceptInvitePage() {
         error = (err as Error).message;
       }
       const cls = classifyInviteError(error);
-      if (cls === "expired")
-        dispatch({ type: "token-expired", message: error });
-      else if (cls === "mismatch")
-        dispatch({ type: "email-mismatch", message: error });
-      else if (cls === "invalid")
-        dispatch({ type: "invitation-invalid", message: error });
+      if (cls === "expired") dispatch({ type: "token-expired" });
+      else if (cls === "mismatch") dispatch({ type: "email-mismatch" });
+      else if (cls === "invalid") dispatch({ type: "invitation-invalid" });
       return { error: "invalid" };
     },
     [token, validateOtp],
@@ -222,7 +219,7 @@ export function AcceptInvitePage() {
       error = (err as Error).message;
     }
     if (classifyInviteError(error) === "expired") {
-      dispatch({ type: "token-expired", message: error });
+      dispatch({ type: "token-expired" });
       return;
     }
     igrpToast({
@@ -253,13 +250,7 @@ export function AcceptInvitePage() {
             });
             return;
           }
-          igrpToast({
-            type: "success",
-            id: "invite.accept",
-            title: t("toasts.accepted"),
-            description: t("toasts.acceptedDescription"),
-          });
-          window.location.assign("/");
+          window.location.assign("/?convite=aceite");
         },
         onError: (err) =>
           igrpToast({
@@ -318,11 +309,11 @@ export function AcceptInvitePage() {
           if (!result.success) {
             const cls = classifyInviteError(result.error);
             if (cls === "expired") {
-              dispatch({ type: "token-expired", message: result.error });
+              dispatch({ type: "token-expired" });
               return;
             }
             if (cls === "invalid") {
-              dispatch({ type: "invitation-invalid", message: result.error });
+              dispatch({ type: "invitation-invalid" });
               return;
             }
             igrpToast({
@@ -342,11 +333,11 @@ export function AcceptInvitePage() {
           const message = (err as Error).message;
           const cls = classifyInviteError(message);
           if (cls === "expired") {
-            dispatch({ type: "token-expired", message });
+            dispatch({ type: "token-expired" });
             return;
           }
           if (cls === "invalid") {
-            dispatch({ type: "invitation-invalid", message });
+            dispatch({ type: "invitation-invalid" });
             return;
           }
           igrpToast({

@@ -3,14 +3,9 @@
 import { useState } from "react";
 
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Badge,
   Button,
+  IGRPAlertDialog,
   IGRPAuthCardLayout,
   IGRPIcon,
 } from "@igrp/igrp-framework-react-design-system";
@@ -134,35 +129,16 @@ export function InviteResponseStep({
         </dl>
       </IGRPAuthCardLayout>
 
-      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("rejectConfirm.title")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("rejectConfirm.description")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setConfirmOpen(false)}
-              disabled={isSubmitting}
-            >
-              {tc("cancel")}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                setConfirmOpen(false);
-                onReject();
-              }}
-              disabled={isSubmitting}
-            >
-              {t("rejectConfirm.confirm")}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <IGRPAlertDialog
+        variant="destructive"
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title={t("rejectConfirm.title")}
+        description={t("rejectConfirm.description")}
+        cancelLabel={tc("cancel")}
+        actionLabel={t("rejectConfirm.confirm")}
+        onAction={onReject}
+      />
     </>
   );
 }

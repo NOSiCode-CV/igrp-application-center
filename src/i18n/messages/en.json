@@ -183,7 +183,7 @@
           "resendFailed": "The code could not be resent",
           "acceptFailed": "Error accepting invitation",
           "accepted": "Invitation accepted",
-          "acceptedDescription": "You now have access to the application.",
+          "acceptedDescription": "You can now use the applications this invitation gives you access to.",
           "rejectFailed": "Error rejecting invitation",
           "autoVerifyFailed": "Automatic email verification failed",
           "autoVerifyMismatch": "Your account email does not match the invitation.",
@@ -252,8 +252,8 @@
           "processing": "Processing…",
           "reject": "Decline",
           "rejectConfirm": {
-            "title": "Reject invitation?",
-            "description": "This action cannot be undone. You will need to ask the administrator for a new invitation if you change your mind.",
+            "title": "Reject the invitation?",
+            "description": "You will not have access to this application. To join later, you will need to ask the administrator for a new invitation.",
             "confirm": "Reject invitation"
           }
         }
@@ -309,8 +309,7 @@
     },
     "validation": {
       "emailInvalid": "Invalid email",
-      "emailRequired": "Email is required",
-      "otpDigits": "Code must have 6 digits"
+      "emailRequired": "Email is required"
     },
     "columns": {
       "name": "Name",

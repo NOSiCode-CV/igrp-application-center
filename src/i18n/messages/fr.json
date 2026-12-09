@@ -183,7 +183,7 @@
           "resendFailed": "Impossible de renvoyer le code",
           "acceptFailed": "Erreur lors de l’acceptation de l’invitation",
           "accepted": "Invitation acceptée",
-          "acceptedDescription": "Vous avez maintenant accès à l’application.",
+          "acceptedDescription": "Vous pouvez maintenant utiliser les applications auxquelles l’invitation vous donne accès.",
           "rejectFailed": "Erreur lors du refus de l’invitation",
           "autoVerifyFailed": "La vérification automatique de l’e-mail a échoué",
           "autoVerifyMismatch": "L’e-mail de votre compte ne correspond pas à l’invitation.",
@@ -253,7 +253,7 @@
           "reject": "Refuser",
           "rejectConfirm": {
             "title": "Refuser l’invitation ?",
-            "description": "Cette action est irréversible. Si vous changez d’avis, vous devrez demander une nouvelle invitation à l’administrateur.",
+            "description": "Vous n’aurez pas accès à cette application. Pour la rejoindre plus tard, vous devrez demander une nouvelle invitation à l’administrateur.",
             "confirm": "Refuser l’invitation"
           }
         }
@@ -309,8 +309,7 @@
     },
     "validation": {
       "emailInvalid": "E-mail invalide",
-      "emailRequired": "E-mail obligatoire",
-      "otpDigits": "Le code doit contenir 6 chiffres"
+      "emailRequired": "E-mail obligatoire"
     },
     "columns": {
       "name": "Nom",
