@@ -45,7 +45,6 @@ export function RoleDeleteDialog({
         description: t("toast.successDescription", { name: roleName }),
         duration: 4000,
       });
-      onOpenChange(false);
     } catch (error) {
       igrpToast({
         id: "roles.delete",

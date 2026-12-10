@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -18,6 +18,15 @@ const roles = {
   isLoading: false,
   error: null,
 };
+const { igrpToast } = vi.hoisted(() => ({ igrpToast: vi.fn() }));
+
+vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
+  ...(await vi.importActual<object>(
+    "@igrp/igrp-framework-react-design-system",
+  )),
+  useIGRPToast: () => ({ igrpToast }),
+}));
+
 const departments = {
   data: [{ code: "RH", name: "Recursos Humanos" }],
 };
@@ -148,6 +157,38 @@ describe("Role form", () => {
     ).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Criar perfil" }));
     expect(await screen.findByText("Indique o código.")).toBeTruthy();
+  });
+
+  it("labels the description field «Descrição»", () => {
+    show();
+    expect(screen.getByRole("textbox", { name: "Descrição" })).toBeTruthy();
+  });
+
+  it("keeps the dialog open and toasts when the update fails", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    mutation.mutateAsync.mockResolvedValue({ success: false, error: "boom" });
+    show({
+      onOpenChange,
+      role: {
+        id: 1,
+        code: "ADMIN",
+        name: "Admin",
+        description: null,
+        departmentCode: "RH",
+        parentCode: null,
+        status: "ACTIVE",
+      },
+    });
+    await user.click(
+      screen.getByRole("button", { name: "Guardar alterações" }),
+    );
+    await waitFor(() =>
+      expect(igrpToast).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "roles.update", type: "error" }),
+      ),
+    );
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
 
   it("edits with a read-only code", () => {

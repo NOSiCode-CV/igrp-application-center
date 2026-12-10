@@ -174,7 +174,7 @@ export function RoleFormDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={isEdit ? t("titleEdit") : t("titleCreate")}
-      description={t("description", { department: departmentName })}
+      description={t("intro", { department: departmentName })}
       dirtyGuard
       dirty={form.formState.isDirty}
       footer={
