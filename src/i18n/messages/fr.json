@@ -487,7 +487,8 @@
       "loadError": "Impossible de charger la liste.",
       "empty": "Ce département n'a aucun profil.",
       "confirm": "Attribuer les profils",
-      "toast": "{count, plural, =0 {Aucun profil attribué.} one {# profil attribué.} other {# profils attribués.}}"
+      "toast": "{count, plural, =0 {Aucun profil attribué.} one {# profil attribué.} other {# profils attribués.}}",
+      "saveError": "Impossible d'attribuer les profils"
     },
     "roleList": {
       "loading": "Chargement des rôles…",
@@ -1867,23 +1868,18 @@
     "rolePicker": {
       "title": "Attribuer des rôles",
       "description": "Les rôles des autres départements ne sont pas modifiés ici.",
-      "confirm": "Enregistrer les rôles"
+      "confirm": "Enregistrer les rôles",
+      "scopeLabel": "Département",
+      "loadError": "Impossible de charger la liste.",
+      "empty": "Ce département n'a aucun profil."
     },
     "permissionPicker": {
       "title": "Ajouter des permissions directes",
-      "confirm": "Enregistrer les permissions"
-    },
-    "scopedPicker": {
-      "department": "Département",
-      "departmentPlaceholder": "Sélectionner un département",
-      "departmentSearch": "Rechercher un département…",
-      "departmentEmpty": "Aucun département trouvé.",
-      "filter": "Filtrer",
-      "filterPlaceholder": "Nom ou code",
-      "pickDepartment": "Choisissez un département pour voir ce que vous pouvez attribuer.",
-      "loading": "Chargement…",
-      "loadError": "Impossible de charger la liste. Fermez et réessayez.",
-      "empty": "Aucun résultat."
+      "confirm": "Enregistrer les permissions",
+      "description": "Les permissions directes restent sur le compte même si vous lui retirez un profil. Pour faciliter la gestion, donnez l'accès via des profils.",
+      "scopeLabel": "Département",
+      "loadError": "Impossible de charger la liste.",
+      "empty": "Ce département n'a aucune permission."
     },
     "activation": {
       "titleActivate": "Activer le compte de service",

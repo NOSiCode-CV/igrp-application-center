@@ -1,59 +1,80 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
+import { IGRPAssignmentDialog } from "@igrp/igrp-framework-react-design-system";
 import type { RoleDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { useRoles } from "@/features/departments/use-departments";
+import {
+  useDepartments,
+  useRoles,
+} from "@/features/departments/use-departments";
+import { SUPER_ADMIN_ROLE_CODE } from "@/features/roles/role-constants";
 
-import { ScopedPickerDialog } from "./scoped-picker-dialog";
-
+/**
+ * Roles of one department. Ones the account already has show as assigned and
+ * locked (removing is the row action). The service-account API takes role ids
+ * only, so there is no validity field.
+ */
 export function RolePickerDialog({
   open,
   onOpenChange,
   selectedIds,
   onConfirm,
-  isSaving,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   selectedIds: readonly number[];
-  onConfirm: (r: { scope: RoleDTO[]; selected: RoleDTO[] }) => void;
-  isSaving: boolean;
+  onConfirm: (r: { scope: RoleDTO[]; selected: RoleDTO[] }) => Promise<void>;
 }) {
-  const t = useTranslations("serviceAccounts");
-  const [departmentCode, setDepartmentCode] = useState<string>();
-  const roles = useRoles(departmentCode ?? "");
-  const data = roles.data;
-  const items = useMemo(
-    () =>
-      (data ?? []).map((r) => ({
-        id: r.id,
-        label: r.code,
-        description: r.description,
-      })),
-    [data],
+  const t = useTranslations("serviceAccounts.rolePicker");
+  const { data: departments } = useDepartments();
+  const [pickedScope, setPickedScope] = useState<string>();
+  const scope = pickedScope ?? departments?.[0]?.code ?? "";
+  const roles = useRoles(scope);
+  // The super admin role is never assignable here (R6).
+  const items = (roles.data ?? []).filter(
+    (r) => r.code !== SUPER_ADMIN_ROLE_CODE,
   );
+
   return (
-    <ScopedPickerDialog
+    <IGRPAssignmentDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t("rolePicker.title")}
-      description={t("rolePicker.description")}
-      departmentCode={departmentCode}
-      onDepartmentChange={setDepartmentCode}
+      title={t("title")}
+      description={t("description")}
+      scopeLabel={t("scopeLabel")}
+      scopes={(departments ?? []).map((d) => ({
+        value: d.code,
+        label: d.name,
+      }))}
+      scope={scope}
+      onScopeChange={setPickedScope}
       items={items}
-      isLoading={roles.isLoading}
-      isError={roles.isError}
-      selectedIds={selectedIds}
-      isSaving={isSaving}
-      confirmLabel={t("rolePicker.confirm")}
-      onConfirm={({ scopeIds, selectedIds: ids }) => {
-        const all = data ?? [];
-        onConfirm({
-          scope: all.filter((r) => scopeIds.includes(r.id)),
-          selected: all.filter((r) => ids.includes(r.id)),
+      getId={(r) => String(r.id)}
+      getLabel={(r) => r.code}
+      getDescription={(r) => r.description ?? undefined}
+      selected={[]}
+      assigned={selectedIds.map(String)}
+      loading={roles.isLoading}
+      loadError={
+        roles.error
+          ? { message: t("loadError"), onRetry: () => void roles.refetch() }
+          : undefined
+      }
+      emptyText={t("empty")}
+      confirmLabel={t("confirm")}
+      onConfirm={(_scope, { ids }) => {
+        const picked = new Set(ids);
+        const assigned = new Set(selectedIds.map(String));
+        return onConfirm({
+          scope: items,
+          // Assigned rows are locked: keep them, add the new picks.
+          selected: items.filter((r) => {
+            const id = String(r.id);
+            return picked.has(id) || assigned.has(id);
+          }),
         });
       }}
     />

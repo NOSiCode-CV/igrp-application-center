@@ -487,7 +487,8 @@
       "loadError": "Não foi possível carregar a lista.",
       "empty": "Este departamento não tem perfis.",
       "confirm": "Atribuir perfis",
-      "toast": "{count, plural, =0 {Nenhum perfil atribuído.} one {# perfil atribuído.} other {# perfis atribuídos.}}"
+      "toast": "{count, plural, =0 {Nenhum perfil atribuído.} one {# perfil atribuído.} other {# perfis atribuídos.}}",
+      "saveError": "Não foi possível atribuir os perfis"
     },
     "roleList": {
       "loading": "A carregar perfis…",
@@ -1867,23 +1868,18 @@
     "rolePicker": {
       "title": "Atribuir perfis",
       "description": "Os perfis de outros departamentos não são alterados aqui.",
-      "confirm": "Guardar perfis"
+      "confirm": "Guardar perfis",
+      "scopeLabel": "Departamento",
+      "loadError": "Não foi possível carregar a lista.",
+      "empty": "Este departamento não tem perfis."
     },
     "permissionPicker": {
       "title": "Adicionar permissões diretas",
-      "confirm": "Guardar permissões"
-    },
-    "scopedPicker": {
-      "department": "Departamento",
-      "departmentPlaceholder": "Selecionar departamento",
-      "departmentSearch": "Pesquisar departamento…",
-      "departmentEmpty": "Nenhum departamento encontrado.",
-      "filter": "Filtrar",
-      "filterPlaceholder": "Nome ou código",
-      "pickDepartment": "Escolha um departamento para ver o que pode atribuir.",
-      "loading": "A carregar…",
-      "loadError": "Não foi possível carregar a lista. Feche e tente novamente.",
-      "empty": "Nada encontrado."
+      "confirm": "Guardar permissões",
+      "description": "As permissões diretas ficam na conta mesmo que lhe retire um perfil. Para facilitar a gestão, dê acesso através de perfis.",
+      "scopeLabel": "Departamento",
+      "loadError": "Não foi possível carregar a lista.",
+      "empty": "Este departamento não tem permissões."
     },
     "activation": {
       "titleActivate": "Ativar conta de serviço",

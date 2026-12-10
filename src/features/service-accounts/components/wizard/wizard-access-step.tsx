@@ -30,9 +30,6 @@ export function WizardAccessStep({
   const [picker, setPicker] = useState<"none" | "roles" | "permissions">(
     "none",
   );
-  // Memoized: ScopedPickerDialog re-seeds its ticks whenever `selectedIds`
-  // changes reference, so a fresh array per render would wipe in-progress
-  // ticks (deviation from the brief's inline `.map`, see task-9-report.md).
   const roleIds = useMemo(() => state.roles.map((r) => r.id), [state.roles]);
   const permissionIds = useMemo(
     () => state.permissions.map((p) => p.id),
@@ -151,8 +148,7 @@ export function WizardAccessStep({
           open
           onOpenChange={(o) => !o && setPicker("none")}
           selectedIds={roleIds}
-          isSaving={false}
-          onConfirm={({ scope, selected }) => {
+          onConfirm={async ({ scope, selected }) => {
             const pick = (r: {
               id: number;
               code: string;
@@ -180,8 +176,7 @@ export function WizardAccessStep({
           open
           onOpenChange={(o) => !o && setPicker("none")}
           selectedIds={permissionIds}
-          isSaving={false}
-          onConfirm={({ scope, selected }) => {
+          onConfirm={async ({ scope, selected }) => {
             const pick = (p: {
               id: number;
               name: string;

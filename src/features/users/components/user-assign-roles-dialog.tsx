@@ -12,6 +12,7 @@ import {
   useDepartments,
   useRoles,
 } from "@/features/departments/use-departments";
+import { SUPER_ADMIN_ROLE_CODE } from "@/features/roles/role-constants";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import { useAddUserRole, useUserRoles } from "../use-users";
@@ -58,7 +59,7 @@ export function UserAssignRolesDialog({
       }))}
       scope={scope}
       onScopeChange={setPickedScope}
-      items={roles.data ?? []}
+      items={(roles.data ?? []).filter((r) => r.code !== SUPER_ADMIN_ROLE_CODE)}
       getId={(r) => r.code}
       getLabel={(r) => r.name ?? r.code}
       getDescription={(r) => r.description ?? undefined}
@@ -83,7 +84,15 @@ export function UserAssignRolesDialog({
           },
         });
         // A rejection keeps the dialog open with its inline error.
-        if (!res.success) throw new Error(serverError(res.error));
+        if (!res.success) {
+          igrpToast({
+            id: "users.roles-assign",
+            type: "error",
+            title: t("saveError"),
+            description: serverError(res.error),
+          });
+          throw new Error(serverError(res.error));
+        }
         igrpToast({
           id: "users.roles-assign",
           type: "success",

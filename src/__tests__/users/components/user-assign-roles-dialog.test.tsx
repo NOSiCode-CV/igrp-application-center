@@ -3,10 +3,18 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  toast: vi.fn(),
   addRole: vi.fn(),
   removeRole: vi.fn(),
   refetch: vi.fn(),
   rolesState: { current: {} as Record<string, unknown> },
+}));
+
+vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
+  ...(await vi.importActual<object>(
+    "@igrp/igrp-framework-react-design-system",
+  )),
+  useIGRPToast: () => ({ igrpToast: mocks.toast }),
 }));
 
 vi.mock("@/features/users/use-users", () => ({
@@ -39,6 +47,12 @@ import { renderWithIntl } from "../../helpers/intl";
 const ROLES = [
   { id: 1, code: "RH_GESTOR", name: "Gestor", departmentCode: "DEPT_RH" },
   { id: 2, code: "RH_FORMADOR", name: "Formador", departmentCode: "DEPT_RH" },
+  {
+    id: 3,
+    code: "DEPT_IGRP.superadmin",
+    name: "Superadmin",
+    departmentCode: "DEPT_RH",
+  },
 ];
 
 const open = () =>
@@ -110,5 +124,30 @@ describe("UserAssignRolesDialog", () => {
   it("has no reason field", () => {
     open();
     expect(screen.queryByText(/Motivo/)).not.toBeInTheDocument();
+  });
+
+  it("does not offer the superadmin role", () => {
+    open();
+    expect(screen.queryByText(/Superadmin/)).not.toBeInTheDocument();
+  });
+
+  it("keeps the dialog open and toasts when the API rejects", async () => {
+    mocks.addRole.mockResolvedValue({ success: false, error: "nope" });
+    // The DS reports the rejected onConfirm via reportError.
+    vi.spyOn(globalThis, "reportError").mockImplementation(() => {});
+    const user = userEvent.setup();
+    open();
+    await user.click(screen.getByRole("option", { name: /Formador/ }));
+    await user.click(
+      screen.getByRole("button", { name: "Atribuir perfis", hidden: true }),
+    );
+    await waitFor(() =>
+      expect(mocks.toast).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "users.roles-assign", type: "error" }),
+      ),
+    );
+    expect(
+      screen.getByRole("option", { name: /Formador/ }),
+    ).toBeInTheDocument();
   });
 });

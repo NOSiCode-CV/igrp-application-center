@@ -487,7 +487,8 @@
       "loadError": "Could not load the list.",
       "empty": "This department has no roles.",
       "confirm": "Assign roles",
-      "toast": "{count, plural, =0 {No roles assigned.} one {# role assigned.} other {# roles assigned.}}"
+      "toast": "{count, plural, =0 {No roles assigned.} one {# role assigned.} other {# roles assigned.}}",
+      "saveError": "Could not assign the roles"
     },
     "roleList": {
       "loading": "Loading roles…",
@@ -1867,23 +1868,18 @@
     "rolePicker": {
       "title": "Assign roles",
       "description": "Roles from other departments are not changed here.",
-      "confirm": "Save roles"
+      "confirm": "Save roles",
+      "scopeLabel": "Department",
+      "loadError": "Could not load the list.",
+      "empty": "This department has no roles."
     },
     "permissionPicker": {
       "title": "Add direct permissions",
-      "confirm": "Save permissions"
-    },
-    "scopedPicker": {
-      "department": "Department",
-      "departmentPlaceholder": "Select a department",
-      "departmentSearch": "Search department…",
-      "departmentEmpty": "No department found.",
-      "filter": "Filter",
-      "filterPlaceholder": "Name or code",
-      "pickDepartment": "Choose a department to see what you can assign.",
-      "loading": "Loading…",
-      "loadError": "Could not load the list. Close and try again.",
-      "empty": "Nothing found."
+      "confirm": "Save permissions",
+      "description": "Direct permissions stay on the account even if you remove a role from it. To keep access easy to manage, grant it through roles.",
+      "scopeLabel": "Department",
+      "loadError": "Could not load the list.",
+      "empty": "This department has no permissions."
     },
     "activation": {
       "titleActivate": "Activate service account",
