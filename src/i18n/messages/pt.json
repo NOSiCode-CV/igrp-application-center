@@ -1161,26 +1161,23 @@
       }
     },
     "permissions": {
-      "title": "Adicionar ou Remover Permissões de perfil",
-      "selectAll": "Selecionar todas as permissões",
-      "selectOne": "Selecionar permissão {name}",
+      "title": "Permissões de {role}",
       "columnName": "Nome",
       "columnDescription": "Descrição",
       "noDescription": "Sem descrição",
-      "filterPlaceholder": "Filtrar por nome…",
-      "selected": "{count, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}",
+      "selected": "{count, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}",
       "loading": "A carregar permissões…",
-      "rowsPerPage": "Registos por página",
-      "save": "Guardar",
+      "save": "Guardar permissões",
       "toast": {
-        "noChangesTitle": "Sem alterações",
-        "noChangesDescription": "Nada para adicionar ou remover.",
         "updatedTitle": "Permissões atualizadas",
         "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# permissão removida} other {# permissões removidas}}} other {{added, plural, =0 {} one {# permissão atribuída} other {# permissões atribuídas}}{removed, plural, =0 {} one {, # removida} other {, # removidas}}}}.",
         "errorTitle": "Não foi possível atualizar as permissões",
         "unknownError": "Ocorreu um erro. Tente novamente.",
         "loadErrorTitle": "Não foi possível carregar as permissões deste perfil. Feche o diálogo e tente novamente."
-      }
+      },
+      "searchLabel": "Pesquisar permissões",
+      "noChanges": "Altere a seleção para guardar.",
+      "selectOne": "Selecionar {name}"
     }
   },
   "oauthClients": {

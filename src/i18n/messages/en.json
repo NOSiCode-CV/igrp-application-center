@@ -1161,26 +1161,23 @@
       }
     },
     "permissions": {
-      "title": "Add or remove role permissions",
-      "selectAll": "Select all permissions",
-      "selectOne": "Select permission {name}",
+      "title": "Permissions of {role}",
       "columnName": "Name",
       "columnDescription": "Description",
       "noDescription": "No description",
-      "filterPlaceholder": "Filter by name…",
       "selected": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
       "loading": "Loading permissions…",
-      "rowsPerPage": "Rows per page",
-      "save": "Save",
+      "save": "Save permissions",
       "toast": {
-        "noChangesTitle": "No changes",
-        "noChangesDescription": "Nothing to add or remove.",
         "updatedTitle": "Permissions updated",
         "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# permission removed} other {# permissions removed}}} other {{added, plural, =0 {} one {# permission added} other {# permissions added}}{removed, plural, =0 {} other {, # removed}}}}.",
         "errorTitle": "Failed to update permissions",
         "unknownError": "An unknown error occurred.",
         "loadErrorTitle": "The role has associated permissions, but they could not be loaded."
-      }
+      },
+      "searchLabel": "Search permissions",
+      "noChanges": "Change the selection to save.",
+      "selectOne": "Select {name}"
     }
   },
   "oauthClients": {

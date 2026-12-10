@@ -75,9 +75,9 @@ describe("toast copy (Toasts board)", () => {
   it.each([["roles.permissions.selected"]])(
     "counts the selection in %s",
     (key) => {
-      expect(t(key, { count: 0 })).toBe("Nenhum selecionado");
-      expect(t(key, { count: 1 })).toBe("1 selecionado");
-      expect(t(key, { count: 3 })).toBe("3 selecionados");
+      expect(t(key, { count: 0 })).toBe("Nenhuma selecionada");
+      expect(t(key, { count: 1 })).toBe("1 selecionada");
+      expect(t(key, { count: 3 })).toBe("3 selecionadas");
     },
   );
 
