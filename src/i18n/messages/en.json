@@ -32,6 +32,10 @@
     "pageTitle": "Sign in"
   },
   "common": {
+    "pageError": {
+      "withReference": "Try again. If the problem continues, contact support and quote reference {digest}.",
+      "withoutReference": "Try again. If the problem continues, contact support."
+    },
     "actions": {
       "back": "Back",
       "home": "Home",
@@ -593,7 +597,7 @@
       "addFavorite": "Add {name} to favorites",
       "removeFavorite": "Remove {name} from favorites"
     },
-    "loadError": "Could not load the workspace."
+    "loadError": "Could not load the home page."
   },
   "settings": {
     "meta": {
@@ -1060,6 +1064,7 @@
     "meta": {
       "title": "Profile"
     },
+    "loadError": "Could not load your profile.",
     "roleList": {
       "loading": "Loading roles…",
       "title": "Assigned roles",

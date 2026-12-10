@@ -32,6 +32,10 @@
     "pageTitle": "Connexion"
   },
   "common": {
+    "pageError": {
+      "withReference": "Réessayez. Si le problème persiste, contactez le support et indiquez la référence {digest}.",
+      "withoutReference": "Réessayez. Si le problème persiste, contactez le support."
+    },
     "actions": {
       "back": "Retour",
       "home": "Accueil",
@@ -593,7 +597,7 @@
       "addFavorite": "Ajouter {name} aux favoris",
       "removeFavorite": "Retirer {name} des favoris"
     },
-    "loadError": "Impossible de charger l’espace de travail."
+    "loadError": "Impossible de charger la page d’accueil."
   },
   "settings": {
     "meta": {
@@ -1060,6 +1064,7 @@
     "meta": {
       "title": "Profil"
     },
+    "loadError": "Impossible de charger votre profil.",
     "roleList": {
       "loading": "Chargement des rôles…",
       "title": "Rôles attribués",

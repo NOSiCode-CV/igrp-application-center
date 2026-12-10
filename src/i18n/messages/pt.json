@@ -32,6 +32,10 @@
     "pageTitle": "Iniciar sessão"
   },
   "common": {
+    "pageError": {
+      "withReference": "Tente novamente. Se o problema continuar, contacte o suporte e indique a referência {digest}.",
+      "withoutReference": "Tente novamente. Se o problema continuar, contacte o suporte."
+    },
     "actions": {
       "back": "Voltar",
       "home": "Início",
@@ -593,7 +597,7 @@
       "addFavorite": "Adicionar {name} aos favoritos",
       "removeFavorite": "Remover {name} dos favoritos"
     },
-    "loadError": "Não foi possível carregar a área de trabalho."
+    "loadError": "Não foi possível carregar a página inicial."
   },
   "settings": {
     "meta": {
@@ -1060,6 +1064,7 @@
     "meta": {
       "title": "Perfil"
     },
+    "loadError": "Não foi possível carregar o seu perfil.",
     "roleList": {
       "loading": "A carregar perfis…",
       "title": "Perfis Atribuídos",
