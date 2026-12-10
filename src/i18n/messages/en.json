@@ -528,6 +528,10 @@
     "profile": "Profile"
   },
   "workspace": {
+    "home": {
+      "title": "Home",
+      "subtitle": "The applications you have access to."
+    },
     "title": "Application Center",
     "banner": {
       "greeting": {
@@ -558,10 +562,18 @@
     },
     "catalog": {
       "title": "Applications",
+      "searchPlaceholder": "Search applications…",
+      "typeLabel": "Type",
+      "type": {
+        "all": "All",
+        "internal": "Internal",
+        "external": "External",
+        "system": "System"
+      },
       "filteredCount": "{shown} of {total}",
       "search": "Search applications",
       "favorites": "Favorites",
-      "sortBy": "Sort by:",
+      "sortBy": "Sort by",
       "sortPlaceholder": "Choose order",
       "sort": {
         "default": "Default",
@@ -578,7 +590,7 @@
       "emptyTitle": "You have no applications assigned yet",
       "emptyDescription": "Access is granted by role and department. Contact the administrator if you expected to see something here.",
       "noFavoritesTitle": "No favorites yet",
-      "noFavoritesDescription": "Click an application’s ★ to add it here",
+      "noFavoritesDescription": "Mark an application with the star to find it here.",
       "noFavoriteMatch": "No favorite matches “{query}”.",
       "noMatch": "No application matches “{query}”.",
       "clearFilters": "Clear filters"

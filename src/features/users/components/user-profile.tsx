@@ -41,7 +41,7 @@ function UserProfileView({ user }: { user: IGRPUserDTO }) {
   const isSelf = currentUser?.id === user.id;
 
   return (
-    <div className="flex flex-col gap-6 animate-fade-in">
+    <div className="flex flex-col gap-6">
       <UserProfileHeader
         user={user}
         avatarUrl={avatarFile?.url ?? null}

@@ -9,7 +9,6 @@ import {
   IGRPIcon,
   IGRPInlineError,
   IGRPInputSearch,
-  IGRPLabel,
   Toggle,
   ToggleGroup,
   ToggleGroupItem,
@@ -17,6 +16,7 @@ import {
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
+import { isSystemApp } from "@/features/applications/app-utils";
 import {
   useAddCurrentUserFavoriteApplication,
   useCurrentUserApplications,
@@ -32,7 +32,16 @@ const HEADING_ID = "app-catalog-heading";
 const SEARCH_ID = "app-catalog-search";
 
 type ViewMode = "grid" | "list";
+type TypeFilter = "all" | "INTERNAL" | "EXTERNAL" | "SYSTEM";
 type SortBy = "default" | "recent" | "name-asc" | "name-desc";
+
+/** Type value → `workspace.catalog.type.*` key. */
+const TYPE_OPTIONS = [
+  { value: "all", key: "all" },
+  { value: "INTERNAL", key: "internal" },
+  { value: "EXTERNAL", key: "external" },
+  { value: "SYSTEM", key: "system" },
+] as const satisfies readonly { value: TypeFilter; key: string }[];
 
 /** Sort value → `workspace.catalog.sort.*` key + icon. */
 const SORT_OPTIONS = [
@@ -53,34 +62,41 @@ export function AppCatalog() {
       })),
     [t],
   );
+  const typeOptions = useMemo(
+    () =>
+      TYPE_OPTIONS.map(({ value, key }) => ({
+        value,
+        label: t(`type.${key}`),
+      })),
+    [t],
+  );
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [search, setSearch] = useState("");
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [sortBy, setSortBy] = useState<SortBy>("default");
   const [announcement, setAnnouncement] = useState("");
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) {
-        return;
-      }
-      const active = document.activeElement as HTMLElement | null;
-      if (
-        active instanceof HTMLInputElement ||
-        active instanceof HTMLTextAreaElement ||
-        active instanceof HTMLSelectElement ||
-        active?.isContentEditable ||
-        active?.closest('[role="menu"],[role="listbox"],[role="dialog"]')
-      ) {
-        return;
-      }
-      event.preventDefault();
-      document.getElementById(SEARCH_ID)?.focus();
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  // Scoped to the catalog (not `window`): the key only works while focus is
+  // inside it. Checks the event target, since menus and dialogs portal out of
+  // the DOM but bubble through the React tree.
+  function onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) {
+      return;
+    }
+    const target = event.target as HTMLElement;
+    if (
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement ||
+      target.isContentEditable ||
+      target.closest('[role="menu"],[role="listbox"],[role="dialog"]')
+    ) {
+      return;
+    }
+    event.preventDefault();
+    document.getElementById(SEARCH_ID)?.focus();
+  }
 
   const {
     data: allApps,
@@ -109,6 +125,11 @@ export function AppCatalog() {
     if (showFavoritesOnly) {
       list = list.filter((a) => favCodes.has(a.code));
     }
+    if (typeFilter === "SYSTEM") {
+      list = list.filter(isSystemApp);
+    } else if (typeFilter !== "all") {
+      list = list.filter((a) => (a.type as string) === typeFilter);
+    }
     if (sortBy === "name-asc") {
       list = [...list].sort((a, b) => a.name.localeCompare(b.name));
     } else if (sortBy === "name-desc") {
@@ -121,9 +142,10 @@ export function AppCatalog() {
       });
     }
     return list;
-  }, [apps, search, showFavoritesOnly, sortBy, favCodes]);
+  }, [apps, search, showFavoritesOnly, typeFilter, sortBy, favCodes]);
 
-  const isFiltering = search.trim() !== "" || showFavoritesOnly;
+  const isFiltering =
+    search.trim() !== "" || showFavoritesOnly || typeFilter !== "all";
 
   useEffect(() => {
     if (!isFiltering) {
@@ -143,6 +165,7 @@ export function AppCatalog() {
   function clearFilters() {
     setSearch("");
     setShowFavoritesOnly(false);
+    setTypeFilter("all");
   }
 
   function handleToggle(app: ApplicationDTO, isFavorite: boolean) {
@@ -154,7 +177,11 @@ export function AppCatalog() {
   }
 
   return (
-    <section id={APP_CATALOG_SECTION_ID} aria-labelledby={HEADING_ID}>
+    <section
+      id={APP_CATALOG_SECTION_ID}
+      aria-labelledby={HEADING_ID}
+      onKeyDown={onKeyDown}
+    >
       <div className="mb-3 flex items-baseline gap-2">
         <h2
           id={HEADING_ID}
@@ -183,9 +210,14 @@ export function AppCatalog() {
           id={SEARCH_ID}
           value={search}
           setValueChange={setSearch}
-          submit={false}
-          placeholder={t("search")}
-          aria-label={t("search")}
+          label={t("search")}
+          placeholder={t("searchPlaceholder")}
+          aria-keyshortcuts="/"
+          submit={
+            <kbd className="rounded border border-border px-1.5 text-xs text-muted-foreground">
+              /
+            </kbd>
+          }
           className="w-full sm:w-80 sm:max-w-full"
         />
 
@@ -204,29 +236,37 @@ export function AppCatalog() {
           {t("favorites")}
         </Toggle>
 
-        <div className="flex items-center gap-2">
-          <IGRPLabel
-            label={t("sortBy")}
-            className="sr-only"
-            name="ordenar-apps"
-          />
-          <IGRPCombobox
-            name="ordenar-apps"
-            variant="single"
-            label=""
-            showSearch={false}
-            showIcon
-            options={sortOptions}
-            value={sortBy}
-            placeholder={t("sortPlaceholder")}
-            className="h-10"
-            onChange={(value) => {
-              if (typeof value === "string" && value !== "") {
-                setSortBy(value as SortBy);
-              }
-            }}
-          />
-        </div>
+        <IGRPCombobox
+          name="tipo-apps"
+          variant="single"
+          label={t("typeLabel")}
+          showSearch={false}
+          options={typeOptions}
+          value={typeFilter}
+          className="w-44"
+          onChange={(value) => {
+            if (typeof value === "string" && value !== "") {
+              setTypeFilter(value as TypeFilter);
+            }
+          }}
+        />
+
+        <IGRPCombobox
+          name="ordenar-apps"
+          variant="single"
+          label={t("sortBy")}
+          showSearch={false}
+          showIcon
+          options={sortOptions}
+          value={sortBy}
+          placeholder={t("sortPlaceholder")}
+          className="w-56"
+          onChange={(value) => {
+            if (typeof value === "string" && value !== "") {
+              setSortBy(value as SortBy);
+            }
+          }}
+        />
 
         <ToggleGroup
           type="single"
@@ -284,7 +324,7 @@ export function AppCatalog() {
           }
         />
       ) : viewMode === "list" ? (
-        <div key={viewMode} className="animate-fadeIn">
+        <div key={viewMode}>
           <AppTable
             apps={filtered}
             favoriteCodes={favCodes}
@@ -294,7 +334,7 @@ export function AppCatalog() {
       ) : (
         <div
           key={viewMode}
-          className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 animate-fadeIn"
+          className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"
         >
           {filtered.map((app) => (
             <AppTileCard

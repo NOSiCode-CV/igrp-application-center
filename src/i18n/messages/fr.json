@@ -528,6 +528,10 @@
     "profile": "Profil"
   },
   "workspace": {
+    "home": {
+      "title": "Accueil",
+      "subtitle": "Les applications auxquelles vous avez accès."
+    },
     "title": "Centre d’applications",
     "banner": {
       "greeting": {
@@ -558,10 +562,18 @@
     },
     "catalog": {
       "title": "Applications",
+      "searchPlaceholder": "Rechercher des applications…",
+      "typeLabel": "Type",
+      "type": {
+        "all": "Toutes",
+        "internal": "Interne",
+        "external": "Externe",
+        "system": "Système"
+      },
       "filteredCount": "{shown} sur {total}",
       "search": "Rechercher des applications",
       "favorites": "Favoris",
-      "sortBy": "Trier par :",
+      "sortBy": "Trier par",
       "sortPlaceholder": "Choisir l’ordre",
       "sort": {
         "default": "Par défaut",
@@ -578,7 +590,7 @@
       "emptyTitle": "Aucune application ne vous est encore attribuée",
       "emptyDescription": "L’accès est accordé par rôle et département. Contactez l’administrateur si vous vous attendiez à voir quelque chose ici.",
       "noFavoritesTitle": "Pas encore de favoris",
-      "noFavoritesDescription": "Cliquez sur l’étoile ★ d’une application pour l’ajouter ici",
+      "noFavoritesDescription": "Marquez une application avec l’étoile pour la retrouver ici.",
       "noFavoriteMatch": "Aucun favori ne correspond à « {query} ».",
       "noMatch": "Aucune application ne correspond à « {query} ».",
       "clearFilters": "Effacer les filtres"

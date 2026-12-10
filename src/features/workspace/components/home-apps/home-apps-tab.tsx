@@ -8,9 +8,12 @@ export function HomeAppsTab() {
   const t = useTranslations("workspace");
   return (
     <div className="flex flex-col gap-6">
-      {/* The page needs one h1 naming what it is. It is visually redundant
-          beside the catalogue heading, so it is announced but not drawn. */}
-      <h1 className="sr-only">{t("title")}</h1>
+      <header>
+        <h1 className="text-2xl font-semibold text-foreground">
+          {t("home.title")}
+        </h1>
+        <p className="text-sm text-muted-foreground">{t("home.subtitle")}</p>
+      </header>
       <WelcomeBanner />
       <RecentlyAccessed />
       <AppCatalog />
