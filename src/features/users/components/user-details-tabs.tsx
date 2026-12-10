@@ -97,7 +97,9 @@ export function UserDetailsTabs({ user, back, entity }: UserDetailsTabsProps) {
     departments: <DepartmentListSimple user={user} />,
     applications: <UserApplications user={user} />,
     signature: <UserSignature user={user} />,
-    sessions: user.id ? <UserSessionsTab username={user.id} /> : null,
+    sessions: user.id ? (
+      <UserSessionsTab username={user.id} userName={user.name || user.email} />
+    ) : null,
     audit: <UserAuditLogTab userId={String(user.id)} />,
     metadata: <UserMetadataPanel userId={user.id} />,
   };

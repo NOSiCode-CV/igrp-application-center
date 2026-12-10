@@ -387,7 +387,8 @@
     },
     "sessions": {
       "noExternalId": "Identificador externo não disponível para este utilizador.",
-      "empty": "Sem sessões ativas.",
+      "empty": "Sem sessões ativas",
+      "emptyDescription": "Este utilizador não tem nenhuma sessão iniciada neste momento.",
       "title": "Sessão Ativa",
       "fields": {
         "sessionId": "ID da sessão",
@@ -397,11 +398,9 @@
       },
       "kill": "Terminar sessão",
       "killDialog": {
-        "title": "Terminar sessão",
-        "description": "Esta ação irá encerrar a sessão ativa do utilizador imediatamente.",
-        "reason": "Motivo",
-        "reasonPlaceholder": "Indique o motivo...",
-        "confirm": "Confirmar"
+        "title": "Terminar a sessão de {user}?",
+        "description": "O utilizador sai da plataforma de imediato e tem de iniciar sessão novamente.",
+        "reasonHelp": "Fica registado na auditoria."
       },
       "toasts": {
         "killed": "Sessão terminada",

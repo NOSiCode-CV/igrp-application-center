@@ -387,7 +387,8 @@
     },
     "sessions": {
       "noExternalId": "External identifier not available for this user.",
-      "empty": "No active sessions.",
+      "empty": "No active sessions",
+      "emptyDescription": "This user has no session started right now.",
       "title": "Active session",
       "fields": {
         "sessionId": "Session ID",
@@ -397,11 +398,9 @@
       },
       "kill": "End session",
       "killDialog": {
-        "title": "End session",
-        "description": "This action will immediately end the user's active session.",
-        "reason": "Reason",
-        "reasonPlaceholder": "Enter the reason...",
-        "confirm": "Confirm"
+        "title": "End {user}'s session?",
+        "description": "The user leaves the platform immediately and has to sign in again.",
+        "reasonHelp": "It is recorded in the audit log."
       },
       "toasts": {
         "killed": "Session ended",
