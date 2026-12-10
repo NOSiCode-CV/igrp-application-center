@@ -673,8 +673,8 @@
     "dialog": {
       "newTitle": "New application",
       "editTitle": "Edit application",
-      "newDescription": "Fill in the details to register a new application.",
-      "editDescription": "Update the application details."
+      "newDescription": "Users open the application from the home page. The code cannot be changed later.",
+      "editDescription": "Users open the application from the home page."
     },
     "details": {
       "loading": "Loading application...",
@@ -707,6 +707,7 @@
       "namePlaceholder": "Application name…",
       "code": "Code",
       "codePlaceholder": "e.g. APP_CENTER",
+      "codeLocked": "The code does not change after it is created.",
       "type": "Type",
       "types": {
         "internal": "Internal",
@@ -714,15 +715,15 @@
       },
       "slug": "Slug",
       "slugPlaceholder": "/apps/example",
+      "slugHelp": "Path of the application in this portal, e.g. /apps/reports.",
       "url": "URL",
       "urlPlaceholder": "https://example.com",
       "description": "Description",
       "descriptionPlaceholder": "Short description of the application…",
       "status": "Status",
       "statusPlaceholder": "Select status",
-      "saving": "Saving...",
       "create": "Create application",
-      "update": "Update application",
+      "save": "Save changes",
       "toasts": {
         "createdTitle": "Application created",
         "updatedTitle": "Application updated",
@@ -732,11 +733,11 @@
     },
     "validation": {
       "typeRequired": "Select the application type",
-      "codeRequired": "Code is required",
+      "codeRequired": "Enter the code.",
       "codeMin": "Code must be at least 2 characters",
       "codeMax": "Code must be at most 255 characters",
-      "codePattern": "Use only uppercase letters, numbers, _ and - (e.g. APP_CENTER)",
-      "nameRequired": "Name is required",
+      "codePattern": "Use only uppercase letters, numbers and _ (e.g. HR_STAFF).",
+      "nameRequired": "Enter the name.",
       "nameMin": "Name must be at least 2 characters",
       "nameMax": "Name must be at most 255 characters",
       "statusInvalid": "Select a valid status",

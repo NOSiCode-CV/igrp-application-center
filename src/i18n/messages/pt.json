@@ -671,10 +671,10 @@
       "noDescription": "Sem descrição."
     },
     "dialog": {
-      "newTitle": "Nova Aplicação",
-      "editTitle": "Editar Aplicação",
-      "newDescription": "Preencha os detalhes para registar uma nova aplicação.",
-      "editDescription": "Atualize os detalhes da aplicação."
+      "newTitle": "Nova aplicação",
+      "editTitle": "Editar aplicação",
+      "newDescription": "Os utilizadores abrem a aplicação a partir da página inicial. O código não pode ser alterado depois.",
+      "editDescription": "Os utilizadores abrem a aplicação a partir da página inicial."
     },
     "details": {
       "loading": "A carregar aplicação...",
@@ -706,23 +706,24 @@
       "name": "Nome",
       "namePlaceholder": "Nome da aplicação…",
       "code": "Código",
-      "codePlaceholder": "EX: APP_CENTER",
+      "codePlaceholder": "Ex.: APP_CENTER",
+      "codeLocked": "O código não muda depois de criado.",
       "type": "Tipo",
       "types": {
-        "internal": "Interno",
-        "external": "Externo"
+        "internal": "Interna",
+        "external": "Externa"
       },
       "slug": "Slug",
       "slugPlaceholder": "/apps/exemplo",
+      "slugHelp": "Caminho da aplicação neste portal, p. ex. /apps/relatorios.",
       "url": "URL",
       "urlPlaceholder": "https://exemplo.com",
       "description": "Descrição",
       "descriptionPlaceholder": "Breve descrição da aplicação…",
       "status": "Estado",
       "statusPlaceholder": "Selecionar estado",
-      "saving": "A guardar...",
-      "create": "Criar Aplicação",
-      "update": "Atualizar Aplicação",
+      "create": "Criar aplicação",
+      "save": "Guardar alterações",
       "toasts": {
         "createdTitle": "Aplicação criada",
         "updatedTitle": "Aplicação atualizada",
@@ -732,11 +733,11 @@
     },
     "validation": {
       "typeRequired": "Selecione o tipo de aplicação",
-      "codeRequired": "Código é obrigatório",
+      "codeRequired": "Indique o código.",
       "codeMin": "Código deve ter pelo menos 2 caracteres",
       "codeMax": "Código deve ter no máximo 255 caracteres",
-      "codePattern": "Use apenas maiúsculas, números, _ e - (ex.: APP_CENTER)",
-      "nameRequired": "Nome é obrigatório",
+      "codePattern": "Use apenas maiúsculas, números e _ (ex.: RH_PESSOAL).",
+      "nameRequired": "Indique o nome.",
       "nameMin": "Nome deve ter pelo menos 2 caracteres",
       "nameMax": "Nome deve ter no máximo 255 caracteres",
       "statusInvalid": "Selecione um estado válido",

@@ -42,11 +42,9 @@ function firstError(input: unknown, path: string) {
 
 describe("mensagens de validação", () => {
   it("nome vazio vs curto vs longo", () => {
-    expect(firstError({ ...base, name: "" }, "name")).toBe(
-      "Nome é obrigatório",
-    );
+    expect(firstError({ ...base, name: "" }, "name")).toBe("Indique o nome.");
     expect(firstError({ ...base, name: "   " }, "name")).toBe(
-      "Nome é obrigatório",
+      "Indique o nome.",
     );
     expect(firstError({ ...base, name: "A" }, "name")).toBe(
       "Nome deve ter pelo menos 2 caracteres",
@@ -55,19 +53,17 @@ describe("mensagens de validação", () => {
       "Nome deve ter no máximo 255 caracteres",
     );
     expect(firstError({ ...base, name: undefined }, "name")).toBe(
-      "Nome é obrigatório",
+      "Indique o nome.",
     );
   });
 
   it("código vazio vs curto vs caracteres inválidos", () => {
-    expect(firstError({ ...base, code: "" }, "code")).toBe(
-      "Código é obrigatório",
-    );
+    expect(firstError({ ...base, code: "" }, "code")).toBe("Indique o código.");
     expect(firstError({ ...base, code: "A" }, "code")).toBe(
       "Código deve ter pelo menos 2 caracteres",
     );
     expect(firstError({ ...base, code: "app centro" }, "code")).toBe(
-      "Use apenas maiúsculas, números, _ e - (ex.: APP_CENTER)",
+      "Use apenas maiúsculas, números e _ (ex.: RH_PESSOAL).",
     );
     expect(firstError({ ...base, code: "APP-CENTER_2" }, "code")).toBeNull();
   });

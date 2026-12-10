@@ -673,8 +673,8 @@
     "dialog": {
       "newTitle": "Nouvelle application",
       "editTitle": "Modifier l’application",
-      "newDescription": "Renseignez les détails pour enregistrer une nouvelle application.",
-      "editDescription": "Mettez à jour les détails de l’application."
+      "newDescription": "Les utilisateurs ouvrent l’application depuis la page d’accueil. Le code ne peut pas être modifié par la suite.",
+      "editDescription": "Les utilisateurs ouvrent l’application depuis la page d’accueil."
     },
     "details": {
       "loading": "Chargement de l’application...",
@@ -706,7 +706,8 @@
       "name": "Nom",
       "namePlaceholder": "Nom de l’application…",
       "code": "Code",
-      "codePlaceholder": "Ex. : APP_CENTER",
+      "codePlaceholder": "Ex. : APP_CENTER",
+      "codeLocked": "Le code ne change pas après la création.",
       "type": "Type",
       "types": {
         "internal": "Interne",
@@ -714,15 +715,15 @@
       },
       "slug": "Slug",
       "slugPlaceholder": "/apps/exemple",
+      "slugHelp": "Chemin de l’application dans ce portail, p. ex. /apps/rapports.",
       "url": "URL",
       "urlPlaceholder": "https://exemple.com",
       "description": "Description",
       "descriptionPlaceholder": "Brève description de l’application…",
       "status": "Statut",
       "statusPlaceholder": "Sélectionner un statut",
-      "saving": "Enregistrement...",
       "create": "Créer l’application",
-      "update": "Mettre à jour l’application",
+      "save": "Enregistrer les modifications",
       "toasts": {
         "createdTitle": "Application créée",
         "updatedTitle": "Application mise à jour",
@@ -732,11 +733,11 @@
     },
     "validation": {
       "typeRequired": "Sélectionnez le type d’application",
-      "codeRequired": "Le code est obligatoire",
+      "codeRequired": "Indiquez le code.",
       "codeMin": "Le code doit contenir au moins 2 caractères",
       "codeMax": "Le code doit contenir au maximum 255 caractères",
-      "codePattern": "Utilisez uniquement des majuscules, des chiffres, _ et - (ex. : APP_CENTER)",
-      "nameRequired": "Le nom est obligatoire",
+      "codePattern": "Utilisez uniquement des majuscules, des chiffres et _ (p. ex. RH_PERSONNEL).",
+      "nameRequired": "Indiquez le nom.",
       "nameMin": "Le nom doit contenir au moins 2 caractères",
       "nameMax": "Le nom doit contenir au maximum 255 caractères",
       "statusInvalid": "Sélectionnez un statut valide",
