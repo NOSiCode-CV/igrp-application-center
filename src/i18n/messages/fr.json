@@ -363,8 +363,7 @@
         "statusChanged": "Statut modifié",
         "statusChangeFailed": "Impossible de modifier le statut de l’utilisateur",
         "invitationCanceled": "Invitation annulée",
-        "invitationCancelFailed": "Impossible d’annuler l’invitation",
-        "tryAgain": "Veuillez réessayer."
+        "invitationCancelFailed": "Impossible d’annuler l’invitation"
       },
       "staleWarning": "Cette liste n’est peut-être pas à jour : la dernière actualisation a échoué.",
       "refresh": "Actualiser"
@@ -505,6 +504,19 @@
       "revokeRow": "Révoquer {role}"
     },
     "emptyCell": "—"
+  },
+  "breadcrumbs": {
+    "settings": "Paramètres",
+    "applications": "Applications",
+    "users": "Utilisateurs",
+    "departments": "Départements",
+    "accounts": "Clients OAuth et comptes de service",
+    "clients": "Clients OAuth",
+    "services": "Comptes de service",
+    "new": "Nouveau",
+    "audit": "Audit",
+    "customization": "Personnalisation",
+    "profile": "Profil"
   },
   "workspace": {
     "title": "Centre d’applications",
@@ -1350,7 +1362,7 @@
       "secretTerm": "Client secret",
       "secretDescription": "Affiché une seule fois, à l’enregistrement ou à la génération d’un nouveau secret.",
       "breadcrumbSettings": "Paramètres",
-      "breadcrumbAccounts": "Comptes et services",
+      "breadcrumbAccounts": "Clients OAuth et comptes de service",
       "loading": "Chargement du client OAuth…",
       "notFoundTitle": "Client introuvable",
       "notFoundDescription": "Ce client OAuth n’existe pas ou a été supprimé. Retournez à la liste pour en choisir un autre.",
@@ -1794,7 +1806,7 @@
       "deleteTitle": "Supprimer le compte",
       "deleteDescription": "Supprime le compte et, par défaut, le client OAuth. Il est impossible de les récupérer.",
       "breadcrumbSettings": "Paramètres",
-      "breadcrumbAccounts": "Comptes et services",
+      "breadcrumbAccounts": "Clients OAuth et comptes de service",
       "notFoundTitle": "Compte de service introuvable",
       "notFoundDescription": "Ce compte de service n’existe pas ou a été supprimé. Revenez à la liste pour en choisir un autre.",
       "loadError": "Impossible de charger le compte de service."

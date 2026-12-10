@@ -363,8 +363,7 @@
         "statusChanged": "Status changed",
         "statusChangeFailed": "The user status could not be changed",
         "invitationCanceled": "Invitation canceled",
-        "invitationCancelFailed": "The invitation could not be canceled",
-        "tryAgain": "Try again."
+        "invitationCancelFailed": "The invitation could not be canceled"
       },
       "staleWarning": "This list may be out of date: the last refresh failed.",
       "refresh": "Refresh"
@@ -505,6 +504,19 @@
       "revokeRow": "Revoke {role}"
     },
     "emptyCell": "—"
+  },
+  "breadcrumbs": {
+    "settings": "Settings",
+    "applications": "Applications",
+    "users": "Users",
+    "departments": "Departments",
+    "accounts": "OAuth clients and service accounts",
+    "clients": "OAuth clients",
+    "services": "Service accounts",
+    "new": "New",
+    "audit": "Audit",
+    "customization": "Customization",
+    "profile": "Profile"
   },
   "workspace": {
     "title": "Application Center",
@@ -1350,7 +1362,7 @@
       "secretTerm": "Client secret",
       "secretDescription": "Shown only once, when you register the client or generate a new secret.",
       "breadcrumbSettings": "Settings",
-      "breadcrumbAccounts": "Accounts and services",
+      "breadcrumbAccounts": "OAuth clients and service accounts",
       "loading": "Loading the OAuth client…",
       "notFoundTitle": "Client not found",
       "notFoundDescription": "This OAuth client does not exist or was deleted. Go back to the list to pick another.",
@@ -1794,7 +1806,7 @@
       "deleteTitle": "Delete account",
       "deleteDescription": "Removes the account and, by default, the OAuth client. They cannot be recovered.",
       "breadcrumbSettings": "Settings",
-      "breadcrumbAccounts": "Accounts and services",
+      "breadcrumbAccounts": "OAuth clients and service accounts",
       "notFoundTitle": "Service account not found",
       "notFoundDescription": "This service account does not exist or was deleted. Go back to the list to choose another.",
       "loadError": "Could not load the service account."

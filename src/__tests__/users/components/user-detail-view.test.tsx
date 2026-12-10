@@ -8,6 +8,7 @@ import { UserDetailView } from "@/features/users/components/user-detail-view";
 import { IntlWrapper } from "../../helpers/intl";
 
 const toast = vi.hoisted(() => vi.fn());
+const crumbs = vi.hoisted(() => vi.fn());
 const updateUser = vi.fn().mockResolvedValue({ success: true });
 const state = {
   user: { id: "u1", name: "Ana Lopes", email: "ana@x.cv", status: "ACTIVE" },
@@ -36,6 +37,13 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
     "@igrp/igrp-framework-react-design-system",
   )),
   useIGRPToast: () => ({ igrpToast: toast }),
+}));
+vi.mock("@igrp/framework-next-ui", async () => ({
+  ...(await vi.importActual<object>("@igrp/framework-next-ui")),
+  IGRPPageBreadcrumbs: (props: unknown) => {
+    crumbs(props);
+    return null;
+  },
 }));
 vi.mock("@/features/files/use-files", () => ({
   useFiles: () => ({ data: undefined, isLoading: false }),
@@ -90,6 +98,17 @@ describe("UserDetailView", () => {
     expect(h1s).toHaveLength(1);
     expect(h1s[0]).toHaveTextContent("Ana Lopes");
     expect(screen.getByText("Ativo")).toBeInTheDocument();
+  });
+
+  it("user detail breadcrumb shows the name", () => {
+    render(<UserDetailView id="u1" />, { wrapper });
+    expect(crumbs).toHaveBeenCalledWith({
+      items: [
+        { label: "Definições", href: "/settings" },
+        { label: "Utilizadores", href: "/settings/users" },
+        { label: "Ana Lopes", href: "/settings/users/u1" },
+      ],
+    });
   });
 
   it("more actions hold copy email and deactivate", async () => {

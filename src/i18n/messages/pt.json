@@ -363,8 +363,7 @@
         "statusChanged": "Estado alterado",
         "statusChangeFailed": "Não foi possível alterar o estado do utilizador",
         "invitationCanceled": "Convite cancelado",
-        "invitationCancelFailed": "Não foi possível cancelar o convite",
-        "tryAgain": "Tente novamente."
+        "invitationCancelFailed": "Não foi possível cancelar o convite"
       },
       "staleWarning": "Esta lista pode estar desatualizada: a última atualização falhou.",
       "refresh": "Atualizar"
@@ -505,6 +504,19 @@
       "revokeRow": "Revogar {role}"
     },
     "emptyCell": "—"
+  },
+  "breadcrumbs": {
+    "settings": "Definições",
+    "applications": "Aplicações",
+    "users": "Utilizadores",
+    "departments": "Departamentos",
+    "accounts": "Clientes OAuth e contas de serviço",
+    "clients": "Clientes OAuth",
+    "services": "Contas de serviço",
+    "new": "Novo",
+    "audit": "Auditoria",
+    "customization": "Personalização",
+    "profile": "Perfil"
   },
   "workspace": {
     "title": "Centro de Aplicações",
@@ -1350,7 +1362,7 @@
       "secretTerm": "Client secret",
       "secretDescription": "Mostrado apenas uma vez, ao registar ou ao gerar um novo segredo.",
       "breadcrumbSettings": "Definições",
-      "breadcrumbAccounts": "Contas e serviços",
+      "breadcrumbAccounts": "Clientes OAuth e contas de serviço",
       "loading": "A carregar o cliente OAuth…",
       "notFoundTitle": "Cliente não encontrado",
       "notFoundDescription": "Este cliente OAuth não existe ou foi eliminado. Volte à lista para escolher outro.",
@@ -1794,7 +1806,7 @@
       "deleteTitle": "Eliminar conta",
       "deleteDescription": "Remove a conta e, por defeito, o cliente OAuth. Não é possível recuperá-los.",
       "breadcrumbSettings": "Definições",
-      "breadcrumbAccounts": "Contas e serviços",
+      "breadcrumbAccounts": "Clientes OAuth e contas de serviço",
       "notFoundTitle": "Conta de serviço não encontrada",
       "notFoundDescription": "Esta conta de serviço não existe ou foi eliminada. Volte à lista para escolher outra.",
       "loadError": "Não foi possível carregar a conta de serviço."
