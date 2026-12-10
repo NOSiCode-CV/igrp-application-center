@@ -4,12 +4,10 @@ import type { Route } from "next";
 import Link from "next/link";
 
 import {
-  Badge,
   cn,
   IGRPIcon,
   type IGRPIconName,
 } from "@igrp/igrp-framework-react-design-system";
-import { useTranslations } from "next-intl";
 
 const ACCENTS = {
   primary: "bg-primary-subtle text-primary-subtle-foreground",
@@ -27,7 +25,6 @@ export interface SettingsItem {
   icon: IGRPIconName;
   href: Route | string;
   accent?: SettingsAccent;
-  status?: "inativo";
 }
 
 interface SettingsCardProps {
@@ -35,62 +32,27 @@ interface SettingsCardProps {
 }
 
 export function SettingsCard({ item }: SettingsCardProps) {
-  const t = useTranslations("settings");
-  const isDisabled = item.status === "inativo";
-  const accent = isDisabled
-    ? "bg-muted text-muted-foreground"
-    : ACCENTS[item.accent ?? "primary"];
-
-  const cardContent = (
-    <>
-      <div className={cn("flex items-center gap-3", isDisabled && "pr-20")}>
+  return (
+    <Link
+      href={item.href as Route}
+      className="group relative flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/50 focus-visible:focus-ring motion-reduce:transition-none"
+    >
+      <div className="flex items-center gap-3">
         <div
           className={cn(
             "flex size-10 shrink-0 items-center justify-center rounded-lg",
-            accent,
+            ACCENTS[item.accent ?? "primary"],
           )}
         >
           <IGRPIcon iconName={item.icon} className="size-5" />
         </div>
-        <h2
-          className={cn(
-            "font-semibold text-sm min-w-0",
-            isDisabled
-              ? "text-muted-foreground"
-              : "text-foreground group-hover:text-link",
-          )}
-        >
+        <h2 className="min-w-0 text-sm font-semibold text-foreground group-hover:text-link">
           {item.title}
         </h2>
       </div>
-      <p className="text-xs text-muted-foreground leading-relaxed text-pretty">
+      <p className="text-xs leading-relaxed text-muted-foreground text-pretty">
         {item.description}
       </p>
-    </>
-  );
-
-  const sharedClassName = cn(
-    "group relative flex flex-col gap-3 rounded-xl border border-border p-5 h-full",
-    "transition-colors motion-reduce:transition-none",
-    isDisabled
-      ? "bg-muted/40 border-dashed"
-      : "bg-card hover:border-primary/50 focus-visible:focus-ring",
-  );
-
-  if (isDisabled) {
-    return (
-      <div className={sharedClassName}>
-        {cardContent}
-        <Badge variant="secondary" className="absolute top-3 right-3 text-xs">
-          {t("comingSoon")}
-        </Badge>
-      </div>
-    );
-  }
-
-  return (
-    <Link href={item.href as Route} className={sharedClassName}>
-      {cardContent}
     </Link>
   );
 }

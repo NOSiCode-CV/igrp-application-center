@@ -609,33 +609,32 @@
       "title": "Settings",
       "description": "Manage the platform's applications, users and access."
     },
-    "title": "General settings",
-    "subtitle": "Choose the area you want to manage.",
-    "comingSoon": "Coming soon",
+    "title": "Settings",
+    "subtitle": "Choose what you want to manage.",
     "items": {
       "applications": {
-        "title": "Application management",
-        "description": "Register applications, edit their details and control the status of each one."
+        "title": "Applications",
+        "description": "Register applications and organize their menus."
       },
       "users": {
-        "title": "User management",
-        "description": "Invite users and manage their accounts, roles and permissions."
+        "title": "Users",
+        "description": "Invitations, accounts and access."
       },
       "departments": {
-        "title": "Department management",
-        "description": "Organize the department structure and the associated roles, permissions and menus."
+        "title": "Departments",
+        "description": "Structure, roles and permissions."
       },
       "oauthClients": {
-        "title": "OAuth client management",
-        "description": "Register OAuth clients and manage the service accounts that access the APIs."
+        "title": "OAuth clients and service accounts",
+        "description": "Applications and systems that access the iGRP APIs."
       },
       "audit": {
-        "title": "Audit and reports",
-        "description": "Review the access and configuration changes recorded on the platform."
+        "title": "Audit",
+        "description": "Sign-ins, tokens and denied access."
       },
       "customization": {
         "title": "Customization",
-        "description": "Set the organization's colors and logos across every app."
+        "description": "Platform colors and logos."
       }
     },
     "loadError": "Could not load the settings."
@@ -1089,7 +1088,7 @@
   },
   "accounts": {
     "layout": {
-      "title": "Accounts and services",
+      "title": "OAuth clients and service accounts",
       "description": "Identities that access the iGRP APIs: OAuth clients and the service accounts that wrap them."
     },
     "tabs": {

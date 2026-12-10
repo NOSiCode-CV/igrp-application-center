@@ -609,33 +609,32 @@
       "title": "Paramètres",
       "description": "Gérez les applications, les utilisateurs et les accès de la plateforme."
     },
-    "title": "Paramètres généraux",
-    "subtitle": "Choisissez le domaine que vous souhaitez administrer.",
-    "comingSoon": "Bientôt",
+    "title": "Paramètres",
+    "subtitle": "Choisissez ce que vous voulez gérer.",
     "items": {
       "applications": {
-        "title": "Gestion des applications",
-        "description": "Enregistrez des applications, modifiez leurs données et contrôlez le statut de chacune."
+        "title": "Applications",
+        "description": "Enregistrez des applications et organisez leurs menus."
       },
       "users": {
-        "title": "Gestion des utilisateurs",
-        "description": "Invitez des utilisateurs et gérez leurs comptes, rôles et permissions."
+        "title": "Utilisateurs",
+        "description": "Invitations, comptes et accès."
       },
       "departments": {
-        "title": "Gestion des départements",
-        "description": "Organisez la structure des départements ainsi que les rôles, permissions et menus associés."
+        "title": "Départements",
+        "description": "Structure, rôles et permissions."
       },
       "oauthClients": {
-        "title": "Gestion des clients OAuth",
-        "description": "Enregistrez des clients OAuth et gérez les comptes de service qui accèdent aux API."
+        "title": "Clients OAuth et comptes de service",
+        "description": "Applications et systèmes qui accèdent aux API iGRP."
       },
       "audit": {
-        "title": "Audit et rapports",
-        "description": "Consultez les accès et les modifications de configuration enregistrés sur la plateforme."
+        "title": "Audit",
+        "description": "Connexions, jetons et accès refusés."
       },
       "customization": {
         "title": "Personnalisation",
-        "description": "Définissez les couleurs et les logos de l’organisation dans toutes les applications."
+        "description": "Couleurs et logos de la plateforme."
       }
     },
     "loadError": "Impossible de charger les paramètres."
@@ -1089,7 +1088,7 @@
   },
   "accounts": {
     "layout": {
-      "title": "Comptes et Services",
+      "title": "Clients OAuth et comptes de service",
       "description": "Identités qui accèdent aux API iGRP : clients OAuth et comptes de service qui les encapsulent."
     },
     "tabs": {

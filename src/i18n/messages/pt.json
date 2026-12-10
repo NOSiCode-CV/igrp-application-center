@@ -606,39 +606,38 @@
   },
   "settings": {
     "meta": {
-      "title": "Configurações",
+      "title": "Definições",
       "description": "Gerir aplicações, utilizadores e acessos da plataforma."
     },
-    "title": "Configurações Gerais",
-    "subtitle": "Escolha a área que quer administrar.",
-    "comingSoon": "Em breve",
+    "title": "Definições",
+    "subtitle": "Escolha o que quer gerir.",
     "items": {
       "applications": {
-        "title": "Gestão de Aplicações",
-        "description": "Registe aplicações, edite os seus dados e controle o estado de cada uma."
+        "title": "Aplicações",
+        "description": "Registe aplicações e organize os menus."
       },
       "users": {
-        "title": "Gestão de Utilizadores",
-        "description": "Convide utilizadores e faça a gestão das contas, perfis e permissões."
+        "title": "Utilizadores",
+        "description": "Convites, contas e acessos."
       },
       "departments": {
-        "title": "Gestão de departamentos",
-        "description": "Organize a estrutura de departamentos e os perfis, permissões e menus associados."
+        "title": "Departamentos",
+        "description": "Estrutura, perfis e permissões."
       },
       "oauthClients": {
-        "title": "Gestão de Clientes OAuth",
-        "description": "Registe clientes OAuth e faça a gestão das contas de serviço que acedem às APIs."
+        "title": "Clientes OAuth e contas de serviço",
+        "description": "Aplicações e sistemas que acedem às APIs do iGRP."
       },
       "audit": {
-        "title": "Auditoria e Relatórios",
-        "description": "Consulte os acessos e as alterações de configuração registados na plataforma."
+        "title": "Auditoria",
+        "description": "Entradas, tokens e acessos negados."
       },
       "customization": {
-        "title": "Customização",
-        "description": "Defina as cores e os logótipos da organização em todas as aplicações."
+        "title": "Personalização",
+        "description": "Cores e logótipos da plataforma."
       }
     },
-    "loadError": "Não foi possível carregar as configurações."
+    "loadError": "Não foi possível carregar as definições."
   },
   "applications": {
     "meta": {
@@ -1089,7 +1088,7 @@
   },
   "accounts": {
     "layout": {
-      "title": "Contas e Serviços",
+      "title": "Clientes OAuth e contas de serviço",
       "description": "Identidades que acedem às APIs do iGRP: clientes OAuth e as contas de serviço que os envolvem."
     },
     "tabs": {
