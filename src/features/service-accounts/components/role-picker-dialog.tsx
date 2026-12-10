@@ -33,7 +33,7 @@ export function RolePickerDialog({
   const [pickedScope, setPickedScope] = useState<string>();
   const scope = pickedScope ?? departments?.[0]?.code ?? "";
   const roles = useRoles(scope);
-  // The super admin role is never assignable here (R6).
+  // The super admin role is never assignable here.
   const items = (roles.data ?? []).filter(
     (r) => r.code !== SUPER_ADMIN_ROLE_CODE,
   );

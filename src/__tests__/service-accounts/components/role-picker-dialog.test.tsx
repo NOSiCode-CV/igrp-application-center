@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   toast: vi.fn(),
@@ -53,6 +53,10 @@ const picker = (onConfirm = vi.fn().mockResolvedValue(undefined)) =>
   );
 
 describe("RolePickerDialog", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.rolesState.current = { data: ROLES, isLoading: false };

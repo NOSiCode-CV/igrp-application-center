@@ -26,7 +26,7 @@ export function UserStatusToggle({
   const t = useTranslations("users.profile");
   const serverError = useServerErrorMessage();
 
-  const { mutateAsync: updateStatus, isPending } = useUpdateUserStatus();
+  const { mutateAsync: updateStatus } = useUpdateUserStatus();
   const isActive = user.status === "ACTIVE";
   const userLabel = user.name || user.email;
   const td = useTranslations(
@@ -63,7 +63,7 @@ export function UserStatusToggle({
       title={td("title", { name: userLabel })}
       description={td("description")}
       onAction={handleConfirm}
-      actionLabel={isPending ? td("pending") : td("action")}
+      actionLabel={td("action")}
       iconName={isActive ? "Lock" : "CircleCheck"}
       variant={isActive ? "destructive" : "primary"}
     />

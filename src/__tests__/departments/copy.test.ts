@@ -22,10 +22,6 @@ describe("departments copy", () => {
     expect(bad).toEqual([]);
   });
 
-  it("ends the empty table without an exclamation", () => {
-    expect(pt.common.dataTable.empty).toBe("Sem resultados.");
-  });
-
   it("has no Title Case in departments", () => {
     const bad = flat(pt.departments).filter(([, v]) => {
       const m = v.match(TITLE_CASE);

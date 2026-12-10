@@ -38,7 +38,8 @@
       "backHome": "Back to home",
       "clear": "Clear",
       "clearFilters": "Clear filters",
-      "edit": "Edit"
+      "edit": "Edit",
+      "retry": "Try again"
     },
     "status": {
       "active": "Active",
@@ -62,16 +63,6 @@
       "show": "Show",
       "copy": "Copy",
       "hint": "The value is hidden so it does not show up in screen shares. The Copy button always copies the full value."
-    },
-    "dataTable": {
-      "empty": "No results!",
-      "rowsPerPage": "Rows per page",
-      "pageSizePlaceholder": "Select number of results",
-      "range": "of",
-      "first": "Go to first page",
-      "previous": "Go to previous page",
-      "next": "Go to next page",
-      "last": "Go to last page"
     }
   },
   "errors": {
@@ -252,7 +243,7 @@
       }
     },
     "detail": {
-      "loading": "Loading...",
+      "loading": "Loading…",
       "loadError": "Error loading data",
       "tabs": {
         "roles": "Roles",
@@ -336,8 +327,7 @@
         "title": "Cancel the invitation?",
         "description": "The invitation for {identifier} stops working. To give this person access, you must send a new invitation.",
         "action": "Cancel invitation",
-        "keep": "Keep invitation",
-        "pending": "Canceling…"
+        "keep": "Keep invitation"
       },
       "rowLabel": "the invitation for {email}"
     },
@@ -345,14 +335,12 @@
       "deactivate": {
         "title": "Deactivate {name}?",
         "description": "The user can no longer sign in to the platform. Role assignments are kept and you can reactivate the account later.",
-        "action": "Deactivate user",
-        "pending": "Deactivating…"
+        "action": "Deactivate user"
       },
       "activate": {
         "title": "Activate {name}?",
         "description": "The user can sign in again with the roles they already had.",
-        "action": "Activate user",
-        "pending": "Activating…"
+        "action": "Activate user"
       }
     },
     "list": {
@@ -406,7 +394,7 @@
         "killed": "Session ended",
         "killFailed": "Error ending session"
       },
-      "loading": "Loading user sessions..."
+      "loading": "Loading user sessions…"
     },
     "signature": {
       "title": "Digital signature",

@@ -47,7 +47,6 @@ interface RoleFormDialogProps {
   departmentCode: string;
   role?: RoleArgs;
   parentRoleName?: string | null;
-  roles?: RoleArgs[];
 }
 
 export function RoleFormDialog({

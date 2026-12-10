@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { UserSessionsTab } from "@/features/users/components/user-sessions-tab";
 
@@ -47,6 +47,11 @@ async function openDialog() {
   );
   return screen.findByRole("alertdialog");
 }
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -111,7 +116,6 @@ describe("UserSessionsTab", () => {
     );
     await waitFor(() => expect(mocks.igrpToast).toHaveBeenCalled());
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
-    vi.unstubAllGlobals();
   });
 
   it("empty state explains", () => {

@@ -38,7 +38,8 @@
       "backHome": "Voltar ao início",
       "clear": "Limpar",
       "clearFilters": "Limpar filtros",
-      "edit": "Editar"
+      "edit": "Editar",
+      "retry": "Tentar novamente"
     },
     "status": {
       "active": "Ativo",
@@ -62,16 +63,6 @@
       "show": "Mostrar",
       "copy": "Copiar",
       "hint": "O valor fica oculto para não aparecer em partilhas de ecrã. O botão Copiar copia sempre o valor completo."
-    },
-    "dataTable": {
-      "empty": "Sem resultados.",
-      "rowsPerPage": "Linhas por página",
-      "pageSizePlaceholder": "Selecionar número de resultados",
-      "range": "de",
-      "first": "Ir para a primeira página",
-      "previous": "Ir para a página anterior",
-      "next": "Ir para a página seguinte",
-      "last": "Ir para a última página"
     }
   },
   "errors": {
@@ -252,7 +243,7 @@
       }
     },
     "detail": {
-      "loading": "A carregar...",
+      "loading": "A carregar…",
       "loadError": "Não foi possível carregar os dados.",
       "tabs": {
         "roles": "Perfis",
@@ -336,8 +327,7 @@
         "title": "Cancelar o convite?",
         "description": "O convite para {identifier} deixa de funcionar. Para dar acesso a esta pessoa, terá de enviar um novo convite.",
         "action": "Cancelar convite",
-        "keep": "Manter convite",
-        "pending": "A cancelar…"
+        "keep": "Manter convite"
       },
       "rowLabel": "o convite de {email}"
     },
@@ -345,14 +335,12 @@
       "deactivate": {
         "title": "Desativar {name}?",
         "description": "O utilizador deixa de poder entrar na plataforma. As atribuições de perfil são mantidas e pode reativar a conta mais tarde.",
-        "action": "Desativar utilizador",
-        "pending": "A desativar…"
+        "action": "Desativar utilizador"
       },
       "activate": {
         "title": "Ativar {name}?",
         "description": "O utilizador volta a poder entrar com os perfis que já tinha.",
-        "action": "Ativar utilizador",
-        "pending": "A ativar…"
+        "action": "Ativar utilizador"
       }
     },
     "list": {
@@ -406,7 +394,7 @@
         "killed": "Sessão terminada",
         "killFailed": "Não foi possível terminar a sessão"
       },
-      "loading": "A carregar sessões do utilizador..."
+      "loading": "A carregar sessões do utilizador…"
     },
     "signature": {
       "title": "Assinatura Digital",

@@ -85,13 +85,14 @@ export function UserAssignRolesDialog({
         });
         // A rejection keeps the dialog open with its inline error.
         if (!res.success) {
+          const message = serverError(res.error);
           igrpToast({
             id: "users.roles-assign",
             type: "error",
             title: t("saveError"),
-            description: serverError(res.error),
+            description: message,
           });
-          throw new Error(serverError(res.error));
+          throw new Error(message);
         }
         igrpToast({
           id: "users.roles-assign",

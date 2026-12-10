@@ -35,12 +35,16 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
   const { mutateAsync: addUserRole } = useAddUserRole();
 
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
+  // `roleToRevoke` keeps its last value while `revokeOpen` is false, so the
+  // title does not blank out during the close animation.
   const [roleToRevoke, setRoleToRevoke] = useState<RoleDTO | null>(null);
+  const [revokeOpen, setRevokeOpen] = useState(false);
 
   const userLabel = user.name || user.email;
   const departmentName = (code: string) =>
     departments?.find((d) => d.code === code)?.name ?? code;
 
+  // RoleDTO has no validity, so undo cannot restore an expiry date.
   const restoreRole = async (role: RoleDTO) => {
     try {
       const res = await addUserRole({
@@ -71,13 +75,21 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
 
   // Rethrows on failure so the dialog stays open with its error (R20).
   const handleRevokeRole = async (role: RoleDTO) => {
-    const res = await removeUserRole({
-      id: user.id,
-      departmentCode: role.departmentCode,
-      roleCodes: [role.code],
-    });
-    if (!res.success) {
-      throw new Error(serverError(res.error));
+    try {
+      const res = await removeUserRole({
+        id: user.id,
+        departmentCode: role.departmentCode,
+        roleCodes: [role.code],
+      });
+      if (!res.success) throw new Error(res.error);
+    } catch (err) {
+      igrpToast({
+        id: `users.role-revoke-${role.code}`,
+        type: "error",
+        title: t("roleList.toasts.removeFailed"),
+        description: serverError((err as Error).message),
+      });
+      throw err;
     }
     igrpToast({
       id: `users.role-revoke-${role.code}`,
@@ -96,7 +108,7 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
         },
       },
     });
-    setRoleToRevoke(null);
+    setRevokeOpen(false);
   };
 
   const columns: ColumnDef<RoleDTO>[] = [
@@ -132,7 +144,10 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
                 }),
                 iconName: "ShieldOff",
                 tone: "destructive",
-                onSelect: () => setRoleToRevoke(row.original),
+                onSelect: () => {
+                  setRoleToRevoke(row.original);
+                  setRevokeOpen(true);
+                },
               },
             ]}
           />
@@ -190,10 +205,8 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
       )}
 
       <IGRPAlertDialog
-        open={roleToRevoke !== null}
-        onOpenChange={(open) => {
-          if (!open) setRoleToRevoke(null);
-        }}
+        open={revokeOpen}
+        onOpenChange={setRevokeOpen}
         title={
           roleToRevoke
             ? t("roleList.revokeDialog.title", {

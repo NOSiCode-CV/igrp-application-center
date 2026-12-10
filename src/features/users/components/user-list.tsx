@@ -32,6 +32,7 @@ import {
   useUpdateUserStatus,
   useUsers,
 } from "@/features/users/use-users";
+import { useServerErrorMessage } from "@/i18n/server-error";
 import { useStatusOptions } from "@/i18n/status";
 import {
   PAGE_HEADER_ACTIONS_CLASS,
@@ -58,6 +59,7 @@ export function UserList({
   currentUserId,
 }: UserListProps) {
   const t = useTranslations("users");
+  const serverError = useServerErrorMessage();
   const tStatus = useTranslations("common.status");
   const { formatDate } = useIGRPFormat();
   const statusOptions = useStatusOptions();
@@ -193,7 +195,7 @@ export function UserList({
         id: toastId,
         type: "error",
         title: t("list.toasts.statusChangeFailed"),
-        description: t("list.toasts.tryAgain"),
+        description: serverError((err as Error).message),
       });
       throw err;
     }
@@ -217,7 +219,7 @@ export function UserList({
         id: "users.invitation-cancel",
         type: "error",
         title: t("list.toasts.invitationCancelFailed"),
-        description: t("list.toasts.tryAgain"),
+        description: serverError((err as Error).message),
       });
       throw err;
     }
@@ -337,11 +339,7 @@ export function UserList({
             : null
         }
         onAction={handleConfirmStatusChange}
-        actionLabel={
-          updateStatusMutation.isPending
-            ? t(`statusDialog.${statusKey}.pending`)
-            : t(`statusDialog.${statusKey}.action`)
-        }
+        actionLabel={t(`statusDialog.${statusKey}.action`)}
         iconName={statusKey === "deactivate" ? "Lock" : "CircleCheck"}
         variant={statusKey === "deactivate" ? "destructive" : "primary"}
       />
@@ -358,11 +356,7 @@ export function UserList({
             : null
         }
         onAction={handleConfirmCancel}
-        actionLabel={
-          cancelUserInvitationMutation.isPending
-            ? t("invitations.cancelDialog.pending")
-            : t("invitations.cancelDialog.action")
-        }
+        actionLabel={t("invitations.cancelDialog.action")}
         cancelLabel={t("invitations.cancelDialog.keep")}
         iconName="Trash"
         variant="destructive"

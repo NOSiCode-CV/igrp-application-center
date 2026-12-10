@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   igrpToast: vi.fn(),
   updateStatus: vi.fn(),
+  cancelInvite: vi.fn(),
   search: { current: "" },
 }));
 
@@ -122,7 +123,10 @@ vi.mock("@/features/users/use-users", () => ({
     mutateAsync: mocks.updateStatus,
     isPending: false,
   }),
-  useCancelUserInvitation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCancelUserInvitation: () => ({
+    mutateAsync: mocks.cancelInvite,
+    isPending: false,
+  }),
   useResendUserInvitation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
@@ -281,6 +285,41 @@ describe("UserList status dialog", () => {
     await waitFor(() =>
       expect(mocks.igrpToast).toHaveBeenCalledWith(
         expect.objectContaining({ type: "error" }),
+      ),
+    );
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  });
+});
+
+describe("UserList cancel invitation dialog", () => {
+  afterEach(() => {
+    window.removeEventListener("error", swallow);
+  });
+
+  it("keeps the dialog open and toasts when the cancel is rejected", async () => {
+    window.addEventListener("error", swallow);
+    mocks.cancelInvite.mockRejectedValue(new Error("boom"));
+    mocks.search.current = "tab=pending";
+    renderList();
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Ações para o convite de pending@x.cv",
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: /Cancelar convite/ }),
+    );
+    await userEvent.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", {
+        name: "Cancelar convite",
+      }),
+    );
+    await waitFor(() =>
+      expect(mocks.igrpToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: "users.invitation-cancel",
+          type: "error",
+        }),
       ),
     );
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
