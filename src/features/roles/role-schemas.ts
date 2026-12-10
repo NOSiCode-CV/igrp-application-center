@@ -21,7 +21,7 @@ export function makeRoleSchemas(t: RolesValidationTranslator) {
       .min(3, t("nameRequired"))
       .max(50, t("nameMax"))
       .regex(/^[a-zA-Z0-9\sÀ-ÿ()]+$/, t("namePattern")),
-    code: z.string().min(2, t("codeRequired")),
+    code: z.string().min(1, t("codeRequired")),
     description: z.string().optional().nullable(),
     departmentCode: z.string().min(1, t("departmentRequired")),
     parentCode: z.string().optional().nullable(),

@@ -1097,7 +1097,7 @@
       "nameRequired": "Nome é obrigatório (min 3 caracteres)",
       "nameMax": "Nome deve ter no máximo 50 caracteres",
       "namePattern": "Nome deve conter apenas letras, números, hífens e underscores",
-      "codeRequired": "Código é obrigatório, mínimo 2 caracteres",
+      "codeRequired": "Indique o código.",
       "departmentRequired": "Código de departamento é obrigatório (min 1 carateres)"
     },
     "list": {
@@ -1126,37 +1126,33 @@
       "delete": "Eliminar"
     },
     "form": {
-      "titleEdit": "Editar Perfil",
-      "titleCreate": "Criar Novo Perfil",
+      "titleEdit": "Editar perfil",
+      "titleCreate": "Novo perfil",
       "subRoleOf": "Este será um sub-perfil de: <strong>{parent}</strong>",
       "name": "Nome",
       "namePlaceholder": "Nome do perfil",
       "code": "Código",
       "codePlaceholder": "Ex: PERFIL_ADMIN",
-      "description": "Descrição",
+      "description": "O perfil fica em {department} e agrupa permissões que pode atribuir a utilizadores.",
       "descriptionPlaceholder": "Breve descrição das responsabilidades deste perfil",
       "status": "Estado",
       "statusPlaceholder": "Selecione o estado",
-      "cancel": "Cancelar",
-      "saving": "A guardar…",
-      "creating": "A criar…",
-      "save": "Guardar Alterações",
-      "create": "Criar Perfil",
+      "save": "Guardar alterações",
+      "create": "Criar perfil",
       "toast": {
         "updatedTitle": "Perfil atualizado",
         "createdTitle": "Perfil criado",
         "errorTitle": "Não foi possível guardar o perfil",
         "errorDescription": "Tente novamente. {error}"
-      }
+      },
+      "codeHelp": "Use apenas maiúsculas, números e _ (ex.: RH_GESTOR).",
+      "codeLocked": "O código não muda depois de criado."
     },
     "delete": {
-      "title": "Confirmação",
-      "description": "Esta ação é irreversível. O perfil e todos os seus dados serão eliminados permanentemente. Para confirmar, escreva <code>{name}</code> abaixo:",
-      "label": "Nome do perfil",
-      "placeholder": "Escreva ''{name}'' para confirmação",
+      "title": "Eliminar o perfil «{name}»?",
+      "description": "Os utilizadores com este perfil perdem as permissões que ele concede. Não é possível anular.",
       "cancel": "Cancelar",
-      "confirm": "Eliminar",
-      "pending": "Aguarde…",
+      "confirm": "Eliminar perfil",
       "toast": {
         "successTitle": "Perfil eliminado",
         "successDescription": "{name} foi eliminado.",

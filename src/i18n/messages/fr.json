@@ -1097,7 +1097,7 @@
       "nameRequired": "Le nom est obligatoire (min. 3 caractères)",
       "nameMax": "Le nom doit comporter au maximum 50 caractères",
       "namePattern": "Le nom ne peut contenir que des lettres, des chiffres, des traits d’union et des underscores",
-      "codeRequired": "Le code est obligatoire (min. 2 caractères)",
+      "codeRequired": "Indiquez le code.",
       "departmentRequired": "Le code du département est obligatoire (min. 1 caractère)"
     },
     "list": {
@@ -1127,19 +1127,16 @@
     },
     "form": {
       "titleEdit": "Modifier le rôle",
-      "titleCreate": "Créer un nouveau rôle",
+      "titleCreate": "Nouveau rôle",
       "subRoleOf": "Ce sera un sous-rôle de : <strong>{parent}</strong>",
       "name": "Nom",
       "namePlaceholder": "Nom du rôle",
       "code": "Code",
       "codePlaceholder": "Ex. : ROLE_ADMIN",
-      "description": "Description",
+      "description": "Le rôle appartient à {department} et regroupe des permissions que vous pouvez attribuer aux utilisateurs.",
       "descriptionPlaceholder": "Brève description des responsabilités de ce rôle",
       "status": "Statut",
       "statusPlaceholder": "Sélectionnez le statut",
-      "cancel": "Annuler",
-      "saving": "Enregistrement…",
-      "creating": "Création…",
       "save": "Enregistrer les modifications",
       "create": "Créer le rôle",
       "toast": {
@@ -1147,16 +1144,15 @@
         "createdTitle": "Rôle créé",
         "errorTitle": "Impossible d’enregistrer le rôle",
         "errorDescription": "Veuillez réessayer. {error}"
-      }
+      },
+      "codeHelp": "Utilisez uniquement des majuscules, des chiffres et _ (ex. : RH_GESTIONNAIRE).",
+      "codeLocked": "Le code ne change plus une fois créé."
     },
     "delete": {
-      "title": "Confirmation",
-      "description": "Cette action est irréversible. Le rôle et toutes ses données seront supprimés définitivement. Pour confirmer, saisissez <code>{name}</code> ci-dessous :",
-      "label": "Nom du rôle",
-      "placeholder": "Saisissez « {name} » pour confirmer",
+      "title": "Supprimer le rôle « {name} » ?",
+      "description": "Les utilisateurs ayant ce rôle perdent les permissions qu'il accorde. Cette action est irréversible.",
       "cancel": "Annuler",
-      "confirm": "Supprimer",
-      "pending": "Veuillez patienter…",
+      "confirm": "Supprimer le rôle",
       "toast": {
         "successTitle": "Rôle supprimé",
         "successDescription": "Le rôle « {name} » a été supprimé.",

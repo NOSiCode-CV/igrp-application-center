@@ -1097,7 +1097,7 @@
       "nameRequired": "Name is required (min 3 characters)",
       "nameMax": "Name must be at most 50 characters",
       "namePattern": "Name may only contain letters, numbers, hyphens and underscores",
-      "codeRequired": "Code is required (min 2 characters)",
+      "codeRequired": "Enter the code.",
       "departmentRequired": "Department code is required (min 1 character)"
     },
     "list": {
@@ -1127,19 +1127,16 @@
     },
     "form": {
       "titleEdit": "Edit role",
-      "titleCreate": "Create new role",
+      "titleCreate": "New role",
       "subRoleOf": "This will be a sub-role of: <strong>{parent}</strong>",
       "name": "Name",
       "namePlaceholder": "Role name",
       "code": "Code",
       "codePlaceholder": "e.g. ADMIN_ROLE",
-      "description": "Description",
+      "description": "The role lives in {department} and groups permissions you can assign to users.",
       "descriptionPlaceholder": "Short description of this role's responsibilities",
       "status": "Status",
       "statusPlaceholder": "Select the status",
-      "cancel": "Cancel",
-      "saving": "Saving…",
-      "creating": "Creating…",
       "save": "Save changes",
       "create": "Create role",
       "toast": {
@@ -1147,16 +1144,15 @@
         "createdTitle": "Role created",
         "errorTitle": "Could not save the role",
         "errorDescription": "Please try again. {error}"
-      }
+      },
+      "codeHelp": "Use only capitals, numbers and _ (e.g. HR_MANAGER).",
+      "codeLocked": "The code cannot change after it is created."
     },
     "delete": {
-      "title": "Confirmation",
-      "description": "This action is irreversible. The role and all its data will be permanently deleted. To confirm, type <code>{name}</code> below:",
-      "label": "Role name",
-      "placeholder": "Type ''{name}'' to confirm",
+      "title": "Delete the role “{name}”?",
+      "description": "Users with this role lose the permissions it grants. This cannot be undone.",
       "cancel": "Cancel",
-      "confirm": "Delete",
-      "pending": "Please wait…",
+      "confirm": "Delete role",
       "toast": {
         "successTitle": "Role deleted",
         "successDescription": "Role ''{name}'' was deleted.",

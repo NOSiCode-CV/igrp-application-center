@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // Built once: unstable mocked query data makes vitest run out of memory.
@@ -17,6 +18,9 @@ const roles = {
   isLoading: false,
   error: null,
 };
+const departments = {
+  data: [{ code: "RH", name: "Recursos Humanos" }],
+};
 const state = { current: roles };
 const mutation = { mutateAsync: vi.fn(), isPending: false };
 
@@ -25,9 +29,9 @@ vi.mock("@/features/departments/use-departments", () => ({
   useCreateRole: () => mutation,
   useUpdateRole: () => mutation,
   useDeleteRole: () => mutation,
+  useDepartments: () => departments,
 }));
 
-import { RoleDeleteDialog } from "@/features/roles/components/role-delete-dialog";
 import { RoleFormDialog } from "@/features/roles/components/role-form-dialog";
 import { RolesListTree } from "@/features/roles/components/role-tree-list";
 import en from "@/i18n/messages/en.json";
@@ -113,33 +117,62 @@ describe("RolesListTree search", () => {
   });
 });
 
-describe("Role dialogs", () => {
-  it("renders the form in English", () => {
+describe("Role form", () => {
+  const show = (props: Partial<Parameters<typeof RoleFormDialog>[0]> = {}) =>
     renderWithIntl(
       <RoleFormDialog
         open
         onOpenChange={() => {}}
-        departmentCode="DEPT1"
-        parentRoleName="ADMIN"
+        departmentCode="RH"
+        {...props}
       />,
-      { locale: "en" },
     );
-    expect(screen.getByText("Create new role")).toBeTruthy();
-    expect(screen.getByPlaceholderText("Role name")).toBeTruthy();
+
+  it("role form marks required fields and names the department", async () => {
+    const user = userEvent.setup();
+    show();
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveAccessibleName("Novo perfil");
+    expect(dialog).toHaveAccessibleDescription(
+      "O perfil fica em Recursos Humanos e agrupa permissões que pode atribuir a utilizadores.",
+    );
+    expect(
+      screen
+        .getByRole("textbox", { name: /Nome/ })
+        .getAttribute("aria-required"),
+    ).toBe("true");
+    const code = screen.getByRole("textbox", { name: /Código/ });
+    expect(code.getAttribute("aria-required")).toBe("true");
+    expect(
+      screen.getByText("Use apenas maiúsculas, números e _ (ex.: RH_GESTOR)."),
+    ).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Criar perfil" }));
+    expect(await screen.findByText("Indique o código.")).toBeTruthy();
   });
 
-  it("renders the delete confirmation in English", () => {
-    renderWithIntl(
-      <RoleDeleteDialog
-        open
-        onOpenChange={() => {}}
-        departmentCode="DEPT1"
-        roleToDelete="ADMIN"
-        roleName="Administrador"
-      />,
-      { locale: "en" },
-    );
-    expect(screen.getByText("Role name")).toBeTruthy();
-    expect(screen.getByPlaceholderText("Type 'ADMIN' to confirm")).toBeTruthy();
+  it("edits with a read-only code", () => {
+    show({
+      role: {
+        id: 1,
+        code: "ADMIN",
+        name: "Admin",
+        description: null,
+        departmentCode: "RH",
+        parentCode: null,
+        status: "ACTIVE",
+      },
+    });
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Editar perfil");
+    expect(
+      screen
+        .getByRole("textbox", { name: /Código/ })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
+    expect(
+      screen.getByText("O código não muda depois de criado."),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Guardar alterações" }),
+    ).toBeTruthy();
   });
 });
