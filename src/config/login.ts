@@ -4,7 +4,7 @@ export const loginConfig = {
   texts: {
     // No `loginButton`: the framework's chrome catalog supplies it in the
     // current language. Setting it here would pin one language on every locale.
-    igrpLabel: "igrp",
+    igrpLabel: "iGRP",
     igrpUrl: "https://igrp.cv",
     nosiLabel: "NOSi",
     nosiUrl: "https://nosi.cv",

@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "IGRP | Centro de Aplicações"
+    "title": "iGRP | Centro de Aplicações"
   },
   "notFound": {
     "description": "A página que procura não foi encontrada."
@@ -12,24 +12,29 @@
     "confirmSignOut": "Pretende terminar a sessão?"
   },
   "login": {
-    "welcome": "Bem-vindo ao IGRP",
-    "description": "Introduza as suas credenciais para aceder.",
+    "welcome": "Bem-vindo ao Centro de Aplicações",
+    "description": "Inicie sessão com a sua conta institucional para abrir as suas aplicações.",
     "copyright": "Desenvolvido por",
     "carousel": {
       "workflow": {
-        "title": "Aplicações num só lugar",
-        "description": "Abra a partir da página inicial as aplicações a que o seu perfil dá acesso."
+        "title": "Todas as aplicações num só lugar",
+        "description": "Abra as aplicações a que tem acesso a partir de uma única página."
       },
       "security": {
-        "title": "Acesso por perfil",
-        "description": "O que pode abrir e alterar depende do seu perfil ativo e do departamento."
+        "title": "Acesso controlado",
+        "description": "Cada pessoa vê apenas o que o seu perfil e departamento permitem."
       },
       "collaboration": {
-        "title": "Departamentos e perfis",
-        "description": "Os administradores agrupam os utilizadores por departamento e dão a cada perfil os seus menus e permissões."
-      }
+        "title": "Gestão centralizada",
+        "description": "Utilizadores, perfis e aplicações geridos a partir das mesmas definições."
+      },
+      "region": "Sobre o Centro de Aplicações",
+      "goToSlide": "Diapositivo {index}",
+      "pause": "Pausar",
+      "play": "Retomar"
     },
-    "pageTitle": "Iniciar sessão"
+    "pageTitle": "Iniciar sessão",
+    "footerJoin": "na"
   },
   "common": {
     "pageError": {

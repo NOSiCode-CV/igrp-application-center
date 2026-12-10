@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "IGRP | Application Center"
+    "title": "iGRP | Application Center"
   },
   "notFound": {
     "description": "The page you are looking for was not found."
@@ -12,24 +12,29 @@
     "confirmSignOut": "Do you want to sign out?"
   },
   "login": {
-    "welcome": "Welcome to IGRP",
-    "description": "Enter your credentials to sign in.",
+    "welcome": "Welcome to the Application Center",
+    "description": "Sign in with your institutional account to open your applications.",
     "copyright": "Developed by",
     "carousel": {
       "workflow": {
-        "title": "Applications in one place",
-        "description": "Open the applications your role gives you access to from the home page."
+        "title": "All applications in one place",
+        "description": "Open the applications you have access to from a single page."
       },
       "security": {
-        "title": "Access by role",
-        "description": "What you can open and change depends on your active role and department."
+        "title": "Controlled access",
+        "description": "Each person sees only what their role and department allow."
       },
       "collaboration": {
-        "title": "Departments and roles",
-        "description": "Administrators group users by department and give each role its own menus and permissions."
-      }
+        "title": "Centralized management",
+        "description": "Users, roles and applications managed from the same settings."
+      },
+      "region": "About the Application Center",
+      "goToSlide": "Slide {index}",
+      "pause": "Pause",
+      "play": "Resume"
     },
-    "pageTitle": "Sign in"
+    "pageTitle": "Sign in",
+    "footerJoin": "at"
   },
   "common": {
     "pageError": {

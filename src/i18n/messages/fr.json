@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "IGRP | Centre d’applications"
+    "title": "iGRP | Centre d’applications"
   },
   "notFound": {
     "description": "La page que vous recherchez est introuvable."
@@ -12,24 +12,29 @@
     "confirmSignOut": "Voulez-vous vous déconnecter ?"
   },
   "login": {
-    "welcome": "Bienvenue sur IGRP",
-    "description": "Saisissez vos identifiants pour vous connecter.",
+    "welcome": "Bienvenue sur le Centre d’applications",
+    "description": "Connectez-vous avec votre compte institutionnel pour ouvrir vos applications.",
     "copyright": "Développé par",
     "carousel": {
       "workflow": {
-        "title": "Vos applications au même endroit",
-        "description": "Ouvrez depuis la page d’accueil les applications auxquelles votre rôle donne accès."
+        "title": "Toutes les applications au même endroit",
+        "description": "Ouvrez les applications auxquelles vous avez accès depuis une seule page."
       },
       "security": {
-        "title": "Accès par rôle",
-        "description": "Ce que vous pouvez ouvrir et modifier dépend de votre rôle actif et de votre département."
+        "title": "Accès contrôlé",
+        "description": "Chaque personne voit uniquement ce que son rôle et son département permettent."
       },
       "collaboration": {
-        "title": "Départements et rôles",
-        "description": "Les administrateurs regroupent les utilisateurs par département et attribuent à chaque rôle ses propres menus et permissions."
-      }
+        "title": "Gestion centralisée",
+        "description": "Utilisateurs, rôles et applications gérés depuis les mêmes paramètres."
+      },
+      "region": "À propos du Centre d’applications",
+      "goToSlide": "Diapositive {index}",
+      "pause": "Pause",
+      "play": "Reprendre"
     },
-    "pageTitle": "Connexion"
+    "pageTitle": "Connexion",
+    "footerJoin": "chez"
   },
   "common": {
     "pageError": {
