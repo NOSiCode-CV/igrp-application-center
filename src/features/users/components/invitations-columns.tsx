@@ -2,6 +2,7 @@
 
 import {
   type ColumnDef,
+  IGRPDataTableHeaderDefault,
   IGRPRowActions,
   type Row,
   useIGRPToast,
@@ -13,13 +14,7 @@ import { useResendUserInvitation } from "@/features/users/use-users";
 import { inviteStatus } from "@/lib/utilities";
 
 import { inviteStatusLabel, type UsersTranslator } from "../lib/i18n";
-import {
-  actionsColumn,
-  dateColumn,
-  IdentityCell,
-  sortableHeader,
-  statusColumn,
-} from "./columns-shared";
+import { actionsColumn, sortableHeader, statusColumn } from "./columns-shared";
 
 const isTerminalInviteStatus = (s: string) =>
   s === "CANCELED" || s === "REJECTED";
@@ -42,7 +37,7 @@ function PendingRowActionsCell({
         await navigator.clipboard.writeText(invitationUrl);
       } catch {
         igrpToast({
-          id: `users.invitation-copy-${row.original.id}`,
+          id: "invite.copy.failed",
           type: "error",
           title: t("toasts.copyFailed"),
           description: t("toasts.copyFailedDescription"),
@@ -50,15 +45,14 @@ function PendingRowActionsCell({
         return;
       }
       igrpToast({
-        id: `users.invitation-copy-${row.original.id}`,
+        id: "invite.copy",
         type: "success",
         title: t("toasts.urlCopied"),
-        description: t("toasts.urlCopiedDescription"),
         duration: 6000,
       });
     } else {
       igrpToast({
-        id: `users.invitation-copy-${row.original.id}`,
+        id: "invite.copy.failed",
         type: "error",
         title: t("toasts.urlUnavailable"),
         description: t("toasts.urlUnavailableDescription"),
@@ -93,7 +87,7 @@ function PendingRowActionsCell({
 
   return (
     <IGRPRowActions
-      itemLabel={row.original.identifierValue}
+      itemLabel={t("rowLabel", { email: row.original.identifierValue })}
       actions={[
         {
           id: "copy-url",
@@ -126,13 +120,27 @@ export function getInvitationColumns(
 ): ColumnDef<InvitationDTO>[] {
   return [
     {
-      header: sortableHeader<InvitationDTO>(t("columns.name")),
+      header: sortableHeader<InvitationDTO>(t("columns.email")),
       accessorKey: "identifierValue",
-      cell: ({ row }) => (
-        <IdentityCell label={String(row.getValue("identifierValue") ?? "")} />
-      ),
+      cell: ({ row }) => row.original.identifierValue,
     },
-    dateColumn<InvitationDTO>(t, formatDate, "invitationDate"),
+    {
+      id: "department",
+      header: () => (
+        <IGRPDataTableHeaderDefault title={t("columns.department")} />
+      ),
+      accessorFn: (r) => r.department?.description ?? "",
+      cell: ({ row }) => row.original.department?.description || t("emptyCell"),
+    },
+    {
+      id: "expiry",
+      header: () => <IGRPDataTableHeaderDefault title={t("columns.expiry")} />,
+      accessorFn: (r) => r.expiry ?? "",
+      cell: ({ row }) =>
+        row.original.expiry
+          ? formatDate(String(row.original.expiry))
+          : t("emptyCell"),
+    },
     statusColumn<InvitationDTO>(t, (status) => ({
       status: inviteStatus(status),
       label: inviteStatusLabel(t, status),

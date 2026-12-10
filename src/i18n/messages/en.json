@@ -38,7 +38,8 @@
       "backHome": "Back to home",
       "clear": "Clear",
       "clearFilters": "Clear filters",
-      "edit": "Edit"
+      "edit": "Edit",
+      "retry": "Try again"
     },
     "status": {
       "active": "Active",
@@ -62,16 +63,6 @@
       "show": "Show",
       "copy": "Copy",
       "hint": "The value is hidden so it does not show up in screen shares. The Copy button always copies the full value."
-    },
-    "dataTable": {
-      "empty": "No results!",
-      "rowsPerPage": "Rows per page",
-      "pageSizePlaceholder": "Select number of results",
-      "range": "of",
-      "first": "Go to first page",
-      "previous": "Go to previous page",
-      "next": "Go to next page",
-      "last": "Go to last page"
     }
   },
   "errors": {
@@ -252,10 +243,9 @@
       }
     },
     "detail": {
-      "loading": "Loading...",
+      "loading": "Loading…",
       "loadError": "Error loading data",
       "tabs": {
-        "label": "User sections",
         "roles": "Roles",
         "departments": "Departments",
         "applications": "Applications",
@@ -263,7 +253,16 @@
         "sessions": "Sessions",
         "audit": "Audit",
         "metadata": "Metadata"
-      }
+      },
+      "back": "Back to Users",
+      "fallbackTitle": "User",
+      "notFoundTitle": "User not found",
+      "notFoundDescription": "This user does not exist or was removed. Go back to the list to pick another.",
+      "nameLabel": "name",
+      "nameRequired": "Enter the name.",
+      "copyEmail": "Copy email",
+      "emailCopied": "Email copied",
+      "copyEmailFailed": "Could not copy the email"
     },
     "applications": {
       "searchLabel": "Search application",
@@ -289,7 +288,8 @@
     "avatar": {
       "uploadNoPath": "Upload returned no path",
       "updated": "Photo updated",
-      "updateFailed": "Error updating photo"
+      "updateFailed": "Error updating photo",
+      "change": "Change photo of {name}"
     },
     "validation": {
       "emailInvalid": "Enter a valid email, e.g. name@domain.cv.",
@@ -299,45 +299,65 @@
     "columns": {
       "name": "Name",
       "email": "Email",
-      "invitationDate": "Invitation date",
       "status": "Status",
       "actions": "Actions",
       "activate": "Activate user",
       "deactivate": "Deactivate user",
-      "manage": "Manage"
+      "manage": "Manage",
+      "department": "Department",
+      "expiry": "Expires on"
     },
     "invitations": {
       "actions": {
-        "copyUrl": "Copy URL",
+        "copyUrl": "Copy invitation link",
         "resend": "Resend invitation",
         "cancel": "Cancel invitation"
       },
       "toasts": {
-        "urlCopied": "URL copied",
-        "urlCopiedDescription": "Invitation URL copied to the clipboard.",
+        "urlCopied": "Link copied",
         "urlUnavailable": "Invitation unavailable",
-        "urlUnavailableDescription": "Invitation URL is not available.",
+        "urlUnavailableDescription": "The invitation link is not available.",
         "resent": "Invitation resent",
         "resendFailed": "Invitation not resent",
         "resendFailedDescription": "The invitation could not be resent.",
         "copyFailed": "Could not copy",
-        "copyFailedDescription": "The browser blocked access to the clipboard. Copy the URL manually."
+        "copyFailedDescription": "Copy the link manually."
+      },
+      "cancelDialog": {
+        "title": "Cancel the invitation?",
+        "description": "The invitation for {identifier} stops working. To give this person access, you must send a new invitation.",
+        "action": "Cancel invitation",
+        "keep": "Keep invitation"
+      },
+      "rowLabel": "the invitation for {email}"
+    },
+    "statusDialog": {
+      "deactivate": {
+        "title": "Deactivate {name}?",
+        "description": "The user can no longer sign in to the platform. Role assignments are kept and you can reactivate the account later.",
+        "action": "Deactivate user"
+      },
+      "activate": {
+        "title": "Activate {name}?",
+        "description": "The user can sign in again with the roles they already had.",
+        "action": "Activate user"
       }
     },
     "list": {
-      "title": "User management",
-      "description": "View and manage all system users.",
+      "title": "Users",
+      "description": "Invite users and manage their accounts and access.",
       "inviteUser": "Invite user",
-      "loadingInvitations": "Loading invitations...",
+      "loadingInvitations": "Loading invitations…",
       "tabs": {
-        "active": "Active users",
-        "pending": "Pending invitations ({count})",
-        "canceled": "Canceled invitations ({count})"
+        "label": "User lists",
+        "active": "Active",
+        "pending": "Pending",
+        "canceled": "Canceled"
       },
       "filters": {
-        "searchByNameOrEmail": "Search by name or email...",
+        "searchByNameOrEmail": "Search by name or email…",
         "status": "Status",
-        "searchByEmailPlaceholder": "Search by email..."
+        "searchByEmailPlaceholder": "Search by email…"
       },
       "toasts": {
         "statusChanged": "Status changed",
@@ -346,22 +366,8 @@
         "invitationCancelFailed": "The invitation could not be canceled",
         "tryAgain": "Try again."
       },
-      "statusDialog": {
-        "activateTitle": "Activate user",
-        "deactivateTitle": "Deactivate user",
-        "activateDescription": "Are you sure you want to activate <strong>{name}</strong>?",
-        "deactivateDescription": "Are you sure you want to deactivate <strong>{name}</strong>?",
-        "activate": "Activate",
-        "deactivate": "Deactivate"
-      },
-      "cancelDialog": {
-        "title": "Cancel invitation",
-        "description": "Are you sure you want to cancel the invitation for <strong>{identifier}</strong>? This action cannot be undone.",
-        "confirm": "Confirm"
-      },
       "staleWarning": "This list may be out of date: the last refresh failed.",
-      "refresh": "Refresh",
-      "refreshing": "Refreshing..."
+      "refresh": "Refresh"
     },
     "notAvailable": "N/A",
     "favorites": {
@@ -369,7 +375,8 @@
     },
     "sessions": {
       "noExternalId": "External identifier not available for this user.",
-      "empty": "No active sessions.",
+      "empty": "No active sessions",
+      "emptyDescription": "This user has no session started right now.",
       "title": "Active session",
       "fields": {
         "sessionId": "Session ID",
@@ -379,24 +386,22 @@
       },
       "kill": "End session",
       "killDialog": {
-        "title": "End session",
-        "description": "This action will immediately end the user's active session.",
-        "reason": "Reason",
-        "reasonPlaceholder": "Enter the reason...",
-        "confirm": "Confirm"
+        "title": "End {user}'s session?",
+        "description": "The user leaves the platform immediately and has to sign in again.",
+        "reasonHelp": "It is recorded in the audit log."
       },
       "toasts": {
         "killed": "Session ended",
         "killFailed": "Error ending session"
       },
-      "loading": "Loading user sessions..."
+      "loading": "Loading user sessions…"
     },
     "signature": {
       "title": "Digital signature",
-      "description": "Upload your signature for official documents",
+      "description": "Signature used on official documents.",
       "alt": "Signature",
       "clickToUpload": "Click to upload",
-      "hint": "PNG, JPG up to 5MB",
+      "hint": "PNG or JPG, up to 5 MB.",
       "toasts": {
         "loadFailed": "Error loading signature",
         "updated": "Signature updated",
@@ -463,54 +468,20 @@
       }
     },
     "unknownError": "An unknown error occurred.",
-    "roleDialog": {
-      "title": "Add or remove roles",
-      "selectAll": "Select all",
-      "selectRow": "Select row",
-      "columns": {
-        "name": "Name",
-        "description": "Description",
-        "status": "Status"
-      },
-      "filterPlaceholder": "Filter by name...",
-      "filterLabel": "Filter by name",
-      "departments": {
-        "loading": "Loading departments...",
-        "loadError": "Error loading departments",
-        "empty": "No departments",
-        "placeholder": "Select department",
-        "search": "Search department...",
-        "notFound": "No department found."
-      },
-      "expiresAt": "Expiration (optional)",
-      "selectDepartmentHint": "Select a department to list the roles.",
-      "loadingRoles": "Loading roles...",
-      "loadRolesError": "An error occurred while loading the user's roles.",
-      "selectedCount": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
-      "clear": "Clear",
-      "save": "Save",
-      "saving": "Saving...",
-      "toasts": {
-        "selectDepartmentFirst": "Select a department first.",
-        "noChanges": "No changes",
-        "noChangesDescription": "Nothing to add or remove.",
-        "updated": "Roles updated",
-        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# role removed} other {# roles removed}}} other {{added, plural, =0 {} one {# role added} other {# roles added}}{removed, plural, =0 {} other {, # removed}}}}.",
-        "updateFailed": "Failed to update roles"
-      },
-      "departmentScope": "Showing only the roles of the {department} department. Roles in other departments are not changed here.",
-      "pickDepartment": "Choose a department to see the roles you can assign."
+    "assignRoles": {
+      "title": "Assign roles to {user}",
+      "scopeLabel": "Department",
+      "loadError": "Could not load the list.",
+      "empty": "This department has no roles.",
+      "confirm": "Assign roles",
+      "toast": "{count, plural, =0 {No roles assigned.} one {# role assigned.} other {# roles assigned.}}",
+      "saveError": "Could not assign the roles"
     },
     "roleList": {
-      "loading": "Loading roles...",
-      "title": "Assigned roles",
-      "add": "Add",
-      "permissionCount": "{count, plural, =1 {# permission} other {# permissions}}",
-      "parent": "Sub-role of <mono>{code}</mono>",
-      "morePermissions": "+{count} more",
-      "revoke": "Revoke",
-      "empty": "No roles assigned",
-      "emptyDescription": "This user has no roles.",
+      "loading": "Loading roles…",
+      "revoke": "Revoke role",
+      "empty": "No roles",
+      "emptyDescription": "This user has no roles yet. Assign a role to give them access.",
       "assign": "Assign roles",
       "toasts": {
         "removeFailed": "The role could not be removed.",
@@ -521,10 +492,19 @@
         "restoreFailed": "The role could not be restored."
       },
       "revokeDialog": {
-        "title": "Revoke role",
-        "description": "Revoke “{role}” from {user} in the {department} department? The user loses the access this role grants."
-      }
-    }
+        "title": "Revoke “{role}” from {user} in the {department} department?",
+        "description": "They lose the permissions this role gives. You can assign it again later."
+      },
+      "intro": "Roles that give this user access.",
+      "superadminLocked": "Only superadministrator: cannot be revoked",
+      "columns": {
+        "role": "Role",
+        "department": "Department",
+        "actions": "Actions"
+      },
+      "revokeRow": "Revoke {role}"
+    },
+    "emptyCell": "—"
   },
   "workspace": {
     "title": "Application Center",
@@ -1105,7 +1085,7 @@
       "nameRequired": "Name is required (min 3 characters)",
       "nameMax": "Name must be at most 50 characters",
       "namePattern": "Name may only contain letters, numbers, hyphens and underscores",
-      "codeRequired": "Code is required (min 2 characters)",
+      "codeRequired": "Enter the code.",
       "departmentRequired": "Department code is required (min 1 character)"
     },
     "list": {
@@ -1135,19 +1115,17 @@
     },
     "form": {
       "titleEdit": "Edit role",
-      "titleCreate": "Create new role",
+      "titleCreate": "New role",
       "subRoleOf": "This will be a sub-role of: <strong>{parent}</strong>",
       "name": "Name",
       "namePlaceholder": "Role name",
       "code": "Code",
       "codePlaceholder": "e.g. ADMIN_ROLE",
+      "intro": "The role lives in {department} and groups permissions you can assign to users.",
       "description": "Description",
       "descriptionPlaceholder": "Short description of this role's responsibilities",
       "status": "Status",
       "statusPlaceholder": "Select the status",
-      "cancel": "Cancel",
-      "saving": "Saving…",
-      "creating": "Creating…",
       "save": "Save changes",
       "create": "Create role",
       "toast": {
@@ -1155,16 +1133,15 @@
         "createdTitle": "Role created",
         "errorTitle": "Could not save the role",
         "errorDescription": "Please try again. {error}"
-      }
+      },
+      "codeHelp": "Use only capitals, numbers and _ (e.g. HR_MANAGER).",
+      "codeLocked": "The code cannot change after it is created."
     },
     "delete": {
-      "title": "Confirmation",
-      "description": "This action is irreversible. The role and all its data will be permanently deleted. To confirm, type <code>{name}</code> below:",
-      "label": "Role name",
-      "placeholder": "Type ''{name}'' to confirm",
+      "title": "Delete the role “{name}”?",
+      "description": "Users with this role lose the permissions it grants. This cannot be undone.",
       "cancel": "Cancel",
-      "confirm": "Delete",
-      "pending": "Please wait…",
+      "confirm": "Delete role",
       "toast": {
         "successTitle": "Role deleted",
         "successDescription": "Role ''{name}'' was deleted.",
@@ -1172,26 +1149,23 @@
       }
     },
     "permissions": {
-      "title": "Add or remove role permissions",
-      "selectAll": "Select all permissions",
-      "selectOne": "Select permission {name}",
+      "title": "Permissions of {role}",
       "columnName": "Name",
       "columnDescription": "Description",
       "noDescription": "No description",
-      "filterPlaceholder": "Filter by name…",
       "selected": "{count, plural, =0 {None selected} one {# selected} other {# selected}}",
       "loading": "Loading permissions…",
-      "rowsPerPage": "Rows per page",
-      "save": "Save",
+      "save": "Save permissions",
       "toast": {
-        "noChangesTitle": "No changes",
-        "noChangesDescription": "Nothing to add or remove.",
         "updatedTitle": "Permissions updated",
         "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# permission removed} other {# permissions removed}}} other {{added, plural, =0 {} one {# permission added} other {# permissions added}}{removed, plural, =0 {} other {, # removed}}}}.",
         "errorTitle": "Failed to update permissions",
         "unknownError": "An unknown error occurred.",
         "loadErrorTitle": "The role has associated permissions, but they could not be loaded."
-      }
+      },
+      "searchLabel": "Search permissions",
+      "noChanges": "Change the selection to save.",
+      "selectOne": "Select {name}"
     }
   },
   "oauthClients": {
@@ -1875,23 +1849,18 @@
     "rolePicker": {
       "title": "Assign roles",
       "description": "Roles from other departments are not changed here.",
-      "confirm": "Save roles"
+      "confirm": "Save roles",
+      "scopeLabel": "Department",
+      "loadError": "Could not load the list.",
+      "empty": "This department has no roles."
     },
     "permissionPicker": {
       "title": "Add direct permissions",
-      "confirm": "Save permissions"
-    },
-    "scopedPicker": {
-      "department": "Department",
-      "departmentPlaceholder": "Select a department",
-      "departmentSearch": "Search department…",
-      "departmentEmpty": "No department found.",
-      "filter": "Filter",
-      "filterPlaceholder": "Name or code",
-      "pickDepartment": "Choose a department to see what you can assign.",
-      "loading": "Loading…",
-      "loadError": "Could not load the list. Close and try again.",
-      "empty": "Nothing found."
+      "confirm": "Save permissions",
+      "description": "Direct permissions stay on the account even if you remove a role from it. To keep access easy to manage, grant it through roles.",
+      "scopeLabel": "Department",
+      "loadError": "Could not load the list.",
+      "empty": "This department has no permissions."
     },
     "activation": {
       "titleActivate": "Activate service account",

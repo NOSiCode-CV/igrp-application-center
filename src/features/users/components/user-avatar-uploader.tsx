@@ -90,6 +90,7 @@ export function UserAvatarUploader({ user }: UserAvatarUploaderProps) {
         type="button"
         className="relative group cursor-pointer p-0 border-0 bg-transparent"
         onClick={handlePick}
+        aria-label={t("change", { name: user.name || user.email || "" })}
       >
         <div className="absolute -inset-1 rounded-full blur opacity-75 group-hover:opacity-100 transition" />
         <IGRPUserAvatar
@@ -102,14 +103,14 @@ export function UserAvatarUploader({ user }: UserAvatarUploaderProps) {
               getInitials(user?.name || user?.email || "")
             )
           }
-          className="relative size-28 bg-background border-4 border-background shadow-lg transition-transform duration-300 group-hover:scale-105"
-          fallbackClass="text-3xl"
+          className="relative size-12 bg-background shadow-sm transition-transform duration-300 group-hover:scale-105"
+          fallbackClass="text-sm"
         />
-        <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-2 shadow-md border border-border group-hover:border-primary transition-colors">
+        <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-1 shadow-md border border-border group-hover:border-primary transition-colors">
           <IGRPIcon
             iconName={busy ? "LoaderCircle" : "Camera"}
             className={cn(
-              "size-4 text-muted-foreground group-hover:text-link transition-colors",
+              "size-3 text-muted-foreground group-hover:text-link transition-colors",
               busy && "animate-spin",
             )}
           />

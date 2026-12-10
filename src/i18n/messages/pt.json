@@ -38,7 +38,8 @@
       "backHome": "Voltar ao início",
       "clear": "Limpar",
       "clearFilters": "Limpar filtros",
-      "edit": "Editar"
+      "edit": "Editar",
+      "retry": "Tentar novamente"
     },
     "status": {
       "active": "Ativo",
@@ -62,16 +63,6 @@
       "show": "Mostrar",
       "copy": "Copiar",
       "hint": "O valor fica oculto para não aparecer em partilhas de ecrã. O botão Copiar copia sempre o valor completo."
-    },
-    "dataTable": {
-      "empty": "Sem resultados.",
-      "rowsPerPage": "Linhas por página",
-      "pageSizePlaceholder": "Selecionar número de resultados",
-      "range": "de",
-      "first": "Ir para a primeira página",
-      "previous": "Ir para a página anterior",
-      "next": "Ir para a página seguinte",
-      "last": "Ir para a última página"
     }
   },
   "errors": {
@@ -252,10 +243,9 @@
       }
     },
     "detail": {
-      "loading": "A carregar...",
+      "loading": "A carregar…",
       "loadError": "Não foi possível carregar os dados.",
       "tabs": {
-        "label": "Secções do utilizador",
         "roles": "Perfis",
         "departments": "Departamentos",
         "applications": "Aplicações",
@@ -263,7 +253,16 @@
         "sessions": "Sessões",
         "audit": "Auditoria",
         "metadata": "Metadados"
-      }
+      },
+      "back": "Voltar a Utilizadores",
+      "fallbackTitle": "Utilizador",
+      "notFoundTitle": "Utilizador não encontrado",
+      "notFoundDescription": "Este utilizador não existe ou foi removido. Volte à lista para escolher outro.",
+      "nameLabel": "nome",
+      "nameRequired": "Indique o nome.",
+      "copyEmail": "Copiar email",
+      "emailCopied": "Email copiado",
+      "copyEmailFailed": "Não foi possível copiar o email"
     },
     "applications": {
       "searchLabel": "Pesquisar aplicação",
@@ -289,7 +288,8 @@
     "avatar": {
       "uploadNoPath": "Não foi possível guardar a fotografia. Tente novamente.",
       "updated": "Foto atualizada",
-      "updateFailed": "Não foi possível atualizar a fotografia"
+      "updateFailed": "Não foi possível atualizar a fotografia",
+      "change": "Alterar fotografia de {name}"
     },
     "validation": {
       "emailInvalid": "Indique um email válido, p. ex. nome@dominio.cv.",
@@ -299,45 +299,65 @@
     "columns": {
       "name": "Nome",
       "email": "Email",
-      "invitationDate": "Data do Convite",
       "status": "Estado",
       "actions": "Ações",
       "activate": "Ativar utilizador",
       "deactivate": "Desativar utilizador",
-      "manage": "Gerir"
+      "manage": "Gerir",
+      "department": "Departamento",
+      "expiry": "Expira em"
     },
     "invitations": {
       "actions": {
-        "copyUrl": "Copiar URL",
+        "copyUrl": "Copiar ligação do convite",
         "resend": "Reenviar convite",
         "cancel": "Cancelar convite"
       },
       "toasts": {
-        "urlCopied": "URL copiado",
-        "urlCopiedDescription": "URL do convite copiado para a área de transferência.",
+        "urlCopied": "Ligação copiada",
         "urlUnavailable": "Convite não disponível",
-        "urlUnavailableDescription": "URL do convite não disponível.",
+        "urlUnavailableDescription": "Ligação do convite não disponível.",
         "resent": "Convite reenviado",
         "resendFailed": "Convite não reenviado",
         "resendFailedDescription": "Não foi possível reenviar o convite.",
         "copyFailed": "Não foi possível copiar",
-        "copyFailedDescription": "O browser bloqueou o acesso à área de transferência. Copie o URL manualmente."
+        "copyFailedDescription": "Copie a ligação manualmente."
+      },
+      "cancelDialog": {
+        "title": "Cancelar o convite?",
+        "description": "O convite para {identifier} deixa de funcionar. Para dar acesso a esta pessoa, terá de enviar um novo convite.",
+        "action": "Cancelar convite",
+        "keep": "Manter convite"
+      },
+      "rowLabel": "o convite de {email}"
+    },
+    "statusDialog": {
+      "deactivate": {
+        "title": "Desativar {name}?",
+        "description": "O utilizador deixa de poder entrar na plataforma. As atribuições de perfil são mantidas e pode reativar a conta mais tarde.",
+        "action": "Desativar utilizador"
+      },
+      "activate": {
+        "title": "Ativar {name}?",
+        "description": "O utilizador volta a poder entrar com os perfis que já tinha.",
+        "action": "Ativar utilizador"
       }
     },
     "list": {
-      "title": "Gestão de Utilizadores",
-      "description": "Ver e gerir todos os utilizadores do sistema.",
-      "inviteUser": "Convidar Utilizador",
-      "loadingInvitations": "A carregar convites...",
+      "title": "Utilizadores",
+      "description": "Convide utilizadores e faça a gestão das contas e dos acessos.",
+      "inviteUser": "Convidar utilizador",
+      "loadingInvitations": "A carregar convites…",
       "tabs": {
-        "active": "Utilizadores Ativos",
-        "pending": "Convites Pendentes ({count})",
-        "canceled": "Convites Cancelados ({count})"
+        "label": "Listas de utilizadores",
+        "active": "Ativos",
+        "pending": "Pendentes",
+        "canceled": "Cancelados"
       },
       "filters": {
-        "searchByNameOrEmail": "Pesquisar por nome ou email...",
+        "searchByNameOrEmail": "Pesquisar por nome ou email…",
         "status": "Estado",
-        "searchByEmailPlaceholder": "Pesquisar por email..."
+        "searchByEmailPlaceholder": "Pesquisar por email…"
       },
       "toasts": {
         "statusChanged": "Estado alterado",
@@ -346,22 +366,8 @@
         "invitationCancelFailed": "Não foi possível cancelar o convite",
         "tryAgain": "Tente novamente."
       },
-      "statusDialog": {
-        "activateTitle": "Ativar Utilizador",
-        "deactivateTitle": "Desativar Utilizador",
-        "activateDescription": "Tem a certeza de que deseja ativar <strong>{name}</strong>?",
-        "deactivateDescription": "Tem a certeza de que deseja desativar <strong>{name}</strong>?",
-        "activate": "Ativar",
-        "deactivate": "Desativar"
-      },
-      "cancelDialog": {
-        "title": "Cancelar Convite",
-        "description": "Tem a certeza de que deseja cancelar o convite para <strong>{identifier}</strong>? Esta ação não pode ser desfeita.",
-        "confirm": "Confirmar"
-      },
       "staleWarning": "Esta lista pode estar desatualizada: a última atualização falhou.",
-      "refresh": "Atualizar",
-      "refreshing": "A atualizar..."
+      "refresh": "Atualizar"
     },
     "notAvailable": "N/A",
     "favorites": {
@@ -369,7 +375,8 @@
     },
     "sessions": {
       "noExternalId": "Identificador externo não disponível para este utilizador.",
-      "empty": "Sem sessões ativas.",
+      "empty": "Sem sessões ativas",
+      "emptyDescription": "Este utilizador não tem nenhuma sessão iniciada neste momento.",
       "title": "Sessão Ativa",
       "fields": {
         "sessionId": "ID da sessão",
@@ -379,24 +386,22 @@
       },
       "kill": "Terminar sessão",
       "killDialog": {
-        "title": "Terminar sessão",
-        "description": "Esta ação irá encerrar a sessão ativa do utilizador imediatamente.",
-        "reason": "Motivo",
-        "reasonPlaceholder": "Indique o motivo...",
-        "confirm": "Confirmar"
+        "title": "Terminar a sessão de {user}?",
+        "description": "O utilizador sai da plataforma de imediato e tem de iniciar sessão novamente.",
+        "reasonHelp": "Fica registado na auditoria."
       },
       "toasts": {
         "killed": "Sessão terminada",
         "killFailed": "Não foi possível terminar a sessão"
       },
-      "loading": "A carregar sessões do utilizador..."
+      "loading": "A carregar sessões do utilizador…"
     },
     "signature": {
       "title": "Assinatura Digital",
-      "description": "Carregue sua assinatura para documentos oficiais",
+      "description": "Assinatura usada em documentos oficiais.",
       "alt": "Assinatura",
       "clickToUpload": "Clique para carregar",
-      "hint": "PNG, JPG até 5MB",
+      "hint": "PNG ou JPG, até 5 MB.",
       "toasts": {
         "loadFailed": "Não foi possível carregar a assinatura",
         "updated": "Assinatura atualizada",
@@ -463,55 +468,21 @@
       }
     },
     "unknownError": "Ocorreu um erro. Tente novamente.",
-    "roleDialog": {
-      "title": "Adicionar ou Remover Perfis",
-      "selectAll": "Selecionar tudo",
-      "selectRow": "Selecionar linha",
-      "columns": {
-        "name": "Nome",
-        "description": "Descrição",
-        "status": "Estado"
-      },
-      "filterPlaceholder": "Filtrar por nome...",
-      "filterLabel": "Filtrar por nome",
-      "departments": {
-        "loading": "A carregar departamentos...",
-        "loadError": "Não foi possível carregar os departamentos",
-        "empty": "Sem departamentos",
-        "placeholder": "Selecionar departamento",
-        "search": "Procurar departamento...",
-        "notFound": "Nenhum departamento encontrado."
-      },
-      "expiresAt": "Expiração (opcional)",
-      "selectDepartmentHint": "Selecione um departamento para listar os perfis.",
-      "loadingRoles": "A carregar perfis...",
-      "loadRolesError": "Ocorreu um erro a carregar perfis do utilizador.",
-      "selectedCount": "{count, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}",
-      "clear": "Limpar",
-      "save": "Guardar",
-      "saving": "A guardar…",
-      "toasts": {
-        "selectDepartmentFirst": "Selecione um departamento primeiro.",
-        "noChanges": "Sem alterações",
-        "noChangesDescription": "Nada para adicionar ou remover.",
-        "updated": "Perfis atualizados",
-        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# perfil removido} other {# perfis removidos}}} other {{added, plural, =0 {} one {# perfil atribuído} other {# perfis atribuídos}}{removed, plural, =0 {} one {, # removido} other {, # removidos}}}}.",
-        "updateFailed": "Não foi possível atualizar os perfis"
-      },
-      "departmentScope": "A mostrar apenas os perfis do departamento {department}. Os perfis de outros departamentos não são alterados aqui.",
-      "pickDepartment": "Escolha um departamento para ver os perfis que pode atribuir."
+    "assignRoles": {
+      "title": "Atribuir perfis a {user}",
+      "scopeLabel": "Departamento",
+      "loadError": "Não foi possível carregar a lista.",
+      "empty": "Este departamento não tem perfis.",
+      "confirm": "Atribuir perfis",
+      "toast": "{count, plural, =0 {Nenhum perfil atribuído.} one {# perfil atribuído.} other {# perfis atribuídos.}}",
+      "saveError": "Não foi possível atribuir os perfis"
     },
     "roleList": {
-      "loading": "A carregar perfis...",
-      "title": "Perfis Atribuídos",
-      "add": "Adicionar",
-      "permissionCount": "{count, plural, =1 {# permissão} other {# permissões}}",
-      "parent": "Subperfil de <mono>{code}</mono>",
-      "morePermissions": "+{count} mais",
-      "revoke": "Revogar",
-      "empty": "Sem perfis atribuídos",
-      "emptyDescription": "Este utilizador não tem perfis.",
-      "assign": "Associar Perfis",
+      "loading": "A carregar perfis…",
+      "revoke": "Revogar perfil",
+      "empty": "Sem perfis",
+      "emptyDescription": "Este utilizador ainda não tem perfis. Atribua um perfil para lhe dar acesso.",
+      "assign": "Atribuir perfis",
       "toasts": {
         "removeFailed": "Não foi possível remover o perfil.",
         "revoked": "Perfil revogado.",
@@ -521,10 +492,19 @@
         "restoreFailed": "Não foi possível repor o perfil."
       },
       "revokeDialog": {
-        "title": "Revogar perfil",
-        "description": "Revogar «{role}» de {user} no departamento {department}? O utilizador perde os acessos que este perfil concede."
-      }
-    }
+        "title": "Revogar «{role}» de {user} no departamento {department}?",
+        "description": "Perde as permissões que este perfil lhe dá. Pode voltar a atribuí-lo depois."
+      },
+      "intro": "Perfis que dão acesso a este utilizador.",
+      "superadminLocked": "Único superadministrador: não pode ser revogado",
+      "columns": {
+        "role": "Perfil",
+        "department": "Departamento",
+        "actions": "Ações"
+      },
+      "revokeRow": "Revogar {role}"
+    },
+    "emptyCell": "—"
   },
   "workspace": {
     "title": "Centro de Aplicações",
@@ -1105,7 +1085,7 @@
       "nameRequired": "Nome é obrigatório (min 3 caracteres)",
       "nameMax": "Nome deve ter no máximo 50 caracteres",
       "namePattern": "Nome deve conter apenas letras, números, hífens e underscores",
-      "codeRequired": "Código é obrigatório, mínimo 2 caracteres",
+      "codeRequired": "Indique o código.",
       "departmentRequired": "Código de departamento é obrigatório (min 1 carateres)"
     },
     "list": {
@@ -1134,37 +1114,34 @@
       "delete": "Eliminar"
     },
     "form": {
-      "titleEdit": "Editar Perfil",
-      "titleCreate": "Criar Novo Perfil",
+      "titleEdit": "Editar perfil",
+      "titleCreate": "Novo perfil",
       "subRoleOf": "Este será um sub-perfil de: <strong>{parent}</strong>",
       "name": "Nome",
       "namePlaceholder": "Nome do perfil",
       "code": "Código",
       "codePlaceholder": "Ex: PERFIL_ADMIN",
+      "intro": "O perfil fica em {department} e agrupa permissões que pode atribuir a utilizadores.",
       "description": "Descrição",
       "descriptionPlaceholder": "Breve descrição das responsabilidades deste perfil",
       "status": "Estado",
       "statusPlaceholder": "Selecione o estado",
-      "cancel": "Cancelar",
-      "saving": "A guardar…",
-      "creating": "A criar…",
-      "save": "Guardar Alterações",
-      "create": "Criar Perfil",
+      "save": "Guardar alterações",
+      "create": "Criar perfil",
       "toast": {
         "updatedTitle": "Perfil atualizado",
         "createdTitle": "Perfil criado",
         "errorTitle": "Não foi possível guardar o perfil",
         "errorDescription": "Tente novamente. {error}"
-      }
+      },
+      "codeHelp": "Use apenas maiúsculas, números e _ (ex.: RH_GESTOR).",
+      "codeLocked": "O código não muda depois de criado."
     },
     "delete": {
-      "title": "Confirmação",
-      "description": "Esta ação é irreversível. O perfil e todos os seus dados serão eliminados permanentemente. Para confirmar, escreva <code>{name}</code> abaixo:",
-      "label": "Nome do perfil",
-      "placeholder": "Escreva ''{name}'' para confirmação",
+      "title": "Eliminar o perfil «{name}»?",
+      "description": "Os utilizadores com este perfil perdem as permissões que ele concede. Não é possível anular.",
       "cancel": "Cancelar",
-      "confirm": "Eliminar",
-      "pending": "Aguarde…",
+      "confirm": "Eliminar perfil",
       "toast": {
         "successTitle": "Perfil eliminado",
         "successDescription": "{name} foi eliminado.",
@@ -1172,26 +1149,23 @@
       }
     },
     "permissions": {
-      "title": "Adicionar ou Remover Permissões de perfil",
-      "selectAll": "Selecionar todas as permissões",
-      "selectOne": "Selecionar permissão {name}",
+      "title": "Permissões de {role}",
       "columnName": "Nome",
       "columnDescription": "Descrição",
       "noDescription": "Sem descrição",
-      "filterPlaceholder": "Filtrar por nome…",
-      "selected": "{count, plural, =0 {Nenhum selecionado} one {# selecionado} other {# selecionados}}",
+      "selected": "{count, plural, =0 {Nenhuma selecionada} one {# selecionada} other {# selecionadas}}",
       "loading": "A carregar permissões…",
-      "rowsPerPage": "Registos por página",
-      "save": "Guardar",
+      "save": "Guardar permissões",
       "toast": {
-        "noChangesTitle": "Sem alterações",
-        "noChangesDescription": "Nada para adicionar ou remover.",
         "updatedTitle": "Permissões atualizadas",
         "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# permissão removida} other {# permissões removidas}}} other {{added, plural, =0 {} one {# permissão atribuída} other {# permissões atribuídas}}{removed, plural, =0 {} one {, # removida} other {, # removidas}}}}.",
         "errorTitle": "Não foi possível atualizar as permissões",
         "unknownError": "Ocorreu um erro. Tente novamente.",
         "loadErrorTitle": "Não foi possível carregar as permissões deste perfil. Feche o diálogo e tente novamente."
-      }
+      },
+      "searchLabel": "Pesquisar permissões",
+      "noChanges": "Altere a seleção para guardar.",
+      "selectOne": "Selecionar {name}"
     }
   },
   "oauthClients": {
@@ -1875,23 +1849,18 @@
     "rolePicker": {
       "title": "Atribuir perfis",
       "description": "Os perfis de outros departamentos não são alterados aqui.",
-      "confirm": "Guardar perfis"
+      "confirm": "Guardar perfis",
+      "scopeLabel": "Departamento",
+      "loadError": "Não foi possível carregar a lista.",
+      "empty": "Este departamento não tem perfis."
     },
     "permissionPicker": {
       "title": "Adicionar permissões diretas",
-      "confirm": "Guardar permissões"
-    },
-    "scopedPicker": {
-      "department": "Departamento",
-      "departmentPlaceholder": "Selecionar departamento",
-      "departmentSearch": "Pesquisar departamento…",
-      "departmentEmpty": "Nenhum departamento encontrado.",
-      "filter": "Filtrar",
-      "filterPlaceholder": "Nome ou código",
-      "pickDepartment": "Escolha um departamento para ver o que pode atribuir.",
-      "loading": "A carregar…",
-      "loadError": "Não foi possível carregar a lista. Feche e tente novamente.",
-      "empty": "Nada encontrado."
+      "confirm": "Guardar permissões",
+      "description": "As permissões diretas ficam na conta mesmo que lhe retire um perfil. Para facilitar a gestão, dê acesso através de perfis.",
+      "scopeLabel": "Departamento",
+      "loadError": "Não foi possível carregar a lista.",
+      "empty": "Este departamento não tem permissões."
     },
     "activation": {
       "titleActivate": "Ativar conta de serviço",

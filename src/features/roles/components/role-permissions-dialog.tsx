@@ -2,115 +2,61 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
-  Badge,
-  Checkbox,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
+  type ColumnDef,
   IGRPBadge,
-  IGRPButton,
-  IGRPListToolbarSearch,
+  IGRPDataTable,
+  IGRPDataTableCellCheckbox,
+  IGRPDataTableHeaderRowsSelect,
+  IGRPDialogFormFooter,
+  IGRPFormDialog,
+  IGRPInputSearch,
   IGRPLoadingState,
+  type RowSelectionState,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
-import {
-  type ColumnFiltersState,
-  type PaginationState,
-  useTable,
-} from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
 
-import {
-  type SelectableColumnDef,
-  SelectableDataTable,
-  type SelectableFilterFn,
-  selectableTableFeatures,
-} from "@/components/data-table/selectable-data-table";
-import {
-  saveMembership,
-  useMembershipEditor,
-} from "@/components/data-table/use-membership-editor";
+import type { ActionResult } from "@/actions/types";
 import {
   useAddPermissionsToRole,
   useDepartmentPermissions,
   usePermissionsByRole,
   useRemovePermissionsFromRole,
 } from "@/features/departments/use-departments";
-import {
-  diffPermissions,
-  type PermissionLike,
-} from "@/features/roles/permission-diff";
 import type { RoleArgs } from "@/features/roles/role-schemas";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
-// Local mirror of the SDK's `PermissionDTO` (not re-exported by the package).
-const multiColumnFilterFn: SelectableFilterFn<PermissionLike> = (
-  row,
-  _columnId,
-  filterValue,
-) => {
-  const term = String(filterValue ?? "")
-    .toLowerCase()
-    .trim();
-  if (!term) return true;
-  const name = String(row.original?.name ?? "").toLowerCase();
-  const desc = String(row.original?.description ?? "").toLowerCase();
-  return name.includes(term) || desc.includes(term);
-};
+const FORM_ID = "role-permissions-form";
 
-type PermissionsTranslator = ReturnType<
-  typeof useTranslations<"roles.permissions">
->;
+/** A permission as the dialog sees it; the API identifies it by `name`. */
+interface PermissionLike {
+  id?: number;
+  name: string;
+  description?: string | null;
+}
 
-const makeColumns = (
-  t: PermissionsTranslator,
-): SelectableColumnDef<PermissionLike>[] => [
-  {
-    id: "select",
-    header: ({ table }) => (
-      <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && "indeterminate")
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label={t("selectAll")}
-        className="ring ring-current/50"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label={t("selectOne", { name: row.original.name })}
-        className="ring ring-current/50"
-      />
-    ),
-    size: 28,
-  },
-  {
-    header: t("columnName"),
-    accessorKey: "name",
-    cell: ({ row }) => (
-      <div className="font-medium">{row.getValue("name")}</div>
-    ),
-    filterFn: multiColumnFilterFn,
-    enableColumnFilter: true,
-  },
-  {
-    header: t("columnDescription"),
-    accessorKey: "description",
-    cell: ({ row }) => (
-      <div>{row.getValue("description") || t("noDescription")}</div>
-    ),
-  },
-];
-
-const getRowKey = (r: PermissionLike) => String(r.id ?? r.name);
 const NO_PERMISSIONS: PermissionLike[] = [];
+const PAGE_SIZES = [10, 20, 50];
+const norm = (s: string) => s.trim().toLowerCase();
+const getRowId = (p: PermissionLike) => p.name;
+
+/** Adds first, then removes; throws the API's message when either refuses. */
+async function save(
+  toAdd: string[],
+  toRemove: string[],
+  add: (codes: string[]) => Promise<ActionResult<unknown>>,
+  remove: (codes: string[]) => Promise<ActionResult<unknown>>,
+) {
+  for (const [codes, run] of [
+    [toAdd, add],
+    [toRemove, remove],
+  ] as const) {
+    if (!codes.length) continue;
+    const result = await run(codes);
+    if (!result.success) throw new Error(result.error);
+  }
+}
 
 interface RoleDetailsProps {
   departmentCode: string;
@@ -127,118 +73,99 @@ export function RoleDetails({
 }: RoleDetailsProps) {
   const t = useTranslations("roles.permissions");
   const serverError = useServerErrorMessage();
-  const { compare } = useIGRPFormat();
-  const columns = useMemo(() => makeColumns(t), [t]);
   const { igrpToast } = useIGRPToast();
-
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  });
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [search, setSearch] = useState("");
+  // null: untouched, the selection is the role's own permissions.
+  const [edited, setEdited] = useState<RowSelectionState | null>(null);
 
   const { data: departmentPermissions, isLoading: isLoadingDepartment } =
     useDepartmentPermissions(departmentCode);
-
   const {
     data: permissionByRole,
     isLoading: isLoadingPermissionsByRole,
     error: errorPermissionsByRole,
   } = usePermissionsByRole(departmentCode, role.code);
-
   const { mutateAsync: addPermissions, isPending: isAdding } =
     useAddPermissionsToRole();
   const { mutateAsync: removePermissions, isPending: isRemoving } =
     useRemovePermissionsFromRole();
 
-  const allPermissions = useMemo(() => {
-    return ((departmentPermissions ?? []) as PermissionLike[]).sort((a, b) =>
-      compare(a.name, b.name),
-    );
-  }, [departmentPermissions, compare]);
-
+  const allPermissions = useMemo(
+    () =>
+      [...((departmentPermissions ?? []) as PermissionLike[])].sort((a, b) =>
+        a.name.localeCompare(b.name),
+      ),
+    [departmentPermissions],
+  );
   // SDK declares `getPermissionsByRole` as `ApiResponse<any>`; cast at boundary.
   const existing = (
     Array.isArray(permissionByRole) ? permissionByRole : NO_PERMISSIONS
   ) as PermissionLike[];
 
-  const { rowSelection, setRowSelection, toAdd, toRemove, hasChanges } =
-    useMembershipEditor({
-      rows: allPermissions,
-      existing,
-      getKey: getRowKey,
-      diff: diffPermissions,
-    });
+  const existingNames = useMemo(
+    () => new Map(existing.map((p) => [norm(p.name), p.name])),
+    [existing],
+  );
+  const rowSelection = useMemo(() => {
+    if (edited) return edited;
+    const seeded: RowSelectionState = {};
+    for (const p of allPermissions)
+      if (existingNames.has(norm(p.name))) seeded[p.name] = true;
+    return seeded;
+  }, [edited, allPermissions, existingNames]);
 
-  const table = useTable({
-    features: selectableTableFeatures,
-    data: allPermissions,
-    columns,
+  const selected = allPermissions.filter((p) => rowSelection[p.name]);
+  const selectedNames = new Set(selected.map((p) => norm(p.name)));
+  const toAdd = selected
+    .filter((p) => !existingNames.has(norm(p.name)))
+    .map((p) => p.name);
+  const toRemove = [...existingNames]
+    .filter(([n]) => !selectedNames.has(n))
+    .map(([, name]) => name);
+  const hasChanges = toAdd.length > 0 || toRemove.length > 0;
 
-    getRowId: (row) => getRowKey(row),
+  const rows = useMemo(() => {
+    const term = norm(search);
+    if (!term) return allPermissions;
+    return allPermissions.filter(
+      (p) =>
+        norm(p.name).includes(term) || norm(p.description ?? "").includes(term),
+    );
+  }, [allPermissions, search]);
 
-    enableRowSelection: true,
-    onRowSelectionChange: setRowSelection,
-    onPaginationChange: setPagination,
-    onColumnFiltersChange: setColumnFilters,
-    state: { pagination, columnFilters, rowSelection },
-  });
-
-  const selectedCount = table.getSelectedRowModel().rows.length;
-
-  const isLoading = isLoadingDepartment || isLoadingPermissionsByRole;
-
-  async function onSubmit() {
-    if (!hasChanges) {
-      igrpToast({
-        id: "roles.permissions-save",
-        type: "info",
-        title: t("toast.noChangesTitle"),
-        description: t("toast.noChangesDescription"),
-      });
-      return;
-    }
-
-    try {
-      await saveMembership(
-        { toAdd, toRemove },
-        (permissionCodes) =>
-          addPermissions({
-            departmentCode,
-            roleCode: role.code,
-            permissionCodes,
-          }),
-        (permissionCodes) =>
-          removePermissions({
-            departmentCode,
-            roleCode: role.code,
-            permissionCodes,
-          }),
-      );
-
-      igrpToast({
-        id: "roles.permissions-save",
-        type: "success",
-        title: t("toast.updatedTitle"),
-        description: t("toast.updatedDescription", {
-          added: toAdd.length,
-          removed: toRemove.length,
-        }),
-      });
-
-      onOpenChange(false);
-    } catch (error) {
-      igrpToast({
-        id: "roles.permissions-save",
-        type: "error",
-        title: t("toast.errorTitle"),
-        description:
-          error instanceof Error
-            ? serverError(error.message)
-            : t("toast.unknownError"),
-      });
-    }
-  }
+  const columns = useMemo<ColumnDef<PermissionLike, unknown>[]>(
+    () => [
+      // shortcut: the DS `selection` column names every box «Selecionar linha» and ignores
+      // getRowLabel, so this column names each one «Selecionar {código}»; drop it when the DS does.
+      {
+        id: "select",
+        header: ({ table }) => <IGRPDataTableHeaderRowsSelect table={table} />,
+        cell: ({ row }) => (
+          <IGRPDataTableCellCheckbox
+            row={row}
+            label={t("selectOne", { name: row.original.name })}
+          />
+        ),
+        enableSorting: false,
+        size: 40,
+      },
+      {
+        id: "name",
+        accessorKey: "name",
+        header: t("columnName"),
+        cell: ({ row }) => (
+          <span className="font-medium">{row.original.name}</span>
+        ),
+      },
+      {
+        id: "description",
+        accessorKey: "description",
+        header: t("columnDescription"),
+        cell: ({ row }) => row.original.description || t("noDescription"),
+      },
+    ],
+    [t],
+  );
 
   useEffect(() => {
     if (errorPermissionsByRole) {
@@ -250,60 +177,99 @@ export function RoleDetails({
     }
   }, [errorPermissionsByRole, igrpToast, t]);
 
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!hasChanges) return;
+    const args = { departmentCode, roleCode: role.code };
+    try {
+      await save(
+        toAdd,
+        toRemove,
+        (permissionCodes) => addPermissions({ ...args, permissionCodes }),
+        (permissionCodes) => removePermissions({ ...args, permissionCodes }),
+      );
+    } catch (error) {
+      // The dialog stays open so the selection is not lost.
+      igrpToast({
+        id: "roles.permissions-save",
+        type: "error",
+        title: t("toast.errorTitle"),
+        description:
+          error instanceof Error
+            ? serverError(error.message)
+            : t("toast.unknownError"),
+      });
+      return;
+    }
+    igrpToast({
+      id: "roles.permissions-save",
+      type: "success",
+      title: t("toast.updatedTitle"),
+      description: t("toast.updatedDescription", {
+        added: toAdd.length,
+        removed: toRemove.length,
+      }),
+    });
+    setEdited(null);
+    onOpenChange(false);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} modal>
-      <DialogContent className="md:min-w-2xl max-h-[95vh]">
-        <DialogHeader>
-          <DialogTitle className="text-base">
-            {t("title")} <IGRPBadge>{role.name}</IGRPBadge>
-          </DialogTitle>
-        </DialogHeader>
-
-        <div className="flex-1 min-w-0 overflow-x-hidden">
-          <section className="flex flex-col gap-10 max-w-full px-2y">
-            <div className="flex flex-col gap-4">
-              <div className="py-4">
-                {/* shortcut: sem botão de limpar nem Escape no DS (pedido D4 em plan.md §3), repor quando o IGRPListToolbarSearch/IGRPInputSearch os tiver. */}
-                <IGRPListToolbarSearch
-                  value={
-                    (table.getColumn("name")?.getFilterValue() ?? "") as string
-                  }
-                  onValueChange={(v) =>
-                    table.getColumn("name")?.setFilterValue(v)
-                  }
-                  placeholder={t("filterPlaceholder")}
-                />
-              </div>
-
-              <div className="flex items-center justify-between gap-3 px-3">
-                <Badge>{t("selected", { count: selectedCount })}</Badge>
-              </div>
-              {isLoading ? (
-                <IGRPLoadingState label={t("loading")} showLabel />
-              ) : (
-                <SelectableDataTable
-                  table={table}
-                  columnCount={columns.length}
-                  rowsPerPageLabel={t("rowsPerPage")}
-                />
-              )}
-
-              <div className="flex justify-end gap-2">
-                <IGRPButton
-                  variant="default"
-                  onClick={onSubmit}
-                  disabled={!hasChanges || isAdding || isRemoving}
-                  size="sm"
-                  iconName="Save"
-                  showIcon
-                >
-                  {t("save")}
-                </IGRPButton>
-              </div>
-            </div>
-          </section>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <IGRPFormDialog
+      size="lg"
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) setEdited(null);
+        onOpenChange(next);
+      }}
+      title={t("title", { role: role.name })}
+      dirtyGuard
+      dirty={hasChanges}
+      footer={
+        <IGRPDialogFormFooter
+          form={FORM_ID}
+          submitLabel={t("save")}
+          pending={isAdding || isRemoving}
+          submitDisabledReason={hasChanges ? undefined : t("noChanges")}
+        />
+      }
+    >
+      <form
+        id={FORM_ID}
+        noValidate
+        onSubmit={onSubmit}
+        className="flex flex-col gap-4"
+      >
+        <IGRPInputSearch
+          aria-label={t("searchLabel")}
+          placeholder={t("searchLabel")}
+          className="w-full max-w-sm"
+          value={search}
+          setValueChange={setSearch}
+          submit={false}
+        />
+        <IGRPBadge className="self-start">
+          {t("selected", { count: selected.length })}
+        </IGRPBadge>
+        {isLoadingDepartment || isLoadingPermissionsByRole ? (
+          <IGRPLoadingState label={t("loading")} showLabel />
+        ) : (
+          <IGRPDataTable<PermissionLike, unknown>
+            columns={columns}
+            data={rows}
+            getRowId={getRowId}
+            rowSelection={rowSelection}
+            onRowSelectionChange={(updater) =>
+              setEdited(
+                typeof updater === "function" ? updater(rowSelection) : updater,
+              )
+            }
+            showPagination
+            pagination={{ pageSizeOptions: PAGE_SIZES }}
+            tableHeaderClassName="bg-muted"
+          />
+        )}
+      </form>
+    </IGRPFormDialog>
   );
 }

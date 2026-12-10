@@ -1,59 +1,71 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
+import { IGRPScopedPickerDialog } from "@igrp/igrp-framework-react-design-system";
 import type { PermissionDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
-import { useDepartmentPermissions } from "@/features/departments/use-departments";
-
-import { ScopedPickerDialog } from "./scoped-picker-dialog";
+import {
+  useDepartmentPermissions,
+  useDepartments,
+} from "@/features/departments/use-departments";
 
 export function PermissionPickerDialog({
   open,
   onOpenChange,
   selectedIds,
   onConfirm,
-  isSaving,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   selectedIds: readonly number[];
-  onConfirm: (r: { scope: PermissionDTO[]; selected: PermissionDTO[] }) => void;
-  isSaving: boolean;
+  onConfirm: (r: {
+    scope: PermissionDTO[];
+    selected: PermissionDTO[];
+  }) => Promise<void>;
 }) {
-  const t = useTranslations("serviceAccounts");
-  const [departmentCode, setDepartmentCode] = useState<string>();
-  const permissions = useDepartmentPermissions(departmentCode);
-  const data = permissions.data;
-  const items = useMemo(
-    () =>
-      (data ?? []).map((p) => ({
-        id: p.id,
-        label: p.name,
-        description: p.description,
-      })),
-    [data],
-  );
+  const t = useTranslations("serviceAccounts.permissionPicker");
+  const { data: departments } = useDepartments();
+  const [pickedScope, setPickedScope] = useState<string>();
+  const scope = pickedScope ?? departments?.[0]?.code ?? "";
+  const permissions = useDepartmentPermissions(scope);
+  const items = permissions.data ?? [];
+
   return (
-    <ScopedPickerDialog
+    <IGRPScopedPickerDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t("permissionPicker.title")}
-      description={t("shared.directNote")}
-      departmentCode={departmentCode}
-      onDepartmentChange={setDepartmentCode}
+      title={t("title")}
+      description={t("description")}
+      scopeLabel={t("scopeLabel")}
+      scopes={(departments ?? []).map((d) => ({
+        value: d.code,
+        label: d.name,
+      }))}
+      scope={scope}
+      onScopeChange={setPickedScope}
       items={items}
-      isLoading={permissions.isLoading}
-      isError={permissions.isError}
-      selectedIds={selectedIds}
-      isSaving={isSaving}
-      confirmLabel={t("permissionPicker.confirm")}
-      onConfirm={({ scopeIds, selectedIds: ids }) => {
-        const all = data ?? [];
-        onConfirm({
-          scope: all.filter((p) => scopeIds.includes(p.id)),
-          selected: all.filter((p) => ids.includes(p.id)),
+      getId={(p) => String(p.id)}
+      getLabel={(p) => p.name}
+      getDescription={(p) => p.description ?? undefined}
+      selected={selectedIds.map(String)}
+      loading={permissions.isLoading}
+      loadError={
+        permissions.error
+          ? {
+              message: t("loadError"),
+              onRetry: () => void permissions.refetch(),
+            }
+          : undefined
+      }
+      emptyText={t("empty")}
+      confirmLabel={t("confirm")}
+      onConfirm={(_scope, ids) => {
+        const picked = new Set(ids);
+        return onConfirm({
+          scope: items,
+          selected: items.filter((p) => picked.has(String(p.id))),
         });
       }}
     />

@@ -2,26 +2,13 @@ import { useEffect, useMemo } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
+  IGRPDialogFormFooter,
+  IGRPFormDialog,
   IGRPIcon,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Textarea,
+  IGRPInputText,
+  IGRPSelect,
+  IGRPTextarea,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
@@ -29,6 +16,7 @@ import { useForm } from "react-hook-form";
 
 import {
   useCreateRole,
+  useDepartments,
   useUpdateRole,
 } from "@/features/departments/use-departments";
 import { useServerErrorMessage } from "@/i18n/server-error";
@@ -42,6 +30,8 @@ import {
   type RoleArgs,
   type UpdateRoleArgs,
 } from "../role-schemas";
+
+const FORM_ID = "role-form";
 
 const emptyRoleValues = {
   name: "",
@@ -57,7 +47,6 @@ interface RoleFormDialogProps {
   departmentCode: string;
   role?: RoleArgs;
   parentRoleName?: string | null;
-  roles?: RoleArgs[];
 }
 
 export function RoleFormDialog({
@@ -79,6 +68,9 @@ export function RoleFormDialog({
   const { mutateAsync: updateRole, isPending: isUpdating } = useUpdateRole();
 
   const { igrpToast } = useIGRPToast();
+  const { data: departments } = useDepartments();
+  const departmentName =
+    departments?.find((d) => d.code === departmentCode)?.name ?? departmentCode;
   const isEdit = !!role;
   const isSubRole = !!parentRoleName;
 
@@ -175,156 +167,77 @@ export function RoleFormDialog({
     }
   };
 
-  const _setDefaultFromName = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const name = e.target.value;
-    form.setValue("name", name);
-
-    if (!role || form.getValues("code") === "") {
-      const code = name
-        .toUpperCase()
-        .replace(/[^\w\s-]/g, "")
-        .replace(/\s+/g, "_");
-      form.setValue("code", code);
-    }
-  };
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle>
-            {isEdit ? t("titleEdit") : t("titleCreate")}
-          </DialogTitle>
-        </DialogHeader>
-
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="flex flex-col gap-4"
-          >
-            {isSubRole && (
-              <div className="p-3 rounded-md bg-muted/50 border text-sm text-muted-foreground flex items-center gap-2">
-                <IGRPIcon iconName="Info" aria-hidden className="size-4" />
-                <span>
-                  {t.rich("subRoleOf", {
-                    parent: parentRoleName,
-                    strong: (chunks) => (
-                      <strong className="text-foreground">{chunks}</strong>
-                    ),
-                  })}
-                </span>
-              </div>
-            )}
-
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("name")}</FormLabel>
-                  <FormControl>
-                    <Input placeholder={t("namePlaceholder")} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="code"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("code")}</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder={t("codePlaceholder")}
-                      disabled={isEdit}
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("description")}</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder={t("descriptionPlaceholder")}
-                      className="resize-none"
-                      {...field}
-                      value={field.value ?? ""}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="status"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("status")}</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                    value={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder={t("statusPlaceholder")} />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {statusOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-                type="button"
-                disabled={isLoading}
-              >
-                {t("cancel")}
-              </Button>
-              <Button type="submit" disabled={isLoading}>
-                {isLoading ? (
-                  <>
-                    <IGRPIcon
-                      iconName="LoaderCircle"
-                      aria-hidden
-                      className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none"
-                    />
-                    {isEdit ? t("saving") : t("creating")}
-                  </>
-                ) : isEdit ? (
-                  t("save")
-                ) : (
-                  t("create")
-                )}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+    <IGRPFormDialog
+      size="md"
+      open={open}
+      onOpenChange={onOpenChange}
+      title={isEdit ? t("titleEdit") : t("titleCreate")}
+      description={t("intro", { department: departmentName })}
+      dirtyGuard
+      dirty={form.formState.isDirty}
+      footer={
+        <IGRPDialogFormFooter
+          form={FORM_ID}
+          submitLabel={isEdit ? t("save") : t("create")}
+          pending={isLoading}
+        />
+      }
+    >
+      <Form {...form}>
+        <form
+          id={FORM_ID}
+          noValidate
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="flex flex-col gap-4"
+        >
+          {isSubRole && (
+            <div className="p-3 rounded-md bg-muted/50 border text-sm text-muted-foreground flex items-center gap-2">
+              <IGRPIcon iconName="Info" aria-hidden className="size-4" />
+              <span>
+                {t.rich("subRoleOf", {
+                  parent: parentRoleName,
+                  strong: (chunks) => (
+                    <strong className="text-foreground">{chunks}</strong>
+                  ),
+                })}
+              </span>
+            </div>
+          )}
+          <IGRPInputText
+            name="name"
+            label={t("name")}
+            placeholder={t("namePlaceholder")}
+            required
+            disabled={isLoading}
+            autoComplete="off"
+          />
+          <IGRPInputText
+            name="code"
+            label={t("code")}
+            placeholder={t("codePlaceholder")}
+            helperText={t("codeHelp")}
+            disabledReason={isEdit ? t("codeLocked") : undefined}
+            required
+            disabled={isLoading || isEdit}
+            autoComplete="off"
+          />
+          <IGRPTextarea
+            name="description"
+            label={t("description")}
+            placeholder={t("descriptionPlaceholder")}
+            rows={2}
+            disabled={isLoading}
+          />
+          <IGRPSelect
+            name="status"
+            label={t("status")}
+            placeholder={t("statusPlaceholder")}
+            options={statusOptions}
+            disabled={isLoading}
+          />
+        </form>
+      </Form>
+    </IGRPFormDialog>
   );
 }
