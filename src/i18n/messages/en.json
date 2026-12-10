@@ -425,32 +425,19 @@
         "change": "Change avatar",
         "fallbackAlt": "User"
       },
-      "toasts": {
-        "activated": "User activated",
-        "deactivated": "User deactivated",
-        "statusChangeFailed": "Error changing status"
-      },
       "loading": "Loading user…",
       "notFound": "No user found.",
-      "statusButton": {
-        "activate": "Activate",
-        "deactivate": "Deactivate",
-        "activateLabel": "Activate user",
-        "deactivateLabel": "Deactivate user"
-      },
-      "statusDialog": {
-        "activateTitle": "Activate user",
-        "deactivateTitle": "Deactivate user",
-        "activateDescription": "Are you sure you want to activate the user <strong>{name}</strong>?",
-        "deactivateDescription": "Are you sure you want to deactivate the user <strong>{name}</strong>?",
-        "confirmActivate": "Activate",
-        "confirmDeactivate": "Deactivate"
-      },
       "tabs": {
         "departments": "Departments",
         "applications": "Applications",
         "roles": "Roles",
-        "signature": "Signature"
+        "signature": "Signature",
+        "label": "Profile sections"
+      },
+      "toasts": {
+        "activated": "User activated",
+        "deactivated": "User deactivated",
+        "statusChangeFailed": "Error changing status"
       }
     },
     "metadata": {
@@ -466,14 +453,15 @@
       }
     },
     "nameEditor": {
-      "save": "Save name",
-      "cancel": "Cancel editing",
+      "save": "Save profile",
+      "cancel": "Cancel",
       "edit": "Edit name",
       "saveFailed": "Error saving",
       "toasts": {
         "updated": "Name updated",
         "updateFailed": "Error updating name"
-      }
+      },
+      "label": "Name"
     },
     "unknownError": "An unknown error occurred.",
     "assignRoles": {

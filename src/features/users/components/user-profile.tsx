@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import {
   IGRPEmptyState,
   IGRPLoadingState,
@@ -14,8 +12,6 @@ import { useUserProfileActions } from "@/features/users/hooks/use-user-profile-a
 import { useCurrentUser } from "@/features/users/use-users";
 
 import { UserProfileHeader } from "./user-profile-header";
-import { UserProfileStatusButton } from "./user-profile-status-button";
-import { UserProfileStatusDialog } from "./user-profile-status-dialog";
 import { UserProfileTabs } from "./user-profile-tabs";
 
 export function UserProfile() {
@@ -29,16 +25,11 @@ export function UserProfile() {
 }
 
 function UserProfileView({ user }: { user: IGRPUserDTO }) {
-  const { data: currentUser } = useCurrentUser();
-  const [showStatusDialog, setShowStatusDialog] = useState(false);
   const { data: avatarFile, isLoading: isLoadingAvatar } = useFiles(
     user.picture ?? "",
   );
-  const { saveName, uploadAvatar, setStatus, isUploadingAvatar, isUpdating } =
+  const { saveName, uploadAvatar, isUploadingAvatar } =
     useUserProfileActions(user);
-  const isActive = user.status === "ACTIVE";
-  // You cannot change your own status from your own profile.
-  const isSelf = currentUser?.id === user.id;
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,29 +40,8 @@ function UserProfileView({ user }: { user: IGRPUserDTO }) {
         isUploadingAvatar={isUploadingAvatar}
         onUploadAvatar={uploadAvatar}
         onSaveName={saveName}
-        actions={
-          isSelf ? undefined : (
-            <UserProfileStatusButton
-              isActive={isActive}
-              isPending={isUpdating}
-              onToggleStatus={() => setShowStatusDialog(true)}
-            />
-          )
-        }
       />
       <UserProfileTabs user={user} />
-      {!isSelf ? (
-        <UserProfileStatusDialog
-          open={showStatusDialog}
-          isActive={isActive}
-          userName={user.name}
-          onOpenChange={setShowStatusDialog}
-          onConfirm={async (next) => {
-            await setStatus(next);
-            setShowStatusDialog(false);
-          }}
-        />
-      ) : null}
     </div>
   );
 }

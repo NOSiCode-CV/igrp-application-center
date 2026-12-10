@@ -425,32 +425,19 @@
         "change": "Alterar avatar",
         "fallbackAlt": "Utilizador"
       },
-      "toasts": {
-        "activated": "Utilizador ativado",
-        "deactivated": "Utilizador desativado",
-        "statusChangeFailed": "Não foi possível alterar o estado"
-      },
       "loading": "A carregar utilizador…",
       "notFound": "Nenhum utilizador encontrado.",
-      "statusButton": {
-        "activate": "Ativar",
-        "deactivate": "Desativar",
-        "activateLabel": "Ativar utilizador",
-        "deactivateLabel": "Desativar utilizador"
-      },
-      "statusDialog": {
-        "activateTitle": "Ativar Utilizador",
-        "deactivateTitle": "Desativar Utilizador",
-        "activateDescription": "Tem a certeza de que deseja ativar o utilizador <strong>{name}</strong>?",
-        "deactivateDescription": "Tem a certeza de que deseja desativar o utilizador <strong>{name}</strong>?",
-        "confirmActivate": "Ativar",
-        "confirmDeactivate": "Desativar"
-      },
       "tabs": {
         "departments": "Departamentos",
         "applications": "Aplicações",
         "roles": "Perfis",
-        "signature": "Assinatura"
+        "signature": "Assinatura",
+        "label": "Secções do perfil"
+      },
+      "toasts": {
+        "activated": "Utilizador ativado",
+        "deactivated": "Utilizador desativado",
+        "statusChangeFailed": "Não foi possível alterar o estado"
       }
     },
     "metadata": {
@@ -466,14 +453,15 @@
       }
     },
     "nameEditor": {
-      "save": "Guardar nome",
-      "cancel": "Cancelar edição",
+      "save": "Guardar perfil",
+      "cancel": "Cancelar",
       "edit": "Editar nome",
       "saveFailed": "Não foi possível guardar o nome",
       "toasts": {
         "updated": "Nome atualizado",
         "updateFailed": "Não foi possível atualizar o nome"
-      }
+      },
+      "label": "Nome"
     },
     "unknownError": "Ocorreu um erro. Tente novamente.",
     "assignRoles": {

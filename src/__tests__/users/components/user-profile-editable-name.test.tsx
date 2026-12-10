@@ -110,7 +110,7 @@ describe("UserProfileEditableName", () => {
 
     fireEvent.keyDown(input, { key: "Enter" });
 
-    const save = await screen.findByRole("button", { name: /guardar nome/i });
+    const save = await screen.findByRole("button", { name: /guardar perfil/i });
     expect(save).toBeDisabled();
 
     resolveSave();

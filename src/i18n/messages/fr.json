@@ -425,32 +425,19 @@
         "change": "Modifier l’avatar",
         "fallbackAlt": "Utilisateur"
       },
-      "toasts": {
-        "activated": "Utilisateur activé",
-        "deactivated": "Utilisateur désactivé",
-        "statusChangeFailed": "Erreur lors de la modification du statut"
-      },
       "loading": "Chargement de l’utilisateur…",
       "notFound": "Aucun utilisateur trouvé.",
-      "statusButton": {
-        "activate": "Activer",
-        "deactivate": "Désactiver",
-        "activateLabel": "Activer l’utilisateur",
-        "deactivateLabel": "Désactiver l’utilisateur"
-      },
-      "statusDialog": {
-        "activateTitle": "Activer l’utilisateur",
-        "deactivateTitle": "Désactiver l’utilisateur",
-        "activateDescription": "Voulez-vous vraiment activer l’utilisateur <strong>{name}</strong> ?",
-        "deactivateDescription": "Voulez-vous vraiment désactiver l’utilisateur <strong>{name}</strong> ?",
-        "confirmActivate": "Activer",
-        "confirmDeactivate": "Désactiver"
-      },
       "tabs": {
         "departments": "Départements",
         "applications": "Applications",
         "roles": "Rôles",
-        "signature": "Signature"
+        "signature": "Signature",
+        "label": "Sections du profil"
+      },
+      "toasts": {
+        "activated": "Utilisateur activé",
+        "deactivated": "Utilisateur désactivé",
+        "statusChangeFailed": "Erreur lors de la modification du statut"
       }
     },
     "metadata": {
@@ -466,14 +453,15 @@
       }
     },
     "nameEditor": {
-      "save": "Enregistrer le nom",
-      "cancel": "Annuler la modification",
+      "save": "Enregistrer le profil",
+      "cancel": "Annuler",
       "edit": "Modifier le nom",
       "saveFailed": "Erreur lors de l’enregistrement",
       "toasts": {
         "updated": "Nom mis à jour",
         "updateFailed": "Erreur lors de la mise à jour du nom"
-      }
+      },
+      "label": "Nom"
     },
     "unknownError": "Une erreur inconnue s’est produite.",
     "assignRoles": {
