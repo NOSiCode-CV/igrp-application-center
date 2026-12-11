@@ -1048,7 +1048,7 @@
       "confirm": "Remove"
     },
     "resources": {
-      "title": "Manage resources",
+      "title": "Resources of {department}",
       "description": "Add or remove the department's resources with one click.",
       "searchPlaceholder": "Search by name, type or description…",
       "emptyTitle": "No resources found",
@@ -1062,6 +1062,11 @@
       "close": "Close",
       "removeLabel": "Remove resource {name}",
       "addLabel": "Add resource {name}",
+      "loadError": {
+        "title": "Could not load the resources.",
+        "message": "Check your connection and try again."
+      },
+      "retry": "Try again",
       "toast": {
         "addedTitle": "Resource added",
         "addErrorTitle": "Error adding",
@@ -1070,11 +1075,10 @@
         "unknownError": "Unknown error"
       },
       "remove": {
-        "title": "Remove resource",
-        "description": "Are you sure you want to remove the resource <strong>{name}</strong> from this department? This action cannot be undone.",
+        "title": "Remove “{name}” from {department}?",
+        "description": "The roles in this department lose access to this resource. You can add it again.",
         "cancel": "Cancel",
-        "confirm": "Remove",
-        "loading": "Removing…"
+        "confirm": "Remove resource"
       }
     }
   },

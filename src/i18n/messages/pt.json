@@ -1048,7 +1048,7 @@
       "confirm": "Remover"
     },
     "resources": {
-      "title": "Gerir Recursos",
+      "title": "Recursos de {department}",
       "description": "Adicione ou remova recursos do departamento com um clique.",
       "searchPlaceholder": "Pesquisar por nome, tipo ou descrição…",
       "emptyTitle": "Nenhum recurso encontrado",
@@ -1062,6 +1062,11 @@
       "close": "Fechar",
       "removeLabel": "Remover recurso {name}",
       "addLabel": "Adicionar recurso {name}",
+      "loadError": {
+        "title": "Não foi possível carregar os recursos.",
+        "message": "Verifique a ligação e tente novamente."
+      },
+      "retry": "Tentar novamente",
       "toast": {
         "addedTitle": "Recurso adicionado",
         "addErrorTitle": "Não foi possível adicionar o recurso",
@@ -1070,11 +1075,10 @@
         "unknownError": "Ocorreu um erro. Tente novamente."
       },
       "remove": {
-        "title": "Remover Recurso",
-        "description": "Tem a certeza de que deseja remover o recurso <strong>{name}</strong> deste departamento? Esta ação não pode ser desfeita.",
+        "title": "Remover «{name}» de {department}?",
+        "description": "Os perfis deste departamento deixam de ter acesso a este recurso. Pode voltar a adicioná-lo.",
         "cancel": "Cancelar",
-        "confirm": "Remover",
-        "loading": "A remover…"
+        "confirm": "Remover recurso"
       }
     }
   },

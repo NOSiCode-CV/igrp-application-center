@@ -1048,7 +1048,7 @@
       "confirm": "Retirer"
     },
     "resources": {
-      "title": "Gérer les ressources",
+      "title": "Ressources de {department}",
       "description": "Ajoutez ou retirez les ressources du département en un clic.",
       "searchPlaceholder": "Rechercher par nom, type ou description…",
       "emptyTitle": "Aucune ressource trouvée",
@@ -1062,6 +1062,11 @@
       "close": "Fermer",
       "removeLabel": "Retirer la ressource {name}",
       "addLabel": "Ajouter la ressource {name}",
+      "loadError": {
+        "title": "Impossible de charger les ressources.",
+        "message": "Vérifiez la connexion et réessayez."
+      },
+      "retry": "Réessayer",
       "toast": {
         "addedTitle": "Ressource ajoutée",
         "addErrorTitle": "Erreur lors de l’ajout",
@@ -1070,11 +1075,10 @@
         "unknownError": "Erreur inconnue"
       },
       "remove": {
-        "title": "Retirer la ressource",
-        "description": "Voulez-vous vraiment retirer la ressource <strong>{name}</strong> de ce département ? Cette action est irréversible.",
+        "title": "Retirer « {name} » de {department} ?",
+        "description": "Les profils de ce département perdent l’accès à cette ressource. Vous pouvez la rajouter.",
         "cancel": "Annuler",
-        "confirm": "Retirer",
-        "loading": "Retrait en cours…"
+        "confirm": "Retirer la ressource"
       }
     }
   },
