@@ -684,13 +684,11 @@
       "loadingImage": "Fetching image...",
       "uploadSuccessTitle": "Image uploaded",
       "uploadErrorTitle": "Upload error.",
-      "backToList": "All applications",
       "openApp": "Open application",
       "noDescription": "No description yet. Add one with Edit.",
       "uploadInvalidType": "Choose an image file (PNG, JPG or WebP).",
       "uploadSaveError": "The image was uploaded but could not be saved on the application.",
       "facts": {
-        "type": "Type",
         "address": "Address",
         "owner": "Owner",
         "updated": "Last updated"
@@ -699,6 +697,13 @@
         "internal": "Internal",
         "external": "External",
         "system": "System"
+      },
+      "back": "Back to Applications",
+      "fallbackTitle": "Application",
+      "code": "Code",
+      "tabs": {
+        "details": "Details",
+        "menus": "Menus"
       }
     },
     "form": {

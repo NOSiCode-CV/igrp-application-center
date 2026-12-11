@@ -684,13 +684,11 @@
       "loadingImage": "A obter imagem...",
       "uploadSuccessTitle": "Imagem carregada",
       "uploadErrorTitle": "Não foi possível carregar a imagem. Tente novamente.",
-      "backToList": "Todas as aplicações",
       "openApp": "Abrir aplicação",
       "noDescription": "Ainda sem descrição. Adicione uma em Editar.",
       "uploadInvalidType": "Escolha um ficheiro de imagem (PNG, JPG ou WebP).",
       "uploadSaveError": "A imagem foi carregada mas não foi possível guardá-la na aplicação.",
       "facts": {
-        "type": "Tipo",
         "address": "Endereço",
         "owner": "Responsável",
         "updated": "Última alteração"
@@ -699,6 +697,13 @@
         "internal": "Interna",
         "external": "Externa",
         "system": "Sistema"
+      },
+      "back": "Voltar a Aplicações",
+      "fallbackTitle": "Aplicação",
+      "code": "Código",
+      "tabs": {
+        "details": "Detalhes",
+        "menus": "Menus"
       }
     },
     "form": {

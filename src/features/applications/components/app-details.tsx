@@ -2,30 +2,27 @@
 
 import type { Route } from "next";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
+import { IGRPPageBreadcrumbs } from "@igrp/framework-next-ui";
 import {
   cn,
-  IGRPButton,
   IGRPButtonLink,
-  IGRPCopyTo,
-  IGRPEmptyState,
+  IGRPDetailPage,
   IGRPIcon,
-  IGRPInlineError,
-  IGRPLoadingState,
   IGRPStatusBadge,
-  Separator,
   Skeleton,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
 import { useNow, useTranslations } from "next-intl";
 
-import { BackButton } from "@/components/back-button";
 import { formatSlug, isSystemApp } from "@/features/applications/app-utils";
 import {
   useApplicationByCode,
+  useMenus,
   useUpdateApplication,
 } from "@/features/applications/use-applications";
 import { isAllowedImageType } from "@/features/files/upload-rules";
@@ -59,8 +56,13 @@ export function ApplicationDetails({ code }: { code: string }) {
   const now = useNow({ updateInterval: 60_000 });
   const statusLabel = useStatusLabel();
   const { igrpToast } = useIGRPToast();
+  const back = { href: ROUTES.APPLICATIONS, label: t("details.back") };
   const { data: app, isLoading, error, refetch } = useApplicationByCode(code);
+  const tCrumbs = useTranslations("breadcrumbs");
+  const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
+  // Same query the Menus tab uses: one request, no extra call for the count.
+  const { data: menus } = useMenus(code);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const registeredFor = useRef<string | null>(null);
 
@@ -83,25 +85,19 @@ export function ApplicationDetails({ code }: { code: string }) {
     }
   }, [code, registerAccess]);
 
-  if (isLoading) {
-    return <IGRPLoadingState label={t("details.loading")} showLabel />;
-  }
-
-  if (error)
-    return (
-      <IGRPInlineError
-        title={t("details.loadErrorTitle")}
-        message={serverError(error.message)}
-        onRetry={() => refetch()}
-      />
-    );
-
   if (!app) {
     return (
-      <IGRPEmptyState
-        kind="no-results"
-        level={2}
-        title={t("details.notFound")}
+      <IGRPDetailPage
+        back={back}
+        entity={{ title: t("details.fallbackTitle") }}
+        status={isLoading ? "loading" : error ? "error" : "not-found"}
+        loadingLabel={t("details.loading")}
+        notFound={{ title: t("details.notFound") }}
+        error={{
+          title: t("details.loadErrorTitle"),
+          message: serverError(error?.message ?? ""),
+          onRetry: () => refetch(),
+        }}
       />
     );
   }
@@ -163,11 +159,6 @@ export function ApplicationDetails({ code }: { code: string }) {
   };
 
   const facts = [
-    typeKey && {
-      key: "type",
-      label: t("details.facts.type"),
-      value: t(`details.types.${typeKey}`),
-    },
     address && {
       key: "address",
       label: t("details.facts.address"),
@@ -195,152 +186,171 @@ export function ApplicationDetails({ code }: { code: string }) {
     },
   ].filter(Boolean) as { key: string; label: string; value: React.ReactNode }[];
 
-  return (
-    <section className="flex flex-col gap-6">
-      <header className="flex flex-col gap-5">
-        <div className="flex items-center justify-between gap-2">
-          <BackButton
-            label={t("details.backToList")}
-            href={ROUTES.APPLICATIONS}
-            className="-ml-2 text-muted-foreground hover:text-foreground"
-          />
-          <div className="flex items-center gap-2">
-            {address && (
-              <IGRPButtonLink
-                href={address as Route}
-                target={app.url && !app.slug ? "_blank" : undefined}
-                rel={app.url && !app.slug ? "noreferrer" : undefined}
-                iconName="ExternalLink"
-                label={t("details.openApp")}
-                variant="ghost"
-                size="sm"
-              />
-            )}
-            {!isSystem && (
-              <>
-                <IGRPButton
-                  showIcon
-                  variant="secondary"
-                  iconName="Pencil"
-                  size="sm"
-                  onClick={() => setOpen(true)}
-                >
-                  {tc("edit")}
-                </IGRPButton>
-                <ApplicationFormDialog
-                  open={open}
-                  onOpenChange={setOpen}
-                  application={app}
-                />
-              </>
-            )}
-          </div>
-        </div>
+  const requested = searchParams.get("tab");
+  const active = requested === "menus" ? "menus" : "details";
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
-          <div className="relative w-fit shrink-0" aria-busy={isBusy}>
-            <button
-              type="button"
-              className="group relative block rounded-xl disabled:cursor-default focus-visible:focus-ring"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isSystem || uploadPicture.isPending}
-              aria-label={t("details.changeImage")}
-            >
-              <span
+  return (
+    <>
+      <IGRPPageBreadcrumbs
+        items={[
+          { label: tCrumbs("settings"), href: "/settings" },
+          { label: tCrumbs("applications"), href: ROUTES.APPLICATIONS },
+          { label: app.name, href: `${ROUTES.APPLICATIONS}/${app.code}` },
+        ]}
+      />
+      <IGRPDetailPage
+        back={back}
+        entity={{
+          title: app.name,
+          subtitle: typeKey ? t(`details.types.${typeKey}`) : undefined,
+          status: (
+            <IGRPStatusBadge
+              status={entityStatus(app.status || "ACTIVE")}
+              label={statusLabel(app.status || "ACTIVE")}
+            />
+          ),
+          identifier: {
+            label: t("details.code"),
+            value: app.code,
+            copyable: true,
+          },
+          actions: address ? (
+            <IGRPButtonLink
+              href={address as Route}
+              target={app.url && !app.slug ? "_blank" : undefined}
+              rel={app.url && !app.slug ? "noreferrer" : undefined}
+              iconName="ExternalLink"
+              label={t("details.openApp")}
+              variant="secondary"
+              size="sm"
+            />
+          ) : undefined,
+          secondaryActions: [
+            {
+              id: "edit",
+              label: tc("edit"),
+              iconName: "Pencil",
+              onSelect: () => setOpen(true),
+              hidden: isSystem,
+            },
+          ],
+        }}
+        tabs={[
+          {
+            id: "details",
+            href: "?tab=details",
+            label: t("details.tabs.details"),
+          },
+          {
+            id: "menus",
+            href: "?tab=menus",
+            label: t("details.tabs.menus"),
+            badge: menus?.length,
+          },
+        ]}
+        activeTab={active}
+        status="ready"
+      >
+        {active === "menus" ? (
+          <MenuList app={app} />
+        ) : (
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
+              <div className="relative w-fit shrink-0" aria-busy={isBusy}>
+                <button
+                  type="button"
+                  className="group relative block rounded-xl disabled:cursor-default focus-visible:focus-ring"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isSystem || uploadPicture.isPending}
+                  aria-label={t("details.changeImage")}
+                >
+                  <span
+                    className={cn(
+                      "relative flex size-20 items-center justify-center overflow-hidden rounded-xl text-2xl font-bold",
+                      tile.bg,
+                      tile.text,
+                    )}
+                  >
+                    {isLoadingFile && filePath ? (
+                      <Skeleton className="size-full rounded-none" />
+                    ) : fileUrl?.url ? (
+                      <Image
+                        src={fileUrl.url}
+                        alt=""
+                        fill
+                        sizes="80px"
+                        className="bg-background object-contain"
+                      />
+                    ) : (
+                      (app.name ?? app.code ?? "").charAt(0).toUpperCase()
+                    )}
+                  </span>
+
+                  {!isSystem && (
+                    <span className="absolute -right-1.5 -bottom-1.5 flex size-7 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm transition-colors group-hover:border-primary group-hover:text-link">
+                      <IGRPIcon
+                        iconName={isBusy ? "LoaderCircle" : "Camera"}
+                        className={cn("size-3.5", isBusy && "animate-spin")}
+                      />
+                    </span>
+                  )}
+                </button>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                <span className="sr-only" aria-live="polite">
+                  {uploadPicture.isPending
+                    ? t("details.uploadingImage")
+                    : isLoadingFile
+                      ? t("details.loadingImage")
+                      : ""}
+                </span>
+              </div>
+
+              <p
                 className={cn(
-                  "relative flex size-20 items-center justify-center overflow-hidden rounded-xl text-2xl font-bold",
-                  tile.bg,
-                  tile.text,
+                  "max-w-prose text-sm text-pretty",
+                  app.description
+                    ? "text-foreground/80"
+                    : "italic text-muted-foreground",
                 )}
               >
-                {isLoadingFile && filePath ? (
-                  <Skeleton className="size-full rounded-none" />
-                ) : fileUrl?.url ? (
-                  <Image
-                    src={fileUrl.url}
-                    alt=""
-                    fill
-                    sizes="80px"
-                    className="bg-background object-contain"
-                  />
-                ) : (
-                  (app.name ?? app.code ?? "").charAt(0).toUpperCase()
-                )}
-              </span>
-
-              {!isSystem && (
-                <span className="absolute -right-1.5 -bottom-1.5 flex size-7 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm transition-colors group-hover:border-primary group-hover:text-link">
-                  <IGRPIcon
-                    iconName={isBusy ? "LoaderCircle" : "Camera"}
-                    className={cn("size-3.5", isBusy && "animate-spin")}
-                  />
-                </span>
-              )}
-            </button>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <span className="sr-only" aria-live="polite">
-              {uploadPicture.isPending
-                ? t("details.uploadingImage")
-                : isLoadingFile
-                  ? t("details.loadingImage")
-                  : ""}
-            </span>
-          </div>
-
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="text-2xl font-semibold tracking-tight text-balance">
-                {app.name}
-              </h1>
-              <IGRPStatusBadge
-                status={entityStatus(app.status || "ACTIVE")}
-                label={statusLabel(app.status || "ACTIVE")}
-              />
+                {app.description ||
+                  (isSystem
+                    ? t("card.noDescription")
+                    : t("details.noDescription"))}
+              </p>
             </div>
 
-            <div className="flex items-center text-sm text-muted-foreground">
-              <span className="truncate">{app.code}</span>
-              <IGRPCopyTo value={app.code} />
-            </div>
-
-            <p
-              className={cn(
-                "max-w-prose text-sm text-pretty",
-                app.description
-                  ? "text-foreground/80"
-                  : "italic text-muted-foreground",
-              )}
-            >
-              {app.description ||
-                (isSystem
-                  ? t("card.noDescription")
-                  : t("details.noDescription"))}
-            </p>
+            {facts.length > 0 && (
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-10">
+                {facts.map((fact) => (
+                  <div key={fact.key} className="flex min-w-0 flex-col gap-0.5">
+                    <dt className="text-xs text-muted-foreground">
+                      {fact.label}
+                    </dt>
+                    <dd className="truncate text-sm font-medium">
+                      {fact.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
-        </div>
-
-        {facts.length > 0 && (
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-10">
-            {facts.map((fact) => (
-              <div key={fact.key} className="flex min-w-0 flex-col gap-0.5">
-                <dt className="text-xs text-muted-foreground">{fact.label}</dt>
-                <dd className="truncate text-sm font-medium">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
         )}
-      </header>
-
-      <Separator />
-
-      <MenuList app={app} />
-    </section>
+      </IGRPDetailPage>
+      {!isSystem && (
+        <ApplicationFormDialog
+          open={open}
+          onOpenChange={setOpen}
+          application={app}
+        />
+      )}
+    </>
   );
 }

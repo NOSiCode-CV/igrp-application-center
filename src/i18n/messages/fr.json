@@ -684,13 +684,11 @@
       "loadingImage": "Récupération de l’image...",
       "uploadSuccessTitle": "Image téléversée",
       "uploadErrorTitle": "Erreur de téléversement.",
-      "backToList": "Toutes les applications",
       "openApp": "Ouvrir l’application",
       "noDescription": "Pas encore de description. Ajoutez-en une avec Modifier.",
       "uploadInvalidType": "Choisissez un fichier image (PNG, JPG ou WebP).",
       "uploadSaveError": "L’image a été téléversée mais n’a pas pu être enregistrée sur l’application.",
       "facts": {
-        "type": "Type",
         "address": "Adresse",
         "owner": "Responsable",
         "updated": "Dernière modification"
@@ -699,6 +697,13 @@
         "internal": "Interne",
         "external": "Externe",
         "system": "Système"
+      },
+      "back": "Retour aux applications",
+      "fallbackTitle": "Application",
+      "code": "Code",
+      "tabs": {
+        "details": "Détails",
+        "menus": "Menus"
       }
     },
     "form": {
