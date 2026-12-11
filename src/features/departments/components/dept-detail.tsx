@@ -43,7 +43,12 @@ export function DepartmentDetail({ department, onEdit, onManageApps }: Props) {
       {
         label: t("tabPermissions"),
         value: "permissions",
-        content: <PermissionList departmentCode={department.code} />,
+        content: (
+          <PermissionList
+            departmentCode={department.code}
+            departmentName={department.name}
+          />
+        ),
       },
       {
         label: t("tabMenus"),
@@ -51,7 +56,7 @@ export function DepartmentDetail({ department, onEdit, onManageApps }: Props) {
         content: <MenuPermissions departmentCode={department.code} />,
       },
     ],
-    [department.code, t],
+    [department.code, department.name, t],
   );
 
   const requestedTab = searchParams.get("tab");

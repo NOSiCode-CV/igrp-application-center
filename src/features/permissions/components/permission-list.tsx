@@ -34,9 +34,13 @@ import { ManageResourcesModal } from "./resource-manage-modal";
 
 interface PermissionListProps {
   departmentCode: string;
+  departmentName?: string;
 }
 
-export function PermissionList({ departmentCode }: PermissionListProps) {
+export function PermissionList({
+  departmentCode,
+  departmentName,
+}: PermissionListProps) {
   const t = useTranslations("permissions");
   const serverError = useServerErrorMessage();
   const { compare } = useIGRPFormat();
@@ -286,6 +290,7 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
 
       <ManageResourcesModal
         departmentCode={departmentCode}
+        departmentName={departmentName}
         open={openManageResources}
         onOpenChange={setOpenManageResources}
       />

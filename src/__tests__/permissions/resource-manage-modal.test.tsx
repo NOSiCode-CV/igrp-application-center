@@ -34,7 +34,12 @@ const resource = (name: string) => ({
 
 const show = () =>
   renderWithIntl(
-    <ManageResourcesModal departmentCode="RH" open onOpenChange={() => {}} />,
+    <ManageResourcesModal
+      departmentCode="RH"
+      departmentName="Recursos Humanos"
+      open
+      onOpenChange={() => {}}
+    />,
   );
 
 beforeEach(() => {
@@ -62,7 +67,7 @@ describe("ManageResourcesModal", () => {
   it("titles the dialog with the department", () => {
     show();
     expect(
-      screen.getByRole("dialog", { name: /Recursos de RH/ }),
+      screen.getByRole("dialog", { name: /Recursos de Recursos Humanos/ }),
     ).toBeInTheDocument();
   });
 
@@ -102,7 +107,7 @@ describe("ManageResourcesModal", () => {
       screen.getByRole("switch", { name: "Remover recurso OLD" }),
     );
     const dialog = await screen.findByRole("alertdialog");
-    expect(dialog).toHaveAccessibleName("Remover «OLD» de RH?");
+    expect(dialog).toHaveAccessibleName("Remover «OLD» de Recursos Humanos?");
     expect(dialog).toHaveAccessibleDescription(
       "Os perfis deste departamento deixam de ter acesso a este recurso. Pode voltar a adicioná-lo.",
     );

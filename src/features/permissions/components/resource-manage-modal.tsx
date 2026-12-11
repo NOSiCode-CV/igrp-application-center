@@ -40,16 +40,20 @@ import { entityStatus } from "@/lib/utilities";
 
 interface ManageResourcesModalProps {
   departmentCode: string;
+  /** Shown in titles; falls back to the code. */
+  departmentName?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function ManageResourcesModal({
   departmentCode,
+  departmentName,
   open,
   onOpenChange,
 }: ManageResourcesModalProps) {
   const t = useTranslations("permissions.resources");
+  const department = departmentName ?? departmentCode;
   const serverError = useServerErrorMessage();
   const statusLabel = useStatusLabel();
   const { compare } = useIGRPFormat();
@@ -323,7 +327,7 @@ export function ManageResourcesModal({
                 className="size-5"
                 strokeWidth={2}
               />
-              {t("title", { department: departmentCode })}
+              {t("title", { department })}
             </DialogTitle>
             <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
@@ -402,7 +406,7 @@ export function ManageResourcesModal({
         }}
         title={t("remove.title", {
           name: resourceToRemove?.name ?? "",
-          department: departmentCode,
+          department,
         })}
         description={t("remove.description")}
         onAction={handleConfirmRemove}
