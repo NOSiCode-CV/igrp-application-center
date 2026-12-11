@@ -65,8 +65,9 @@ export function UserProfileEditableName({
   if (editing) {
     return (
       <div className="flex flex-col gap-1 mb-1">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <IGRPInputText
+            aria-label={t("nameEditor.label")}
             value={draft}
             maxLength={maxLength}
             disabled={saving}
@@ -119,7 +120,7 @@ export function UserProfileEditableName({
   }
 
   return (
-    <div className="flex items-center gap-2 mb-1 group">
+    <div className="flex min-w-0 flex-wrap items-center gap-2 mb-1 group">
       <h1 className="text-2xl font-bold tracking-tight">
         {name || fallback || t("notAvailable")}
       </h1>

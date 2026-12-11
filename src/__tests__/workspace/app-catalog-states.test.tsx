@@ -284,7 +284,7 @@ describe("AppCatalog empty and error states", () => {
     render(<AppCatalog />);
 
     await userEvent.type(
-      screen.getByRole("searchbox", { name: /procurar aplicações/i }),
+      screen.getByRole("searchbox", { name: /pesquisar aplicações/i }),
       "zzz",
     );
     expect(
@@ -313,7 +313,7 @@ describe("AppCatalog empty and error states", () => {
     appsQuery.data = APPS;
     render(<AppCatalog />);
     const search = screen.getByRole("searchbox", {
-      name: /procurar aplicações/i,
+      name: /pesquisar aplicações/i,
     });
 
     await userEvent.type(search, "alp");
@@ -339,7 +339,7 @@ describe("AppCatalog empty and error states", () => {
     // With a search ALSO active, the search is the real cause — telling the
     // user to click a star would send them after the wrong thing.
     await userEvent.type(
-      screen.getByRole("searchbox", { name: /procurar aplicações/i }),
+      screen.getByRole("searchbox", { name: /pesquisar aplicações/i }),
       "zzz",
     );
     expect(screen.queryByText(/ainda sem favoritos/i)).not.toBeInTheDocument();
@@ -453,7 +453,7 @@ describe("AppCatalog sort control", () => {
     appsQuery.data = APPS;
     render(<AppCatalog />);
 
-    expect(screen.getByText("Ordenar por:")).toBeInTheDocument();
+    expect(screen.getByText("Ordenar por")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Predefinido" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -483,31 +483,124 @@ describe("AppCatalog sort control", () => {
 });
 
 describe("AppCatalog keyboard access", () => {
-  it("focuses the search box on /", async () => {
+  it("search has a visible label and the slash hint", () => {
     appsQuery.data = APPS;
     render(<AppCatalog />);
 
     const search = screen.getByRole("searchbox", {
-      name: /procurar aplicações/i,
+      name: "Pesquisar aplicações",
     });
-    expect(search).not.toHaveFocus();
+    expect(search).toHaveAttribute("placeholder", "Pesquisar aplicações…");
+    expect(search).toHaveAttribute("aria-keyshortcuts", "/");
+    expect(document.querySelector("kbd")).toHaveTextContent("/");
+  });
 
+  it("slash focuses the search from the catalog", async () => {
+    appsQuery.data = APPS;
+    render(<AppCatalog />);
+
+    const search = screen.getByRole("searchbox", {
+      name: /pesquisar aplicações/i,
+    });
+    screen.getByRole("button", { name: "Favoritos" }).focus();
     await userEvent.keyboard("/");
     expect(search).toHaveFocus();
   });
 
-  it("does not hijack / while the user is typing", async () => {
+  it("does not listen outside the catalog", async () => {
     appsQuery.data = APPS;
-    render(<AppCatalog />);
+    render(
+      <>
+        <button type="button">fora</button>
+        <AppCatalog />
+      </>,
+    );
+
+    screen.getByRole("button", { name: "fora" }).focus();
+    await userEvent.keyboard("/");
+    expect(
+      screen.getByRole("searchbox", { name: /pesquisar aplicações/i }),
+    ).not.toHaveFocus();
+  });
+
+  it("slash does not steal typing", async () => {
+    appsQuery.data = APPS;
+    render(
+      <>
+        <AppCatalog />
+        <div role="menu">
+          <button type="button" role="menuitem">
+            item
+          </button>
+        </div>
+      </>,
+    );
 
     const search = screen.getByRole("searchbox", {
-      name: /procurar aplicações/i,
+      name: /pesquisar aplicações/i,
     });
     await userEvent.click(search);
     await userEvent.keyboard("a/b");
-
-    // The slash has to reach the field, not be swallowed as a shortcut.
     expect(search).toHaveValue("a/b");
+  });
+
+  it("slash inside a menu or dialog inside the catalog keeps focus", async () => {
+    appsQuery.data = APPS;
+    render(<AppCatalog />);
+    const section = document.querySelector("section") as HTMLElement;
+    for (const role of ["menu", "dialog"]) {
+      const box = document.createElement("div");
+      box.setAttribute("role", role);
+      const inner = document.createElement("button");
+      box.append(inner);
+      section.append(box);
+      inner.focus();
+      await userEvent.keyboard("/");
+      expect(inner).toHaveFocus();
+    }
+  });
+});
+
+describe("AppCatalog filters", () => {
+  it("labels the filters", () => {
+    appsQuery.data = APPS;
+    render(<AppCatalog />);
+
+    expect(screen.getByText("Tipo")).toBeInTheDocument();
+    expect(screen.getByText("Ordenar por")).toBeInTheDocument();
+    for (const name of ["Todas", "Interna", "Externa", "Sistema"]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("type filter narrows the cards", async () => {
+    appsQuery.data = [
+      { code: "I", name: "Interna1", type: "INTERNAL", status: "ACTIVE" },
+      { code: "E", name: "Externa1", type: "EXTERNAL", status: "ACTIVE" },
+      { code: "S", name: "Sistema1", type: "SYSTEM", status: "ACTIVE" },
+    ] as unknown as ApplicationDTO[];
+    render(<AppCatalog />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Externa" }));
+    expect(screen.getByText("Externa1")).toBeInTheDocument();
+    expect(screen.queryByText("Interna1")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sistema1")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Sistema" }));
+    expect(screen.getByText("Sistema1")).toBeInTheDocument();
+    expect(screen.queryByText("Externa1")).not.toBeInTheDocument();
+  });
+
+  it("favorites empty state teaches the star", async () => {
+    appsQuery.data = APPS;
+    render(<AppCatalog />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Favoritos" }));
+    expect(
+      screen.getByText(
+        "Marque uma aplicação com a estrela para a encontrar aqui.",
+      ),
+    ).toBeInTheDocument();
   });
 });
 
@@ -520,7 +613,7 @@ describe("AppCatalog assistive announcements", () => {
     expect(live).toHaveTextContent("");
 
     await userEvent.type(
-      screen.getByRole("searchbox", { name: /procurar aplicações/i }),
+      screen.getByRole("searchbox", { name: /pesquisar aplicações/i }),
       "alp",
     );
     // Debounced, so it speaks once the user pauses rather than per keystroke.

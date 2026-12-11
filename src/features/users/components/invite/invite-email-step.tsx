@@ -9,6 +9,7 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
+  IGRPAuthCardLayout,
   IGRPIcon,
   InputGroup,
   InputGroupAddon,
@@ -21,10 +22,11 @@ import {
   type InviteEmailFormArgs,
   makeInviteEmailFormSchema,
 } from "../../user-schemas";
-import { InviteStepHeader } from "./invite-step-header";
+import { useInviteChrome, useInviteSteps } from "./use-invite-chrome";
 
 interface InviteEmailStepProps {
   defaultEmail?: string;
+  department?: string;
   error?: string;
   isSubmitting: boolean;
   onSubmit: (email: string) => void;
@@ -32,16 +34,21 @@ interface InviteEmailStepProps {
 
 export function InviteEmailStep({
   defaultEmail,
+  department,
   error,
   isSubmitting,
   onSubmit,
 }: InviteEmailStepProps) {
   const t = useTranslations("users.invite.accept.emailStep");
-  const tv = useTranslations("users.validation");
-  const schema = useMemo(() => makeInviteEmailFormSchema(tv), [tv]);
+  const chrome = useInviteChrome();
+  const steps = useInviteSteps();
+  const formatError = t("formatError");
+  const schema = useMemo(
+    () => makeInviteEmailFormSchema(formatError),
+    [formatError],
+  );
   const form = useForm<InviteEmailFormArgs>({
     resolver: zodResolver(schema),
-    mode: "onTouched",
     defaultValues: { email: defaultEmail ?? "" },
   });
 
@@ -52,20 +59,21 @@ export function InviteEmailStep({
   const fieldInvalid = Boolean(error) || Boolean(form.formState.errors.email);
 
   return (
-    <div className="flex flex-col gap-8">
-      <InviteStepHeader
-        icon="Mail"
-        eyebrow={t("eyebrow")}
-        title={t("title")}
-        description={t("description")}
-      />
-
+    <IGRPAuthCardLayout
+      {...chrome}
+      title={t("title")}
+      description={
+        department
+          ? t("description", { department })
+          : t("descriptionNoDepartment")
+      }
+      steps={steps}
+      current="email"
+    >
       <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
         <FieldGroup>
           <Field data-invalid={fieldInvalid || undefined}>
-            <FieldLabel htmlFor="email" className="sr-only">
-              {t("emailLabel")}
-            </FieldLabel>
+            <FieldLabel htmlFor="email">{t("emailLabel")}</FieldLabel>
             <InputGroup>
               <InputGroupAddon>
                 <IGRPIcon iconName="Mail" aria-hidden="true" />
@@ -95,7 +103,7 @@ export function InviteEmailStep({
           type="submit"
           size="lg"
           className="w-full"
-          disabled={isSubmitting || !form.formState.isValid}
+          disabled={isSubmitting}
         >
           {isSubmitting ? (
             <IGRPIcon
@@ -104,12 +112,9 @@ export function InviteEmailStep({
               className="animate-spin"
             />
           ) : null}
-          {isSubmitting ? t("submitting") : t("submit")}
-          {!isSubmitting ? (
-            <IGRPIcon iconName="ArrowRight" data-icon="inline-end" />
-          ) : null}
+          {t("submit")}
         </Button>
       </form>
-    </div>
+    </IGRPAuthCardLayout>
   );
 }

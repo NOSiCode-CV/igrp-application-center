@@ -58,6 +58,11 @@ function wrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
+const shell = {
+  back: { href: "/settings/users", label: "Voltar a Utilizadores" },
+  entity: { title: "Ana" },
+};
+
 describe("UserDetailsTabs lazy mounting", () => {
   // biome-ignore lint/suspicious/noExplicitAny: <any is not recommmend to use>
   const user = { id: "u1", username: "u1" } as any;
@@ -67,14 +72,14 @@ describe("UserDetailsTabs lazy mounting", () => {
   });
 
   it("mounts only the active tab on initial render", () => {
-    render(<UserDetailsTabs user={user} />, { wrapper });
+    render(<UserDetailsTabs user={user} {...shell} />, { wrapper });
     expect(screen.getByTestId("role-list")).toBeInTheDocument();
     expect(screen.queryByTestId("audit")).not.toBeInTheDocument();
     expect(screen.queryByTestId("metadata")).not.toBeInTheDocument();
   });
 
   it("links each tab to ?tab=<value>", () => {
-    render(<UserDetailsTabs user={user} />, { wrapper });
+    render(<UserDetailsTabs user={user} {...shell} />, { wrapper });
     expect(screen.getByRole("link", { name: /auditoria/i })).toHaveAttribute(
       "href",
       "?tab=audit",
@@ -87,7 +92,7 @@ describe("UserDetailsTabs lazy mounting", () => {
 
   it("marks only the requested tab current", () => {
     searchParamsStore.current = new URLSearchParams("tab=metadata");
-    render(<UserDetailsTabs user={user} />, { wrapper });
+    render(<UserDetailsTabs user={user} {...shell} />, { wrapper });
     expect(screen.getByRole("link", { name: /metadados/i })).toHaveAttribute(
       "aria-current",
       "page",
@@ -96,9 +101,7 @@ describe("UserDetailsTabs lazy mounting", () => {
       screen.getByRole("link", { name: /auditoria/i }),
     ).not.toHaveAttribute("aria-current");
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("navigation", { name: "Secções do utilizador" }),
-    ).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Ana");
   });
 
   it("shows no stale pending state after a click and Back", async () => {
@@ -107,7 +110,7 @@ describe("UserDetailsTabs lazy mounting", () => {
         searchParamsStore.current = new URLSearchParams(q);
         for (const cb of subscribers) cb();
       });
-    render(<UserDetailsTabs user={user} />, { wrapper });
+    render(<UserDetailsTabs user={user} {...shell} />, { wrapper });
     await userEvent.click(screen.getByRole("link", { name: /auditoria/i }));
     await setTab("tab=audit"); // URL follows the click
     await setTab(""); // browser Back
@@ -123,14 +126,14 @@ describe("UserDetailsTabs lazy mounting", () => {
 
   it("opens the tab named in the URL", () => {
     searchParamsStore.current = new URLSearchParams("tab=metadata");
-    render(<UserDetailsTabs user={user} />, { wrapper });
+    render(<UserDetailsTabs user={user} {...shell} />, { wrapper });
     expect(screen.getByTestId("metadata")).toBeInTheDocument();
     expect(screen.queryByTestId("role-list")).not.toBeInTheDocument();
   });
 
   it("falls back to the first tab when the URL names an unknown tab", () => {
     searchParamsStore.current = new URLSearchParams("tab=nope");
-    render(<UserDetailsTabs user={user} />, { wrapper });
+    render(<UserDetailsTabs user={user} {...shell} />, { wrapper });
     expect(screen.getByTestId("role-list")).toBeInTheDocument();
   });
 });

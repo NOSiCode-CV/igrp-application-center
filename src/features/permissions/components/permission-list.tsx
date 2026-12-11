@@ -34,9 +34,13 @@ import { ManageResourcesModal } from "./resource-manage-modal";
 
 interface PermissionListProps {
   departmentCode: string;
+  departmentName?: string;
 }
 
-export function PermissionList({ departmentCode }: PermissionListProps) {
+export function PermissionList({
+  departmentCode,
+  departmentName,
+}: PermissionListProps) {
   const t = useTranslations("permissions");
   const serverError = useServerErrorMessage();
   const { compare } = useIGRPFormat();
@@ -100,20 +104,22 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
     setProcessingPermission(permissionName);
     try {
       if (isEnabled) {
-        await addPermissions.mutateAsync({
+        const result = await addPermissions.mutateAsync({
           departmentCode,
           permissionCodes: [permissionName],
         });
+        if (!result.success) throw new Error(result.error);
         igrpToast({
           id: `permissions.toggle-${permissionName}`,
           type: "success",
           title: t("toast.addedTitle"),
         });
       } else {
-        await removePermissions.mutateAsync({
+        const result = await removePermissions.mutateAsync({
           departmentCode,
           permissionCodes: [permissionName],
         });
+        if (!result.success) throw new Error(result.error);
         igrpToast({
           id: `permissions.toggle-${permissionName}`,
           type: "success",
@@ -130,6 +136,8 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
             ? serverError(error.message)
             : t("toast.unknownError"),
       });
+      // Rethrown so the revoke dialog stays open (R20).
+      throw error;
     } finally {
       setProcessingPermission(null);
     }
@@ -249,10 +257,11 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
                                 disabled={processingPermission !== null}
                                 onCheckedChange={(checked) => {
                                   if (checked) {
+                                    // The toast already shows the failure.
                                     handleTogglePermission(
                                       permission.name,
                                       true,
-                                    );
+                                    ).catch(() => {});
                                   } else {
                                     setPermissionToRevoke(permission.name);
                                   }
@@ -286,6 +295,7 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
 
       <ManageResourcesModal
         departmentCode={departmentCode}
+        departmentName={departmentName}
         open={openManageResources}
         onOpenChange={setOpenManageResources}
       />
@@ -300,16 +310,14 @@ export function PermissionList({ departmentCode }: PermissionListProps) {
           permissionToRevoke
             ? t("revoke.description", {
                 name: permissionToRevoke,
-                department: departmentCode,
+                department: departmentName ?? departmentCode,
               })
             : ""
         }
-        onAction={() => {
-          if (permissionToRevoke) {
-            const name = permissionToRevoke;
-            setPermissionToRevoke(null);
-            void handleTogglePermission(name, false);
-          }
+        onAction={async () => {
+          if (!permissionToRevoke) return;
+          await handleTogglePermission(permissionToRevoke, false);
+          setPermissionToRevoke(null);
         }}
         cancelLabel={t("revoke.cancel")}
         actionLabel={t("revoke.confirm")}

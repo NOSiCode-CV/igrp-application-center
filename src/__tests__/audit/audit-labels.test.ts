@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import {
   ACCESS_REPORT_STATUSES,
   AUDIT_STATUS,
+  auditActionLabel,
   auditStatus,
   SETTINGS_AREA_KEYS,
   SETTINGS_ENTITY_TYPE_KEYS,
@@ -102,5 +103,28 @@ describe("audit labels", () => {
     expect(areaLabel(t, undefined)).toBe("—");
     expect(entityTypeLabel(t, "NEW_TYPE")).toBe("NEW_TYPE");
     expect(operationLabel(t, "")).toBe("—");
+  });
+});
+
+describe("auditActionLabel", () => {
+  it("actions are in Portuguese", () => {
+    const cases: [string, string][] = [
+      ["TOKEN_ISSUED", "Token emitido"],
+      ["Token Issued", "Token emitido"],
+      ["token-issued", "Token emitido"],
+      ["SESSION_CREATED", "Sessão iniciada"],
+      ["ACCESS_DENIED", "Acesso negado"],
+      ["SESSION_EXPIRED", "Sessão expirada"],
+      ["SESSION_TERMINATED", "Sessão terminada"],
+    ];
+    for (const [raw, label] of cases)
+      expect(auditActionLabel(t, raw)).toEqual({ label, known: true });
+  });
+
+  it("unknown actions come back raw and flagged", () => {
+    expect(auditActionLabel(t, "FOO_BAR")).toEqual({
+      label: "FOO_BAR",
+      known: false,
+    });
   });
 });

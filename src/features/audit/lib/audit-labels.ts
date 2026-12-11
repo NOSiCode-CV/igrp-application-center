@@ -6,6 +6,8 @@ import {
   SettingsOperation,
 } from "@igrp/platform-access-management-client-ts";
 
+import type { AuditTranslator } from "./i18n";
+
 /* The API codes of every enum on the audit screen, each mapped to its
    `audit.*` catalog key (and, for a status, its badge color). The labels live
    in the catalogs (see `./i18n`): filters and table cells read the same ones,
@@ -36,6 +38,32 @@ export function auditStatus(status: string): IGRPStatus {
     (AUDIT_STATUS as Record<string, { status: IGRPStatus }>)[status]?.status ??
     "inactive"
   );
+}
+
+/* `action` is a free string in the client (no enum): these are the values the
+   platform writes today. Anything else is shown raw. */
+const AUDIT_EVENT_KEYS = {
+  TOKEN_ISSUED: "tokenIssued",
+  SESSION_CREATED: "sessionCreated",
+  ACCESS_DENIED: "accessDenied",
+  SESSION_EXPIRED: "sessionExpired",
+  SESSION_TERMINATED: "sessionTerminated",
+} as const;
+
+/** An access-report action in the user's language; `known: false` means the label is the raw value. */
+export function auditActionLabel(
+  t: AuditTranslator,
+  action: string,
+): { label: string; known: boolean } {
+  const key = (AUDIT_EVENT_KEYS as Record<string, string | undefined>)[
+    action
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]+/g, "_")
+  ];
+  return key
+    ? { label: t(`event.${key}` as "event.tokenIssued"), known: true }
+    : { label: action, known: false };
 }
 
 /** Statuses the Access Report can return (guide §3.4). */

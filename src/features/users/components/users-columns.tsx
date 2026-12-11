@@ -80,7 +80,13 @@ export function getTableColumns(
         const nameValue = row.original.name;
         const name =
           nameValue && String(nameValue) !== "null" ? String(nameValue) : email;
-        return <IdentityCell label={name || email} secondary={email} />;
+        return (
+          <IdentityCell
+            label={name || email}
+            secondary={email}
+            href={`/settings/users/${row.original.id}`}
+          />
+        );
       },
     },
     {

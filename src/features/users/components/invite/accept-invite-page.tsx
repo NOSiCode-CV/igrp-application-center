@@ -4,7 +4,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 
 import {
-  IGRPIcon,
+  IGRPAuthCardLayout,
+  IGRPLoadingState,
+  IGRPOtpField,
+  type IGRPOtpResult,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import { useSession } from "next-auth/react";
@@ -19,33 +22,25 @@ import {
 } from "@/features/users/use-users";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
-import { InviteCardShell, type InviteStepIndex } from "./invite-card-shell";
 import { InviteEmailStep } from "./invite-email-step";
 import { InviteErrorState } from "./invite-error-state";
 import {
   classifyInviteError,
   initialStep,
   inviteFlowReducer,
-  RESEND_COOLDOWN_MS,
   type Step,
 } from "./invite-flow-state";
-import { InviteOtpStep } from "./invite-otp-step";
 import { InviteRejectedStep } from "./invite-rejected-step";
 import { InviteResponseStep, toInvitationLike } from "./invite-response-step";
+import { useInviteChrome, useInviteSteps } from "./use-invite-chrome";
 
-function stepIndex(kind: Step["kind"]): InviteStepIndex | undefined {
-  switch (kind) {
-    case "email-entry":
-    case "email-auto-submit":
-      return 0;
-    case "otp-entry":
-      return 1;
-    case "response":
-      return 2;
-    default:
-      return undefined;
-  }
-}
+const ERROR_KIND_BY_STEP: Partial<
+  Record<Step["kind"], "invalid" | "mismatch" | "expired">
+> = {
+  "invalid-invitation": "invalid",
+  "email-mismatch": "mismatch",
+  "token-expired": "expired",
+};
 
 export function AcceptInvitePage() {
   const searchParams = useSearchParams();
@@ -72,6 +67,26 @@ export function AcceptInvitePage() {
   });
 
   const [step, dispatch] = useReducer(inviteFlowReducer, initialStep);
+  const chrome = useInviteChrome();
+  const steps = useInviteSteps();
+  const invitationLike = invitation ? toInvitationLike(invitation) : null;
+  const dept = [invitationLike?.department ?? []].flat()[0];
+  const departmentName = dept?.description || dept?.code;
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const firstStepRef = useRef(true);
+  // shortcut: o DS não foca o h1 ao mudar de passo, mudar quando IGRPAuthCardLayout tiver autoFocusTitle
+  // biome-ignore lint/correctness/useExhaustiveDependencies: step.kind is the trigger
+  useEffect(() => {
+    if (firstStepRef.current) {
+      firstStepRef.current = false;
+      return;
+    }
+    const h1 = rootRef.current?.querySelector("h1");
+    if (!h1) return;
+    h1.tabIndex = -1;
+    h1.focus();
+  }, [step.kind]);
 
   const autoSubmittedEmailRef = useRef<string | null>(null);
 
@@ -97,9 +112,9 @@ export function AcceptInvitePage() {
     if (invitationError || !invitation) {
       const message = (invitationError as Error | null)?.message;
       if (classifyInviteError(message) === "expired") {
-        dispatch({ type: "bootstrap-expired", message });
+        dispatch({ type: "bootstrap-expired" });
       } else {
-        dispatch({ type: "bootstrap-fail", message });
+        dispatch({ type: "bootstrap-fail" });
       }
       return;
     }
@@ -132,30 +147,15 @@ export function AcceptInvitePage() {
     (message: string | undefined) => {
       const cls = classifyInviteError(message);
       if (cls === "expired") {
-        dispatch({ type: "token-expired", message });
+        dispatch({ type: "token-expired" });
       } else if (cls === "mismatch") {
-        dispatch({ type: "email-mismatch", message });
+        dispatch({ type: "email-mismatch" });
+      } else if (cls === "invalid") {
+        dispatch({ type: "invitation-invalid" });
       } else {
         dispatch({
           type: "email-error",
           message: message ?? t("errors.emailValidation"),
-        });
-      }
-    },
-    [t],
-  );
-
-  const dispatchOtpFailure = useCallback(
-    (message: string | undefined) => {
-      const cls = classifyInviteError(message);
-      if (cls === "expired") {
-        dispatch({ type: "token-expired", message });
-      } else if (cls === "mismatch") {
-        dispatch({ type: "email-mismatch", message });
-      } else {
-        dispatch({
-          type: "otp-error",
-          message: message ?? t("errors.invalidCode"),
         });
       }
     },
@@ -183,67 +183,65 @@ export function AcceptInvitePage() {
   );
 
   const handleOtpSubmit = useCallback(
-    (otpCode: string) => {
-      if (!token) return;
-      validateOtp.mutate(
-        { token, otpCode },
-        {
-          onSuccess: (result) => {
-            if (!result.success) {
-              dispatchOtpFailure(result.error);
-              return;
-            }
-            dispatch({ type: "otp-validated" });
-          },
-          onError: (err) => dispatchOtpFailure((err as Error).message),
-        },
-      );
-    },
-    [token, validateOtp, dispatchOtpFailure],
-  );
-
-  const handleResend = useCallback(() => {
-    if (step.kind !== "otp-entry" || !token) return;
-    const email = step.email;
-    validateEmail.mutate(
-      { token, email },
-      {
-        onSuccess: (result) => {
-          if (!result.success) {
-            if (classifyInviteError(result.error) === "expired") {
-              dispatch({ type: "token-expired", message: result.error });
-              return;
-            }
-            igrpToast({
-              type: "error",
-              id: "invite.resend",
-              title: t("toasts.resendFailed"),
-              description: serverError(result.error),
-            });
-            return;
-          }
-          dispatch({ type: "resend-sent" });
-          igrpToast({
-            type: "success",
-            id: "invite.resend",
-            title: t("toasts.resendSuccess"),
-          });
-        },
-        onError: (err) => {
-          const message = (err as Error).message;
-          if (classifyInviteError(message) === "expired") {
-            dispatch({ type: "token-expired", message });
-            return;
-          }
+    async (otpCode: string): Promise<IGRPOtpResult> => {
+      if (!token) return { error: "invalid" };
+      let error: string | undefined;
+      try {
+        const result = await validateOtp.mutateAsync({ token, otpCode });
+        if (result.success) {
+          dispatch({ type: "otp-validated" });
+          return { ok: true };
+        }
+        error = result.error;
+      } catch (err) {
+        error = (err as Error).message;
+        if (classifyInviteError(error) === "other") {
           igrpToast({
             type: "error",
-            id: "invite.resend",
-            title: t("toasts.resendFailed"),
-            description: serverError(message),
+            id: "invite.otp",
+            title: t("toasts.otpFailed"),
+            description: serverError(error),
           });
-        },
-      },
-    );
+          // A rejection makes the DS go back to idle without a field error.
+          throw err;
+        }
+      }
+      const cls = classifyInviteError(error);
+      if (cls === "expired") dispatch({ type: "token-expired" });
+      else if (cls === "mismatch") dispatch({ type: "email-mismatch" });
+      else if (cls === "invalid") dispatch({ type: "invitation-invalid" });
+      return { error: "invalid" };
+    },
+    [token, validateOtp, t, serverError, igrpToast],
+  );
+
+  const handleResend = useCallback(async () => {
+    if (step.kind !== "otp-entry" || !token) return;
+    let error: string | undefined;
+    try {
+      const result = await validateEmail.mutateAsync({
+        token,
+        email: step.email,
+      });
+      if (result.success) return;
+      error = result.error;
+    } catch (err) {
+      error = (err as Error).message;
+    }
+    const cls = classifyInviteError(error);
+    if (cls === "expired") dispatch({ type: "token-expired" });
+    else if (cls === "mismatch") dispatch({ type: "email-mismatch" });
+    else if (cls === "invalid") dispatch({ type: "invitation-invalid" });
+    if (cls === "other") {
+      igrpToast({
+        type: "error",
+        id: "invite.resend",
+        title: t("toasts.resendFailed"),
+        description: serverError(error),
+      });
+    }
+    // A rejection keeps the DS from showing «resent» and restarting the countdown.
+    throw new Error(error);
   }, [step, token, validateEmail, t, serverError, igrpToast]);
 
   const handleChangeEmail = useCallback(
@@ -266,13 +264,7 @@ export function AcceptInvitePage() {
             });
             return;
           }
-          igrpToast({
-            type: "success",
-            id: "invite.accept",
-            title: t("toasts.accepted"),
-            description: t("toasts.acceptedDescription"),
-          });
-          window.location.assign("/");
+          window.location.assign("/?convite=aceite");
         },
         onError: (err) =>
           igrpToast({
@@ -331,7 +323,11 @@ export function AcceptInvitePage() {
           if (!result.success) {
             const cls = classifyInviteError(result.error);
             if (cls === "expired") {
-              dispatch({ type: "token-expired", message: result.error });
+              dispatch({ type: "token-expired" });
+              return;
+            }
+            if (cls === "invalid") {
+              dispatch({ type: "invitation-invalid" });
               return;
             }
             igrpToast({
@@ -351,7 +347,11 @@ export function AcceptInvitePage() {
           const message = (err as Error).message;
           const cls = classifyInviteError(message);
           if (cls === "expired") {
-            dispatch({ type: "token-expired", message });
+            dispatch({ type: "token-expired" });
+            return;
+          }
+          if (cls === "invalid") {
+            dispatch({ type: "invitation-invalid" });
             return;
           }
           igrpToast({
@@ -366,102 +366,75 @@ export function AcceptInvitePage() {
     );
   }, [stepEmail, token]);
 
-  return (
-    <InviteCardShell step={stepIndex(step.kind)}>
-      {step.kind === "bootstrapping" || step.kind === "email-auto-submit" ? (
-        <LoadingState
-          label={
-            step.kind === "bootstrapping"
-              ? t("loading.validatingInvite")
-              : t("loading.validatingEmail")
-          }
-        />
-      ) : null}
+  // The error state owns its own card, so it renders outside the shell.
+  const errorKind =
+    ERROR_KIND_BY_STEP[step.kind] ??
+    (step.kind === "response" && !invitation && !isLoadingInvitation
+      ? "invalid"
+      : undefined);
 
-      {step.kind === "invalid-invitation" ? (
-        <InviteErrorState
-          kind="invalid"
-          description={step.message}
-          onBackHome={goHome}
-          onSignOut={handleSignOut}
-        />
-      ) : null}
+  const loadingLabel =
+    step.kind === "bootstrapping"
+      ? t("loading.validatingInvite")
+      : step.kind === "email-auto-submit"
+        ? t("loading.validatingEmail")
+        : step.kind === "response" && isLoadingInvitation
+          ? t("loading.loadingInvite")
+          : null;
 
-      {step.kind === "email-mismatch" ? (
-        <InviteErrorState
-          kind="mismatch"
-          description={step.message}
-          onBackHome={goHome}
-          onSignOut={handleSignOut}
-        />
-      ) : null}
+  let content: React.ReactNode = null;
+  if (errorKind) {
+    content = (
+      <InviteErrorState
+        kind={errorKind}
+        signedInEmail={currentUser?.email ?? session?.user?.email ?? undefined}
+        onBackHome={goHome}
+        onSignOut={handleSignOut}
+      />
+    );
+  } else if (loadingLabel) {
+    content = (
+      <IGRPAuthCardLayout
+        {...chrome}
+        title={loadingLabel}
+        steps={steps}
+        current={step.kind === "response" ? "accept" : "email"}
+      >
+        <IGRPLoadingState label={loadingLabel} />
+      </IGRPAuthCardLayout>
+    );
+  } else if (step.kind === "email-entry") {
+    content = (
+      <InviteEmailStep
+        defaultEmail={currentUser?.email ?? session?.user?.email ?? undefined}
+        department={departmentName}
+        error={step.error}
+        isSubmitting={validateEmail.isPending}
+        onSubmit={handleEmailSubmit}
+      />
+    );
+  } else if (step.kind === "otp-entry") {
+    content = (
+      <IGRPOtpField
+        {...chrome}
+        destination={step.email}
+        onSubmit={handleOtpSubmit}
+        onResend={handleResend}
+        onSwitchAccount={handleChangeEmail}
+      />
+    );
+  } else if (step.kind === "response" && invitationLike) {
+    content = (
+      <InviteResponseStep
+        invitation={invitationLike}
+        isSubmitting={respond.isPending}
+        onAccept={handleAccept}
+        onReject={handleReject}
+      />
+    );
+  } else if (step.kind === "rejected") {
+    content = <InviteRejectedStep onBackHome={goHome} />;
+  }
 
-      {step.kind === "token-expired" ? (
-        <InviteErrorState
-          kind="expired"
-          description={step.message}
-          onBackHome={goHome}
-          onSignOut={handleSignOut}
-        />
-      ) : null}
-
-      {step.kind === "email-entry" ? (
-        <InviteEmailStep
-          defaultEmail={currentUser?.email ?? session?.user?.email ?? undefined}
-          error={step.error}
-          isSubmitting={validateEmail.isPending}
-          onSubmit={handleEmailSubmit}
-        />
-      ) : null}
-
-      {step.kind === "otp-entry" ? (
-        <InviteOtpStep
-          email={step.email}
-          otpError={step.otpError}
-          isSubmitting={validateOtp.isPending}
-          isResending={validateEmail.isPending}
-          cooldownUntil={step.lastSentAt + RESEND_COOLDOWN_MS}
-          onSubmit={handleOtpSubmit}
-          onResend={handleResend}
-          onChangeEmail={handleChangeEmail}
-        />
-      ) : null}
-
-      {step.kind === "response" ? (
-        invitation ? (
-          <InviteResponseStep
-            invitation={toInvitationLike(invitation)}
-            isSubmitting={respond.isPending}
-            onAccept={handleAccept}
-            onReject={handleReject}
-          />
-        ) : isLoadingInvitation ? (
-          <LoadingState label={t("loading.loadingInvite")} />
-        ) : (
-          <InviteErrorState
-            kind="invalid"
-            onBackHome={goHome}
-            onSignOut={handleSignOut}
-          />
-        )
-      ) : null}
-
-      {step.kind === "rejected" ? (
-        <InviteRejectedStep onBackHome={goHome} />
-      ) : null}
-    </InviteCardShell>
-  );
-}
-
-export function LoadingState({ label }: { label: string }) {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex flex-col items-center justify-center gap-4 py-8 text-center text-muted-foreground"
-    >
-      <IGRPIcon iconName="Loader2" className="size-8 animate-spin text-link" />
-      <p className="text-sm">{label}</p>
-    </div>
-  );
+  return <div ref={rootRef}>{content}</div>;
 }

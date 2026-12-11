@@ -1,17 +1,16 @@
 "use client";
 
+import { type ReactNode, useId } from "react";
+
 import {
   Button,
-  Drawer,
-  DrawerContent,
-  DrawerTitle,
   IGRPIcon,
-  Sheet,
-  SheetContent,
-  SheetTitle,
+  IGRPResponsivePanel,
 } from "@igrp/igrp-framework-react-design-system";
+import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
+import type { DeptTreeActions } from "../dept-tree-items";
 import type { DepartmentWithChildren } from "../dept-tree-utils";
 import { DepartmentSidebarContent } from "./dept-sidebar-content";
 
@@ -24,67 +23,56 @@ interface Props {
   onOpenChange(open: boolean): void;
   isFiltering: boolean;
   counts: { active: number; inactive: number };
+  departments: DepartmentDTO[];
+  actions: DeptTreeActions;
+  expanded: string[];
+  onExpandedChange(ids: string[]): void;
+  selectedCode: string | null;
+  onSelect(code: string): void;
+  /** The detail, rendered beside the panel. */
+  children: ReactNode;
 }
 
 export function DepartmentSidebar({
-  filtered,
-  searchTerm,
-  onSearchChange,
-  onCreate,
   isOpen,
   onOpenChange,
-  isFiltering,
-  counts,
+  children,
+  ...contentProps
 }: Props) {
   const t = useTranslations("departments.sidebar");
-  const contentProps = {
-    filtered,
-    searchTerm,
-    onSearchChange,
-    onCreate,
-    isFiltering,
-    counts,
-  };
+  const triggerId = useId();
 
   return (
-    <>
-      {/* Hamburger trigger — visible only below lg */}
-      <div className="block lg:hidden mb-4">
-        <Button
-          onClick={() => onOpenChange(true)}
-          variant="outline"
-          className="w-full"
-          aria-label={t("openList")}
+    <div className="flex h-full flex-col">
+      <Button
+        id={triggerId}
+        type="button"
+        variant="outline"
+        className="mb-4 w-full lg:w-auto lg:self-start"
+        onClick={() => onOpenChange(!isOpen)}
+      >
+        <IGRPIcon
+          iconName="Menu"
+          aria-hidden
+          className="size-4"
+          strokeWidth={2}
+        />
+        {t("title")}
+      </Button>
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <IGRPResponsivePanel
+          side="left"
+          breakpoint="lg"
+          trigger={triggerId}
+          title={t("title")}
+          open={isOpen}
+          onOpenChange={onOpenChange}
+          className="w-80"
         >
-          <IGRPIcon iconName="Menu" className="size-4" strokeWidth={2} />
-          {t("listTitle")}
-        </Button>
+          <DepartmentSidebarContent {...contentProps} />
+        </IGRPResponsivePanel>
+        {children}
       </div>
-
-      {/* < sm: Drawer (bottom sheet) */}
-      <div className="sm:hidden">
-        <Drawer open={isOpen} onOpenChange={onOpenChange}>
-          <DrawerContent className="max-h-[90vh] p-4">
-            <DrawerTitle className="sr-only">{t("listTitle")}</DrawerTitle>
-            <DepartmentSidebarContent {...contentProps} />
-          </DrawerContent>
-        </Drawer>
-      </div>
-
-      {/* sm – lg: Sheet (left side) */}
-      <div className="hidden sm:block lg:hidden">
-        <Sheet open={isOpen} onOpenChange={onOpenChange}>
-          <SheetContent side="left" className="w-80 p-4">
-            <SheetTitle className="sr-only">{t("listTitle")}</SheetTitle>
-            <DepartmentSidebarContent {...contentProps} />
-          </SheetContent>
-        </Sheet>
-      </div>
-
-      {/* lg+: static aside */}
-      <aside className="hidden lg:flex lg:flex-col w-80 pr-2 border-accent overflow-y-auto">
-        <DepartmentSidebarContent {...contentProps} />
-      </aside>
-    </>
+    </div>
   );
 }

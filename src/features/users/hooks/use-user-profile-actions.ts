@@ -1,10 +1,7 @@
 "use client";
 
 import { useIGRPToast } from "@igrp/igrp-framework-react-design-system";
-import type {
-  IGRPUserDTO,
-  Status,
-} from "@igrp/platform-access-management-client-ts";
+import type { IGRPUserDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
 
 import { useValidateImageUpload } from "@/features/files/file-validation";
@@ -42,7 +39,7 @@ function handle(
 }
 
 export function useUserProfileActions(user: IGRPUserDTO) {
-  const { mutateAsync: updateUser, isPending: isUpdating } = useUpdateUser();
+  const { mutateAsync: updateUser } = useUpdateUser();
   const uploadFile = useUploadPublicFiles();
   const { igrpToast } = useIGRPToast();
   const t = useTranslations("users");
@@ -119,28 +116,11 @@ export function useUserProfileActions(user: IGRPUserDTO) {
       saveError: t("signature.toasts.updateFailed"),
     });
 
-  const setStatus = async (next: Status) => {
-    const res = await updateUser({ id: user.id, patch: { status: next } });
-    const okTitle =
-      next === "ACTIVE"
-        ? t("profile.toasts.activated")
-        : t("profile.toasts.deactivated");
-    handle(
-      res,
-      okTitle,
-      t("profile.toasts.statusChangeFailed"),
-      igrpToast,
-      serverError,
-    );
-  };
-
   return {
     saveName,
     uploadAvatar,
     uploadSignature,
-    setStatus,
     isUploadingAvatar: uploadFile.isPending,
     isUploadingSignature: uploadFile.isPending,
-    isUpdating,
   };
 }

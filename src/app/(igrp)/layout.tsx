@@ -8,6 +8,7 @@ import { IGRPSectionPermissions } from "@igrp/framework-next-ui";
 
 import { setLocale } from "@/i18n/actions";
 import { createConfig } from "@/igrp.template.config";
+import { getBreadcrumbRouteLabels } from "@/lib/breadcrumbs";
 import { getLayoutConfig, verifySession } from "@/lib/dal";
 import { IGRPQueryProvider } from "@/providers/query-provider";
 
@@ -30,6 +31,7 @@ export default async function IGRPRootLayout({
   // igrpGetClaims() reads the refreshed access token through the session read
   // that withIGRPAuth registers; it does not depend on verifySession() above.
   const claims = await igrpGetClaims();
+  const breadcrumbRouteLabels = await getBreadcrumbRouteLabels();
 
   // The framework fetches and owns all header data; a slot only adds what
   // renders in its position. The command palette needs no slot: the header
@@ -44,6 +46,7 @@ export default async function IGRPRootLayout({
           header={
             <IGRPLayoutHeader
               config={config}
+              breadcrumbRouteLabels={breadcrumbRouteLabels}
               slots={{
                 // Language selector. The server action crosses to the client
                 // component as a prop; no next-auth coupling (cookie-first app).

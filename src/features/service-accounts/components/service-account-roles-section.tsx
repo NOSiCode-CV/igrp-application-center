@@ -26,9 +26,6 @@ import {
 } from "../use-service-accounts";
 import { RolePickerDialog } from "./role-picker-dialog";
 
-// Stable across renders — a fresh `[]` literal every render would re-seed
-// `ScopedPickerDialog`'s selection effect and wipe unsaved ticks while open.
-
 export function ServiceAccountRolesSection({
   account,
   roles,
@@ -182,14 +179,14 @@ export function ServiceAccountRolesSection({
           open
           onOpenChange={setPicking}
           selectedIds={roleIds}
-          isSaving={busy}
           onConfirm={async ({ scope, selected }) => {
             const change = {
               scope: scope.map((r) => r.id),
               selected: selected.map((r) => r.id),
             };
-            if (await save(change, t("rolesSection.updated")))
-              setPicking(false);
+            // `save` already toasted; throwing keeps the dialog open.
+            if (!(await save(change, t("rolesSection.updated"))))
+              throw new Error(t("rolesSection.saveError"));
           }}
         />
       ) : null}

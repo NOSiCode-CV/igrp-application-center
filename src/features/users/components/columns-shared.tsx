@@ -1,5 +1,7 @@
 "use client";
 
+import type { Route } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import {
@@ -22,9 +24,12 @@ import type { UsersTranslator } from "../lib/i18n";
 export function IdentityCell({
   label,
   secondary,
+  href,
 }: {
   label: string;
   secondary?: string;
+  /** When set, the name is a link to the detail page. */
+  href?: string;
 }) {
   return (
     <div className="flex items-center gap-3">
@@ -35,7 +40,18 @@ export function IdentityCell({
         fallbackClass="text-base bg-primary text-primary-foreground"
       />
       <div>
-        <div className="text-sm leading-none">{label}</div>
+        <div className="text-sm leading-none">
+          {href ? (
+            <Link
+              href={href as Route}
+              className="rounded-sm font-medium text-link underline-offset-4 hover:underline focus-visible:focus-ring"
+            >
+              {label}
+            </Link>
+          ) : (
+            label
+          )}
+        </div>
         {secondary && (
           <span className="text-muted-foreground text-xs">{secondary}</span>
         )}
@@ -49,21 +65,6 @@ export const sortableHeader =
   ({ column }: { column: Column<T, unknown> }) => (
     <IGRPDataTableHeaderSortToggle column={column} title={title} />
   );
-
-export function dateColumn<T extends RowData>(
-  t: UsersTranslator,
-  formatDate: (value: string) => string,
-  accessorKey: string,
-): ColumnDef<T> {
-  return {
-    header: t("columns.invitationDate"),
-    accessorKey,
-    cell: ({ row }: { row: Row<T> }) => {
-      const date = row.getValue(accessorKey);
-      return <div>{date ? formatDate(String(date)) : t("notAvailable")}</div>;
-    },
-  } as ColumnDef<T>;
-}
 
 export function statusColumn<T extends RowData>(
   t: UsersTranslator,
@@ -90,6 +91,7 @@ export function statusColumn<T extends RowData>(
     },
     filterFn: IGRPDataTableFacetedFilterFn,
     size: 100,
+    meta: { mobileStatus: true },
   } as ColumnDef<T>;
 }
 

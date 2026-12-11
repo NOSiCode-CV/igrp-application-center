@@ -48,9 +48,29 @@ const mocks = vi.hoisted(() => ({
   igrpToast: vi.fn(),
   mutateAsync: vi.fn(),
   menus: [] as never[],
+  error: null as Error | null,
+  refetch: vi.fn(),
+  dndProps: undefined as Record<string, unknown> | undefined,
 }));
+vi.mock("@dnd-kit/core", async () => {
+  const actual =
+    await vi.importActual<typeof import("@dnd-kit/core")>("@dnd-kit/core");
+  const { createElement } = await import("react");
+  return {
+    ...actual,
+    DndContext: (props: Record<string, unknown>) => {
+      mocks.dndProps = props;
+      return createElement(actual.DndContext, props);
+    },
+  };
+});
 vi.mock("@/features/applications/use-applications", () => ({
-  useMenus: () => ({ data: mocks.menus, isLoading: false, error: null }),
+  useMenus: () => ({
+    data: mocks.menus,
+    isLoading: false,
+    error: mocks.error,
+    refetch: mocks.refetch,
+  }),
   useUpdateMenu: () => ({ mutateAsync: mocks.mutateAsync }),
   useCreateMenu: () => ({ mutateAsync: vi.fn() }),
   useDeleteMenu: () => ({ mutateAsync: vi.fn() }),
@@ -82,6 +102,7 @@ const internalApp = { code: "APP", type: "INTERNAL" } as ApplicationDTO;
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  mocks.error = null;
 });
 
 describe("MenuList move up / down", () => {
@@ -120,5 +141,47 @@ describe("MenuList move up / down", () => {
     // Only «Ver» is left, so the DS shows a direct button instead of a menu.
     expect(screen.getAllByRole("button", { name: /Ver/ })).toHaveLength(3);
     expect(screen.queryByText(/Mover para/)).toBeNull();
+  });
+});
+
+describe("MenuList accessibility", () => {
+  it("announces the new position after a move", async () => {
+    mocks.mutateAsync.mockResolvedValue({ success: true });
+    renderWithIntl(<MenuList app={internalApp} />);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Ações para Alfa" }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Mover para baixo" }),
+    );
+    const status = await screen.findByText(
+      "«Alfa» movido para a posição 2 de 3.",
+    );
+    expect(status).toHaveAttribute("role", "status");
+  });
+
+  it("labels the list and gives dnd-kit Portuguese announcements", () => {
+    renderWithIntl(<MenuList app={internalApp} />);
+    expect(screen.getByLabelText("Menus, por ordem")).toBeInTheDocument();
+    const a11y = mocks.dndProps?.accessibility as {
+      screenReaderInstructions: { draggable: string };
+      announcements: { onDragStart: (e: unknown) => string };
+    };
+    expect(a11y.screenReaderInstructions.draggable).toBe(
+      "Para reordenar, prima espaço na pega, use as setas e prima espaço para largar. Esc cancela.",
+    );
+    expect(a11y.announcements.onDragStart({ active: { id: "A" } })).toContain(
+      "Alfa",
+    );
+  });
+
+  it("offers retry on a load error and hides the technical message", async () => {
+    mocks.error = new Error("ECONNREFUSED 10.0.0.1");
+    renderWithIntl(<MenuList app={internalApp} />);
+    expect(screen.queryByText(/ECONNREFUSED/)).toBeNull();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Tentar novamente" }),
+    );
+    expect(mocks.refetch).toHaveBeenCalled();
   });
 });

@@ -43,7 +43,9 @@ describe("DepartmentFormDialog toasts", () => {
       screen.getByPlaceholderText(pt.departments.form.namePlaceholder),
       "Recursos Humanos",
     );
-    const save = screen.getByRole("button", { name: pt.departments.form.save });
+    const save = screen.getByRole("button", {
+      name: pt.departments.form.submitCreate,
+    });
 
     for (let attempt = 1; attempt <= 3; attempt++) {
       await user.click(save);

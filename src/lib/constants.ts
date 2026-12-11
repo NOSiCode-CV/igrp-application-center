@@ -4,6 +4,7 @@ export const ROUTES = {
   OAUTH_CLIENT_NEW: "/settings/accounts/clients/new",
   SERVICE_ACCOUNTS: "/settings/accounts/services",
   SERVICE_ACCOUNT_NEW: "/settings/accounts/services/new",
+  USERS: "/settings/users",
 } as const;
 
 export const config = {

@@ -9,7 +9,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  Input,
+  IGRPInputText,
   Switch,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
@@ -89,56 +89,30 @@ export function MenuPageConfigFields({
         />
 
         {isMenuPage && (
-          <FormField
-            control={form.control}
+          <IGRPInputText
             name="pageSlug"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className='after:content-["*"] after:text-destructive'>
-                  {t("relativeUrl")}
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder={t("relativeUrlPlaceholder")}
-                    autoComplete="off"
-                    spellCheck={false}
-                    {...field}
-                    value={field.value ?? ""}
-                    disabled={disabled}
-                  />
-                </FormControl>
-                <FormDescription>{t("relativeUrlHint")}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
+            label={t("relativeUrl")}
+            required
+            placeholder={t("relativeUrlPlaceholder")}
+            autoComplete="off"
+            spellCheck={false}
+            helperText={t("relativeUrlHint")}
+            disabled={disabled}
           />
         )}
 
         {isExternalPage && (
-          <FormField
-            control={form.control}
+          <IGRPInputText
             name="url"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className='after:content-["*"] after:text-destructive'>
-                  {t("externalUrl")}
-                </FormLabel>
-                <FormControl>
-                  <Input
-                    type="url"
-                    inputMode="url"
-                    autoComplete="off"
-                    placeholder={t("externalUrlPlaceholder")}
-                    {...field}
-                    value={field.value ?? ""}
-                    disabled={disabled}
-                  />
-                </FormControl>
-                {/* normalizeMenu always saves external pages with _blank. */}
-                <FormDescription>{t("externalUrlHint")}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
+            type="url"
+            label={t("externalUrl")}
+            required
+            inputMode="url"
+            autoComplete="off"
+            placeholder={t("externalUrlPlaceholder")}
+            // normalizeMenu always saves external pages with _blank.
+            helperText={t("externalUrlHint")}
+            disabled={disabled}
           />
         )}
 

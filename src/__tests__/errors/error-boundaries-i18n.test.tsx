@@ -144,3 +144,47 @@ describe("global error boundary (no providers)", () => {
     expect(document.querySelector("html[lang='pt-CV']")).not.toBeNull();
   });
 });
+
+import HomeError from "@/app/(igrp)/(home)/error";
+import ProfileError from "@/app/(igrp)/(home)/profile/error";
+
+const reference =
+  "Tente novamente. Se o problema continuar, contacte o suporte e indique a referência abc123.";
+
+describe("page error boundaries", () => {
+  it("the workspace error names the page", () => {
+    renderWithIntl(<HomeError error={withDigest("abc123")} reset={() => {}} />);
+    expect(
+      screen.getByText("Não foi possível carregar a página inicial."),
+    ).toBeInTheDocument();
+    expect(screen.getByText(reference)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Tentar novamente" }),
+    ).toBeInTheDocument();
+  });
+
+  it("without a digest the description has no reference", () => {
+    renderWithIntl(<HomeError error={new Error("x")} reset={() => {}} />);
+    expect(
+      screen.getByText(
+        "Tente novamente. Se o problema continuar, contacte o suporte.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("the profile has its own error page", () => {
+    renderWithIntl(
+      <ProfileError error={withDigest("abc123")} reset={() => {}} />,
+    );
+    expect(
+      screen.getByText("Não foi possível carregar o seu perfil."),
+    ).toBeInTheDocument();
+    expect(screen.getByText(reference)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Tentar novamente" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Voltar ao início" }),
+    ).toHaveAttribute("href", "/");
+  });
+});

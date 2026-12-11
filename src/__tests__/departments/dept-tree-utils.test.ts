@@ -1,7 +1,11 @@
 import type { DepartmentDTO } from "@igrp/platform-access-management-client-ts";
 import { describe, expect, it } from "vitest";
 
-import { buildTree, filterTree } from "@/features/departments/dept-tree-utils";
+import {
+  buildTree,
+  countDescendants,
+  filterTree,
+} from "@/features/departments/dept-tree-utils";
 
 const dept = (code: string, parentCode?: string, name = code): DepartmentDTO =>
   ({ code, parentCode, name, status: "ACTIVE" }) as DepartmentDTO;
@@ -60,5 +64,19 @@ describe("filterTree", () => {
   it("drops branches with no matches", () => {
     const out = filterTree(tree, "zzz");
     expect(out).toEqual([]);
+  });
+});
+
+describe("countDescendants", () => {
+  const list = [dept("A"), dept("B", "A"), dept("C", "B"), dept("D", "A")];
+
+  it("counts every level below a department", () => {
+    expect(countDescendants("A", list)).toBe(3);
+    expect(countDescendants("B", list)).toBe(1);
+    expect(countDescendants("C", list)).toBe(0);
+  });
+
+  it("does not loop forever on a cycle", () => {
+    expect(countDescendants("A", [dept("A", "B"), dept("B", "A")])).toBe(1);
   });
 });

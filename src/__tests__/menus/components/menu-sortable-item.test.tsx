@@ -155,24 +155,38 @@ describe("SortableMenuItem", () => {
   }
   const MOVES = { onMoveUp: vi.fn(), onMoveDown: vi.fn() };
 
-  it("offers only «Mover para baixo» on the first menu of a level", async () => {
+  it("names the drag handle after the menu, without dimming the icon", () => {
+    renderTree("pt", undefined, MOVES, MENUS[1]);
+    const handle = screen.getByRole("button", { name: "Reordenar Menu 1" });
+    expect(handle.className).not.toMatch(/opacity|\/50/);
+  });
+
+  it("lists the row actions in the ⋯ menu", async () => {
+    renderTree("pt", undefined, MOVES, MENUS[0]);
+    await openActions("Pasta Menu");
+    for (const name of ["Editar menu", "Mover para baixo", "Eliminar menu"]) {
+      expect(screen.getByRole("menuitem", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("disables «Mover para cima» on the first menu of a level", async () => {
     renderTree("pt", undefined, MOVES, MENUS[1]);
     await openActions("Menu 1");
     expect(
-      screen.queryByRole("menuitem", { name: "Mover para cima" }),
-    ).toBeNull();
+      screen.getByRole("menuitem", { name: /Mover para cima/ }),
+    ).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(
       screen.getByRole("menuitem", { name: "Mover para baixo" }),
     );
     expect(MOVES.onMoveDown).toHaveBeenCalledWith(MENUS[1]);
   });
 
-  it("offers only «Mover para cima» on the last menu of a level", async () => {
+  it("disables «Mover para baixo» on the last menu of a level", async () => {
     renderTree("pt", undefined, MOVES, MENUS[2]);
     await openActions("Menu 2");
     expect(
-      screen.queryByRole("menuitem", { name: "Mover para baixo" }),
-    ).toBeNull();
+      screen.getByRole("menuitem", { name: /Mover para baixo/ }),
+    ).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(
       screen.getByRole("menuitem", { name: "Mover para cima" }),
     );

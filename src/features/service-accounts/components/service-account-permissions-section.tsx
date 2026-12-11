@@ -24,9 +24,6 @@ import {
 } from "../use-service-accounts";
 import { PermissionPickerDialog } from "./permission-picker-dialog";
 
-// Stable across renders — a fresh `[]` literal every render would re-seed
-// `ScopedPickerDialog`'s selection effect and wipe unsaved ticks while open.
-
 export function ServiceAccountPermissionsSection({
   account,
 }: {
@@ -166,14 +163,14 @@ export function ServiceAccountPermissionsSection({
           open
           onOpenChange={setPicking}
           selectedIds={permissionIds}
-          isSaving={busy}
           onConfirm={async ({ scope, selected }) => {
             const change = {
               scope: scope.map((p) => p.id),
               selected: selected.map((p) => p.id),
             };
-            if (await save(change, t("permissionsSection.updated")))
-              setPicking(false);
+            // `save` already toasted; throwing keeps the dialog open.
+            if (!(await save(change, t("permissionsSection.updated"))))
+              throw new Error(t("permissionsSection.saveError"));
           }}
         />
       ) : null}
