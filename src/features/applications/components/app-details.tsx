@@ -30,7 +30,7 @@ import { useFiles, useUploadPublicFiles } from "@/features/files/use-files";
 import { MenuList } from "@/features/menus/components/menu-list";
 import { useRegisterCurrentUserApplicationAccess } from "@/features/users/use-users";
 import { getAppTileColor } from "@/features/workspace/lib/app-utils";
-import { useServerErrorMessage } from "@/i18n/server-error";
+import { useErrorMessage, useServerErrorMessage } from "@/i18n/server-error";
 import { useStatusLabel } from "@/i18n/status";
 import { ROUTES } from "@/lib/constants";
 import { entityStatus } from "@/lib/utilities";
@@ -51,6 +51,7 @@ function appAddress(app: ApplicationDTO): string | null {
 export function ApplicationDetails({ code }: { code: string }) {
   const t = useTranslations("applications");
   const serverError = useServerErrorMessage();
+  const errorMessage = useErrorMessage();
   const tc = useTranslations("common.actions");
   const format = useIGRPFormat();
   const now = useNow({ updateInterval: 60_000 });
@@ -95,7 +96,7 @@ export function ApplicationDetails({ code }: { code: string }) {
         notFound={{ title: t("details.notFound") }}
         error={{
           title: t("details.loadErrorTitle"),
-          message: serverError(error?.message ?? ""),
+          message: errorMessage(error),
           onRetry: () => refetch(),
         }}
       />

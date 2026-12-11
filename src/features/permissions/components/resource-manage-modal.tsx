@@ -131,10 +131,11 @@ export function ManageResourcesModal({
   const handleAddResource = async (resourceCode: string) => {
     setProcessingResource(resourceCode);
     try {
-      await addResourcesMutation.mutateAsync({
+      const result = await addResourcesMutation.mutateAsync({
         departmentCode,
         resourceCodes: [resourceCode],
       });
+      if (!result.success) throw new Error(result.error);
 
       igrpToast({
         id: "permissions.resource-add",
@@ -374,10 +375,13 @@ export function ManageResourcesModal({
 
           <div className="flex justify-between items-center py-4">
             <div className="text-sm text-muted-foreground">
-              {t("summary", {
-                assigned: filteredResources.filter((r) => r.isAssigned).length,
-                total: filteredResources.length,
-              })}
+              {!loading &&
+                !loadFailed &&
+                t("summary", {
+                  assigned: filteredResources.filter((r) => r.isAssigned)
+                    .length,
+                  total: filteredResources.length,
+                })}
             </div>
 
             <Button

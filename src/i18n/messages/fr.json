@@ -6,8 +6,8 @@
     "description": "La page que vous recherchez est introuvable."
   },
   "auth": {
-    "signingOut": "Déconnexion en cours...",
-    "pleaseWait": "Veuillez patienter...",
+    "signingOut": "Déconnexion en cours…",
+    "pleaseWait": "Veuillez patienter…",
     "signOut": "Se déconnecter",
     "confirmSignOut": "Voulez-vous vous déconnecter ?"
   },
@@ -676,12 +676,12 @@
       "editDescription": "Les utilisateurs ouvrent l’application depuis la page d’accueil."
     },
     "details": {
-      "loading": "Chargement de l’application...",
+      "loading": "Chargement de l’application…",
       "loadErrorTitle": "Impossible de charger cette application.",
       "notFound": "Aucune application trouvée.",
       "changeImage": "Modifier l’image de l’application",
-      "uploadingImage": "Téléversement de l’image...",
-      "loadingImage": "Récupération de l’image...",
+      "uploadingImage": "Téléversement de l’image…",
+      "loadingImage": "Récupération de l’image…",
       "uploadSuccessTitle": "Image téléversée",
       "uploadErrorTitle": "Erreur de téléversement.",
       "openApp": "Ouvrir l’application",
@@ -760,7 +760,7 @@
       "title": "Menus de l’application",
       "description": "Gérer et réorganiser les menus de cette application.",
       "new": "Nouveau menu",
-      "loading": "Chargement des menus...",
+      "loading": "Chargement des menus…",
       "loadError": "Une erreur est survenue lors du chargement des menus.",
       "emptyTitle": "Aucun menu trouvé",
       "emptyDescription": "Commencez par créer le premier menu de cette application.",
@@ -843,12 +843,12 @@
       "openInNewTab": "Ouvrir dans un nouvel onglet",
       "groupOptional": "Groupe (facultatif)",
       "folderOptional": "Dossier (facultatif)",
-      "selectGroup": "Sélectionner un groupe...",
-      "selectFolder": "Sélectionner un dossier...",
+      "selectGroup": "Sélectionner un groupe…",
+      "selectFolder": "Sélectionner un dossier…",
       "noGroupFound": "Aucun groupe trouvé.",
       "noFolderFound": "Aucun dossier trouvé.",
       "noneRoot": "Aucun (racine)",
-      "saving": "Enregistrement...",
+      "saving": "Enregistrement…",
       "update": "Mettre à jour",
       "toasts": {
         "updatedTitle": "Menu mis à jour",
@@ -907,7 +907,7 @@
       "description": "Définissez les couleurs et les logos de l’organisation."
     },
     "title": "Personnalisation",
-    "subtitle": "Les couleurs et les logos s’appliquent à toutes les applications IGRP où la personnalisation est activée.",
+    "subtitle": "Les couleurs et les logos s’appliquent à toutes les applications iGRP où la personnalisation est activée.",
     "tabs": {
       "colors": "Couleurs",
       "logos": "Logos"
@@ -1110,7 +1110,7 @@
       "description": "Identités qui accèdent aux API iGRP : clients OAuth et comptes de service qui les encapsulent."
     },
     "tabs": {
-      "label": "Sections Comptes et Services",
+      "label": "Sections clients OAuth et comptes de service",
       "oauthClients": "Clients OAuth",
       "serviceAccounts": "Comptes de service"
     },
@@ -1210,7 +1210,7 @@
   "oauthClients": {
     "meta": {
       "listTitle": "Clients OAuth",
-      "listDescription": "Consommateurs d’API enregistrés auprès du serveur d’autorisation IGRP.",
+      "listDescription": "Consommateurs d’API enregistrés auprès du serveur d’autorisation iGRP.",
       "newTitle": "Enregistrer un client OAuth",
       "detailTitle": "{name} · Clients OAuth",
       "detailFallback": "Client OAuth"
@@ -1221,8 +1221,8 @@
       "detailTitle": "Impossible de charger le client OAuth."
     },
     "loading": {
-      "list": "Chargement des clients OAuth...",
-      "new": "Préparation de l’enregistrement..."
+      "list": "Chargement des clients OAuth…",
+      "new": "Préparation de l’enregistrement…"
     },
     "actions": {
       "cancel": "Annuler",
@@ -1290,7 +1290,7 @@
       "accountsErrorTitle": "Impossible de vérifier les comptes de service.",
       "accountsErrorMessage": "La suppression, l’activation et la désactivation sont indisponibles tant que la vérification n’a pas abouti.",
       "emptyTitle": "Il n’y a pas encore de clients OAuth",
-      "emptyDescription": "Un client OAuth est une application ou un service enregistré pour demander des jetons au serveur d’autorisation IGRP.",
+      "emptyDescription": "Un client OAuth est une application ou un service enregistré pour demander des jetons au serveur d’autorisation iGRP.",
       "emptyAction": "Enregistrer le premier client",
       "noMatches": "Aucun client ne correspond aux filtres."
     },
@@ -1760,9 +1760,9 @@
       "detailFallback": "Compte de service"
     },
     "loading": {
-      "list": "Chargement des comptes de service...",
-      "new": "Préparation de l’assistant...",
-      "detail": "Chargement du compte de service..."
+      "list": "Chargement des comptes de service…",
+      "new": "Préparation de l’assistant…",
+      "detail": "Chargement du compte de service…"
     },
     "error": {
       "listTitle": "Impossible de charger les comptes de service.",

@@ -29,13 +29,14 @@ const state = vi.hoisted(() => ({
     status: "ACTIVE",
     slug: "rh",
     owner: "Ana",
-  } as Record<string, unknown>,
+  } as Record<string, unknown> | undefined,
+  error: null as unknown,
 }));
 vi.mock("@/features/applications/use-applications", () => ({
   useApplicationByCode: () => ({
     data: state.app,
     isLoading: false,
-    error: null,
+    error: state.error,
     refetch: vi.fn(),
   }),
   useUpdateApplication: () => ({ mutateAsync: vi.fn() }),
@@ -79,7 +80,16 @@ describe("ApplicationDetails", () => {
       slug: "rh",
       owner: "Ana",
     };
+    state.error = null;
     crumbs.mockClear();
+  });
+
+  it("a plain Error on load shows the generic text, not its message", () => {
+    state.app = undefined;
+    state.error = new Error("TypeError: Failed to fetch");
+    render(<ApplicationDetails code="APP" />, { wrapper });
+    expect(screen.getByText("Ocorreu um erro. Tente novamente.")).toBeTruthy();
+    expect(screen.queryByText(/Failed to fetch/)).toBeNull();
   });
 
   it("detail page has one heading and one way back", () => {

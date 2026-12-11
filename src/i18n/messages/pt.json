@@ -6,8 +6,8 @@
     "description": "A página que procura não foi encontrada."
   },
   "auth": {
-    "signingOut": "A terminar sessão...",
-    "pleaseWait": "Aguarde...",
+    "signingOut": "A terminar sessão…",
+    "pleaseWait": "Aguarde…",
     "signOut": "Terminar sessão",
     "confirmSignOut": "Pretende terminar a sessão?"
   },
@@ -676,12 +676,12 @@
       "editDescription": "Os utilizadores abrem a aplicação a partir da página inicial."
     },
     "details": {
-      "loading": "A carregar aplicação...",
+      "loading": "A carregar aplicação…",
       "loadErrorTitle": "Não foi possível carregar esta aplicação.",
       "notFound": "Nenhuma aplicação encontrada.",
       "changeImage": "Alterar imagem da aplicação",
-      "uploadingImage": "A carregar imagem...",
-      "loadingImage": "A obter imagem...",
+      "uploadingImage": "A carregar imagem…",
+      "loadingImage": "A obter imagem…",
       "uploadSuccessTitle": "Imagem carregada",
       "uploadErrorTitle": "Não foi possível carregar a imagem. Tente novamente.",
       "openApp": "Abrir aplicação",
@@ -760,7 +760,7 @@
       "title": "Menus da Aplicação",
       "description": "Gerir e reorganizar os menus desta aplicação.",
       "new": "Novo Menu",
-      "loading": "A carregar menus...",
+      "loading": "A carregar menus…",
       "loadError": "Ocorreu um erro ao carregar os menus.",
       "emptyTitle": "Nenhum menu encontrado",
       "emptyDescription": "Comece por criar o primeiro menu para esta aplicação.",
@@ -843,12 +843,12 @@
       "openInNewTab": "Abrir num novo separador",
       "groupOptional": "Grupo (opcional)",
       "folderOptional": "Pasta (opcional)",
-      "selectGroup": "Selecionar grupo...",
-      "selectFolder": "Selecionar pasta...",
+      "selectGroup": "Selecionar grupo…",
+      "selectFolder": "Selecionar pasta…",
       "noGroupFound": "Nenhum grupo encontrado.",
       "noFolderFound": "Nenhuma pasta encontrada.",
       "noneRoot": "Nenhum (nível principal)",
-      "saving": "A guardar...",
+      "saving": "A guardar…",
       "update": "Guardar alterações",
       "toasts": {
         "updatedTitle": "Menu atualizado",
@@ -907,7 +907,7 @@
       "description": "Defina as cores e os logótipos da organização."
     },
     "title": "Personalização",
-    "subtitle": "As cores e os logótipos aplicam-se a todas as aplicações IGRP com a personalização ativa.",
+    "subtitle": "As cores e os logótipos aplicam-se a todas as aplicações iGRP com a personalização ativa.",
     "tabs": {
       "colors": "Cores",
       "logos": "Logótipos"
@@ -1110,9 +1110,9 @@
       "description": "Identidades que acedem às APIs do iGRP: clientes OAuth e as contas de serviço que os envolvem."
     },
     "tabs": {
-      "label": "Secções de Contas e Serviços",
+      "label": "Secções de clientes OAuth e contas de serviço",
       "oauthClients": "Clientes OAuth",
-      "serviceAccounts": "Contas de Serviço"
+      "serviceAccounts": "Contas de serviço"
     },
     "cells": {
       "copyClientId": "Copiar client ID {clientId}",
@@ -1221,8 +1221,8 @@
       "detailTitle": "Não foi possível carregar o cliente OAuth."
     },
     "loading": {
-      "list": "A carregar clientes OAuth...",
-      "new": "A preparar o registo..."
+      "list": "A carregar clientes OAuth…",
+      "new": "A preparar o registo…"
     },
     "actions": {
       "cancel": "Cancelar",
@@ -1441,7 +1441,7 @@
   "audit": {
     "meta": {
       "title": "Auditoria e Relatórios",
-      "description": "Consultar os relatórios de acessos e de configurações da plataforma."
+      "description": "Consultar os relatórios de acessos e de definições da plataforma."
     },
     "header": {
       "title": "Auditoria",
@@ -1459,7 +1459,7 @@
     "error": {
       "page": "Não foi possível carregar a auditoria.",
       "access": "Não foi possível carregar o relatório de acessos.",
-      "settings": "Não foi possível carregar o relatório de configurações.",
+      "settings": "Não foi possível carregar o relatório de definições.",
       "message": "Tente novamente. Se o problema persistir, contacte o suporte."
     },
     "forbidden": {
@@ -1760,9 +1760,9 @@
       "detailFallback": "Conta de serviço"
     },
     "loading": {
-      "list": "A carregar contas de serviço...",
-      "new": "A preparar o assistente...",
-      "detail": "A carregar a conta de serviço..."
+      "list": "A carregar contas de serviço…",
+      "new": "A preparar o assistente…",
+      "detail": "A carregar a conta de serviço…"
     },
     "error": {
       "listTitle": "Não foi possível carregar as contas de serviço.",

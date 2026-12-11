@@ -6,8 +6,8 @@
     "description": "The page you are looking for was not found."
   },
   "auth": {
-    "signingOut": "Signing out...",
-    "pleaseWait": "Please wait...",
+    "signingOut": "Signing out…",
+    "pleaseWait": "Please wait…",
     "signOut": "Sign out",
     "confirmSignOut": "Do you want to sign out?"
   },
@@ -676,12 +676,12 @@
       "editDescription": "Users open the application from the home page."
     },
     "details": {
-      "loading": "Loading application...",
+      "loading": "Loading application…",
       "loadErrorTitle": "This application could not be loaded.",
       "notFound": "No application found.",
       "changeImage": "Change application image",
-      "uploadingImage": "Uploading image...",
-      "loadingImage": "Fetching image...",
+      "uploadingImage": "Uploading image…",
+      "loadingImage": "Fetching image…",
       "uploadSuccessTitle": "Image uploaded",
       "uploadErrorTitle": "Upload error.",
       "openApp": "Open application",
@@ -760,7 +760,7 @@
       "title": "Application menus",
       "description": "Manage and reorder this application's menus.",
       "new": "New menu",
-      "loading": "Loading menus...",
+      "loading": "Loading menus…",
       "loadError": "An error occurred while loading the menus.",
       "emptyTitle": "No menus found",
       "emptyDescription": "Start by creating the first menu for this application.",
@@ -843,12 +843,12 @@
       "openInNewTab": "Open in new tab",
       "groupOptional": "Group (optional)",
       "folderOptional": "Folder (optional)",
-      "selectGroup": "Select group...",
-      "selectFolder": "Select folder...",
+      "selectGroup": "Select group…",
+      "selectFolder": "Select folder…",
       "noGroupFound": "No group found.",
       "noFolderFound": "No folder found.",
       "noneRoot": "None (root)",
-      "saving": "Saving...",
+      "saving": "Saving…",
       "update": "Update",
       "toasts": {
         "updatedTitle": "Menu updated",
@@ -907,7 +907,7 @@
       "description": "Set the organization's colors and logos."
     },
     "title": "Customization",
-    "subtitle": "Colors and logos apply to every IGRP app with customization turned on.",
+    "subtitle": "Colors and logos apply to every iGRP app with customization turned on.",
     "tabs": {
       "colors": "Colors",
       "logos": "Logos"
@@ -1110,7 +1110,7 @@
       "description": "Identities that access the iGRP APIs: OAuth clients and the service accounts that wrap them."
     },
     "tabs": {
-      "label": "Accounts and services sections",
+      "label": "OAuth clients and service accounts sections",
       "oauthClients": "OAuth clients",
       "serviceAccounts": "Service accounts"
     },
@@ -1221,8 +1221,8 @@
       "detailTitle": "Could not load the OAuth client."
     },
     "loading": {
-      "list": "Loading OAuth clients...",
-      "new": "Preparing the registration..."
+      "list": "Loading OAuth clients…",
+      "new": "Preparing the registration…"
     },
     "actions": {
       "cancel": "Cancel",
@@ -1760,9 +1760,9 @@
       "detailFallback": "Service account"
     },
     "loading": {
-      "list": "Loading service accounts...",
-      "new": "Preparing the wizard...",
-      "detail": "Loading the service account..."
+      "list": "Loading service accounts…",
+      "new": "Preparing the wizard…",
+      "detail": "Loading the service account…"
     },
     "error": {
       "listTitle": "Could not load the service accounts.",

@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // Built once: unstable mocked query data makes vitest run out of memory.
@@ -9,6 +10,12 @@ const assigned = {
   isLoading: false,
 };
 const mutation = { mutateAsync: vi.fn() };
+
+const toast = vi.hoisted(() => vi.fn());
+vi.mock("@igrp/igrp-framework-react-design-system", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useIGRPToast: () => ({ igrpToast: toast }),
+}));
 
 vi.mock("@/features/departments/use-departments", () => ({
   useAvailablePermissions: () => available,
@@ -26,7 +33,11 @@ import en from "@/i18n/messages/en.json";
 
 import { renderWithIntl } from "../helpers/intl";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  toast.mockClear();
+  mutation.mutateAsync.mockReset();
+});
 
 describe("PermissionList", () => {
   it("renders in Portuguese by default", () => {
@@ -89,5 +100,55 @@ describe("PermissionList search", () => {
     } finally {
       state.assigned = null;
     }
+  });
+});
+
+describe("PermissionList refused actions", () => {
+  it("a refused add toasts the error and no success", async () => {
+    state.assigned = { data: [], isLoading: false };
+    available.data = [{ id: 2, name: "write_roles", description: "" }] as never;
+    mutation.mutateAsync.mockResolvedValue({ success: false, error: "boom" });
+    try {
+      renderWithIntl(<PermissionList departmentCode="DEPT1" />, {
+        locale: "en",
+      });
+      await userEvent.click(
+        screen.getByRole("switch", { name: "Add permission write_roles" }),
+      );
+      await waitFor(() =>
+        expect(toast).toHaveBeenCalledWith(
+          expect.objectContaining({ type: "error" }),
+        ),
+      );
+      expect(toast).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: "success" }),
+      );
+    } finally {
+      state.assigned = null;
+      available.data = [];
+    }
+  });
+
+  it("a refused revoke keeps the dialog open and names the department", async () => {
+    mutation.mutateAsync.mockResolvedValue({ success: false, error: "boom" });
+    renderWithIntl(
+      <PermissionList departmentCode="DEPT1" departmentName="Finance" />,
+      { locale: "en" },
+    );
+    await userEvent.click(
+      screen.getByRole("switch", { name: "Remove permission read_users" }),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog.textContent).toContain("Finance");
+    expect(dialog.textContent).not.toContain("DEPT1");
+    await userEvent.click(
+      screen.getByRole("button", { name: en.permissions.revoke.confirm }),
+    );
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "error" }),
+      ),
+    );
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 });

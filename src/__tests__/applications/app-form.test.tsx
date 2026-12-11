@@ -3,13 +3,14 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const { igrpToast, create, update } = vi.hoisted(() => ({
+const { igrpToast, create, update, push } = vi.hoisted(() => ({
+  push: vi.fn(),
   igrpToast: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
   ...(await vi.importActual<object>(
     "@igrp/igrp-framework-react-design-system",
@@ -141,6 +142,30 @@ describe("a refused save", () => {
       ),
     );
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+});
+
+describe("a refused create", () => {
+  it("keeps the dialog open, toasts the error and does not navigate", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    create.mockResolvedValue({ success: false, error: "Código já existe" });
+    renderWithIntl(<ApplicationFormDialog open onOpenChange={onOpenChange} />);
+    await user.type(screen.getByLabelText(/^Nome/), "Recursos humanos");
+    await user.type(screen.getByLabelText(/^Código/), "RH_PESSOAL");
+    await user.type(screen.getByLabelText(/^Slug/), "/apps/rh");
+    await user.click(screen.getByRole("button", { name: "Criar aplicação" }));
+    await waitFor(() =>
+      expect(igrpToast).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "applications.create", type: "error" }),
+      ),
+    );
+    expect(igrpToast).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: "success" }),
+    );
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    expect(push).not.toHaveBeenCalled();
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 });

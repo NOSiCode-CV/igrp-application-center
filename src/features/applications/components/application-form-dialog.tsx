@@ -147,9 +147,10 @@ export function ApplicationFormDialog({
         });
         if (!result.success) throw new Error(result.error);
       } else {
-        await createApplication(
+        const result = await createApplication(
           normalizeCreateApplication(values as CreateApplicationFormValues),
         );
+        if (!result.success) throw new Error(result.error);
       }
       igrpToast({
         id: toastId,
