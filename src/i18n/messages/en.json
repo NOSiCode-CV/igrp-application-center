@@ -756,6 +756,7 @@
   },
   "menus": {
     "list": {
+      "ariaLabel": "Menus, in order",
       "title": "Application menus",
       "description": "Manage and reorder this application's menus.",
       "new": "New menu",
@@ -767,6 +768,7 @@
       "systemEmptyDescription": "Menus of system applications are managed by the platform."
     },
     "reorder": {
+      "moved": "“{name}” moved to position {position} of {total}.",
       "notAllowedTitle": "Move not allowed",
       "notAllowed": "A group stays at the top level, a folder goes at the top level or inside a group, and a page goes at the top level, inside a group or inside a folder.",
       "updatedTitle": "Order updated",
@@ -774,8 +776,15 @@
       "errorTitle": "Error saving",
       "error": "The menu order could not be saved."
     },
+    "dnd": {
+      "instructions": "To reorder, press space on the handle, use the arrow keys and press space to drop. Esc cancels.",
+      "pickedUp": "Picked up “{name}”.",
+      "movedOver": "“{name}” is over “{over}”.",
+      "dropped": "“{name}” dropped on “{over}”.",
+      "cancelled": "Reordering cancelled. “{name}” went back to its start position."
+    },
     "item": {
-      "drag": "Drag to reorder",
+      "drag": "Reorder {name}",
       "collapse": "Collapse",
       "expand": "Expand",
       "noUrl": "No URL",

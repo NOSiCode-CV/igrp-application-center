@@ -756,6 +756,7 @@
   },
   "menus": {
     "list": {
+      "ariaLabel": "Menus, dans l’ordre",
       "title": "Menus de l’application",
       "description": "Gérer et réorganiser les menus de cette application.",
       "new": "Nouveau menu",
@@ -767,6 +768,7 @@
       "systemEmptyDescription": "Les menus des applications système sont gérés par la plateforme."
     },
     "reorder": {
+      "moved": "« {name} » déplacé à la position {position} sur {total}.",
       "notAllowedTitle": "Déplacement non autorisé",
       "notAllowed": "Un groupe reste au niveau principal, un dossier va au niveau principal ou dans un groupe, et une page va au niveau principal, dans un groupe ou dans un dossier.",
       "updatedTitle": "Ordre mis à jour",
@@ -774,8 +776,15 @@
       "errorTitle": "Erreur lors de l’enregistrement",
       "error": "L’ordre des menus n’a pas pu être enregistré."
     },
+    "dnd": {
+      "instructions": "Pour réordonner, appuyez sur espace sur la poignée, utilisez les flèches et appuyez sur espace pour déposer. Échap annule.",
+      "pickedUp": "« {name} » saisi.",
+      "movedOver": "« {name} » est au-dessus de « {over} ».",
+      "dropped": "« {name} » déposé sur « {over} ».",
+      "cancelled": "Réordonnancement annulé. « {name} » est revenu à sa position de départ."
+    },
     "item": {
-      "drag": "Glisser pour réordonner",
+      "drag": "Réordonner {name}",
       "collapse": "Réduire",
       "expand": "Développer",
       "noUrl": "Sans URL",

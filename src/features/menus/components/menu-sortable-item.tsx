@@ -176,10 +176,10 @@ export function SortableMenuItem({
         <button
           {...attributes}
           {...listeners}
-          className="flex shrink-0 cursor-grab items-center justify-center self-stretch text-muted-foreground/50 transition-colors hover:text-foreground focus-visible:text-foreground group-hover:text-muted-foreground active:cursor-grabbing focus-visible:focus-ring"
+          className="flex shrink-0 cursor-grab items-center justify-center self-stretch text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground active:cursor-grabbing focus-visible:focus-ring"
           style={{ width: GUTTER }}
           type="button"
-          aria-label={t("drag")}
+          aria-label={t("drag", { name: menu.name || menu.code })}
         >
           <IGRPIcon
             iconName="GripVertical"
@@ -285,14 +285,16 @@ export function SortableMenuItem({
                 id: "move-up",
                 label: t("moveUp"),
                 iconName: "ArrowUp",
-                hidden: !onMoveUp || isFirstSibling,
+                hidden: !onMoveUp,
+                disabled: isFirstSibling,
                 onSelect: () => onMoveUp?.(menu),
               },
               {
                 id: "move-down",
                 label: t("moveDown"),
                 iconName: "ArrowDown",
-                hidden: !onMoveDown || isLastSibling,
+                hidden: !onMoveDown,
+                disabled: isLastSibling,
                 onSelect: () => onMoveDown?.(menu),
               },
               {

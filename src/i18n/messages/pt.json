@@ -756,6 +756,7 @@
   },
   "menus": {
     "list": {
+      "ariaLabel": "Menus, por ordem",
       "title": "Menus da Aplicação",
       "description": "Gerir e reorganizar os menus desta aplicação.",
       "new": "Novo Menu",
@@ -767,6 +768,7 @@
       "systemEmptyDescription": "Os menus das aplicações de sistema são geridos pela plataforma."
     },
     "reorder": {
+      "moved": "«{name}» movido para a posição {position} de {total}.",
       "notAllowedTitle": "Movimento não permitido",
       "notAllowed": "Um grupo fica no nível principal, uma pasta fica no nível principal ou dentro de um grupo, e uma página fica no nível principal, dentro de um grupo ou dentro de uma pasta.",
       "updatedTitle": "Ordem atualizada",
@@ -774,8 +776,15 @@
       "errorTitle": "Não foi possível guardar a ordem dos menus",
       "error": "Tente novamente."
     },
+    "dnd": {
+      "instructions": "Para reordenar, prima espaço na pega, use as setas e prima espaço para largar. Esc cancela.",
+      "pickedUp": "Pegou em «{name}».",
+      "movedOver": "«{name}» está sobre «{over}».",
+      "dropped": "«{name}» largado sobre «{over}».",
+      "cancelled": "Reordenação cancelada. «{name}» voltou à posição inicial."
+    },
     "item": {
-      "drag": "Arrastar para reordenar",
+      "drag": "Reordenar {name}",
       "collapse": "Recolher",
       "expand": "Expandir",
       "noUrl": "Sem URL",
