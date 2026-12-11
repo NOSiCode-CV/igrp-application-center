@@ -2,6 +2,7 @@
 
 import type { Route } from "next";
 import Image from "next/image";
+import Link from "next/link";
 
 import {
   cn,
@@ -28,16 +29,24 @@ interface ApplicationCardProps {
   onEdit?: (app: ApplicationDTO) => void;
 }
 
+const TYPE_KEYS = {
+  INTERNAL: "internal",
+  EXTERNAL: "external",
+  SYSTEM: "system",
+} as const;
+
 const ACTION_BUTTON_HOVER =
   "hover:bg-primary-subtle hover:text-primary-subtle-foreground";
 
 export function ApplicationCard({ app, onEdit }: ApplicationCardProps) {
   const t = useTranslations("applications.card");
   const tc = useTranslations("common.actions");
+  const tType = useTranslations("applications.details.types");
   const statusLabel = useStatusLabel();
   const { name, code, status, description, slug, url } = app;
   const href = slug ? formatSlug(slug) : url;
   const isSystem = isSystemApp(app);
+  const typeKey = TYPE_KEYS[app.type as keyof typeof TYPE_KEYS];
   const color = getAppTileColor(code ?? "");
   const initial = (name ?? code ?? "").charAt(0).toUpperCase();
   const appImage = app.picture;
@@ -75,9 +84,17 @@ export function ApplicationCard({ app, onEdit }: ApplicationCardProps) {
 
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 className="truncate text-sm font-semibold text-foreground">
-            {name}
+            <Link
+              href={`${ROUTES.APPLICATIONS}/${code}` as Route}
+              title={name}
+              className="hover:underline focus-visible:focus-ring"
+            >
+              {name}
+            </Link>
           </h2>
-          <span className="truncate text-xs text-muted-foreground">{code}</span>
+          <span title={code} className="truncate text-xs text-muted-foreground">
+            {code}
+          </span>
         </div>
       </div>
 
@@ -92,23 +109,20 @@ export function ApplicationCard({ app, onEdit }: ApplicationCardProps) {
 
       <Separator className="mt-auto" />
       <div className="flex items-center justify-between gap-2">
-        <IGRPStatusBadge
-          status={entityStatus(status)}
-          label={statusLabel(status)}
-          className="shrink-0"
-        />
+        <div className="flex min-w-0 items-center gap-2">
+          <IGRPStatusBadge
+            status={entityStatus(status)}
+            label={statusLabel(status)}
+            className="shrink-0"
+          />
+          {typeKey && (
+            <span className="truncate text-xs text-muted-foreground">
+              {tType(typeKey)}
+            </span>
+          )}
+        </div>
 
         <div className="flex items-center gap-1">
-          <IGRPButtonLink
-            href={`${ROUTES.APPLICATIONS}/${code}` as Route}
-            iconName="Eye"
-            label={t("view", { name })}
-            size="icon"
-            variant="ghost"
-            showPendingIndicator={false}
-            className={ACTION_BUTTON_HOVER}
-          />
-
           {!isSystem && onEdit && (
             <Tooltip>
               <TooltipTrigger asChild>

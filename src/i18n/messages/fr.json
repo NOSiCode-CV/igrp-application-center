@@ -646,8 +646,8 @@
       "detailTitle": "{name} · Applications"
     },
     "list": {
-      "title": "Gestion des applications",
-      "description": "Enregistrez de nouvelles applications et gérez les existantes.",
+      "title": "Applications",
+      "description": "Enregistrez les applications et organisez leurs menus.",
       "new": "Nouvelle application",
       "loadErrorTitle": "Impossible de charger les applications.",
       "loadErrorMessage": "Veuillez réessayer. Si le problème persiste, contactez l’assistance.",
@@ -665,7 +665,6 @@
       "noMatchDescription": "Ajustez la recherche ou le statut pour voir les applications enregistrées."
     },
     "card": {
-      "view": "Voir {name}",
       "edit": "Modifier {name}",
       "open": "Ouvrir {name}",
       "noDescription": "Aucune description."

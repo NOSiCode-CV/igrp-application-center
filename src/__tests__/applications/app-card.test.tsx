@@ -6,7 +6,9 @@ vi.mock("next/image", () => ({
   default: (props: { src: string }) => image(props),
 }));
 
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+
+import { renderWithIntl } from "../helpers/intl";
 
 const app = (picture?: string) =>
   ({
@@ -16,13 +18,20 @@ const app = (picture?: string) =>
     picture,
   }) as unknown as ApplicationDTO;
 
-async function renderCard(minioUrl: string, picture?: string, url?: string) {
+async function renderCard(
+  minioUrl: string,
+  picture?: string,
+  url?: string,
+  type?: string,
+) {
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_IGRP_MINIO_URL", minioUrl);
   const { ApplicationCard } = await import(
     "@/features/applications/components/app-card"
   );
-  render(<ApplicationCard app={{ ...app(picture), url }} />);
+  renderWithIntl(
+    <ApplicationCard app={{ ...app(picture), url, type } as ApplicationDTO} />,
+  );
 }
 
 afterEach(() => {
@@ -31,15 +40,37 @@ afterEach(() => {
 });
 
 describe("ApplicationCard links", () => {
-  it("links to the detail and to the application, each with a name", async () => {
+  it("card title links to the detail, and the open link keeps a name", async () => {
     await renderCard("", undefined, "https://alpha.example/app");
 
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(2);
     expect(links[0]).toHaveAttribute("href", "/settings/applications/ALPHA");
-    expect(links[0]).toHaveAccessibleName(/Alpha/);
+    expect(links[0]).toHaveTextContent("Alpha");
     expect(links[1]).toHaveAttribute("href", "https://alpha.example/app");
     expect(links[1]).toHaveAccessibleName(/Alpha/);
+  });
+
+  it("card title links to the detail for a system application too", async () => {
+    await renderCard("", undefined, undefined, "SYSTEM");
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute("href", "/settings/applications/ALPHA");
+  });
+
+  it("long names keep a tooltip", async () => {
+    await renderCard("");
+    expect(screen.getByText("Alpha")).toHaveAttribute("title", "Alpha");
+    expect(screen.getByText("ALPHA")).toHaveAttribute("title", "ALPHA");
+  });
+
+  it.each([
+    ["INTERNAL", "Interna"],
+    ["EXTERNAL", "Externa"],
+    ["SYSTEM", "Sistema"],
+  ])("type labels are feminine: %s", async (type, label) => {
+    await renderCard("", undefined, undefined, type);
+    expect(screen.getByText(label)).toBeInTheDocument();
   });
 });
 

@@ -646,9 +646,9 @@
       "detailTitle": "{name} · Aplicações"
     },
     "list": {
-      "title": "Gestão de Aplicações",
-      "description": "Registe novas aplicações e faça a gestão das existentes.",
-      "new": "Nova Aplicação",
+      "title": "Aplicações",
+      "description": "Registe as aplicações e organize os seus menus.",
+      "new": "Nova aplicação",
       "loadErrorTitle": "Não foi possível carregar as aplicações.",
       "loadErrorMessage": "Tente novamente. Se o problema persistir, contacte o suporte.",
       "emptyTitle": "Ainda não há aplicações",
@@ -665,7 +665,6 @@
       "noMatchDescription": "Ajuste a pesquisa ou o estado para ver as aplicações registadas."
     },
     "card": {
-      "view": "Ver {name}",
       "edit": "Editar {name}",
       "open": "Abrir {name}",
       "noDescription": "Sem descrição."

@@ -646,8 +646,8 @@
       "detailTitle": "{name} · Applications"
     },
     "list": {
-      "title": "Application management",
-      "description": "Register new applications and manage existing ones.",
+      "title": "Applications",
+      "description": "Register applications and organize their menus.",
       "new": "New application",
       "loadErrorTitle": "Applications could not be loaded.",
       "loadErrorMessage": "Please try again. If the problem persists, contact support.",
@@ -665,7 +665,6 @@
       "noMatchDescription": "Adjust the search or the status to see the registered applications."
     },
     "card": {
-      "view": "View {name}",
       "edit": "Edit {name}",
       "open": "Open {name}",
       "noDescription": "No description."
