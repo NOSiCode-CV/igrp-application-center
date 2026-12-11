@@ -11,6 +11,11 @@ describe("ReportEmptyState", () => {
     expect(
       screen.getByText("Nenhum evento corresponde aos filtros"),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "O utilizador e a entidade têm de coincidir exatamente. Limpe os filtros para ver todos os eventos do período.",
+      ),
+    ).toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", { name: "Limpar filtros" }),
     );

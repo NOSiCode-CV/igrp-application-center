@@ -1444,18 +1444,16 @@
       "description": "View the platform's access and configuration reports."
     },
     "header": {
-      "title": "Audit and reports",
-      "description": "Review the sign-ins and configuration changes recorded on the platform."
+      "title": "Audit",
+      "description": "Sign-ins, tokens and denied access on the platform."
     },
     "reports": {
       "label": "Reports",
       "access": {
-        "title": "Access",
-        "description": "Who signed in to the platform and what they did in each module."
+        "title": "Access"
       },
       "settings": {
-        "title": "Settings",
-        "description": "Changes to applications, users, roles, permissions and menus."
+        "title": "Settings"
       }
     },
     "error": {
@@ -1471,7 +1469,7 @@
     "fields": {
       "timestamp": "Date and time",
       "username": "User",
-      "heldRoles": "Roles held",
+      "heldRoles": "User roles",
       "module": "Module",
       "action": "Action",
       "ip": "IP",
@@ -1481,7 +1479,8 @@
       "operation": "Operation",
       "type": "Type",
       "entity": "Entity",
-      "details": "Details"
+      "details": "Details",
+      "anonymous": "Anonymous"
     },
     "status": {
       "success": "Success",
@@ -1539,12 +1538,12 @@
     "panel": {
       "title": "Period and filters",
       "dateSpan": "{from} to {to}",
-      "noFilters": "{period}, no filters",
-      "filterCount": "{period}, {count, plural, one {# filter} other {# filters}}"
+      "noFilters": "{period} · no filters",
+      "filterCount": "{period} · {count, plural, one {# filter} other {# filters}}"
     },
     "empty": {
       "filteredTitle": "No events match the filters",
-      "filteredDescription": "The filters require the exact value. Clear them to check whether there are events in the period.",
+      "filteredDescription": "The user and the entity must match exactly. Clear the filters to see all events in the period.",
       "title": "No events in this period",
       "description": "Widen the period to see earlier events."
     },
@@ -1580,6 +1579,13 @@
       "by": "Sort by {title}",
       "asc": "ascending order",
       "desc": "descending order"
+    },
+    "event": {
+      "tokenIssued": "Token issued",
+      "sessionCreated": "Session started",
+      "accessDenied": "Access denied",
+      "sessionExpired": "Session expired",
+      "sessionTerminated": "Session ended"
     }
   },
   "departments": {

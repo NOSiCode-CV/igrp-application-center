@@ -8,6 +8,7 @@ import {
   queryLabel,
   ReportQueryPanel,
 } from "@/features/audit/components/report-query-panel";
+import { panelOpenFromCookie } from "@/features/audit/lib/panel-cookie";
 import enMessages from "@/i18n/messages/en.json";
 import pt from "@/i18n/messages/pt.json";
 
@@ -80,7 +81,7 @@ describe("ReportQueryPanel", () => {
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByText("período")).not.toBeInTheDocument();
-    expect(screen.getByText("Últimos 7 dias, 2 filtros")).toBeInTheDocument();
+    expect(screen.getByText("Últimos 7 dias · 2 filtros")).toBeInTheDocument();
     expect(document.cookie).toContain("audit-query-panel-open=0");
     unmount();
 
@@ -89,6 +90,20 @@ describe("ReportQueryPanel", () => {
     expect(
       screen.getByRole("button", { name: "Período e filtros" }),
     ).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("panel default", () => {
+  it("panel starts closed: no cookie means folded, with the summary shown", () => {
+    expect(panelOpenFromCookie(undefined)).toBe(false);
+    expect(panelOpenFromCookie("1")).toBe(true);
+    renderPanel(0, vi.fn(), panelOpenFromCookie(undefined));
+    expect(
+      screen.getByRole("button", { name: "Período e filtros" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.getByText("Últimos 7 dias · sem filtros"),
+    ).toBeInTheDocument();
   });
 });
 
@@ -102,7 +117,7 @@ describe("queryLabel", () => {
 
   it("names the period and counts filters", () => {
     expect(queryLabel(t, formatDate, { preset: "24h" }, 0)).toBe(
-      "Últimas 24 horas, sem filtros",
+      "Últimas 24 horas · sem filtros",
     );
     expect(
       queryLabel(
@@ -111,9 +126,9 @@ describe("queryLabel", () => {
         { preset: "custom", from: "2026-09-21", to: "2026-09-28" },
         1,
       ),
-    ).toBe("21/09/2026 a 28/09/2026, 1 filtro");
+    ).toBe("21/09/2026 a 28/09/2026 · 1 filtro");
     expect(queryLabel(t, formatDate, { preset: "7d" }, 3)).toBe(
-      "Últimos 7 dias, 3 filtros",
+      "Últimos 7 dias · 3 filtros",
     );
   });
 
@@ -130,6 +145,6 @@ describe("queryLabel", () => {
         { preset: "custom", from: "2026-09-21", to: "2026-09-28" },
         2,
       ),
-    ).toBe("21/09/2026 to 28/09/2026, 2 filters");
+    ).toBe("21/09/2026 to 28/09/2026 · 2 filters");
   });
 });

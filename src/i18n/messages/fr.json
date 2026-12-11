@@ -1444,18 +1444,16 @@
       "description": "Consulter les rapports d’accès et de configuration de la plateforme."
     },
     "header": {
-      "title": "Audit et rapports",
-      "description": "Consultez les accès et les modifications de configuration enregistrés sur la plateforme."
+      "title": "Audit",
+      "description": "Entrées, jetons et accès refusés sur la plateforme."
     },
     "reports": {
       "label": "Rapports",
       "access": {
-        "title": "Accès",
-        "description": "Qui s’est connecté à la plateforme et ce qu’il a fait dans chaque module."
+        "title": "Accès"
       },
       "settings": {
-        "title": "Configuration",
-        "description": "Modifications des applications, utilisateurs, rôles, permissions et menus."
+        "title": "Configuration"
       }
     },
     "error": {
@@ -1471,7 +1469,7 @@
     "fields": {
       "timestamp": "Date et heure",
       "username": "Utilisateur",
-      "heldRoles": "Rôles détenus",
+      "heldRoles": "Rôles de l’utilisateur",
       "module": "Module",
       "action": "Action",
       "ip": "IP",
@@ -1481,7 +1479,8 @@
       "operation": "Opération",
       "type": "Type",
       "entity": "Entité",
-      "details": "Détails"
+      "details": "Détails",
+      "anonymous": "Anonyme"
     },
     "status": {
       "success": "Succès",
@@ -1539,12 +1538,12 @@
     "panel": {
       "title": "Période et filtres",
       "dateSpan": "Du {from} au {to}",
-      "noFilters": "{period}, sans filtre",
-      "filterCount": "{period}, {count, plural, one {# filtre} other {# filtres}}"
+      "noFilters": "{period} · sans filtre",
+      "filterCount": "{period} · {count, plural, one {# filtre} other {# filtres}}"
     },
     "empty": {
       "filteredTitle": "Aucun événement ne correspond aux filtres",
-      "filteredDescription": "Les filtres exigent la valeur exacte. Effacez-les pour vérifier s’il existe des événements sur la période.",
+      "filteredDescription": "L’utilisateur et l’entité doivent correspondre exactement. Effacez les filtres pour voir tous les événements de la période.",
       "title": "Aucun événement sur cette période",
       "description": "Élargissez la période pour voir les événements antérieurs."
     },
@@ -1580,6 +1579,13 @@
       "by": "Trier par {title}",
       "asc": "ordre croissant",
       "desc": "ordre décroissant"
+    },
+    "event": {
+      "tokenIssued": "Jeton émis",
+      "sessionCreated": "Session ouverte",
+      "accessDenied": "Accès refusé",
+      "sessionExpired": "Session expirée",
+      "sessionTerminated": "Session terminée"
     }
   },
   "departments": {

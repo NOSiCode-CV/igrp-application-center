@@ -1444,18 +1444,16 @@
       "description": "Consultar os relatórios de acessos e de configurações da plataforma."
     },
     "header": {
-      "title": "Auditoria e Relatórios",
-      "description": "Consulte os acessos e as alterações de configuração registados na plataforma."
+      "title": "Auditoria",
+      "description": "Entradas, tokens e acessos negados na plataforma."
     },
     "reports": {
       "label": "Relatórios",
       "access": {
-        "title": "Acessos",
-        "description": "Quem entrou na plataforma e o que fez em cada módulo."
+        "title": "Acessos"
       },
       "settings": {
-        "title": "Configurações",
-        "description": "Alterações a aplicações, utilizadores, perfis, permissões e menus."
+        "title": "Definições"
       }
     },
     "error": {
@@ -1471,7 +1469,7 @@
     "fields": {
       "timestamp": "Data e hora",
       "username": "Utilizador",
-      "heldRoles": "Perfis detidos",
+      "heldRoles": "Perfis do utilizador",
       "module": "Módulo",
       "action": "Ação",
       "ip": "IP",
@@ -1481,7 +1479,8 @@
       "operation": "Operação",
       "type": "Tipo",
       "entity": "Entidade",
-      "details": "Detalhes"
+      "details": "Detalhes",
+      "anonymous": "Anónimo"
     },
     "status": {
       "success": "Sucesso",
@@ -1539,12 +1538,12 @@
     "panel": {
       "title": "Período e filtros",
       "dateSpan": "{from} a {to}",
-      "noFilters": "{period}, sem filtros",
-      "filterCount": "{period}, {count, plural, =1 {# filtro} other {# filtros}}"
+      "noFilters": "{period} · sem filtros",
+      "filterCount": "{period} · {count, plural, =1 {# filtro} other {# filtros}}"
     },
     "empty": {
       "filteredTitle": "Nenhum evento corresponde aos filtros",
-      "filteredDescription": "Os filtros exigem o valor exato. Limpe-os para confirmar se existem eventos no período.",
+      "filteredDescription": "O utilizador e a entidade têm de coincidir exatamente. Limpe os filtros para ver todos os eventos do período.",
       "title": "Sem eventos neste período",
       "description": "Alargue o período para ver eventos anteriores."
     },
@@ -1580,6 +1579,13 @@
       "by": "Ordenar por {title}",
       "asc": "ordem crescente",
       "desc": "ordem decrescente"
+    },
+    "event": {
+      "tokenIssued": "Token emitido",
+      "sessionCreated": "Sessão iniciada",
+      "accessDenied": "Acesso negado",
+      "sessionExpired": "Sessão expirada",
+      "sessionTerminated": "Sessão terminada"
     }
   },
   "departments": {
