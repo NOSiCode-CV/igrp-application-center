@@ -175,7 +175,7 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
   const noMatches = !!roles && !roleEmpty && roleTree.length === 0;
 
   return (
-    <div className="flex flex-col gap-3 overflow-hidden animate-fade-in">
+    <div className="flex flex-col gap-3 overflow-hidden">
       <div>
         <div className="flex items-center justify-between">
           <div>

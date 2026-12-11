@@ -7,6 +7,7 @@ import {
 } from "@igrp/igrp-framework-react-design-system";
 import type { AccessReportRowDTO } from "@igrp/platform-access-management-client-ts";
 
+import { auditActionLabel } from "../lib/audit-labels";
 import { type AuditTranslator, statusDisplay } from "../lib/i18n";
 import { DEFAULT_SORT, type ReportSort } from "../lib/report-query";
 import { AuditDateTime } from "./audit-date-time";
@@ -21,6 +22,7 @@ export function accessColumns(
   t: AuditTranslator,
   sort: ReportSort | undefined,
   onSort: (field: string) => void,
+  showModule = true,
 ): ColumnDef<AccessReportRowDTO>[] {
   const sortable = (title: string, field: string) => () => (
     <SortableHeader
@@ -44,7 +46,10 @@ export function accessColumns(
     {
       accessorKey: "username",
       header: sortable(t("fields.username"), "username"),
-      cell: ({ row }) => text(row.original.username),
+      cell: ({ row }) =>
+        /^(anonymousUser|ANONYMOUS)$/i.test(row.original.username ?? "")
+          ? t("fields.anonymous")
+          : text(row.original.username),
     },
     {
       /* Today the backend stores EVERY Role the user held, comma-joined — not
@@ -56,15 +61,27 @@ export function accessColumns(
         <span className="break-words">{text(row.original.role)}</span>
       ),
     },
-    {
-      accessorKey: "module",
-      header: () => <IGRPDataTableHeaderDefault title={t("fields.module")} />,
-      cell: ({ row }) => text(row.original.module),
-    },
+    ...(showModule
+      ? [
+          {
+            accessorKey: "module",
+            header: () => (
+              <IGRPDataTableHeaderDefault title={t("fields.module")} />
+            ),
+            cell: ({ row }: { row: { original: AccessReportRowDTO } }) =>
+              text(row.original.module),
+          } satisfies ColumnDef<AccessReportRowDTO>,
+        ]
+      : []),
     {
       accessorKey: "action",
       header: sortable(t("fields.action"), "action"),
-      cell: ({ row }) => text(row.original.action),
+      cell: ({ row }) => {
+        const action = row.original.action;
+        if (!action) return text(action);
+        const { label, known } = auditActionLabel(t, action);
+        return known ? label : <span className="font-mono">{label}</span>;
+      },
     },
     {
       accessorKey: "ipAddress",

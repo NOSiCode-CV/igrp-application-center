@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useState } from "react";
 
 import {
+  type Announcements,
   closestCenter,
   DndContext,
   type DragEndEvent,
@@ -20,6 +21,7 @@ import type { IGRPMenuItemArgs } from "@igrp/framework-next-types";
 import {
   IGRPButton,
   IGRPEmptyState,
+  IGRPInlineError,
   IGRPLoadingState,
   Separator,
   useIGRPToast,
@@ -40,8 +42,9 @@ import type { MenuMove } from "@/features/menus/menu-hierarchy";
 import {
   resolveMenuDrop,
   resolveMenuStep,
+  siblingsOf,
 } from "@/features/menus/menu-hierarchy";
-import { useServerErrorMessage } from "@/i18n/server-error";
+import { useErrorMessage, useServerErrorMessage } from "@/i18n/server-error";
 import { statusSchema } from "@/schemas/global";
 
 import { MenuDeleteDialog, type MenuDeleteTarget } from "./menu-delete-dialog";
@@ -51,9 +54,17 @@ import { MenuTreeContext } from "./menu-tree-context";
 
 export function MenuList({ app }: { app: ApplicationDTO }) {
   const t = useTranslations("menus");
+  const tc = useTranslations("common.actions");
   const serverError = useServerErrorMessage();
+  const errorMessage = useErrorMessage();
   const { code } = app;
-  const { data: appMenus, isLoading, error: errorGetMenus } = useMenus(code);
+  const {
+    data: appMenus,
+    isLoading,
+    error: errorGetMenus,
+    refetch,
+  } = useMenus(code);
+  const [moveStatus, setMoveStatus] = useState("");
   const [menus, setMenus] = useState<IGRPMenuItemArgs[]>([]);
   const [openFormDialog, setOpenFormDialog] = useState(false);
   const [openTypeFormDialog, setOpenTypeFormDialog] = useState<
@@ -102,10 +113,12 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
 
   if (errorGetMenus) {
     return (
-      <div className="rounded-md border py-6">
-        <p className="text-center">{t("list.loadError")}</p>
-        <p className="text-center">{errorGetMenus.message}</p>
-      </div>
+      <IGRPInlineError
+        title={t("list.loadError")}
+        message={errorMessage(errorGetMenus)}
+        retryLabel={tc("retry")}
+        onRetry={() => void refetch()}
+      />
     );
   }
 
@@ -154,7 +167,7 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
       return;
     }
 
-    await applyMenuChanges(drop.changes);
+    await applyMenuChanges(drop.changes, String(active.id));
   }
 
   async function moveMenu(menuCode: string, direction: "up" | "down") {
@@ -162,11 +175,11 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
       (m) => m.status !== statusSchema.enum.DELETED,
     );
     const step = resolveMenuStep(liveMenus, menuCode, direction);
-    if (step.ok) await applyMenuChanges(step.changes);
+    if (step.ok) await applyMenuChanges(step.changes, menuCode);
   }
 
   // Shared by the drag end and the move up / down actions.
-  async function applyMenuChanges(changes: MenuMove[]) {
+  async function applyMenuChanges(changes: MenuMove[], movedCode: string) {
     const changedMenus = changes.flatMap((change) => {
       const menu = menus.find((m) => m.code === change.code);
       return menu ? [{ menu, change }] : [];
@@ -211,6 +224,23 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
         throw new Error(failed.error);
       }
 
+      const moved = movedByCode.get(movedCode);
+      if (moved) {
+        const group = siblingsOf(
+          menus
+            .filter((m) => m.status !== statusSchema.enum.DELETED)
+            .map((m) => movedByCode.get(m.code) ?? m),
+          moved.parentCode ?? null,
+        );
+        setMoveStatus(
+          t("reorder.moved", {
+            name: moved.name,
+            position: group.findIndex((m) => m.code === movedCode) + 1,
+            total: group.length,
+          }),
+        );
+      }
+
       igrpToast({
         id: "menus.reorder",
         type: "success",
@@ -245,6 +275,22 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
       }
     }
   }
+
+  const nameOf = (id: unknown) =>
+    menus.find((m) => m.code === String(id))?.name ?? String(id);
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => t("dnd.pickedUp", { name: nameOf(active.id) }),
+    onDragOver: ({ active, over }) =>
+      over
+        ? t("dnd.movedOver", { name: nameOf(active.id), over: nameOf(over.id) })
+        : undefined,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? t("dnd.dropped", { name: nameOf(active.id), over: nameOf(over.id) })
+        : t("dnd.cancelled", { name: nameOf(active.id) }),
+    onDragCancel: ({ active }) =>
+      t("dnd.cancelled", { name: nameOf(active.id) }),
+  };
 
   const handleAddChild = (parentMenu: IGRPMenuItemArgs) => {
     setSelectedMenu({
@@ -355,6 +401,10 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
+            accessibility={{
+              announcements,
+              screenReaderInstructions: { draggable: t("dnd.instructions") },
+            }}
             onDragEnd={handleDragEnd}
           >
             <SortableContext
@@ -377,7 +427,8 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
                   onAddExternalPage: handleAddExternalPage,
                 }}
               >
-                <div>
+                {/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for form controls; this names a tree of rows */}
+                <div role="group" aria-label={t("list.ariaLabel")}>
                   {rootMenus.map((menu, index) => (
                     <Fragment key={menu.code}>
                       {index > 0 && <Separator />}
@@ -389,6 +440,10 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
             </SortableContext>
           </DndContext>
         )}
+      </div>
+
+      <div role="status" className="sr-only">
+        {moveStatus}
       </div>
 
       <MenuFormDialog

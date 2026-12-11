@@ -7,9 +7,9 @@ import { secureCookieAttr } from "@/lib/cookie-secure";
    does not jump open → closed while the page hydrates. */
 export const PANEL_OPEN_COOKIE = "audit-query-panel-open";
 
-/** Only an explicit "0" folds it: open is the default. */
+/** Only an explicit "1" opens it: folded is the default. */
 export function panelOpenFromCookie(value: string | undefined): boolean {
-  return value !== "0";
+  return value === "1";
 }
 
 export function writePanelOpenCookie(open: boolean): void {

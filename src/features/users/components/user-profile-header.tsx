@@ -21,7 +21,6 @@ export interface UserProfileHeaderProps {
   isUploadingAvatar: boolean;
   onUploadAvatar: (file: File) => Promise<void>;
   onSaveName: (next: string) => Promise<void>;
-  actions?: React.ReactNode;
 }
 
 export function UserProfileHeader(props: UserProfileHeaderProps) {
@@ -32,7 +31,6 @@ export function UserProfileHeader(props: UserProfileHeaderProps) {
     isUploadingAvatar,
     onUploadAvatar,
     onSaveName,
-    actions,
   } = props;
   const t = useTranslations("users");
   const tStatus = useTranslations("common.status");
@@ -49,7 +47,7 @@ export function UserProfileHeader(props: UserProfileHeaderProps) {
             onUpload={onUploadAvatar}
           />
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               <UserProfileEditableName
                 name={user.name || user.username || ""}
                 fallback={t("notAvailable")}
@@ -61,7 +59,6 @@ export function UserProfileHeader(props: UserProfileHeaderProps) {
                   user.status ? userStatusLabel(tStatus, user.status) : "—"
                 }
               />
-              {actions ? <div className="ml-auto">{actions}</div> : null}
             </div>
             <p className="text-muted-foreground truncate">{user.email}</p>
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 
 import {
@@ -41,7 +41,6 @@ export interface UserProfileTabsProps {
 }
 
 export function UserProfileTabs({ user }: UserProfileTabsProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations("users.profile.tabs");
 
@@ -50,17 +49,25 @@ export function UserProfileTabs({ user }: UserProfileTabsProps) {
       {
         label: t("departments"),
         value: "departments",
+        href: "?tab=departments",
         content: <DepartmentListSimple />,
       },
       {
         label: t("applications"),
         value: "applications",
+        href: "?tab=applications",
         content: <UserApplications />,
       },
-      { label: t("roles"), value: "roles", content: <ProfileRoleList /> },
+      {
+        label: t("roles"),
+        value: "roles",
+        href: "?tab=roles",
+        content: <ProfileRoleList />,
+      },
       {
         label: t("signature"),
         value: "signature",
+        href: "?tab=signature",
         content: <UserSignature user={user} />,
       },
     ],
@@ -73,20 +80,14 @@ export function UserProfileTabs({ user }: UserProfileTabsProps) {
       ? requested
       : tabs[0].value;
 
-  const handleValueChange = (next: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("tab", next);
-    router.replace(`?${params.toString()}`, { scroll: false });
-  };
-
   return (
     <IGRPTabs
+      as="nav"
+      aria-label={t("label")}
       value={value}
-      onValueChange={handleValueChange}
       items={tabs}
       className="min-w-0"
       tabContentClassName="px-0"
-      orientation="horizontal"
     />
   );
 }

@@ -6,7 +6,7 @@ import { IGRPInlineError } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
 import { StatusAwareError } from "@/components/errors/status-aware-error";
-import { useErrorMessage } from "@/i18n/server-error";
+import { usePageErrorDescription } from "@/i18n/server-error";
 
 export default function HomeError({
   error,
@@ -16,7 +16,7 @@ export default function HomeError({
   reset: () => void;
 }) {
   const t = useTranslations("workspace");
-  const errorMessage = useErrorMessage();
+  const description = usePageErrorDescription();
   useEffect(() => {
     console.error("[home] segment error", error);
   }, [error]);
@@ -27,7 +27,7 @@ export default function HomeError({
       fallback={
         <IGRPInlineError
           title={t("loadError")}
-          message={errorMessage(error)}
+          message={description(error.digest)}
           onRetry={reset}
         />
       }

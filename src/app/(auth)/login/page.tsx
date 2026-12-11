@@ -97,6 +97,7 @@ export default async function AuthPage({
     welcome: t("welcome"),
     description: t("description"),
     copyright: t("copyright"),
+    footerJoin: t("footerJoin"),
   };
   const carouselItems = (
     Object.keys(carouselImages) as (keyof typeof carouselImages)[]
@@ -118,7 +119,13 @@ export default async function AuthPage({
           sliderPosition === "right" && "lg:order-last",
         )}
       >
-        <IGRPAuthCarousel carouselItems={carouselItems} />
+        <IGRPAuthCarousel
+          carouselItems={carouselItems}
+          regionLabel={t("carousel.region")}
+          goToSlideLabel={t.raw("carousel.goToSlide")}
+          pauseLabel={t("carousel.pause")}
+          playLabel={t("carousel.play")}
+        />
       </div>
       <IGRPAuthForm
         texts={texts}

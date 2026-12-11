@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { IGRPPageBreadcrumbs } from "@igrp/framework-next-ui";
 import {
   IGRPDetailPage,
   IGRPStatusBadge,
@@ -65,6 +66,7 @@ function UserDetailReady({
 }) {
   const t = useTranslations("users");
   const tStatus = useTranslations("common.status");
+  const tCrumbs = useTranslations("breadcrumbs");
   const { igrpToast } = useIGRPToast();
   const queryClient = useQueryClient();
   const { mutateAsync: updateUser } = useUpdateUser();
@@ -111,6 +113,13 @@ function UserDetailReady({
 
   return (
     <>
+      <IGRPPageBreadcrumbs
+        items={[
+          { label: tCrumbs("settings"), href: "/settings" },
+          { label: tCrumbs("users"), href: ROUTES.USERS },
+          { label: name, href: `${ROUTES.USERS}/${user.id}` },
+        ]}
+      />
       <UserDetailsTabs
         user={user}
         back={back}

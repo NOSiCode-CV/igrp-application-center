@@ -17,7 +17,7 @@ describe("AccountsTabs", () => {
       screen.getByRole("link", { name: "Clientes OAuth" }),
     ).toHaveAttribute("aria-current", "page");
     expect(
-      screen.getByRole("link", { name: "Contas de Serviço" }),
+      screen.getByRole("link", { name: "Contas de serviço" }),
     ).not.toHaveAttribute("aria-current");
   });
 
@@ -25,7 +25,7 @@ describe("AccountsTabs", () => {
     pathname.value = "/settings/accounts/services/abc";
     renderWithIntl(<AccountsTabs />);
     expect(
-      screen.getByRole("link", { name: "Contas de Serviço" }),
+      screen.getByRole("link", { name: "Contas de serviço" }),
     ).toHaveAttribute("aria-current", "page");
     expect(
       screen.getByRole("link", { name: "Clientes OAuth" }),
@@ -39,7 +39,7 @@ describe("AccountsTabs", () => {
       screen.getByRole("link", { name: "Clientes OAuth" }),
     ).toHaveAttribute("href", "/settings/accounts/clients");
     expect(
-      screen.getByRole("link", { name: "Contas de Serviço" }),
+      screen.getByRole("link", { name: "Contas de serviço" }),
     ).toHaveAttribute("href", "/settings/accounts/services");
   });
 
@@ -51,7 +51,7 @@ describe("AccountsTabs", () => {
       </AccountsTabs>,
     );
     await userEvent.click(
-      screen.getByRole("link", { name: "Contas de Serviço" }),
+      screen.getByRole("link", { name: "Contas de serviço" }),
     );
     pathname.value = "/settings/accounts/services";
     rerender(
@@ -69,7 +69,7 @@ describe("AccountsTabs", () => {
       screen.getByRole("link", { name: "Clientes OAuth" }),
     ).toHaveAttribute("aria-current", "page");
     expect(
-      screen.getByRole("link", { name: "Contas de Serviço" }),
+      screen.getByRole("link", { name: "Contas de serviço" }),
     ).not.toHaveAttribute("aria-current");
     expect(screen.queryByText(/a carregar/i)).not.toBeInTheDocument();
   });
@@ -77,13 +77,13 @@ describe("AccountsTabs", () => {
   it("keeps focus on the activated link when the route arrives (I4)", async () => {
     pathname.value = "/settings/accounts/clients";
     const { rerender } = renderWithIntl(<AccountsTabs />);
-    const services = screen.getByRole("link", { name: "Contas de Serviço" });
+    const services = screen.getByRole("link", { name: "Contas de serviço" });
     services.focus();
     await userEvent.keyboard("{Enter}");
     pathname.value = "/settings/accounts/services";
     rerender(<AccountsTabs />);
     expect(
-      screen.getByRole("link", { name: "Contas de Serviço" }),
+      screen.getByRole("link", { name: "Contas de serviço" }),
     ).toHaveFocus();
   });
 
@@ -91,7 +91,7 @@ describe("AccountsTabs", () => {
     pathname.value = "/settings/accounts/clients";
     renderWithIntl(<AccountsTabs />);
     expect(
-      screen.getByRole("navigation", { name: "Secções de Contas e Serviços" }),
+      screen.getByRole("navigation", { name: "Secções de clientes OAuth e contas de serviço" }),
     ).toBeVisible();
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();

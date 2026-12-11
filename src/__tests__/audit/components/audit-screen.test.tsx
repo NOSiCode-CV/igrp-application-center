@@ -25,33 +25,22 @@ vi.mock("@/features/audit/components/report-date-range", () => ({
   ReportDateRange: () => null,
 }));
 vi.mock("@igrp/igrp-framework-react-design-system", async () => {
-  const Pass = ({ children }: { children?: React.ReactNode }) => (
-    <div>{children}</div>
-  );
   return {
     ...(await vi.importActual<object>(
       "@igrp/igrp-framework-react-design-system",
     )),
     IGRPIcon: () => null,
-    IGRPPageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
-    Tabs: ({
-      children,
-      onValueChange,
+    IGRPPageHeader: ({
+      title,
+      description,
     }: {
-      children?: React.ReactNode;
-      onValueChange?: (v: string) => void;
+      title: string;
+      description: string;
     }) => (
-      <div>
-        <button type="button" onClick={() => onValueChange?.("settings")}>
-          switch
-        </button>
-        {children}
-      </div>
-    ),
-    TabsContent: Pass,
-    TabsList: Pass,
-    TabsTrigger: ({ children }: { children?: React.ReactNode }) => (
-      <span>{children}</span>
+      <header>
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </header>
     ),
   };
 });
@@ -64,15 +53,28 @@ describe("AuditScreen", () => {
   it("renders only the active tab", () => {
     render(<AuditScreen />);
     expect(
-      screen.getByRole("heading", { name: "Auditoria e Relatórios" }),
+      screen.getByRole("heading", { name: "Auditoria" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Entradas, tokens e acessos negados na plataforma."),
     ).toBeInTheDocument();
     expect(screen.getByText("access tab")).toBeInTheDocument();
     expect(screen.queryByText("settings tab")).not.toBeInTheDocument();
   });
 
+  it("reports use IGRPTabs", () => {
+    render(<AuditScreen />);
+    // Horizon tabs: the radix tablist with the two reports, no tile markup.
+    expect(screen.getByRole("tablist")).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Acessos" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
   it("switching tab keeps the range and clears filters and page", async () => {
     render(<AuditScreen />);
-    await userEvent.click(screen.getByRole("button", { name: "switch" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Definições" }));
     expect(setQuery).toHaveBeenCalledWith({
       ...QUERY,
       tab: "settings",

@@ -1,7 +1,7 @@
 const bp = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export const siteConfig = {
-  name: "IGRP",
+  name: "iGRP",
   url: "https://igrp.cv",
   ogImage:
     "https://storage-api.nosi.cv/cms-portal-igrp/wallpaper_workshop_v1_0_brocy_d88849289b.webp",

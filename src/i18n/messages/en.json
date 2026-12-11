@@ -1,37 +1,46 @@
 {
   "app": {
-    "title": "IGRP | Application Center"
+    "title": "iGRP | Application Center"
   },
   "notFound": {
     "description": "The page you are looking for was not found."
   },
   "auth": {
-    "signingOut": "Signing out...",
-    "pleaseWait": "Please wait...",
+    "signingOut": "Signing out…",
+    "pleaseWait": "Please wait…",
     "signOut": "Sign out",
     "confirmSignOut": "Do you want to sign out?"
   },
   "login": {
-    "welcome": "Welcome to IGRP",
-    "description": "Enter your credentials to sign in.",
+    "welcome": "Welcome to the Application Center",
+    "description": "Sign in with your institutional account to open your applications.",
     "copyright": "Developed by",
     "carousel": {
       "workflow": {
-        "title": "Applications in one place",
-        "description": "Open the applications your role gives you access to from the home page."
+        "title": "All applications in one place",
+        "description": "Open the applications you have access to from a single page."
       },
       "security": {
-        "title": "Access by role",
-        "description": "What you can open and change depends on your active role and department."
+        "title": "Controlled access",
+        "description": "Each person sees only what their role and department allow."
       },
       "collaboration": {
-        "title": "Departments and roles",
-        "description": "Administrators group users by department and give each role its own menus and permissions."
-      }
+        "title": "Centralized management",
+        "description": "Users, roles and applications managed from the same settings."
+      },
+      "region": "About the Application Center",
+      "goToSlide": "Slide {index}",
+      "pause": "Pause",
+      "play": "Resume"
     },
-    "pageTitle": "Sign in"
+    "pageTitle": "Sign in",
+    "footerJoin": "at"
   },
   "common": {
+    "pageError": {
+      "withReference": "Try again. If the problem continues, contact support and quote reference {digest}.",
+      "withoutReference": "Try again. If the problem continues, contact support."
+    },
     "actions": {
       "back": "Back",
       "home": "Home",
@@ -363,8 +372,7 @@
         "statusChanged": "Status changed",
         "statusChangeFailed": "The user status could not be changed",
         "invitationCanceled": "Invitation canceled",
-        "invitationCancelFailed": "The invitation could not be canceled",
-        "tryAgain": "Try again."
+        "invitationCancelFailed": "The invitation could not be canceled"
       },
       "staleWarning": "This list may be out of date: the last refresh failed.",
       "refresh": "Refresh"
@@ -417,32 +425,19 @@
         "change": "Change avatar",
         "fallbackAlt": "User"
       },
-      "toasts": {
-        "activated": "User activated",
-        "deactivated": "User deactivated",
-        "statusChangeFailed": "Error changing status"
-      },
       "loading": "Loading user…",
       "notFound": "No user found.",
-      "statusButton": {
-        "activate": "Activate",
-        "deactivate": "Deactivate",
-        "activateLabel": "Activate user",
-        "deactivateLabel": "Deactivate user"
-      },
-      "statusDialog": {
-        "activateTitle": "Activate user",
-        "deactivateTitle": "Deactivate user",
-        "activateDescription": "Are you sure you want to activate the user <strong>{name}</strong>?",
-        "deactivateDescription": "Are you sure you want to deactivate the user <strong>{name}</strong>?",
-        "confirmActivate": "Activate",
-        "confirmDeactivate": "Deactivate"
-      },
       "tabs": {
         "departments": "Departments",
         "applications": "Applications",
         "roles": "Roles",
-        "signature": "Signature"
+        "signature": "Signature",
+        "label": "Profile sections"
+      },
+      "toasts": {
+        "activated": "User activated",
+        "deactivated": "User deactivated",
+        "statusChangeFailed": "Error changing status"
       }
     },
     "metadata": {
@@ -458,14 +453,15 @@
       }
     },
     "nameEditor": {
-      "save": "Save name",
-      "cancel": "Cancel editing",
+      "save": "Save profile",
+      "cancel": "Cancel",
       "edit": "Edit name",
       "saveFailed": "Error saving",
       "toasts": {
         "updated": "Name updated",
         "updateFailed": "Error updating name"
-      }
+      },
+      "label": "Name"
     },
     "unknownError": "An unknown error occurred.",
     "assignRoles": {
@@ -506,7 +502,24 @@
     },
     "emptyCell": "—"
   },
+  "breadcrumbs": {
+    "settings": "Settings",
+    "applications": "Applications",
+    "users": "Users",
+    "departments": "Departments",
+    "accounts": "OAuth clients and service accounts",
+    "clients": "OAuth clients",
+    "services": "Service accounts",
+    "new": "New",
+    "audit": "Audit",
+    "customization": "Customization",
+    "profile": "Profile"
+  },
   "workspace": {
+    "home": {
+      "title": "Home",
+      "subtitle": "The applications you have access to."
+    },
     "title": "Application Center",
     "banner": {
       "greeting": {
@@ -537,10 +550,18 @@
     },
     "catalog": {
       "title": "Applications",
+      "searchPlaceholder": "Search applications…",
+      "typeLabel": "Type",
+      "type": {
+        "all": "All",
+        "internal": "Internal",
+        "external": "External",
+        "system": "System"
+      },
       "filteredCount": "{shown} of {total}",
       "search": "Search applications",
       "favorites": "Favorites",
-      "sortBy": "Sort by:",
+      "sortBy": "Sort by",
       "sortPlaceholder": "Choose order",
       "sort": {
         "default": "Default",
@@ -557,7 +578,7 @@
       "emptyTitle": "You have no applications assigned yet",
       "emptyDescription": "Access is granted by role and department. Contact the administrator if you expected to see something here.",
       "noFavoritesTitle": "No favorites yet",
-      "noFavoritesDescription": "Click an application’s ★ to add it here",
+      "noFavoritesDescription": "Mark an application with the star to find it here.",
       "noFavoriteMatch": "No favorite matches “{query}”.",
       "noMatch": "No application matches “{query}”.",
       "clearFilters": "Clear filters"
@@ -581,40 +602,39 @@
       "addFavorite": "Add {name} to favorites",
       "removeFavorite": "Remove {name} from favorites"
     },
-    "loadError": "Could not load the workspace."
+    "loadError": "Could not load the home page."
   },
   "settings": {
     "meta": {
       "title": "Settings",
       "description": "Manage the platform's applications, users and access."
     },
-    "title": "General settings",
-    "subtitle": "Choose the area you want to manage.",
-    "comingSoon": "Coming soon",
+    "title": "Settings",
+    "subtitle": "Choose what you want to manage.",
     "items": {
       "applications": {
-        "title": "Application management",
-        "description": "Register applications, edit their details and control the status of each one."
+        "title": "Applications",
+        "description": "Register applications and organize their menus."
       },
       "users": {
-        "title": "User management",
-        "description": "Invite users and manage their accounts, roles and permissions."
+        "title": "Users",
+        "description": "Invitations, accounts and access."
       },
       "departments": {
-        "title": "Department management",
-        "description": "Organize the department structure and the associated roles, permissions and menus."
+        "title": "Departments",
+        "description": "Structure, roles and permissions."
       },
       "oauthClients": {
-        "title": "OAuth client management",
-        "description": "Register OAuth clients and manage the service accounts that access the APIs."
+        "title": "OAuth clients and service accounts",
+        "description": "Applications and systems that access the iGRP APIs."
       },
       "audit": {
-        "title": "Audit and reports",
-        "description": "Review the access and configuration changes recorded on the platform."
+        "title": "Audit",
+        "description": "Sign-ins, tokens and denied access."
       },
       "customization": {
         "title": "Customization",
-        "description": "Set the organization's colors and logos across every app."
+        "description": "Platform colors and logos."
       }
     },
     "loadError": "Could not load the settings."
@@ -626,8 +646,8 @@
       "detailTitle": "{name} · Applications"
     },
     "list": {
-      "title": "Application management",
-      "description": "Register new applications and manage existing ones.",
+      "title": "Applications",
+      "description": "Register applications and organize their menus.",
       "new": "New application",
       "loadErrorTitle": "Applications could not be loaded.",
       "loadErrorMessage": "Please try again. If the problem persists, contact support.",
@@ -645,7 +665,6 @@
       "noMatchDescription": "Adjust the search or the status to see the registered applications."
     },
     "card": {
-      "view": "View {name}",
       "edit": "Edit {name}",
       "open": "Open {name}",
       "noDescription": "No description."
@@ -653,25 +672,23 @@
     "dialog": {
       "newTitle": "New application",
       "editTitle": "Edit application",
-      "newDescription": "Fill in the details to register a new application.",
-      "editDescription": "Update the application details."
+      "newDescription": "Users open the application from the home page. The code cannot be changed later.",
+      "editDescription": "Users open the application from the home page."
     },
     "details": {
-      "loading": "Loading application...",
+      "loading": "Loading application…",
       "loadErrorTitle": "This application could not be loaded.",
       "notFound": "No application found.",
       "changeImage": "Change application image",
-      "uploadingImage": "Uploading image...",
-      "loadingImage": "Fetching image...",
+      "uploadingImage": "Uploading image…",
+      "loadingImage": "Fetching image…",
       "uploadSuccessTitle": "Image uploaded",
       "uploadErrorTitle": "Upload error.",
-      "backToList": "All applications",
       "openApp": "Open application",
       "noDescription": "No description yet. Add one with Edit.",
       "uploadInvalidType": "Choose an image file (PNG, JPG or WebP).",
       "uploadSaveError": "The image was uploaded but could not be saved on the application.",
       "facts": {
-        "type": "Type",
         "address": "Address",
         "owner": "Owner",
         "updated": "Last updated"
@@ -680,6 +697,13 @@
         "internal": "Internal",
         "external": "External",
         "system": "System"
+      },
+      "back": "Back to Applications",
+      "fallbackTitle": "Application",
+      "code": "Code",
+      "tabs": {
+        "details": "Details",
+        "menus": "Menus"
       }
     },
     "form": {
@@ -687,6 +711,7 @@
       "namePlaceholder": "Application name…",
       "code": "Code",
       "codePlaceholder": "e.g. APP_CENTER",
+      "codeLocked": "The code does not change after it is created.",
       "type": "Type",
       "types": {
         "internal": "Internal",
@@ -694,15 +719,15 @@
       },
       "slug": "Slug",
       "slugPlaceholder": "/apps/example",
+      "slugHelp": "Path of the application in this portal, e.g. /apps/reports.",
       "url": "URL",
       "urlPlaceholder": "https://example.com",
       "description": "Description",
       "descriptionPlaceholder": "Short description of the application…",
       "status": "Status",
       "statusPlaceholder": "Select status",
-      "saving": "Saving...",
       "create": "Create application",
-      "update": "Update application",
+      "save": "Save changes",
       "toasts": {
         "createdTitle": "Application created",
         "updatedTitle": "Application updated",
@@ -712,11 +737,11 @@
     },
     "validation": {
       "typeRequired": "Select the application type",
-      "codeRequired": "Code is required",
+      "codeRequired": "Enter the code.",
       "codeMin": "Code must be at least 2 characters",
       "codeMax": "Code must be at most 255 characters",
-      "codePattern": "Use only uppercase letters, numbers, _ and - (e.g. APP_CENTER)",
-      "nameRequired": "Name is required",
+      "codePattern": "Use only uppercase letters, numbers and _ (e.g. HR_STAFF).",
+      "nameRequired": "Enter the name.",
       "nameMin": "Name must be at least 2 characters",
       "nameMax": "Name must be at most 255 characters",
       "statusInvalid": "Select a valid status",
@@ -731,10 +756,11 @@
   },
   "menus": {
     "list": {
+      "ariaLabel": "Menus, in order",
       "title": "Application menus",
       "description": "Manage and reorder this application's menus.",
       "new": "New menu",
-      "loading": "Loading menus...",
+      "loading": "Loading menus…",
       "loadError": "An error occurred while loading the menus.",
       "emptyTitle": "No menus found",
       "emptyDescription": "Start by creating the first menu for this application.",
@@ -742,6 +768,7 @@
       "systemEmptyDescription": "Menus of system applications are managed by the platform."
     },
     "reorder": {
+      "moved": "“{name}” moved to position {position} of {total}.",
       "notAllowedTitle": "Move not allowed",
       "notAllowed": "A group stays at the top level, a folder goes at the top level or inside a group, and a page goes at the top level, inside a group or inside a folder.",
       "updatedTitle": "Order updated",
@@ -749,8 +776,15 @@
       "errorTitle": "Error saving",
       "error": "The menu order could not be saved."
     },
+    "dnd": {
+      "instructions": "To reorder, press space on the handle, use the arrow keys and press space to drop. Esc cancels.",
+      "pickedUp": "Picked up “{name}”.",
+      "movedOver": "“{name}” is over “{over}”.",
+      "dropped": "“{name}” dropped on “{over}”.",
+      "cancelled": "Reordering cancelled. “{name}” went back to its start position."
+    },
     "item": {
-      "drag": "Drag to reorder",
+      "drag": "Reorder {name}",
       "collapse": "Collapse",
       "expand": "Expand",
       "noUrl": "No URL",
@@ -809,12 +843,12 @@
       "openInNewTab": "Open in new tab",
       "groupOptional": "Group (optional)",
       "folderOptional": "Folder (optional)",
-      "selectGroup": "Select group...",
-      "selectFolder": "Select folder...",
+      "selectGroup": "Select group…",
+      "selectFolder": "Select folder…",
       "noGroupFound": "No group found.",
       "noFolderFound": "No folder found.",
       "noneRoot": "None (root)",
-      "saving": "Saving...",
+      "saving": "Saving…",
       "update": "Update",
       "toasts": {
         "updatedTitle": "Menu updated",
@@ -873,7 +907,7 @@
       "description": "Set the organization's colors and logos."
     },
     "title": "Customization",
-    "subtitle": "Colors and logos apply to every IGRP app with customization turned on.",
+    "subtitle": "Colors and logos apply to every iGRP app with customization turned on.",
     "tabs": {
       "colors": "Colors",
       "logos": "Logos"
@@ -1014,7 +1048,7 @@
       "confirm": "Remove"
     },
     "resources": {
-      "title": "Manage resources",
+      "title": "Resources of {department}",
       "description": "Add or remove the department's resources with one click.",
       "searchPlaceholder": "Search by name, type or description…",
       "emptyTitle": "No resources found",
@@ -1028,6 +1062,11 @@
       "close": "Close",
       "removeLabel": "Remove resource {name}",
       "addLabel": "Add resource {name}",
+      "loadError": {
+        "title": "Could not load the resources.",
+        "message": "Check your connection and try again."
+      },
+      "retry": "Try again",
       "toast": {
         "addedTitle": "Resource added",
         "addErrorTitle": "Error adding",
@@ -1036,11 +1075,10 @@
         "unknownError": "Unknown error"
       },
       "remove": {
-        "title": "Remove resource",
-        "description": "Are you sure you want to remove the resource <strong>{name}</strong> from this department? This action cannot be undone.",
+        "title": "Remove “{name}” from {department}?",
+        "description": "The roles in this department lose access to this resource. You can add it again.",
         "cancel": "Cancel",
-        "confirm": "Remove",
-        "loading": "Removing…"
+        "confirm": "Remove resource"
       }
     }
   },
@@ -1048,6 +1086,7 @@
     "meta": {
       "title": "Profile"
     },
+    "loadError": "Could not load your profile.",
     "roleList": {
       "loading": "Loading roles…",
       "title": "Assigned roles",
@@ -1067,11 +1106,11 @@
   },
   "accounts": {
     "layout": {
-      "title": "Accounts and services",
+      "title": "OAuth clients and service accounts",
       "description": "Identities that access the iGRP APIs: OAuth clients and the service accounts that wrap them."
     },
     "tabs": {
-      "label": "Accounts and services sections",
+      "label": "OAuth clients and service accounts sections",
       "oauthClients": "OAuth clients",
       "serviceAccounts": "Service accounts"
     },
@@ -1182,8 +1221,8 @@
       "detailTitle": "Could not load the OAuth client."
     },
     "loading": {
-      "list": "Loading OAuth clients...",
-      "new": "Preparing the registration..."
+      "list": "Loading OAuth clients…",
+      "new": "Preparing the registration…"
     },
     "actions": {
       "cancel": "Cancel",
@@ -1350,7 +1389,7 @@
       "secretTerm": "Client secret",
       "secretDescription": "Shown only once, when you register the client or generate a new secret.",
       "breadcrumbSettings": "Settings",
-      "breadcrumbAccounts": "Accounts and services",
+      "breadcrumbAccounts": "OAuth clients and service accounts",
       "loading": "Loading the OAuth client…",
       "notFoundTitle": "Client not found",
       "notFoundDescription": "This OAuth client does not exist or was deleted. Go back to the list to pick another.",
@@ -1405,18 +1444,16 @@
       "description": "View the platform's access and configuration reports."
     },
     "header": {
-      "title": "Audit and reports",
-      "description": "Review the sign-ins and configuration changes recorded on the platform."
+      "title": "Audit",
+      "description": "Sign-ins, tokens and denied access on the platform."
     },
     "reports": {
       "label": "Reports",
       "access": {
-        "title": "Access",
-        "description": "Who signed in to the platform and what they did in each module."
+        "title": "Access"
       },
       "settings": {
-        "title": "Settings",
-        "description": "Changes to applications, users, roles, permissions and menus."
+        "title": "Settings"
       }
     },
     "error": {
@@ -1432,7 +1469,7 @@
     "fields": {
       "timestamp": "Date and time",
       "username": "User",
-      "heldRoles": "Roles held",
+      "heldRoles": "User roles",
       "module": "Module",
       "action": "Action",
       "ip": "IP",
@@ -1442,7 +1479,8 @@
       "operation": "Operation",
       "type": "Type",
       "entity": "Entity",
-      "details": "Details"
+      "details": "Details",
+      "anonymous": "Anonymous"
     },
     "status": {
       "success": "Success",
@@ -1500,12 +1538,12 @@
     "panel": {
       "title": "Period and filters",
       "dateSpan": "{from} to {to}",
-      "noFilters": "{period}, no filters",
-      "filterCount": "{period}, {count, plural, one {# filter} other {# filters}}"
+      "noFilters": "{period} · no filters",
+      "filterCount": "{period} · {count, plural, one {# filter} other {# filters}}"
     },
     "empty": {
       "filteredTitle": "No events match the filters",
-      "filteredDescription": "The filters require the exact value. Clear them to check whether there are events in the period.",
+      "filteredDescription": "The user and the entity must match exactly. Clear the filters to see all events in the period.",
       "title": "No events in this period",
       "description": "Widen the period to see earlier events."
     },
@@ -1541,6 +1579,13 @@
       "by": "Sort by {title}",
       "asc": "ascending order",
       "desc": "descending order"
+    },
+    "event": {
+      "tokenIssued": "Token issued",
+      "sessionCreated": "Session started",
+      "accessDenied": "Access denied",
+      "sessionExpired": "Session expired",
+      "sessionTerminated": "Session ended"
     }
   },
   "departments": {
@@ -1715,9 +1760,9 @@
       "detailFallback": "Service account"
     },
     "loading": {
-      "list": "Loading service accounts...",
-      "new": "Preparing the wizard...",
-      "detail": "Loading the service account..."
+      "list": "Loading service accounts…",
+      "new": "Preparing the wizard…",
+      "detail": "Loading the service account…"
     },
     "error": {
       "listTitle": "Could not load the service accounts.",
@@ -1794,7 +1839,7 @@
       "deleteTitle": "Delete account",
       "deleteDescription": "Removes the account and, by default, the OAuth client. They cannot be recovered.",
       "breadcrumbSettings": "Settings",
-      "breadcrumbAccounts": "Accounts and services",
+      "breadcrumbAccounts": "OAuth clients and service accounts",
       "notFoundTitle": "Service account not found",
       "notFoundDescription": "This service account does not exist or was deleted. Go back to the list to choose another.",
       "loadError": "Could not load the service account."

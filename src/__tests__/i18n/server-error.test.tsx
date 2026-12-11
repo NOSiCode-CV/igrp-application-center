@@ -47,8 +47,14 @@ function display(error: unknown) {
 describe("useErrorMessage", () => {
   const generic = "Something went wrong. Please try again.";
 
-  it("keeps an API detail carried by the error", () => {
-    expect(display(new Error("Role in use"))).toBe("Role in use");
+  it("keeps a ProblemDetail detail carried by the error", () => {
+    expect(
+      display(
+        Object.assign(new Error("x"), {
+          problemDetail: { detail: "Role in use" },
+        }),
+      ),
+    ).toBe("Role in use");
   });
 
   it("translates the pt fallbacks, Next's redaction and non-errors", () => {

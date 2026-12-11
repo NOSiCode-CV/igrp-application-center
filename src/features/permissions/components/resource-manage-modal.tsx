@@ -4,12 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Badge,
   Button,
   cn,
@@ -18,9 +12,10 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  IGRPButton,
+  IGRPAlertDialog,
   IGRPEmptyState,
   IGRPIcon,
+  IGRPInlineError,
   IGRPListToolbarSearch,
   IGRPStatusBadge,
   Skeleton,
@@ -45,16 +40,20 @@ import { entityStatus } from "@/lib/utilities";
 
 interface ManageResourcesModalProps {
   departmentCode: string;
+  /** Shown in titles; falls back to the code. */
+  departmentName?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function ManageResourcesModal({
   departmentCode,
+  departmentName,
   open,
   onOpenChange,
 }: ManageResourcesModalProps) {
   const t = useTranslations("permissions.resources");
+  const department = departmentName ?? departmentCode;
   const serverError = useServerErrorMessage();
   const statusLabel = useStatusLabel();
   const { compare } = useIGRPFormat();
@@ -70,15 +69,24 @@ export function ManageResourcesModal({
     description?: string;
   } | null>(null);
 
-  const { data: availableResources, isLoading: loadingAvailable } =
-    useAvailableResources(departmentCode);
-  const { data: assignedResources, isLoading: loadingAssigned } =
-    useDepartmentResources(departmentCode);
+  const {
+    data: availableResources,
+    isLoading: loadingAvailable,
+    isError: availableError,
+    refetch: refetchAvailable,
+  } = useAvailableResources(departmentCode);
+  const {
+    data: assignedResources,
+    isLoading: loadingAssigned,
+    isError: assignedError,
+    refetch: refetchAssigned,
+  } = useDepartmentResources(departmentCode);
 
   const addResourcesMutation = useAddResourcesToDepartment();
   const removeResourcesMutation = useRemoveResourcesFromDepartment();
 
   const loading = loadingAvailable || loadingAssigned;
+  const loadFailed = availableError || assignedError;
 
   useEffect(() => {
     if (open) {
@@ -123,10 +131,11 @@ export function ManageResourcesModal({
   const handleAddResource = async (resourceCode: string) => {
     setProcessingResource(resourceCode);
     try {
-      await addResourcesMutation.mutateAsync({
+      const result = await addResourcesMutation.mutateAsync({
         departmentCode,
         resourceCodes: [resourceCode],
       });
+      if (!result.success) throw new Error(result.error);
 
       igrpToast({
         id: "permissions.resource-add",
@@ -153,10 +162,11 @@ export function ManageResourcesModal({
 
     setProcessingResource(resourceToRemove.code);
     try {
-      await removeResourcesMutation.mutateAsync({
+      const result = await removeResourcesMutation.mutateAsync({
         departmentCode,
         resourceCodes: [resourceToRemove.code],
       });
+      if (!result.success) throw new Error(result.error);
 
       igrpToast({
         id: "permissions.resource-remove",
@@ -175,6 +185,8 @@ export function ManageResourcesModal({
             ? serverError(error.message)
             : t("toast.unknownError"),
       });
+      // Rethrown so the dialog stays open (R20).
+      throw error;
     } finally {
       setProcessingResource(null);
     }
@@ -316,7 +328,7 @@ export function ManageResourcesModal({
                 className="size-5"
                 strokeWidth={2}
               />
-              {t("title")}
+              {t("title", { department })}
             </DialogTitle>
             <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
@@ -339,6 +351,15 @@ export function ManageResourcesModal({
                   <Skeleton key={i} className="h-20 rounded-lg" />
                 ))}
               </div>
+            ) : loadFailed ? (
+              <IGRPInlineError
+                title={t("loadError.title")}
+                message={t("loadError.message")}
+                retryLabel={t("retry")}
+                onRetry={() =>
+                  Promise.all([refetchAvailable(), refetchAssigned()])
+                }
+              />
             ) : filteredResources.length === 0 ? (
               <IGRPEmptyState
                 kind={searchTerm ? "no-results" : "no-data"}
@@ -354,10 +375,13 @@ export function ManageResourcesModal({
 
           <div className="flex justify-between items-center py-4">
             <div className="text-sm text-muted-foreground">
-              {t("summary", {
-                assigned: filteredResources.filter((r) => r.isAssigned).length,
-                total: filteredResources.length,
-              })}
+              {!loading &&
+                !loadFailed &&
+                t("summary", {
+                  assigned: filteredResources.filter((r) => r.isAssigned)
+                    .length,
+                  total: filteredResources.length,
+                })}
             </div>
 
             <Button
@@ -378,72 +402,21 @@ export function ManageResourcesModal({
         </DialogContent>
       </Dialog>
 
-      <AlertDialog
+      <IGRPAlertDialog
+        variant="destructive"
         open={!!resourceToRemove}
-        onOpenChange={(open) => !open && setResourceToRemove(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
-              <IGRPIcon
-                iconName="AlertTriangle"
-                aria-hidden
-                className="size-5 text-destructive"
-                strokeWidth={2}
-              />
-              {t("remove.title")}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t.rich("remove.description", {
-                name: resourceToRemove?.name ?? "",
-                strong: (chunks) => (
-                  <strong className="text-foreground">{chunks}</strong>
-                ),
-              })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <IGRPButton
-              disabled={processingResource !== null}
-              variant="outline"
-              onClick={() => setResourceToRemove(null)}
-              type="button"
-              showIcon
-              iconPlacement="start"
-              iconName="X"
-            >
-              {t("remove.cancel")}
-            </IGRPButton>
-            <IGRPButton
-              onClick={handleConfirmRemove}
-              disabled={processingResource !== null}
-              variant="destructive"
-            >
-              {processingResource ? (
-                <>
-                  <IGRPIcon
-                    iconName="LoaderCircle"
-                    aria-hidden
-                    className="size-4 animate-spin motion-reduce:animate-none"
-                    strokeWidth={2}
-                  />
-                  {t("remove.loading")}
-                </>
-              ) : (
-                <>
-                  <IGRPIcon
-                    iconName="Trash"
-                    aria-hidden
-                    className="size-4"
-                    strokeWidth={2}
-                  />
-                  {t("remove.confirm")}
-                </>
-              )}
-            </IGRPButton>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        onOpenChange={(open) => {
+          if (!open) setResourceToRemove(null);
+        }}
+        title={t("remove.title", {
+          name: resourceToRemove?.name ?? "",
+          department,
+        })}
+        description={t("remove.description")}
+        onAction={handleConfirmRemove}
+        cancelLabel={t("remove.cancel")}
+        actionLabel={t("remove.confirm")}
+      />
     </>
   );
 }

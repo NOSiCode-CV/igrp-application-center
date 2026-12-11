@@ -1,37 +1,46 @@
 {
   "app": {
-    "title": "IGRP | Centro de Aplicações"
+    "title": "iGRP | Centro de Aplicações"
   },
   "notFound": {
     "description": "A página que procura não foi encontrada."
   },
   "auth": {
-    "signingOut": "A terminar sessão...",
-    "pleaseWait": "Aguarde...",
+    "signingOut": "A terminar sessão…",
+    "pleaseWait": "Aguarde…",
     "signOut": "Terminar sessão",
     "confirmSignOut": "Pretende terminar a sessão?"
   },
   "login": {
-    "welcome": "Bem-vindo ao IGRP",
-    "description": "Introduza as suas credenciais para aceder.",
+    "welcome": "Bem-vindo ao Centro de Aplicações",
+    "description": "Inicie sessão com a sua conta institucional para abrir as suas aplicações.",
     "copyright": "Desenvolvido por",
     "carousel": {
       "workflow": {
-        "title": "Aplicações num só lugar",
-        "description": "Abra a partir da página inicial as aplicações a que o seu perfil dá acesso."
+        "title": "Todas as aplicações num só lugar",
+        "description": "Abra as aplicações a que tem acesso a partir de uma única página."
       },
       "security": {
-        "title": "Acesso por perfil",
-        "description": "O que pode abrir e alterar depende do seu perfil ativo e do departamento."
+        "title": "Acesso controlado",
+        "description": "Cada pessoa vê apenas o que o seu perfil e departamento permitem."
       },
       "collaboration": {
-        "title": "Departamentos e perfis",
-        "description": "Os administradores agrupam os utilizadores por departamento e dão a cada perfil os seus menus e permissões."
-      }
+        "title": "Gestão centralizada",
+        "description": "Utilizadores, perfis e aplicações geridos a partir das mesmas definições."
+      },
+      "region": "Sobre o Centro de Aplicações",
+      "goToSlide": "Diapositivo {index}",
+      "pause": "Pausar",
+      "play": "Retomar"
     },
-    "pageTitle": "Iniciar sessão"
+    "pageTitle": "Iniciar sessão",
+    "footerJoin": "na"
   },
   "common": {
+    "pageError": {
+      "withReference": "Tente novamente. Se o problema continuar, contacte o suporte e indique a referência {digest}.",
+      "withoutReference": "Tente novamente. Se o problema continuar, contacte o suporte."
+    },
     "actions": {
       "back": "Voltar",
       "home": "Início",
@@ -363,8 +372,7 @@
         "statusChanged": "Estado alterado",
         "statusChangeFailed": "Não foi possível alterar o estado do utilizador",
         "invitationCanceled": "Convite cancelado",
-        "invitationCancelFailed": "Não foi possível cancelar o convite",
-        "tryAgain": "Tente novamente."
+        "invitationCancelFailed": "Não foi possível cancelar o convite"
       },
       "staleWarning": "Esta lista pode estar desatualizada: a última atualização falhou.",
       "refresh": "Atualizar"
@@ -417,32 +425,19 @@
         "change": "Alterar avatar",
         "fallbackAlt": "Utilizador"
       },
-      "toasts": {
-        "activated": "Utilizador ativado",
-        "deactivated": "Utilizador desativado",
-        "statusChangeFailed": "Não foi possível alterar o estado"
-      },
       "loading": "A carregar utilizador…",
       "notFound": "Nenhum utilizador encontrado.",
-      "statusButton": {
-        "activate": "Ativar",
-        "deactivate": "Desativar",
-        "activateLabel": "Ativar utilizador",
-        "deactivateLabel": "Desativar utilizador"
-      },
-      "statusDialog": {
-        "activateTitle": "Ativar Utilizador",
-        "deactivateTitle": "Desativar Utilizador",
-        "activateDescription": "Tem a certeza de que deseja ativar o utilizador <strong>{name}</strong>?",
-        "deactivateDescription": "Tem a certeza de que deseja desativar o utilizador <strong>{name}</strong>?",
-        "confirmActivate": "Ativar",
-        "confirmDeactivate": "Desativar"
-      },
       "tabs": {
         "departments": "Departamentos",
         "applications": "Aplicações",
         "roles": "Perfis",
-        "signature": "Assinatura"
+        "signature": "Assinatura",
+        "label": "Secções do perfil"
+      },
+      "toasts": {
+        "activated": "Utilizador ativado",
+        "deactivated": "Utilizador desativado",
+        "statusChangeFailed": "Não foi possível alterar o estado"
       }
     },
     "metadata": {
@@ -458,14 +453,15 @@
       }
     },
     "nameEditor": {
-      "save": "Guardar nome",
-      "cancel": "Cancelar edição",
+      "save": "Guardar perfil",
+      "cancel": "Cancelar",
       "edit": "Editar nome",
       "saveFailed": "Não foi possível guardar o nome",
       "toasts": {
         "updated": "Nome atualizado",
         "updateFailed": "Não foi possível atualizar o nome"
-      }
+      },
+      "label": "Nome"
     },
     "unknownError": "Ocorreu um erro. Tente novamente.",
     "assignRoles": {
@@ -506,7 +502,24 @@
     },
     "emptyCell": "—"
   },
+  "breadcrumbs": {
+    "settings": "Definições",
+    "applications": "Aplicações",
+    "users": "Utilizadores",
+    "departments": "Departamentos",
+    "accounts": "Clientes OAuth e contas de serviço",
+    "clients": "Clientes OAuth",
+    "services": "Contas de serviço",
+    "new": "Novo",
+    "audit": "Auditoria",
+    "customization": "Personalização",
+    "profile": "Perfil"
+  },
   "workspace": {
+    "home": {
+      "title": "Início",
+      "subtitle": "As aplicações a que tem acesso."
+    },
     "title": "Centro de Aplicações",
     "banner": {
       "greeting": {
@@ -537,10 +550,18 @@
     },
     "catalog": {
       "title": "Aplicações",
+      "searchPlaceholder": "Pesquisar aplicações…",
+      "typeLabel": "Tipo",
+      "type": {
+        "all": "Todas",
+        "internal": "Interna",
+        "external": "Externa",
+        "system": "Sistema"
+      },
       "filteredCount": "{shown} de {total}",
-      "search": "Procurar aplicações",
+      "search": "Pesquisar aplicações",
       "favorites": "Favoritos",
-      "sortBy": "Ordenar por:",
+      "sortBy": "Ordenar por",
       "sortPlaceholder": "Escolher ordem",
       "sort": {
         "default": "Predefinido",
@@ -557,7 +578,7 @@
       "emptyTitle": "Ainda não tem aplicações atribuídas",
       "emptyDescription": "O acesso é concedido por perfil e departamento. Contacte o administrador se esperava ver alguma coisa aqui.",
       "noFavoritesTitle": "Ainda sem favoritos",
-      "noFavoritesDescription": "Clique na ★ de uma aplicação para a adicionar aqui",
+      "noFavoritesDescription": "Marque uma aplicação com a estrela para a encontrar aqui.",
       "noFavoriteMatch": "Nenhum favorito corresponde a “{query}”.",
       "noMatch": "Nenhuma aplicação corresponde a “{query}”.",
       "clearFilters": "Limpar filtros"
@@ -581,43 +602,42 @@
       "addFavorite": "Adicionar {name} aos favoritos",
       "removeFavorite": "Remover {name} dos favoritos"
     },
-    "loadError": "Não foi possível carregar a área de trabalho."
+    "loadError": "Não foi possível carregar a página inicial."
   },
   "settings": {
     "meta": {
-      "title": "Configurações",
+      "title": "Definições",
       "description": "Gerir aplicações, utilizadores e acessos da plataforma."
     },
-    "title": "Configurações Gerais",
-    "subtitle": "Escolha a área que quer administrar.",
-    "comingSoon": "Em breve",
+    "title": "Definições",
+    "subtitle": "Escolha o que quer gerir.",
     "items": {
       "applications": {
-        "title": "Gestão de Aplicações",
-        "description": "Registe aplicações, edite os seus dados e controle o estado de cada uma."
+        "title": "Aplicações",
+        "description": "Registe aplicações e organize os menus."
       },
       "users": {
-        "title": "Gestão de Utilizadores",
-        "description": "Convide utilizadores e faça a gestão das contas, perfis e permissões."
+        "title": "Utilizadores",
+        "description": "Convites, contas e acessos."
       },
       "departments": {
-        "title": "Gestão de departamentos",
-        "description": "Organize a estrutura de departamentos e os perfis, permissões e menus associados."
+        "title": "Departamentos",
+        "description": "Estrutura, perfis e permissões."
       },
       "oauthClients": {
-        "title": "Gestão de Clientes OAuth",
-        "description": "Registe clientes OAuth e faça a gestão das contas de serviço que acedem às APIs."
+        "title": "Clientes OAuth e contas de serviço",
+        "description": "Aplicações e sistemas que acedem às APIs do iGRP."
       },
       "audit": {
-        "title": "Auditoria e Relatórios",
-        "description": "Consulte os acessos e as alterações de configuração registados na plataforma."
+        "title": "Auditoria",
+        "description": "Entradas, tokens e acessos negados."
       },
       "customization": {
-        "title": "Customização",
-        "description": "Defina as cores e os logótipos da organização em todas as aplicações."
+        "title": "Personalização",
+        "description": "Cores e logótipos da plataforma."
       }
     },
-    "loadError": "Não foi possível carregar as configurações."
+    "loadError": "Não foi possível carregar as definições."
   },
   "applications": {
     "meta": {
@@ -626,9 +646,9 @@
       "detailTitle": "{name} · Aplicações"
     },
     "list": {
-      "title": "Gestão de Aplicações",
-      "description": "Registe novas aplicações e faça a gestão das existentes.",
-      "new": "Nova Aplicação",
+      "title": "Aplicações",
+      "description": "Registe as aplicações e organize os seus menus.",
+      "new": "Nova aplicação",
       "loadErrorTitle": "Não foi possível carregar as aplicações.",
       "loadErrorMessage": "Tente novamente. Se o problema persistir, contacte o suporte.",
       "emptyTitle": "Ainda não há aplicações",
@@ -645,33 +665,30 @@
       "noMatchDescription": "Ajuste a pesquisa ou o estado para ver as aplicações registadas."
     },
     "card": {
-      "view": "Ver {name}",
       "edit": "Editar {name}",
       "open": "Abrir {name}",
       "noDescription": "Sem descrição."
     },
     "dialog": {
-      "newTitle": "Nova Aplicação",
-      "editTitle": "Editar Aplicação",
-      "newDescription": "Preencha os detalhes para registar uma nova aplicação.",
-      "editDescription": "Atualize os detalhes da aplicação."
+      "newTitle": "Nova aplicação",
+      "editTitle": "Editar aplicação",
+      "newDescription": "Os utilizadores abrem a aplicação a partir da página inicial. O código não pode ser alterado depois.",
+      "editDescription": "Os utilizadores abrem a aplicação a partir da página inicial."
     },
     "details": {
-      "loading": "A carregar aplicação...",
+      "loading": "A carregar aplicação…",
       "loadErrorTitle": "Não foi possível carregar esta aplicação.",
       "notFound": "Nenhuma aplicação encontrada.",
       "changeImage": "Alterar imagem da aplicação",
-      "uploadingImage": "A carregar imagem...",
-      "loadingImage": "A obter imagem...",
+      "uploadingImage": "A carregar imagem…",
+      "loadingImage": "A obter imagem…",
       "uploadSuccessTitle": "Imagem carregada",
       "uploadErrorTitle": "Não foi possível carregar a imagem. Tente novamente.",
-      "backToList": "Todas as aplicações",
       "openApp": "Abrir aplicação",
       "noDescription": "Ainda sem descrição. Adicione uma em Editar.",
       "uploadInvalidType": "Escolha um ficheiro de imagem (PNG, JPG ou WebP).",
       "uploadSaveError": "A imagem foi carregada mas não foi possível guardá-la na aplicação.",
       "facts": {
-        "type": "Tipo",
         "address": "Endereço",
         "owner": "Responsável",
         "updated": "Última alteração"
@@ -680,29 +697,37 @@
         "internal": "Interna",
         "external": "Externa",
         "system": "Sistema"
+      },
+      "back": "Voltar a Aplicações",
+      "fallbackTitle": "Aplicação",
+      "code": "Código",
+      "tabs": {
+        "details": "Detalhes",
+        "menus": "Menus"
       }
     },
     "form": {
       "name": "Nome",
       "namePlaceholder": "Nome da aplicação…",
       "code": "Código",
-      "codePlaceholder": "EX: APP_CENTER",
+      "codePlaceholder": "Ex.: APP_CENTER",
+      "codeLocked": "O código não muda depois de criado.",
       "type": "Tipo",
       "types": {
-        "internal": "Interno",
-        "external": "Externo"
+        "internal": "Interna",
+        "external": "Externa"
       },
       "slug": "Slug",
       "slugPlaceholder": "/apps/exemplo",
+      "slugHelp": "Caminho da aplicação neste portal, p. ex. /apps/relatorios.",
       "url": "URL",
       "urlPlaceholder": "https://exemplo.com",
       "description": "Descrição",
       "descriptionPlaceholder": "Breve descrição da aplicação…",
       "status": "Estado",
       "statusPlaceholder": "Selecionar estado",
-      "saving": "A guardar...",
-      "create": "Criar Aplicação",
-      "update": "Atualizar Aplicação",
+      "create": "Criar aplicação",
+      "save": "Guardar alterações",
       "toasts": {
         "createdTitle": "Aplicação criada",
         "updatedTitle": "Aplicação atualizada",
@@ -712,11 +737,11 @@
     },
     "validation": {
       "typeRequired": "Selecione o tipo de aplicação",
-      "codeRequired": "Código é obrigatório",
+      "codeRequired": "Indique o código.",
       "codeMin": "Código deve ter pelo menos 2 caracteres",
       "codeMax": "Código deve ter no máximo 255 caracteres",
-      "codePattern": "Use apenas maiúsculas, números, _ e - (ex.: APP_CENTER)",
-      "nameRequired": "Nome é obrigatório",
+      "codePattern": "Use apenas maiúsculas, números e _ (ex.: RH_PESSOAL).",
+      "nameRequired": "Indique o nome.",
       "nameMin": "Nome deve ter pelo menos 2 caracteres",
       "nameMax": "Nome deve ter no máximo 255 caracteres",
       "statusInvalid": "Selecione um estado válido",
@@ -731,10 +756,11 @@
   },
   "menus": {
     "list": {
+      "ariaLabel": "Menus, por ordem",
       "title": "Menus da Aplicação",
       "description": "Gerir e reorganizar os menus desta aplicação.",
       "new": "Novo Menu",
-      "loading": "A carregar menus...",
+      "loading": "A carregar menus…",
       "loadError": "Ocorreu um erro ao carregar os menus.",
       "emptyTitle": "Nenhum menu encontrado",
       "emptyDescription": "Comece por criar o primeiro menu para esta aplicação.",
@@ -742,6 +768,7 @@
       "systemEmptyDescription": "Os menus das aplicações de sistema são geridos pela plataforma."
     },
     "reorder": {
+      "moved": "«{name}» movido para a posição {position} de {total}.",
       "notAllowedTitle": "Movimento não permitido",
       "notAllowed": "Um grupo fica no nível principal, uma pasta fica no nível principal ou dentro de um grupo, e uma página fica no nível principal, dentro de um grupo ou dentro de uma pasta.",
       "updatedTitle": "Ordem atualizada",
@@ -749,8 +776,15 @@
       "errorTitle": "Não foi possível guardar a ordem dos menus",
       "error": "Tente novamente."
     },
+    "dnd": {
+      "instructions": "Para reordenar, prima espaço na pega, use as setas e prima espaço para largar. Esc cancela.",
+      "pickedUp": "Pegou em «{name}».",
+      "movedOver": "«{name}» está sobre «{over}».",
+      "dropped": "«{name}» largado sobre «{over}».",
+      "cancelled": "Reordenação cancelada. «{name}» voltou à posição inicial."
+    },
     "item": {
-      "drag": "Arrastar para reordenar",
+      "drag": "Reordenar {name}",
       "collapse": "Recolher",
       "expand": "Expandir",
       "noUrl": "Sem URL",
@@ -809,12 +843,12 @@
       "openInNewTab": "Abrir num novo separador",
       "groupOptional": "Grupo (opcional)",
       "folderOptional": "Pasta (opcional)",
-      "selectGroup": "Selecionar grupo...",
-      "selectFolder": "Selecionar pasta...",
+      "selectGroup": "Selecionar grupo…",
+      "selectFolder": "Selecionar pasta…",
       "noGroupFound": "Nenhum grupo encontrado.",
       "noFolderFound": "Nenhuma pasta encontrada.",
       "noneRoot": "Nenhum (nível principal)",
-      "saving": "A guardar...",
+      "saving": "A guardar…",
       "update": "Guardar alterações",
       "toasts": {
         "updatedTitle": "Menu atualizado",
@@ -873,7 +907,7 @@
       "description": "Defina as cores e os logótipos da organização."
     },
     "title": "Personalização",
-    "subtitle": "As cores e os logótipos aplicam-se a todas as aplicações IGRP com a personalização ativa.",
+    "subtitle": "As cores e os logótipos aplicam-se a todas as aplicações iGRP com a personalização ativa.",
     "tabs": {
       "colors": "Cores",
       "logos": "Logótipos"
@@ -1014,7 +1048,7 @@
       "confirm": "Remover"
     },
     "resources": {
-      "title": "Gerir Recursos",
+      "title": "Recursos de {department}",
       "description": "Adicione ou remova recursos do departamento com um clique.",
       "searchPlaceholder": "Pesquisar por nome, tipo ou descrição…",
       "emptyTitle": "Nenhum recurso encontrado",
@@ -1028,6 +1062,11 @@
       "close": "Fechar",
       "removeLabel": "Remover recurso {name}",
       "addLabel": "Adicionar recurso {name}",
+      "loadError": {
+        "title": "Não foi possível carregar os recursos.",
+        "message": "Verifique a ligação e tente novamente."
+      },
+      "retry": "Tentar novamente",
       "toast": {
         "addedTitle": "Recurso adicionado",
         "addErrorTitle": "Não foi possível adicionar o recurso",
@@ -1036,11 +1075,10 @@
         "unknownError": "Ocorreu um erro. Tente novamente."
       },
       "remove": {
-        "title": "Remover Recurso",
-        "description": "Tem a certeza de que deseja remover o recurso <strong>{name}</strong> deste departamento? Esta ação não pode ser desfeita.",
+        "title": "Remover «{name}» de {department}?",
+        "description": "Os perfis deste departamento deixam de ter acesso a este recurso. Pode voltar a adicioná-lo.",
         "cancel": "Cancelar",
-        "confirm": "Remover",
-        "loading": "A remover…"
+        "confirm": "Remover recurso"
       }
     }
   },
@@ -1048,6 +1086,7 @@
     "meta": {
       "title": "Perfil"
     },
+    "loadError": "Não foi possível carregar o seu perfil.",
     "roleList": {
       "loading": "A carregar perfis…",
       "title": "Perfis Atribuídos",
@@ -1067,13 +1106,13 @@
   },
   "accounts": {
     "layout": {
-      "title": "Contas e Serviços",
+      "title": "Clientes OAuth e contas de serviço",
       "description": "Identidades que acedem às APIs do iGRP: clientes OAuth e as contas de serviço que os envolvem."
     },
     "tabs": {
-      "label": "Secções de Contas e Serviços",
+      "label": "Secções de clientes OAuth e contas de serviço",
       "oauthClients": "Clientes OAuth",
-      "serviceAccounts": "Contas de Serviço"
+      "serviceAccounts": "Contas de serviço"
     },
     "cells": {
       "copyClientId": "Copiar client ID {clientId}",
@@ -1182,8 +1221,8 @@
       "detailTitle": "Não foi possível carregar o cliente OAuth."
     },
     "loading": {
-      "list": "A carregar clientes OAuth...",
-      "new": "A preparar o registo..."
+      "list": "A carregar clientes OAuth…",
+      "new": "A preparar o registo…"
     },
     "actions": {
       "cancel": "Cancelar",
@@ -1350,7 +1389,7 @@
       "secretTerm": "Client secret",
       "secretDescription": "Mostrado apenas uma vez, ao registar ou ao gerar um novo segredo.",
       "breadcrumbSettings": "Definições",
-      "breadcrumbAccounts": "Contas e serviços",
+      "breadcrumbAccounts": "Clientes OAuth e contas de serviço",
       "loading": "A carregar o cliente OAuth…",
       "notFoundTitle": "Cliente não encontrado",
       "notFoundDescription": "Este cliente OAuth não existe ou foi eliminado. Volte à lista para escolher outro.",
@@ -1402,27 +1441,25 @@
   "audit": {
     "meta": {
       "title": "Auditoria e Relatórios",
-      "description": "Consultar os relatórios de acessos e de configurações da plataforma."
+      "description": "Consultar os relatórios de acessos e de definições da plataforma."
     },
     "header": {
-      "title": "Auditoria e Relatórios",
-      "description": "Consulte os acessos e as alterações de configuração registados na plataforma."
+      "title": "Auditoria",
+      "description": "Entradas, tokens e acessos negados na plataforma."
     },
     "reports": {
       "label": "Relatórios",
       "access": {
-        "title": "Acessos",
-        "description": "Quem entrou na plataforma e o que fez em cada módulo."
+        "title": "Acessos"
       },
       "settings": {
-        "title": "Configurações",
-        "description": "Alterações a aplicações, utilizadores, perfis, permissões e menus."
+        "title": "Definições"
       }
     },
     "error": {
       "page": "Não foi possível carregar a auditoria.",
       "access": "Não foi possível carregar o relatório de acessos.",
-      "settings": "Não foi possível carregar o relatório de configurações.",
+      "settings": "Não foi possível carregar o relatório de definições.",
       "message": "Tente novamente. Se o problema persistir, contacte o suporte."
     },
     "forbidden": {
@@ -1432,7 +1469,7 @@
     "fields": {
       "timestamp": "Data e hora",
       "username": "Utilizador",
-      "heldRoles": "Perfis detidos",
+      "heldRoles": "Perfis do utilizador",
       "module": "Módulo",
       "action": "Ação",
       "ip": "IP",
@@ -1442,7 +1479,8 @@
       "operation": "Operação",
       "type": "Tipo",
       "entity": "Entidade",
-      "details": "Detalhes"
+      "details": "Detalhes",
+      "anonymous": "Anónimo"
     },
     "status": {
       "success": "Sucesso",
@@ -1500,12 +1538,12 @@
     "panel": {
       "title": "Período e filtros",
       "dateSpan": "{from} a {to}",
-      "noFilters": "{period}, sem filtros",
-      "filterCount": "{period}, {count, plural, =1 {# filtro} other {# filtros}}"
+      "noFilters": "{period} · sem filtros",
+      "filterCount": "{period} · {count, plural, =1 {# filtro} other {# filtros}}"
     },
     "empty": {
       "filteredTitle": "Nenhum evento corresponde aos filtros",
-      "filteredDescription": "Os filtros exigem o valor exato. Limpe-os para confirmar se existem eventos no período.",
+      "filteredDescription": "O utilizador e a entidade têm de coincidir exatamente. Limpe os filtros para ver todos os eventos do período.",
       "title": "Sem eventos neste período",
       "description": "Alargue o período para ver eventos anteriores."
     },
@@ -1541,6 +1579,13 @@
       "by": "Ordenar por {title}",
       "asc": "ordem crescente",
       "desc": "ordem decrescente"
+    },
+    "event": {
+      "tokenIssued": "Token emitido",
+      "sessionCreated": "Sessão iniciada",
+      "accessDenied": "Acesso negado",
+      "sessionExpired": "Sessão expirada",
+      "sessionTerminated": "Sessão terminada"
     }
   },
   "departments": {
@@ -1715,9 +1760,9 @@
       "detailFallback": "Conta de serviço"
     },
     "loading": {
-      "list": "A carregar contas de serviço...",
-      "new": "A preparar o assistente...",
-      "detail": "A carregar a conta de serviço..."
+      "list": "A carregar contas de serviço…",
+      "new": "A preparar o assistente…",
+      "detail": "A carregar a conta de serviço…"
     },
     "error": {
       "listTitle": "Não foi possível carregar as contas de serviço.",
@@ -1794,7 +1839,7 @@
       "deleteTitle": "Eliminar conta",
       "deleteDescription": "Remove a conta e, por defeito, o cliente OAuth. Não é possível recuperá-los.",
       "breadcrumbSettings": "Definições",
-      "breadcrumbAccounts": "Contas e serviços",
+      "breadcrumbAccounts": "Clientes OAuth e contas de serviço",
       "notFoundTitle": "Conta de serviço não encontrada",
       "notFoundDescription": "Esta conta de serviço não existe ou foi eliminada. Volte à lista para escolher outra.",
       "loadError": "Não foi possível carregar a conta de serviço."

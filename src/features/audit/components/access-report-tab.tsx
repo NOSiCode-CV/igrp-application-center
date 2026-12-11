@@ -132,10 +132,13 @@ export function AccessReportTab({
   const rows = useMemo(() => data?.content ?? [], [data]);
   const columns = useMemo(
     () =>
-      accessColumns(t, query.sort, (field) =>
-        onQueryChange(withSort(query, nextSort(query, field))),
+      accessColumns(
+        t,
+        query.sort,
+        (field) => onQueryChange(withSort(query, nextSort(query, field))),
+        rows.some((r) => r.module),
       ),
-    [t, query, onQueryChange],
+    [t, query, onQueryChange, rows],
   );
   useRedirectOnUnauthorized(error);
 

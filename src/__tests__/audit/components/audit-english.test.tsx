@@ -51,23 +51,14 @@ import { ReportPager } from "@/features/audit/components/report-pager";
 import { SettingsChangeDetail } from "@/features/audit/components/settings-change-detail";
 
 describe("audit in English", () => {
-  it("renders the page header and the two report tiles", () => {
+  it("renders the page header and the two report tabs", () => {
     renderWithIntl(<AuditScreen />, { locale: "en" });
+    expect(screen.getByRole("heading", { name: "Audit" })).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Audit and reports" }),
+      screen.getByText("Sign-ins, tokens and denied access on the platform."),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Review the sign-ins and configuration changes recorded on the platform.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("tablist", { name: "Reports" })).toBeVisible();
-    expect(
-      screen.getByText(
-        "Who signed in to the platform and what they did in each module.",
-      ),
-    ).toBeVisible();
-    expect(screen.getByText("Settings")).toBeVisible();
+    expect(screen.getByRole("tablist")).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Settings" })).toBeVisible();
   });
 
   it("renders the pager in French, with the count in the plural", () => {
