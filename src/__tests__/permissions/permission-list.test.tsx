@@ -131,6 +131,10 @@ describe("PermissionList refused actions", () => {
 
   it("a refused revoke keeps the dialog open and names the department", async () => {
     mutation.mutateAsync.mockResolvedValue({ success: false, error: "boom" });
+    // The design system reports a rejected action through reportError; jsdom would fail the run on it.
+    const reportError = vi
+      .spyOn(globalThis, "reportError")
+      .mockImplementation(() => {});
     renderWithIntl(
       <PermissionList departmentCode="DEPT1" departmentName="Finance" />,
       { locale: "en" },
@@ -150,5 +154,7 @@ describe("PermissionList refused actions", () => {
       ),
     );
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    expect(reportError).toHaveBeenCalled();
+    reportError.mockRestore();
   });
 });
