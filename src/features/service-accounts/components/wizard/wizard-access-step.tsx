@@ -63,6 +63,8 @@ export function WizardAccessStep({
                 {r.code}
                 <button
                   type="button"
+                  // Padding cancelled by a margin: a 24 px target round a 12 px glyph.
+                  className="-m-1.5 rounded-sm p-1.5 focus-visible:focus-ring"
                   aria-label={t("accessStep.removeRole", { code: r.code })}
                   onClick={() =>
                     dispatch({
@@ -109,6 +111,8 @@ export function WizardAccessStep({
                 </span>
                 <button
                   type="button"
+                  // Padding cancelled by a margin: a 24 px target round a 12 px glyph.
+                  className="-m-1.5 rounded-sm p-1.5 focus-visible:focus-ring"
                   aria-label={t("accessStep.removePermission", {
                     name: p.name,
                   })}

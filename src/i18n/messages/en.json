@@ -602,7 +602,8 @@
       "addFavorite": "Add {name} to favorites",
       "removeFavorite": "Remove {name} from favorites"
     },
-    "loadError": "Could not load the home page."
+    "loadError": "Could not load the home page.",
+    "loading": "Loading home…"
   },
   "settings": {
     "meta": {
@@ -652,7 +653,8 @@
       "loadErrorTitle": "Applications could not be loaded.",
       "loadErrorMessage": "Please try again. If the problem persists, contact support.",
       "emptyTitle": "There are no applications yet",
-      "emptyDescription": "Applications are what users open from the home page. Create the first one so you can link it to departments and roles."
+      "emptyDescription": "Applications are what users open from the home page. Create the first one so you can link it to departments and roles.",
+      "loading": "Loading applications…"
     },
     "toolbar": {
       "searchPlaceholder": "Search applications…",
@@ -1440,7 +1442,6 @@
   },
   "audit": {
     "meta": {
-      "title": "Audit and reports",
       "description": "View the platform's access and configuration reports."
     },
     "header": {
@@ -1705,6 +1706,7 @@
       "filteredBy": "Filtered by: {app}",
       "columnMenu": "Menu",
       "selectAll": "Select all",
+      "selectAllFor": "Select all menus for {role}",
       "toggleAll": "Check/uncheck all",
       "collapse": "Collapse menu",
       "expand": "Expand menu",

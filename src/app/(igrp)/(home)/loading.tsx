@@ -1,8 +1,11 @@
 import { Skeleton } from "@igrp/igrp-framework-react-design-system";
+import { useTranslations } from "next-intl";
 
 export default function HomeLoading() {
+  const t = useTranslations("workspace");
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col" role="status" aria-busy="true">
+      <span className="sr-only">{t("loading")}</span>
       <div className="flex w-full flex-col mx-auto max-w-7xl">
         <div className="flex flex-col gap-6 p-4">
           <div className="rounded-xl border border-border bg-card p-5 flex min-w-0 gap-4">

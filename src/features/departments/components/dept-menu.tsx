@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
   Badge,
   Button,
+  Checkbox,
   cn,
   IGRPEmptyState,
   IGRPIcon,
@@ -361,40 +362,17 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
                             <TooltipProvider delayDuration={350}>
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <button
-                                    onClick={() =>
+                                  <Checkbox
+                                    checked={
+                                      columnCheckState.get(role.code) ?? false
+                                    }
+                                    onCheckedChange={() =>
                                       toggleAllMenusForRole(role.code)
                                     }
-                                    className="group flex items-center gap-1 hover:bg-primary/10 px-2 py-1 rounded transition-colors"
-                                    type="button"
-                                  >
-                                    <IGRPIcon
-                                      aria-hidden
-                                      iconName={
-                                        (columnCheckState.get(role.code) ??
-                                          false) === true
-                                          ? "Check"
-                                          : (columnCheckState.get(role.code) ??
-                                                false) === "indeterminate"
-                                            ? "Check"
-                                            : "Square"
-                                      }
-                                      className={cn(
-                                        "size-4 transition-colors",
-                                        (columnCheckState.get(role.code) ??
-                                          false) === true
-                                          ? "text-link"
-                                          : (columnCheckState.get(role.code) ??
-                                                false) === "indeterminate"
-                                            ? "text-link"
-                                            : "text-muted-foreground group-hover:text-link",
-                                      )}
-                                      strokeWidth={2}
-                                    />
-                                    <span className="sr-only">
-                                      {t("selectAll")}
-                                    </span>
-                                  </button>
+                                    aria-label={t("selectAllFor", {
+                                      role: role.name ?? "",
+                                    })}
+                                  />
                                 </TooltipTrigger>
                                 <TooltipContent className="px-2 py-1 text-xs">
                                   {t("toggleAll")}

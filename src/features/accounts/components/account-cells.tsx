@@ -58,7 +58,8 @@ export function CopyClientIdButton({
   );
 }
 
-/** The row's own name, linking to its detail page. */
+/** The row's own name, linking to its detail page. The vertical padding,
+ * cancelled by a negative margin, gives a 44 px target without a taller row. */
 export function IdentityName<T extends string>({
   href,
   children,
@@ -69,7 +70,7 @@ export function IdentityName<T extends string>({
   return (
     <Link
       href={href}
-      className="truncate rounded-sm font-medium underline-offset-4 hover:underline focus-visible:focus-ring"
+      className="-my-3 inline-block max-w-full truncate rounded-sm py-3 align-middle font-medium underline-offset-4 hover:underline focus-visible:focus-ring"
     >
       {children}
     </Link>
@@ -92,7 +93,7 @@ export function LinkedIdentity<T extends string>({
   return (
     <Link
       href={href}
-      className="group inline-flex max-w-full items-center gap-2 rounded-md focus-visible:focus-ring"
+      className="group -my-2 inline-flex max-w-full items-center gap-2 rounded-md py-2 focus-visible:focus-ring"
     >
       <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-subtle text-primary-subtle-foreground">
         <IGRPIcon iconName={iconName} aria-hidden="true" size={14} />

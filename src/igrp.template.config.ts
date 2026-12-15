@@ -14,6 +14,7 @@ import { IGRP_DEFAULT_MENU } from "@/temp/menus/menus";
 import { getMockMenus } from "@/temp/menus/use-mock-menus";
 import { getMockUser } from "@/temp/users/use-mock-user";
 
+import { getLayoutUser } from "./lib/config/get-layout-user";
 import { getPermissions } from "./lib/config/get-permissions";
 import { getPackageJson } from "./lib/config/get-pkj";
 import { getRoutes } from "./lib/config/get-routes";
@@ -25,6 +26,7 @@ import { getSessionArgs } from "./lib/config/get-session-args";
  * `IGRPLayoutDataSource` for which fields it overrides.
  */
 const liveLayoutData: IGRPLayoutDataSource = {
+  getUser: getLayoutUser,
   getHeaderData: async () => ({
     userProfileUrl: process.env.NEXT_PUBLIC_IGRP_PROFILE_URL || "",
     notificationsUrl: process.env.NEXT_PUBLIC_IGRP_NOTIFICATION_URL || "",

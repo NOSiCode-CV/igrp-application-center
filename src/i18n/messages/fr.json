@@ -602,7 +602,8 @@
       "addFavorite": "Ajouter {name} aux favoris",
       "removeFavorite": "Retirer {name} des favoris"
     },
-    "loadError": "Impossible de charger la page d’accueil."
+    "loadError": "Impossible de charger la page d’accueil.",
+    "loading": "Chargement de l’accueil…"
   },
   "settings": {
     "meta": {
@@ -652,7 +653,8 @@
       "loadErrorTitle": "Impossible de charger les applications.",
       "loadErrorMessage": "Veuillez réessayer. Si le problème persiste, contactez l’assistance.",
       "emptyTitle": "Il n’y a pas encore d’applications",
-      "emptyDescription": "Les applications sont ce que les utilisateurs ouvrent depuis la page d’accueil. Créez la première pour pouvoir l’associer à des départements et des rôles."
+      "emptyDescription": "Les applications sont ce que les utilisateurs ouvrent depuis la page d’accueil. Créez la première pour pouvoir l’associer à des départements et des rôles.",
+      "loading": "Chargement des applications…"
     },
     "toolbar": {
       "searchPlaceholder": "Rechercher des applications…",
@@ -1440,7 +1442,6 @@
   },
   "audit": {
     "meta": {
-      "title": "Audit et rapports",
       "description": "Consulter les rapports d’accès et de configuration de la plateforme."
     },
     "header": {
@@ -1705,6 +1706,7 @@
       "filteredBy": "Filtré par : {app}",
       "columnMenu": "Menu",
       "selectAll": "Tout sélectionner",
+      "selectAllFor": "Sélectionner tous les menus pour {role}",
       "toggleAll": "Cocher/décocher tout",
       "collapse": "Réduire le menu",
       "expand": "Développer le menu",

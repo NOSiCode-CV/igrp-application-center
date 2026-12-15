@@ -70,7 +70,7 @@ export default function UserSignature({ user }: { user: IGRPUserDTO }) {
 
           <button
             type="button"
-            className="relative group cursor-pointer overflow-hidden rounded-lg border-2 border-dashed border-border hover:border-primary/50 transition-colors bg-muted/20 hover:bg-muted/30 w-full p-0 text-left"
+            className="relative group cursor-pointer overflow-hidden rounded-lg border-2 border-dashed border-border hover:border-primary/50 transition-colors bg-muted/20 hover:bg-muted/30 w-full p-0 text-left focus-visible:focus-ring"
             onClick={() => signatureInputRef.current?.click()}
           >
             {currentSignatureUrl ? (

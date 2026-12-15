@@ -1,9 +1,18 @@
+import type { Metadata } from "next";
+
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { getTranslations } from "next-intl/server";
 
 import { InviteAcceptedToast } from "@/features/users/components/invite/invite-accepted-toast";
 import { prefetchCurrentUserDashboard } from "@/features/users/prefetch";
 import { EnterpriseWorkspace } from "@/features/workspace";
 import { getQueryClient } from "@/providers/query-client.server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  // «Início · …»: without it the tab showed only the app name (V3-07, R25).
+  const t = await getTranslations("workspace.home");
+  return { title: t("title") };
+}
 
 export default async function HomeIGRP() {
   const queryClient = getQueryClient();

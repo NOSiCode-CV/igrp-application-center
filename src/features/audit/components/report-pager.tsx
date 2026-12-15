@@ -10,7 +10,7 @@ import { useTranslations } from "next-intl";
 
 import { PAGE_SIZES } from "../lib/report-query";
 
-/* Our own pager, not IGRPDataTable's: the table keeps its page index in
+/* shortcut: our own pager, not IGRPDataTable's (drop it when the DS pager can be seeded with a page index): the table keeps its page index in
    internal state from 0 and cannot be seeded from the URL. Laid out like the
    table's own pager (outline icon buttons, numbered pages) so the audit
    screen reads like every other list in the app. */
