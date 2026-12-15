@@ -43,6 +43,7 @@ import {
   useAddRolesToMenu,
   useRemoveRolesFromMenu,
 } from "@/features/applications/use-applications";
+import { useServerErrorMessage } from "@/i18n/server-error";
 
 import { buildMenuTree } from "../dept-lib";
 import {
@@ -66,6 +67,7 @@ export function MenuPermissions({
   departmentName,
 }: MenuPermissionsProps) {
   const t = useTranslations("departments.menus");
+  const serverError = useServerErrorMessage();
   const tActions = useTranslations("departments.actions");
   const tCommon = useTranslations("common.actions");
   const { formatLocale } = useIGRPFormat();
@@ -195,7 +197,10 @@ export function MenuPermissions({
         id: "departments.menus-save",
         type: "error",
         title: t("toast.errorTitle"),
-        description: t("toast.errorDescription"),
+        description:
+          error instanceof Error && error.message
+            ? serverError(error.message)
+            : t("toast.errorDescription"),
       });
       return false;
     }
