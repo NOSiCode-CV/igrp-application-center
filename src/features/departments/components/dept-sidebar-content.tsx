@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Button,
   cn,
   IGRPEmptyState,
   IGRPIcon,
@@ -22,7 +21,6 @@ interface Props {
   filtered: DepartmentWithChildren[];
   searchTerm: string;
   onSearchChange(value: string): void;
-  onCreate(): void;
   isFiltering: boolean;
   counts: { active: number; inactive: number };
   departments: DepartmentDTO[];
@@ -37,7 +35,6 @@ export function DepartmentSidebarContent({
   filtered,
   searchTerm,
   onSearchChange,
-  onCreate,
   isFiltering,
   counts,
   departments,
@@ -65,18 +62,7 @@ export function DepartmentSidebarContent({
       : (nested ?? inactive ?? t("sidebar.summary", { count: counts.active }));
   return (
     <div className="flex flex-col h-full min-w-0">
-      <div className="flex flex-col min-w-0">
-        <p className="text-muted-foreground text-sm mb-4">{summary}</p>
-        <Button onClick={onCreate} className="w-full sm:w-auto">
-          <IGRPIcon
-            iconName="Plus"
-            aria-hidden
-            className="size-4"
-            strokeWidth={2}
-          />
-          {t("actions.newDepartment")}
-        </Button>
-      </div>
+      <p className="text-muted-foreground text-sm">{summary}</p>
 
       <div className="mt-4">
         <div className="relative">

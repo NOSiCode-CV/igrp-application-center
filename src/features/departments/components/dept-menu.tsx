@@ -43,7 +43,6 @@ import {
   useAddRolesToMenu,
   useRemoveRolesFromMenu,
 } from "@/features/applications/use-applications";
-import { useServerErrorMessage } from "@/i18n/server-error";
 
 import { buildMenuTree } from "../dept-lib";
 import {
@@ -57,15 +56,17 @@ import { ManageMenusModal } from "./modal/manage-menus-modal";
 
 interface MenuPermissionsProps {
   departmentCode: string;
+  departmentName: string;
 }
 
 export type MenuWithChildren = MenuEntryDTO & { children?: MenuWithChildren[] };
 
-export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
+export function MenuPermissions({
+  departmentCode,
+  departmentName,
+}: MenuPermissionsProps) {
   const t = useTranslations("departments.menus");
-  const serverError = useServerErrorMessage();
   const tActions = useTranslations("departments.actions");
-  const tRoot = useTranslations("departments");
   const tCommon = useTranslations("common.actions");
   const { formatLocale } = useIGRPFormat();
   const { igrpToast } = useIGRPToast();
@@ -194,10 +195,7 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
         id: "departments.menus-save",
         type: "error",
         title: t("toast.errorTitle"),
-        description:
-          error instanceof Error
-            ? serverError(error.message)
-            : tRoot("unknownError"),
+        description: t("toast.errorDescription"),
       });
       return false;
     }
@@ -475,6 +473,7 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
 
       <ManageMenusModal
         departmentCode={departmentCode}
+        departmentName={departmentName}
         open={showMenusModal}
         onOpenChange={setShowMenusModal}
       />

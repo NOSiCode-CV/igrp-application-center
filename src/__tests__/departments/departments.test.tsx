@@ -49,6 +49,7 @@ vi.mock("@/features/departments/use-departments", () => ({
   useDepartmentAvailableApps: () => emptyQuery,
   useAddApplicationsToDepartment: () => mutation,
   useRemoveApplicationsFromDepartment: () => mutation,
+  useRoles: () => emptyQuery,
 }));
 
 vi.mock("@/features/applications/use-applications", () => ({
@@ -99,7 +100,14 @@ describe("DepartmentListTree", () => {
   it("renders in Portuguese by default", () => {
     renderWithIntl(<DepartmentListTree />);
     expect(screen.getAllByText("Novo departamento").length).toBeGreaterThan(0);
-    expect(screen.getByText("Sem descrição.")).toBeTruthy();
+    expect(screen.getByText("Sem descrição")).toBeTruthy();
+    // T10: the page header names the area and holds the primary action.
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Departamentos" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Os departamentos agrupam perfis, permissões e menus."),
+    ).toBeTruthy();
   });
 
   it("renders in English", () => {
@@ -108,9 +116,8 @@ describe("DepartmentListTree", () => {
     expect(screen.getAllByText("New department").length).toBeGreaterThan(0);
     expect(screen.getAllByPlaceholderText("Search department…").length).toBe(1);
     expect(screen.getByText("1 department")).toBeTruthy();
-    expect(screen.getByText("No description.")).toBeTruthy();
-    expect(screen.getByText("Manage applications")).toBeTruthy();
-    expect(screen.getByText("Active")).toBeTruthy();
+    expect(screen.getByText("No description")).toBeTruthy();
+    expect(screen.getByText("New subdepartment")).toBeTruthy();
   });
 });
 
@@ -126,7 +133,9 @@ describe("DepartmentListTree empty", () => {
       .getAllByRole("status")
       .find((el) => el.getAttribute("data-kind") === "first-time");
     expect(main).toBeTruthy();
-    expect(main?.textContent).toContain(en.departments.empty.main.title);
+    expect(main?.textContent).toContain(
+      en.departments.empty.sidebarEmpty.title,
+    );
     expect(main?.querySelector("button")?.textContent).toContain(
       en.departments.actions.newDepartment,
     );
@@ -166,10 +175,15 @@ describe("Department dialogs", () => {
 
   it("renders the manage applications modal in English", () => {
     renderWithIntl(
-      <ManageAppsModal departmentCode="DEPT1" open onOpenChange={() => {}} />,
+      <ManageAppsModal
+        departmentCode="DEPT1"
+        departmentName="Finance"
+        open
+        onOpenChange={() => {}}
+      />,
       { locale: "en" },
     );
-    expect(screen.getByText("Manage applications")).toBeTruthy();
+    expect(screen.getByText("Applications of Finance")).toBeTruthy();
     expect(
       screen.getByText(en.departments.manageApps.description),
     ).toBeTruthy();
@@ -311,13 +325,29 @@ describe("DepartmentListTree responsive panel", () => {
     state.current = nested as never;
     const user = userEvent.setup();
     renderWithIntl(<DepartmentListTree />);
-    const button = screen.getByRole("button", { name: "Departamentos" });
+    const button = screen.getByRole("button", { name: /Departamentos$/ });
     expect(screen.queryByRole("dialog")).toBeNull();
     await user.click(button);
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     expect(button.getAttribute("aria-expanded")).toBe("true");
     await user.click(screen.getByRole("row", { name: /Marketing/ }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("names the current department and opens a drawer on a phone (O1)", async () => {
+    setWidth(375);
+    state.current = nested as never;
+    const user = userEvent.setup();
+    renderWithIntl(<DepartmentListTree />);
+    // The phone label is the department; the «Departamentos» one is hidden by CSS under 640 px.
+    const button = screen.getByRole("button", {
+      name: /^Departamento\s*Finance/,
+    });
+    expect(button.className).toContain("w-full");
+    await user.click(button);
+    const drawer = screen.getByRole("dialog");
+    expect(drawer.className).toContain("max-sm:h-[78dvh]");
+    expect(drawer.getAttribute("data-vaul-drawer-direction")).toBe("bottom");
   });
 
   it("keeps the tree column open on select when wide", async () => {
@@ -332,7 +362,7 @@ describe("DepartmentListTree responsive panel", () => {
 
   it("puts the toggle button on its own row above the panel", () => {
     renderWithIntl(<DepartmentListTree />);
-    const button = screen.getByRole("button", { name: "Departamentos" });
+    const button = screen.getByRole("button", { name: /Departamentos$/ });
     const aside = screen.getByRole("complementary");
     // The row that holds the panel and the detail must not hold the button.
     expect(aside.parentElement?.contains(button)).toBe(false);
