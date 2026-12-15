@@ -8,7 +8,6 @@ import {
 import { useTranslations } from "next-intl";
 
 import { useDeleteMenu } from "@/features/applications/use-applications";
-import { useServerErrorMessage } from "@/i18n/server-error";
 
 interface MenuNodeSummary {
   code: string;
@@ -45,7 +44,6 @@ export function MenuDeleteDialog({
   menuToDelete,
 }: MenuDeleteDialogProps) {
   const t = useTranslations("menus.delete");
-  const serverError = useServerErrorMessage();
   const tc = useTranslations("common.actions");
   const tt = useTranslations("menus.types");
   const { igrpToast } = useIGRPToast();
@@ -78,8 +76,7 @@ export function MenuDeleteDialog({
         id: "menus.delete",
         type: "error",
         title: t("errorTitle"),
-        description:
-          error instanceof Error ? serverError(error.message) : String(error),
+        description: t("errorDescription", { name: menuToDelete.name }),
       });
       // The dialog stays open on a rejection.
       throw error;
@@ -93,8 +90,10 @@ export function MenuDeleteDialog({
       onOpenChange={onOpenChange}
       confirmText={menuToDelete.code}
       onAction={confirmDelete}
-      title={t(`title${suffix}`)}
-      description={t("description")}
+      title={t(`title${suffix}`, { name: menuToDelete.name })}
+      description={t(
+        menuToDelete.type in TYPE_SUFFIX ? "description" : "descriptionPage",
+      )}
       cancelLabel={tc("cancel")}
       actionLabel={t(`confirm${suffix}`)}
     >

@@ -862,7 +862,7 @@
       "internalPage": "Internal page",
       "externalPage": "External page",
       "relativeUrl": "Relative URL",
-      "relativeUrlPlaceholder": "page-slug",
+      "relativeUrlPlaceholder": "/reports",
       "externalUrl": "External URL",
       "externalUrlPlaceholder": "https://example.com",
       "openInNewTab": "Open in new tab",
@@ -879,7 +879,10 @@
         "updatedTitle": "Menu updated",
         "createdTitle": "Menu created",
         "errorTitle": "Could not save the menu",
-        "error": "Try again."
+        "error": "Try again. What you typed is still in the form.",
+        "createdDescription": "“{name}” now appears in the navigation.",
+        "updatedDescription": "Your changes to “{name}” were saved.",
+        "viewMenu": "View menu"
       },
       "sections": {
         "details": "Details",
@@ -891,7 +894,7 @@
       "codeLocked": "The code can't be changed after the menu is created.",
       "statusActive": "Shown in the navigation",
       "statusInactive": "Hidden from the navigation",
-      "relativeUrlHint": "Path of the page inside this application, e.g. reports/monthly.",
+      "relativeUrlHint": "Starts with /, inside the application.",
       "externalUrlHint": "External pages always open in a new tab.",
       "openInNewTabHint": "Keeps this application open in the current tab.",
       "createGroup": "Create group",
@@ -907,16 +910,18 @@
     "delete": {
       "description": "It's removed from the application's navigation. This can't be undone.",
       "successTitle": "Menu deleted",
-      "success": "{name} no longer appears in the navigation.",
+      "success": "“{name}” no longer appears in the navigation.",
       "errorTitle": "Error deleting.",
-      "titleGroup": "Delete this group?",
-      "titleFolder": "Delete this folder?",
-      "titlePage": "Delete this page?",
+      "titleGroup": "Delete the group “{name}”?",
+      "titleFolder": "Delete the folder “{name}”?",
+      "titlePage": "Delete the menu “{name}”?",
       "contents": "{count, plural, one {Contains # menu} other {Contains # menus}}",
       "more": "{count, plural, other {and # more}}",
       "confirmGroup": "Delete group",
       "confirmFolder": "Delete folder",
-      "confirmPage": "Delete page"
+      "confirmPage": "Delete menu",
+      "descriptionPage": "It no longer appears in the application's navigation. The page still exists.",
+      "errorDescription": "“{name}” is still in the navigation. Try again."
     },
     "validation": {
       "nameRequired": "Name is required",
@@ -1622,12 +1627,12 @@
       "description": "Manage departments, roles, permissions and menus."
     },
     "page": {
-      "title": "Department management",
-      "description": "Organize departments and their associated roles, permissions and menus."
+      "title": "Departments",
+      "description": "Departments group roles, permissions and menus."
     },
     "error": {
       "title": "Could not load the departments.",
-      "message": "Could not fetch the list. Try again. If the problem persists, contact support.",
+      "message": "Try again. If the problem persists, contact support.",
       "retry": "Try again",
       "ref": "Ref: {digest}"
     },
@@ -1651,7 +1656,8 @@
       "summaryNested": "{top, plural, =0 {No departments} =1 {# department} other {# departments}} ({total} with sub-departments)",
       "searchPlaceholder": "Search department…",
       "filtering": "Filtering…",
-      "loading": "Loading departments…"
+      "loading": "Loading departments…",
+      "current": "Department"
     },
     "tree": {
       "collapse": "Collapse department",
@@ -1668,18 +1674,26 @@
       "sidebarNoResults": {
         "title": "No departments found",
         "body": "Try another search term or clear the field."
-      },
-      "main": {
-        "title": "Start with a department",
-        "body": "Departments organize roles, permissions and menus. Create the first one to set up the system."
       }
     },
     "detail": {
       "tabRoles": "Roles",
       "tabPermissions": "Permissions",
       "tabMenus": "Menus",
-      "noDescription": "No description.",
-      "manageApps": "Manage applications"
+      "noDescription": "No description",
+      "manageApps": "Manage applications",
+      "code": "Code",
+      "inParent": "in {parent}",
+      "newSub": "New subdepartment",
+      "delete": "Delete…",
+      "tabApplications": "Applications",
+      "apps": {
+        "title": "Applications",
+        "subtitle": "Applications this department's roles can open.",
+        "loading": "Loading applications…",
+        "emptyTitle": "This department has no applications yet",
+        "emptyBody": "Add the applications this department's roles can open."
+      }
     },
     "form": {
       "titleEdit": "Edit department",
@@ -1689,9 +1703,8 @@
       "namePlaceholder": "E.g. Finance",
       "code": "Code",
       "codePlaceholder": "E.g. DEPT_FINANCE",
-      "description": "Description",
+      "description": "Description (optional)",
       "descriptionPlaceholder": "Brief description of the department",
-      "parent": "Parent department",
       "status": "Status",
       "statusPlaceholder": "Select status",
       "toast": {
@@ -1704,16 +1717,22 @@
       "dialogDescription": "Departments group roles, permissions and menus.",
       "submitCreate": "Create department",
       "submitEdit": "Save changes",
-      "submitAndAddAnother": "Create and add another"
+      "submitAndAddAnother": "Create and add another",
+      "codeHintCreate": "Capitals and _; it can't change once created.",
+      "codeHintEdit": "The code can't change once created."
     },
     "delete": {
-      "title": "Delete department",
-      "description": "This action is irreversible. The department is deleted, along with the roles, permissions and menus associated with it.{count, plural, =0 {} =1 { Also deletes 1 subdepartment and its roles.} other { Also deletes # subdepartments and their roles.}} {count, plural, =0 {Users in this department lose their session.} other {Users in these departments lose their session.}}",
+      "title": "Delete “{name}”?",
+      "description": "This action can't be undone.",
       "toast": {
         "successTitle": "Department deleted",
         "successDescription": "Department ''{name}'' was deleted.",
         "errorTitle": "Failed to delete."
-      }
+      },
+      "alsoDeleted": "Also deleted:",
+      "subdepartments": "{count, plural, one {# subdepartment} other {# subdepartments}} ({names})",
+      "roles": "{count, plural, one {# role and its permissions} other {# roles and their permissions}}",
+      "action": "Delete department"
     },
     "simple": {
       "loading": "Loading departments…",
@@ -1743,10 +1762,11 @@
       "savePermissions": "Save permissions",
       "toast": {
         "noChangesTitle": "No changes",
-        "noChangesDescription": "No changes were detected.",
+        "noChangesDescription": "There are no changes to save.",
         "savedTitle": "Permissions saved",
-        "savedDescription": "The roles were assigned to the menus.",
-        "errorTitle": "Error saving"
+        "savedDescription": "Each role's menus were updated.",
+        "errorTitle": "Could not save the permissions",
+        "errorDescription": "Your changes are still unsaved. Try again."
       },
       "unsaved": {
         "title": "Unsaved changes",
@@ -1758,18 +1778,19 @@
       "noResultsTitle": "No menu matches the search"
     },
     "manageApps": {
-      "title": "Manage applications",
-      "description": "Tick the department's applications, then save.",
+      "title": "Applications of {department}",
+      "description": "Choose the applications this department's roles can open.",
       "label": "Applications",
       "loadError": "Could not load the applications.",
       "retry": "Try again",
       "toast": {
         "saveErrorTitle": "Could not save the applications"
-      }
+      },
+      "loadErrorHint": "Check the connection and try again."
     },
     "manageMenus": {
-      "title": "Manage menus",
-      "description": "Tick the department's menus, then save.",
+      "title": "Menus of {department}",
+      "description": "Choose the menus shown in this department's navigation.",
       "chooseApp": "Choose an application",
       "label": "Menus",
       "appLabel": "Application",
@@ -1780,7 +1801,8 @@
       "noAppsDescription": "Add one in Manage applications.",
       "toast": {
         "saveErrorTitle": "Could not save the menus"
-      }
+      },
+      "loadErrorHint": "Check the connection and try again."
     }
   },
   "serviceAccounts": {

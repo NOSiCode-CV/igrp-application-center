@@ -40,7 +40,9 @@ vi.mock("@/features/applications/use-applications", () => ({
 // "some" state exposed instead of the same tick as "all".
 describe("MenuPermissions select-all per role", () => {
   it("names each column and exposes all, some and none", async () => {
-    renderWithIntl(<MenuPermissions departmentCode="D1" />);
+    renderWithIntl(
+      <MenuPermissions departmentCode="D1" departmentName="Finanças" />,
+    );
     const table = await screen.findByRole("table");
     const admin = within(table).getByRole("checkbox", {
       name: "Selecionar todos os menus para Administrador",

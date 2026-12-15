@@ -58,7 +58,6 @@ import {
   sanitizeMenuCode,
   type UpdateMenu,
 } from "@/features/menus/menu-schemas";
-import { useServerErrorMessage } from "@/i18n/server-error";
 import { statusSchema } from "@/schemas/global";
 
 import { MenuPageConfigFields } from "./menu-page-config-fields";
@@ -75,6 +74,8 @@ interface MenuFormDialogProps {
   groupMenus: IGRPMenuItemArgs[];
   folderMenus: IGRPMenuItemArgs[];
   openType?: "edit" | "view";
+  /** Opens a menu in view mode: the «Ver menu» action of the created toast. */
+  onView?: (menu: IGRPMenuItemArgs) => void;
 }
 
 const FORM_ID = "menu-form";
@@ -96,13 +97,13 @@ export function MenuFormDialog({
   allMenus,
   openType,
   setMenus,
+  onView,
 }: MenuFormDialogProps) {
   const t = useTranslations("menus.dialog");
   const tf = useTranslations("menus.form");
   const tv = useTranslations("menus.validation");
   const tc = useTranslations("common.actions");
   const td = useTranslations("menus.dialog.discard");
-  const serverError = useServerErrorMessage();
   const { igrpToast } = useIGRPToast();
   const { mutateAsync: createMenuAsync } = useCreateMenu();
   const { mutateAsync: updateMenu } = useUpdateMenu();
@@ -208,6 +209,7 @@ export function MenuFormDialog({
           id: "menus.update",
           type: "success",
           title: tf("toasts.updatedTitle"),
+          description: tf("toasts.updatedDescription", { name: values.name }),
           duration: 6000,
         });
       } else {
@@ -227,25 +229,29 @@ export function MenuFormDialog({
           throw new Error(result.error);
         }
 
-        setMenus((prev) => [...prev, result.data as IGRPMenuItemArgs]);
+        const created = result.data as IGRPMenuItemArgs;
+        setMenus((prev) => [...prev, created]);
 
         igrpToast({
           id: "menus.create",
           type: "success",
           title: tf("toasts.createdTitle"),
+          description: tf("toasts.createdDescription", { name: values.name }),
+          action: onView
+            ? { label: tf("toasts.viewMenu"), onClick: () => onView(created) }
+            : undefined,
           duration: 6000,
         });
       }
 
       reset();
       onOpenChange(false);
-    } catch (err) {
+    } catch {
       igrpToast({
         id: isEditMode ? "menus.update" : "menus.create",
         type: "error",
         title: tf("toasts.errorTitle"),
-        description:
-          err instanceof Error ? serverError(err.message) : tf("toasts.error"),
+        description: tf("toasts.error"),
       });
     }
   }

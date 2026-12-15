@@ -862,7 +862,7 @@
       "internalPage": "Page interne",
       "externalPage": "Page externe",
       "relativeUrl": "URL relative",
-      "relativeUrlPlaceholder": "page-slug",
+      "relativeUrlPlaceholder": "/rapports",
       "externalUrl": "URL externe",
       "externalUrlPlaceholder": "https://exemple.com",
       "openInNewTab": "Ouvrir dans un nouvel onglet",
@@ -879,7 +879,10 @@
         "updatedTitle": "Menu mis à jour",
         "createdTitle": "Menu créé",
         "errorTitle": "Impossible d’enregistrer le menu",
-        "error": "Réessayez."
+        "error": "Réessayez. Ce que vous avez saisi reste dans le formulaire.",
+        "createdDescription": "« {name} » apparaît désormais dans la navigation.",
+        "updatedDescription": "Les modifications de « {name} » ont été enregistrées.",
+        "viewMenu": "Voir le menu"
       },
       "sections": {
         "details": "Détails",
@@ -891,7 +894,7 @@
       "codeLocked": "Le code ne peut pas être modifié après la création du menu.",
       "statusActive": "Visible dans la navigation",
       "statusInactive": "Masqué de la navigation",
-      "relativeUrlHint": "Chemin de la page dans cette application, p. ex. rapports/mensuel.",
+      "relativeUrlHint": "Commence par /, dans l’application.",
       "externalUrlHint": "Les pages externes s’ouvrent toujours dans un nouvel onglet.",
       "openInNewTabHint": "Garde cette application ouverte dans l’onglet actuel.",
       "createGroup": "Créer le groupe",
@@ -907,16 +910,18 @@
     "delete": {
       "description": "Il disparaît de la navigation de l’application. Cette action est irréversible.",
       "successTitle": "Menu supprimé",
-      "success": "{name} n’apparaît plus dans la navigation.",
+      "success": "« {name} » n’apparaît plus dans la navigation.",
       "errorTitle": "Erreur lors de la suppression.",
-      "titleGroup": "Supprimer ce groupe ?",
-      "titleFolder": "Supprimer ce dossier ?",
-      "titlePage": "Supprimer cette page ?",
+      "titleGroup": "Supprimer le groupe « {name} » ?",
+      "titleFolder": "Supprimer le dossier « {name} » ?",
+      "titlePage": "Supprimer le menu « {name} » ?",
       "contents": "{count, plural, one {Contient # menu} other {Contient # menus}}",
       "more": "{count, plural, one {et # autre} other {et # autres}}",
       "confirmGroup": "Supprimer le groupe",
       "confirmFolder": "Supprimer le dossier",
-      "confirmPage": "Supprimer la page"
+      "confirmPage": "Supprimer le menu",
+      "descriptionPage": "Il n’apparaît plus dans la navigation de l’application. La page existe toujours.",
+      "errorDescription": "« {name} » est toujours dans la navigation. Réessayez."
     },
     "validation": {
       "nameRequired": "Le nom est obligatoire",
@@ -1622,12 +1627,12 @@
       "description": "Gérer les départements, rôles, permissions et menus."
     },
     "page": {
-      "title": "Gestion des départements",
-      "description": "Organisez les départements ainsi que les rôles, permissions et menus associés."
+      "title": "Départements",
+      "description": "Les départements regroupent rôles, permissions et menus."
     },
     "error": {
       "title": "Impossible de charger les départements",
-      "message": "Une erreur s’est produite lors de la récupération de la liste. Réessayez ; si le problème persiste, contactez l’assistance.",
+      "message": "Réessayez. Si le problème persiste, contactez l’assistance.",
       "retry": "Réessayer",
       "ref": "Réf. : {digest}"
     },
@@ -1651,7 +1656,8 @@
       "summaryNested": "{top, plural, =0 {Aucun département} one {# département} other {# départements}} ({total} avec sous-départements)",
       "searchPlaceholder": "Rechercher un département…",
       "filtering": "Filtrage en cours…",
-      "loading": "Chargement des départements…"
+      "loading": "Chargement des départements…",
+      "current": "Département"
     },
     "tree": {
       "collapse": "Réduire le département",
@@ -1668,18 +1674,26 @@
       "sidebarNoResults": {
         "title": "Aucun département trouvé",
         "body": "Essayez un autre terme de recherche ou videz le champ."
-      },
-      "main": {
-        "title": "Commencez par un département",
-        "body": "Les départements organisent les rôles, permissions et menus. Créez le premier pour configurer le système."
       }
     },
     "detail": {
       "tabRoles": "Rôles",
       "tabPermissions": "Permissions",
       "tabMenus": "Menus",
-      "noDescription": "Aucune description.",
-      "manageApps": "Gérer les applications"
+      "noDescription": "Aucune description",
+      "manageApps": "Gérer les applications",
+      "code": "Code",
+      "inParent": "dans {parent}",
+      "newSub": "Nouveau sous-département",
+      "delete": "Supprimer…",
+      "tabApplications": "Applications",
+      "apps": {
+        "title": "Applications",
+        "subtitle": "Applications que les rôles de ce département peuvent ouvrir.",
+        "loading": "Chargement des applications…",
+        "emptyTitle": "Ce département n'a pas encore d'applications",
+        "emptyBody": "Ajoutez les applications que les rôles de ce département peuvent ouvrir."
+      }
     },
     "form": {
       "titleEdit": "Modifier le département",
@@ -1689,9 +1703,8 @@
       "namePlaceholder": "Ex. : Finances",
       "code": "Code",
       "codePlaceholder": "Ex. : DEPT_FINANCES",
-      "description": "Description",
+      "description": "Description (facultatif)",
       "descriptionPlaceholder": "Brève description du département",
-      "parent": "Département parent",
       "status": "Statut",
       "statusPlaceholder": "Sélectionner le statut",
       "toast": {
@@ -1704,16 +1717,22 @@
       "dialogDescription": "Les départements regroupent rôles, permissions et menus.",
       "submitCreate": "Créer le département",
       "submitEdit": "Enregistrer les modifications",
-      "submitAndAddAnother": "Créer et ajouter un autre"
+      "submitAndAddAnother": "Créer et ajouter un autre",
+      "codeHintCreate": "Majuscules et _ ; il ne change plus après la création.",
+      "codeHintEdit": "Le code ne change plus après la création."
     },
     "delete": {
-      "title": "Supprimer le département",
-      "description": "Cette action est irréversible. Le département est supprimé, ainsi que les rôles, permissions et menus qui lui sont associés.{count, plural, =0 {} =1 { Supprime aussi 1 sous-département et ses rôles.} other { Supprime aussi # sous-départements et leurs rôles.}} {count, plural, =0 {Les utilisateurs de ce département perdent leur session.} other {Les utilisateurs de ces départements perdent leur session.}}",
+      "title": "Supprimer « {name} » ?",
+      "description": "Cette action est irréversible.",
       "toast": {
         "successTitle": "Département supprimé",
         "successDescription": "Le département « {name} » a été supprimé.",
         "errorTitle": "Échec de la suppression."
-      }
+      },
+      "alsoDeleted": "Sont aussi supprimés :",
+      "subdepartments": "{count, plural, one {# sous-département} other {# sous-départements}} ({names})",
+      "roles": "{count, plural, one {# rôle et ses permissions} other {# rôles et leurs permissions}}",
+      "action": "Supprimer le département"
     },
     "simple": {
       "loading": "Chargement des départements…",
@@ -1743,10 +1762,11 @@
       "savePermissions": "Enregistrer les permissions",
       "toast": {
         "noChangesTitle": "Aucune modification",
-        "noChangesDescription": "Aucun changement n’a été détecté.",
+        "noChangesDescription": "Il n’y a aucune modification à enregistrer.",
         "savedTitle": "Permissions enregistrées",
-        "savedDescription": "Les rôles ont été attribués aux menus.",
-        "errorTitle": "Erreur lors de l’enregistrement"
+        "savedDescription": "Les menus de chaque rôle ont été mis à jour.",
+        "errorTitle": "Impossible d’enregistrer les permissions",
+        "errorDescription": "Les modifications ne sont pas enregistrées. Réessayez."
       },
       "unsaved": {
         "title": "Modifications non enregistrées",
@@ -1758,18 +1778,19 @@
       "noResultsTitle": "Aucun menu ne correspond à la recherche"
     },
     "manageApps": {
-      "title": "Gérer les applications",
-      "description": "Cochez les applications du département, puis enregistrez.",
+      "title": "Applications de {department}",
+      "description": "Choisissez les applications que les rôles de ce département peuvent ouvrir.",
       "label": "Applications",
       "loadError": "Impossible de charger les applications.",
       "retry": "Réessayer",
       "toast": {
         "saveErrorTitle": "Impossible d'enregistrer les applications"
-      }
+      },
+      "loadErrorHint": "Vérifiez la connexion et réessayez."
     },
     "manageMenus": {
-      "title": "Gérer les menus",
-      "description": "Cochez les menus du département, puis enregistrez.",
+      "title": "Menus de {department}",
+      "description": "Choisissez les menus affichés dans la navigation de ce département.",
       "chooseApp": "Choisissez une application",
       "label": "Menus",
       "appLabel": "Application",
@@ -1780,7 +1801,8 @@
       "noAppsDescription": "Ajoutez-en une dans Gérer les applications.",
       "toast": {
         "saveErrorTitle": "Impossible d'enregistrer les menus"
-      }
+      },
+      "loadErrorHint": "Vérifiez la connexion et réessayez."
     }
   },
   "serviceAccounts": {

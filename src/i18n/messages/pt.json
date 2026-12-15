@@ -862,7 +862,7 @@
       "internalPage": "Página interna",
       "externalPage": "Página externa",
       "relativeUrl": "URL relativo",
-      "relativeUrlPlaceholder": "page-slug",
+      "relativeUrlPlaceholder": "/relatorios",
       "externalUrl": "URL externo",
       "externalUrlPlaceholder": "https://exemplo.com",
       "openInNewTab": "Abrir num novo separador",
@@ -879,7 +879,10 @@
         "updatedTitle": "Menu atualizado",
         "createdTitle": "Menu criado",
         "errorTitle": "Não foi possível guardar o menu",
-        "error": "Tente novamente."
+        "error": "Tente novamente. Os dados que escreveu continuam no formulário.",
+        "createdDescription": "«{name}» já aparece na navegação.",
+        "updatedDescription": "As alterações a «{name}» foram guardadas.",
+        "viewMenu": "Ver menu"
       },
       "sections": {
         "details": "Detalhes",
@@ -891,7 +894,7 @@
       "codeLocked": "O código não pode ser alterado depois de o menu ser criado.",
       "statusActive": "Visível na navegação",
       "statusInactive": "Oculto da navegação",
-      "relativeUrlHint": "Caminho da página dentro desta aplicação, p. ex. relatorios/mensal.",
+      "relativeUrlHint": "Começa por /, dentro da aplicação.",
       "externalUrlHint": "As páginas externas abrem sempre num novo separador.",
       "openInNewTabHint": "Mantém esta aplicação aberta no separador atual.",
       "createGroup": "Criar grupo",
@@ -907,16 +910,18 @@
     "delete": {
       "description": "Deixa de aparecer na navegação da aplicação. Não é possível anular.",
       "successTitle": "Menu eliminado",
-      "success": "{name} já não aparece na navegação.",
+      "success": "«{name}» já não aparece na navegação.",
       "errorTitle": "Não foi possível eliminar o menu",
-      "titleGroup": "Eliminar este grupo?",
-      "titleFolder": "Eliminar esta pasta?",
-      "titlePage": "Eliminar esta página?",
+      "titleGroup": "Eliminar o grupo «{name}»?",
+      "titleFolder": "Eliminar a pasta «{name}»?",
+      "titlePage": "Eliminar o menu «{name}»?",
       "contents": "{count, plural, one {Contém # menu} other {Contém # menus}}",
       "more": "{count, plural, other {e mais #}}",
       "confirmGroup": "Eliminar grupo",
       "confirmFolder": "Eliminar pasta",
-      "confirmPage": "Eliminar página"
+      "confirmPage": "Eliminar menu",
+      "descriptionPage": "Deixa de aparecer na navegação da aplicação. A página continua a existir.",
+      "errorDescription": "«{name}» continua na navegação. Tente novamente."
     },
     "validation": {
       "nameRequired": "Nome é obrigatório",
@@ -1622,12 +1627,12 @@
       "description": "Gerir departamentos, perfis, permissões e menus."
     },
     "page": {
-      "title": "Gestão de departamentos",
-      "description": "Organize os departamentos e os perfis, permissões e menus associados."
+      "title": "Departamentos",
+      "description": "Os departamentos agrupam perfis, permissões e menus."
     },
     "error": {
       "title": "Não foi possível carregar os departamentos.",
-      "message": "Não foi possível obter a lista. Tente novamente. Se o problema continuar, contacte o suporte.",
+      "message": "Tente novamente. Se o problema continuar, contacte o suporte.",
       "retry": "Tentar novamente",
       "ref": "Ref: {digest}"
     },
@@ -1651,7 +1656,8 @@
       "summaryNested": "{top, plural, =0 {Nenhum departamento} =1 {# departamento} other {# departamentos}} ({total} com subdepartamentos)",
       "searchPlaceholder": "Pesquisar departamento…",
       "filtering": "A filtrar…",
-      "loading": "A carregar departamentos…"
+      "loading": "A carregar departamentos…",
+      "current": "Departamento"
     },
     "tree": {
       "collapse": "Recolher departamento",
@@ -1668,18 +1674,26 @@
       "sidebarNoResults": {
         "title": "Nenhum departamento encontrado",
         "body": "Tente outro termo na pesquisa ou limpe o campo."
-      },
-      "main": {
-        "title": "Comece por um departamento",
-        "body": "Os departamentos organizam perfis, permissões e menus. Crie o primeiro para configurar o sistema."
       }
     },
     "detail": {
       "tabRoles": "Perfis",
       "tabPermissions": "Permissões",
       "tabMenus": "Menus",
-      "noDescription": "Sem descrição.",
-      "manageApps": "Gerir aplicações"
+      "noDescription": "Sem descrição",
+      "manageApps": "Gerir aplicações",
+      "code": "Código",
+      "inParent": "em {parent}",
+      "newSub": "Novo subdepartamento",
+      "delete": "Eliminar…",
+      "tabApplications": "Aplicações",
+      "apps": {
+        "title": "Aplicações",
+        "subtitle": "Aplicações que os perfis deste departamento podem abrir.",
+        "loading": "A carregar aplicações…",
+        "emptyTitle": "Este departamento ainda não tem aplicações",
+        "emptyBody": "Adicione as aplicações que os perfis deste departamento podem abrir."
+      }
     },
     "form": {
       "titleEdit": "Editar departamento",
@@ -1689,9 +1703,8 @@
       "namePlaceholder": "Ex.: Finanças",
       "code": "Código",
       "codePlaceholder": "Ex.: DEPT_FINANCAS",
-      "description": "Descrição",
+      "description": "Descrição (opcional)",
       "descriptionPlaceholder": "Breve descrição do departamento",
-      "parent": "Departamento pai",
       "status": "Estado",
       "statusPlaceholder": "Selecionar estado",
       "toast": {
@@ -1704,16 +1717,22 @@
       "dialogDescription": "Os departamentos agrupam perfis, permissões e menus.",
       "submitCreate": "Criar departamento",
       "submitEdit": "Guardar alterações",
-      "submitAndAddAnother": "Criar e adicionar outro"
+      "submitAndAddAnother": "Criar e adicionar outro",
+      "codeHintCreate": "Maiúsculas e _; não muda depois de criado.",
+      "codeHintEdit": "O código não muda depois de criado."
     },
     "delete": {
-      "title": "Eliminar departamento",
-      "description": "Esta ação é irreversível. O departamento é eliminado, juntamente com os perfis, permissões e menus que lhe estão associados.{count, plural, =0 {} =1 { Também elimina 1 subdepartamento e os perfis dele.} other { Também elimina # subdepartamentos e os perfis deles.}} {count, plural, =0 {Os utilizadores deste departamento perdem a sessão.} other {Os utilizadores destes departamentos perdem a sessão.}}",
+      "title": "Eliminar «{name}»?",
+      "description": "Esta ação não se pode desfazer.",
       "toast": {
         "successTitle": "Departamento eliminado",
         "successDescription": "{name} foi eliminado.",
         "errorTitle": "Não foi possível eliminar o departamento"
-      }
+      },
+      "alsoDeleted": "Também são eliminados:",
+      "subdepartments": "{count, plural, one {# subdepartamento} other {# subdepartamentos}} ({names})",
+      "roles": "{count, plural, one {# perfil e as permissões associadas} other {# perfis e as permissões associadas}}",
+      "action": "Eliminar departamento"
     },
     "simple": {
       "loading": "A carregar departamentos…",
@@ -1743,10 +1762,11 @@
       "savePermissions": "Guardar permissões",
       "toast": {
         "noChangesTitle": "Sem alterações",
-        "noChangesDescription": "Nenhuma alteração detetada.",
+        "noChangesDescription": "Não há alterações para guardar.",
         "savedTitle": "Permissões guardadas",
-        "savedDescription": "Os perfis foram atribuídos aos menus.",
-        "errorTitle": "Não foi possível guardar as permissões"
+        "savedDescription": "Os menus de cada perfil foram atualizados.",
+        "errorTitle": "Não foi possível guardar as permissões",
+        "errorDescription": "As alterações continuam por guardar. Tente novamente."
       },
       "unsaved": {
         "title": "Alterações por guardar",
@@ -1758,18 +1778,19 @@
       "noResultsTitle": "Nenhum menu corresponde à pesquisa"
     },
     "manageApps": {
-      "title": "Gerir aplicações",
-      "description": "Marque as aplicações do departamento e guarde.",
+      "title": "Aplicações de {department}",
+      "description": "Escolha as aplicações que os perfis deste departamento podem abrir.",
       "label": "Aplicações",
       "loadError": "Não foi possível carregar as aplicações.",
       "retry": "Tentar novamente",
       "toast": {
         "saveErrorTitle": "Não foi possível guardar as aplicações"
-      }
+      },
+      "loadErrorHint": "Verifique a ligação e tente novamente."
     },
     "manageMenus": {
-      "title": "Gerir menus",
-      "description": "Marque os menus do departamento e guarde.",
+      "title": "Menus de {department}",
+      "description": "Escolha os menus que aparecem na navegação deste departamento.",
       "chooseApp": "Escolha uma aplicação",
       "label": "Menus",
       "appLabel": "Aplicação",
@@ -1780,7 +1801,8 @@
       "noAppsDescription": "Adicione uma em Gerir aplicações.",
       "toast": {
         "saveErrorTitle": "Não foi possível guardar os menus"
-      }
+      },
+      "loadErrorHint": "Verifique a ligação e tente novamente."
     }
   },
   "serviceAccounts": {
