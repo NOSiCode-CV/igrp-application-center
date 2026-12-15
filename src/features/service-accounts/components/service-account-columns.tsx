@@ -13,7 +13,6 @@ import type { ServiceAccountDTO } from "@igrp/platform-access-management-client-
 import { useTranslations } from "next-intl";
 
 import {
-  ApplicationCell,
   CopyClientIdButton,
   IdentityName,
   LinkedIdentity,
@@ -119,12 +118,9 @@ function AccessCell({ row }: { row: ServiceAccountDTO }) {
 
 export function getServiceAccountColumns({
   t,
-  applicationName,
   ...handlers
 }: RowHandlers & {
   t: ServiceAccountsTranslator;
-  /** Application name by code; the cell falls back to the code. */
-  applicationName: (code: string) => string | undefined;
 }): ColumnDef<ServiceAccountDTO>[] {
   return [
     {
@@ -169,23 +165,6 @@ export function getServiceAccountColumns({
         </div>
       ),
       size: 240,
-    },
-    {
-      id: "application",
-      accessorFn: (r) => r.applicationCode ?? "",
-      header: () => (
-        <IGRPDataTableHeaderDefault title={t("columns.application")} />
-      ),
-      cell: ({ row }) => {
-        const code = row.original.applicationCode;
-        return (
-          <ApplicationCell
-            code={code}
-            name={code ? applicationName(code) : undefined}
-          />
-        );
-      },
-      size: 180,
     },
     {
       id: "access",

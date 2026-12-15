@@ -67,18 +67,19 @@ export function ServiceAccountActivationDialog({
     <IGRPAlertDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={
-        activate
-          ? t("activation.titleActivate")
-          : t("activation.titleDeactivate", { name: account.name })
-      }
+      title={t(
+        activate ? "activation.titleActivate" : "activation.titleDeactivate",
+        { name: account.name },
+      )}
       description={t(
         activate ? "activation.descActivate" : "activation.descDeactivate",
         { name: account.name, clientId: account.clientId },
       )}
       onAction={confirm}
       actionLabel={
-        activate ? t("shared.activate") : t("activation.confirmDeactivate")
+        activate
+          ? t("activation.confirmActivate")
+          : t("activation.confirmDeactivate")
       }
       cancelLabel={t("shared.cancel")}
       iconName={activate ? "CircleCheck" : "Lock"}

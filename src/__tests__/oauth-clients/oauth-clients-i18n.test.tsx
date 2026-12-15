@@ -65,9 +65,9 @@ describe("oauth-clients in English", () => {
       </QueryClientProvider>,
       { locale: "en" },
     );
-    expect(screen.getByText("Service account")).toBeInTheDocument();
+    expect(screen.getByText("Grant types")).toBeInTheDocument();
     expect(screen.getByText("Machine")).toBeInTheDocument();
-    expect(screen.getByText("No account")).toBeInTheDocument();
+    expect(screen.getByText("Client credentials")).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
   });
 
@@ -100,7 +100,7 @@ describe("oauth-clients in English", () => {
     );
     expect(
       screen.getByText(
-        /also stops working for the service account Nightly Invoice/,
+        "The current secret stops working at once, also for the service account “Nightly Invoice”.",
       ),
     ).toBeInTheDocument();
     expect(

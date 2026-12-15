@@ -89,17 +89,16 @@ export function OAuthClientActivationDialog({
     <IGRPAlertDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={
-        activate
-          ? t("activation.titleActivate")
-          : t("activation.titleDeactivate", {
-              name: client.clientName || client.clientId,
-            })
-      }
+      title={t(
+        activate ? "activation.titleActivate" : "activation.titleDeactivate",
+        { name: client.clientName || client.clientId },
+      )}
       description={description}
       onAction={confirm}
       actionLabel={
-        activate ? t("actions.activate") : t("activation.confirmDeactivate")
+        activate
+          ? t("activation.confirmActivate")
+          : t("activation.confirmDeactivate")
       }
       cancelLabel={t("actions.cancel")}
       iconName={activate ? "CircleCheck" : "Lock"}

@@ -18,7 +18,8 @@ interface Props {
   filtered: DepartmentWithChildren[];
   searchTerm: string;
   onSearchChange(value: string): void;
-  onCreate(): void;
+  /** The selected department: the phone trigger shows it. */
+  currentName: string;
   isOpen: boolean;
   onOpenChange(open: boolean): void;
   isFiltering: boolean;
@@ -34,6 +35,7 @@ interface Props {
 }
 
 export function DepartmentSidebar({
+  currentName,
   isOpen,
   onOpenChange,
   children,
@@ -48,7 +50,7 @@ export function DepartmentSidebar({
         id={triggerId}
         type="button"
         variant="outline"
-        className="mb-4 w-full lg:w-auto lg:self-start"
+        className="mb-4 h-auto min-h-11 w-full justify-start sm:w-auto sm:self-start"
         onClick={() => onOpenChange(!isOpen)}
       >
         <IGRPIcon
@@ -57,7 +59,14 @@ export function DepartmentSidebar({
           className="size-4"
           strokeWidth={2}
         />
-        {t("title")}
+        {/* Under 640 px the trigger names the current department (board O1). */}
+        <span className="flex min-w-0 flex-col items-start text-left sm:hidden">
+          <span className="text-xs font-normal text-muted-foreground">
+            {t("current")}
+          </span>
+          <span className="truncate">{currentName || t("title")}</span>
+        </span>
+        <span className="hidden sm:inline">{t("title")}</span>
       </Button>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <IGRPResponsivePanel
@@ -67,7 +76,8 @@ export function DepartmentSidebar({
           title={t("title")}
           open={isOpen}
           onOpenChange={onOpenChange}
-          className="w-80"
+          // The phone drawer is full width at 78% of the height; the Sheet and the column are 320 px.
+          className="max-sm:h-[78dvh] sm:w-80"
         >
           <DepartmentSidebarContent {...contentProps} />
         </IGRPResponsivePanel>

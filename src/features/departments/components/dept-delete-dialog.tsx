@@ -9,14 +9,14 @@ import { useTranslations } from "next-intl";
 
 import { useServerErrorMessage } from "@/i18n/server-error";
 
-import { useDeleteDepartment } from "../use-departments";
+import { useDeleteDepartment, useRoles } from "../use-departments";
 
 interface DepartmentDeleteDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   deptToDelete: DepartmentDTO;
   /** Subdepartments the API deletes together with this one. */
-  descendants: number;
+  descendants: DepartmentDTO[];
 }
 
 export function DepartmentDeleteDialog({
@@ -29,6 +29,8 @@ export function DepartmentDeleteDialog({
   const serverError = useServerErrorMessage();
   const { igrpToast } = useIGRPToast();
   const { mutateAsync: deleteDepartment } = useDeleteDepartment();
+  // shortcut: counts this department's roles only, not the subdepartments'; fetch theirs if the board's number must include them.
+  const roleCount = useRoles(deptToDelete.code).data?.length ?? 0;
 
   async function confirmDelete() {
     try {
@@ -67,10 +69,31 @@ export function DepartmentDeleteDialog({
       onOpenChange={onOpenChange}
       confirmText={deptToDelete.code}
       onAction={confirmDelete}
-      description={t("delete.description", { count: descendants })}
-      title={t("delete.title")}
+      description={t("delete.description")}
+      title={t("delete.title", {
+        name: deptToDelete.name || deptToDelete.code,
+      })}
       cancelLabel={t("actions.cancel")}
-      actionLabel={t("tree.delete")}
-    />
+      actionLabel={t("delete.action")}
+    >
+      {(descendants.length > 0 || roleCount > 0) && (
+        <div className="text-sm">
+          <p>{t("delete.alsoDeleted")}</p>
+          <ul className="mt-1 list-disc pl-5 text-muted-foreground">
+            {descendants.length > 0 && (
+              <li>
+                {t("delete.subdepartments", {
+                  count: descendants.length,
+                  names: descendants.map((d) => d.name || d.code).join(", "),
+                })}
+              </li>
+            )}
+            {roleCount > 0 && (
+              <li>{t("delete.roles", { count: roleCount })}</li>
+            )}
+          </ul>
+        </div>
+      )}
+    </IGRPAlertDialog>
   );
 }

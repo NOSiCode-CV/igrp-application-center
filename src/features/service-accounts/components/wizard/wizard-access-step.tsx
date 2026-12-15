@@ -149,6 +149,7 @@ export function WizardAccessStep({
 
       {picker === "roles" ? (
         <RolePickerDialog
+          accountName={state.identity?.name.trim() ?? ""}
           open
           onOpenChange={(o) => !o && setPicker("none")}
           selectedIds={roleIds}

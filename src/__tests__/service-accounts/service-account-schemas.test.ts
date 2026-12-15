@@ -67,10 +67,10 @@ const { oauthClientFormSchema } = makeOAuthClientSchemas(
 );
 
 describe("machineClientFormValues", () => {
-  it("is a client_credentials-only client with no scopes", () => {
+  it("is a client_credentials-only client that starts with igrp.api.read (board T16)", () => {
     const v = machineClientFormValues();
     expect(v.grantTypes).toEqual(["client_credentials"]);
-    expect(v.scopes).toEqual([]);
+    expect(v.scopes).toEqual(["igrp.api.read"]);
   });
   it("validates once clientId and name are filled", () => {
     const r = oauthClientFormSchema.safeParse({

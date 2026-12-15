@@ -104,12 +104,42 @@ function renderWizard(
 
 beforeEach(() => vi.clearAllMocks());
 
+const next = () =>
+  userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+/** Step 1 «Dados da conta»: type a name and continue to step 2. */
+async function nameAccount(name = "Nightly") {
+  await userEvent.type(screen.getByLabelText("Nome *"), name);
+  await next();
+}
+
 describe("ServiceAccountWizard — existing client", () => {
+  it("orders the steps as the board: Dados da conta, Cliente OAuth, Perfis e permissões", () => {
+    renderWizard();
+    const titles = [
+      "Dados da conta",
+      "Cliente OAuth",
+      "Perfis e permissões",
+    ].map((title) => screen.getAllByText(title)[0]);
+    expect(
+      titles[0].compareDocumentPosition(titles[1]) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      titles[1].compareDocumentPosition(titles[2]) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // Step 1 asks for the account details.
+    expect(screen.getByLabelText("Nome *")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  });
+
   it("walks the three steps and creates the account", async () => {
     renderWizard();
     expect(
       screen.getByText("Nada é criado até confirmar no último passo."),
     ).toBeInTheDocument();
+    await nameAccount("Nightly Invoice ETL");
+
     await userEvent.click(screen.getByRole("combobox"));
     expect(
       screen.queryByRole("option", { name: /taken/ }),
@@ -117,14 +147,7 @@ describe("ServiceAccountWizard — existing client", () => {
     await userEvent.click(
       screen.getByRole("option", { name: /etl-runner-m2m/ }),
     );
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
-
-    expect(screen.getByText("Faturação")).toBeInTheDocument(); // inherited application, by name
-    await userEvent.type(
-      screen.getByLabelText("Nome *"),
-      "Nightly Invoice ETL",
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    await next();
 
     await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     await waitFor(() =>
@@ -137,35 +160,50 @@ describe("ServiceAccountWizard — existing client", () => {
         permissionIds: [],
       }),
     );
-    await waitFor(() =>
-      expect(push).toHaveBeenCalledWith("/settings/accounts/services/sa-new"),
+    // Board T17 «Fim do assistente».
+    expect(
+      await screen.findByRole("heading", { name: "Conta de serviço criada" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/já pode obter tokens com o cliente/),
+    ).toHaveTextContent(
+      "«Nightly Invoice ETL» já pode obter tokens com o cliente etl-runner-m2m e ainda não tem perfis.",
     );
-  });
-
-  it("jumps to step 2 from a deep link and links back to step 1", async () => {
-    renderWizard("c1");
-    expect(screen.getByLabelText("Nome *")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver cliente" })).toHaveAttribute(
+      "href",
+      "/settings/accounts/clients/c1",
+    );
     await userEvent.click(
-      screen.getByRole("button", { name: /Cliente OAuth.*ETL/ }),
+      screen.getByRole("button", { name: "Ver conta de serviço" }),
     );
-    expect(screen.getByRole("combobox")).toBeInTheDocument();
+    expect(push).toHaveBeenCalledWith("/settings/accounts/services/sa-new");
   });
 
-  it("keeps what was typed in Identidade after Voltar", async () => {
+  it("preselects a deep-linked client on step 2", async () => {
     renderWizard("c1");
-    await userEvent.type(screen.getByLabelText("Nome *"), "Nightly");
-    await userEvent.click(screen.getByRole("button", { name: "Voltar" }));
-    expect(screen.getByRole("combobox")).toBeInTheDocument();
+    expect(screen.getByText("Faturação")).toBeInTheDocument(); // inherited application, by name
+    await nameAccount();
+    expect(screen.getByRole("combobox")).toHaveTextContent(/ETL/);
+    await next();
+    expect(
+      screen.getByRole("button", { name: "Criar conta" }),
+    ).toBeInTheDocument();
+  });
 
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+  it("keeps the account details after Anterior", async () => {
+    renderWizard("c1");
+    await nameAccount();
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Anterior" }));
     expect(screen.getByLabelText("Nome *")).toHaveValue("Nightly");
   });
 
-  it("keeps roles and the identity when going back from step 3", async () => {
+  it("keeps the identity when going back from step 3", async () => {
     renderWizard("c1");
-    await userEvent.type(screen.getByLabelText("Nome *"), "Nightly");
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
-    await userEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    await nameAccount();
+    await next();
+    await userEvent.click(screen.getByRole("button", { name: "Anterior" }));
+    await userEvent.click(screen.getByRole("button", { name: "Anterior" }));
     expect(screen.getByLabelText("Nome *")).toHaveValue("Nightly");
   });
 
@@ -177,8 +215,8 @@ describe("ServiceAccountWizard — existing client", () => {
     expect(
       screen.getByText("Estado: segue o cliente OAuth (Inativo)."),
     ).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText("Nome *"), "Legacy");
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    await nameAccount("Legacy");
+    await next();
     await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     await waitFor(() =>
       expect(createServiceAccount).toHaveBeenCalledWith(
@@ -192,8 +230,8 @@ describe("ServiceAccountWizard — existing client", () => {
       new Error("Rede indisponível"),
     );
     renderWizard("c1");
-    await userEvent.type(screen.getByLabelText("Nome *"), "Nightly");
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    await nameAccount();
+    await next();
     await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith({
@@ -213,8 +251,8 @@ describe("ServiceAccountWizard — existing client", () => {
       error: "Conflict",
     });
     renderWizard("c1");
-    await userEvent.type(screen.getByLabelText("Nome *"), "Nightly");
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    await nameAccount();
+    await next();
     await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith({
@@ -222,7 +260,7 @@ describe("ServiceAccountWizard — existing client", () => {
         type: "error",
         title: "Não foi possível criar a conta",
         description:
-          "Este cliente OAuth já tem uma conta de serviço. Escolha outro cliente no passo 1.",
+          "Este cliente OAuth já tem uma conta de serviço. Escolha outro cliente no passo 2.",
       }),
     );
     expect(push).not.toHaveBeenCalled();
@@ -248,6 +286,7 @@ describe("ServiceAccountWizard — Cancelar", () => {
 
   it("asks before leaving with a client picked but not confirmed", async () => {
     renderWizard();
+    await nameAccount();
     await userEvent.click(screen.getByRole("combobox"));
     await userEvent.click(
       screen.getByRole("option", { name: /etl-runner-m2m/ }),
@@ -267,7 +306,7 @@ describe("ServiceAccountWizard — Cancelar", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("asks before leaving with a name typed on step 2, and leaves on confirm", async () => {
+  it("asks before leaving with a name typed on step 1, and leaves on confirm", async () => {
     renderWizard("c1");
     await userEvent.type(screen.getByLabelText("Nome *"), "Nightly");
     await userEvent.click(cancel());
@@ -279,7 +318,7 @@ describe("ServiceAccountWizard — Cancelar", () => {
 });
 
 describe("ServiceAccountWizard — while creating", () => {
-  it("offers neither Voltar nor Cancelar until the create call settles", async () => {
+  it("offers neither Anterior nor Cancelar until the create call settles", async () => {
     let finish: (v: never) => void = () => {};
     vi.mocked(createServiceAccount).mockReturnValueOnce(
       new Promise((resolve) => {
@@ -287,26 +326,31 @@ describe("ServiceAccountWizard — while creating", () => {
       }),
     );
     renderWizard("c1");
-    await userEvent.type(screen.getByLabelText("Nome *"), "Nightly");
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
-    expect(screen.getByRole("button", { name: "Voltar" })).toBeInTheDocument();
+    await nameAccount();
+    await next();
+    expect(
+      screen.getByRole("button", { name: "Anterior" }),
+    ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     await waitFor(() =>
       expect(
-        screen.queryByRole("button", { name: "Voltar" }),
+        screen.queryByRole("button", { name: "Anterior" }),
       ).not.toBeInTheDocument(),
     );
     expect(
       screen.queryByRole("button", { name: "Cancelar" }),
     ).not.toBeInTheDocument();
-    finish({ success: true, data: { id: "sa-new" } } as never);
-    await waitFor(() => expect(push).toHaveBeenCalled());
+    finish({ success: true, data: { id: "sa-new", name: "x" } } as never);
+    expect(
+      await screen.findByRole("heading", { name: "Conta de serviço criada" }),
+    ).toBeInTheDocument();
   });
 });
 
-describe("ServiceAccountWizard — step 1", () => {
-  it("names the client radio group", () => {
+describe("ServiceAccountWizard — step 2, Cliente OAuth", () => {
+  it("names the client radio group", async () => {
     renderWizard();
+    await nameAccount();
     expect(
       screen.getByRole("radiogroup", { name: "Cliente OAuth" }),
     ).toBeInTheDocument();
@@ -314,35 +358,40 @@ describe("ServiceAccountWizard — step 1", () => {
 
   it("moves focus to the new step title", async () => {
     renderWizard("c1");
-    await userEvent.type(screen.getByLabelText("Nome *"), "Nightly");
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    await nameAccount();
     expect(
-      screen.getByRole("heading", { name: "Perfis e permissões" }),
+      screen.getByRole("heading", { name: "Cliente OAuth" }),
     ).toHaveFocus();
   });
 
-  it("starts on a new client when none is available", () => {
+  it("starts on a new client when none is available, and says what it creates", async () => {
     renderWizard(undefined, []);
+    await nameAccount();
     expect(
-      screen.getByRole("radio", { name: "Registar um novo cliente OAuth" }),
+      screen.getByRole("radio", { name: "Registar um novo cliente" }),
     ).toBeChecked();
+    expect(
+      screen.getByText("Cria um cliente do tipo máquina só para esta conta."),
+    ).toBeInTheDocument();
   });
 
   it("explains why nothing can be picked when switching to existing with none", async () => {
     renderWizard(undefined, []);
+    await nameAccount();
     await userEvent.click(
       screen.getByRole("radio", { name: "Usar um cliente OAuth existente" }),
     );
     expect(
       screen.getByText(
-        "Não há clientes do tipo máquina sem conta de serviço. Registe um novo.",
+        "Não há clientes de máquina livres: todos já têm conta de serviço.",
       ),
     ).toBeInTheDocument();
   });
 
   it("says a pick is needed when Continuar is pressed with none", async () => {
     renderWizard();
-    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+    await nameAccount();
+    await next();
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Escolha um cliente para continuar.",
     );
@@ -351,10 +400,15 @@ describe("ServiceAccountWizard — step 1", () => {
   it('shows the load error instead of "no clients", and retries', async () => {
     vi.mocked(listOAuthClients).mockRejectedValueOnce(new Error("boom"));
     renderWizard(undefined, null);
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Não foi possível carregar os clientes OAuth.",
+    await nameAccount();
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(
+      "Não foi possível carregar os clientes disponíveis.",
     );
-    expect(screen.queryByText(/Não há clientes do tipo máquina/)).toBeNull();
+    expect(alert).toHaveTextContent(
+      "Pode tentar novamente ou registar um novo cliente.",
+    );
+    expect(screen.queryByText(/Não há clientes de máquina/)).toBeNull();
     const calls = vi.mocked(listOAuthClients).mock.calls.length;
     await userEvent.click(
       screen.getByRole("button", { name: "Tentar novamente" }),

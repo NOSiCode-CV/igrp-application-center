@@ -16,7 +16,8 @@ interface SensitiveValueDisclosureProps {
   label: string;
   value: string;
   confirmationLabel?: string;
-  onConfirmedChange: (confirmed: boolean) => void;
+  /** Omit when the caller confirms with its own button («Já guardei o segredo»). */
+  onConfirmedChange?: (confirmed: boolean) => void;
 }
 
 /**
@@ -88,16 +89,18 @@ export function SensitiveValueDisclosure({
           {t("hint")}
         </p>
       </div>
-      <Label
-        htmlFor={`${id}-confirm`}
-        className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3 font-normal"
-      >
-        <Checkbox
-          id={`${id}-confirm`}
-          onCheckedChange={(checked) => onConfirmedChange(checked === true)}
-        />
-        {confirmationLabel ?? t("confirmation")}
-      </Label>
+      {onConfirmedChange ? (
+        <Label
+          htmlFor={`${id}-confirm`}
+          className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3 font-normal"
+        >
+          <Checkbox
+            id={`${id}-confirm`}
+            onCheckedChange={(checked) => onConfirmedChange(checked === true)}
+          />
+          {confirmationLabel ?? t("confirmation")}
+        </Label>
+      ) : null}
     </div>
   );
 }

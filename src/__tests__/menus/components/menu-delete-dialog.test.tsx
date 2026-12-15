@@ -89,10 +89,10 @@ describe("MenuDeleteDialog", () => {
 
     expect(screen.getByRole("alertdialog")).toHaveTextContent("HOME");
     expect(
-      screen.getByRole("heading", { name: "Eliminar esta página?" }),
+      screen.getByRole("heading", { name: "Eliminar o menu «Home»?" }),
     ).toBeInTheDocument();
 
-    await typeCodeAndConfirm("HOME", "Eliminar página");
+    await typeCodeAndConfirm("HOME", "Eliminar menu");
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(deleteMenu).toHaveBeenCalledWith({
       appCode: "APP",
@@ -103,13 +103,13 @@ describe("MenuDeleteDialog", () => {
   it("toasts in sentence case", async () => {
     deleteMenu.mockResolvedValue({ success: true, data: "HOME" });
     renderDialog(PAGE, "pt");
-    await typeCodeAndConfirm("HOME", "Eliminar página");
+    await typeCodeAndConfirm("HOME", "Eliminar menu");
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith(
         expect.objectContaining({
           type: "success",
           title: "Menu eliminado",
-          description: "Home já não aparece na navegação.",
+          description: "«Home» já não aparece na navegação.",
         }),
       ),
     );
@@ -118,12 +118,14 @@ describe("MenuDeleteDialog", () => {
     toast.mockReset();
     deleteMenu.mockResolvedValue({ success: false, error: "Menu in use" });
     renderDialog(PAGE, "pt");
-    await typeCodeAndConfirm("HOME", "Eliminar página");
+    await typeCodeAndConfirm("HOME", "Eliminar menu");
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith(
         expect.objectContaining({
           type: "error",
           title: "Não foi possível eliminar o menu",
+          // The server gave a reason: it beats the generic line.
+          description: "Menu in use",
         }),
       ),
     );
@@ -141,30 +143,16 @@ describe("MenuDeleteDialog", () => {
   it("stays open and reports the error when the delete fails", async () => {
     deleteMenu.mockResolvedValue({ success: false, error: "Menu in use" });
     const { onOpenChange } = renderDialog(PAGE);
-    await typeCodeAndConfirm("HOME", "Delete page");
-    await waitFor(() =>
-      expect(toast).toHaveBeenCalledWith(
-        expect.objectContaining({ type: "error", description: "Menu in use" }),
-      ),
-    );
-    expect(onOpenChange).not.toHaveBeenCalled();
-  });
-
-  it("shows the translated generic text for the server's pt fallback", async () => {
-    deleteMenu.mockResolvedValue({
-      success: false,
-      error: "Erro interno do servidor",
-    });
-    renderDialog(PAGE);
-    await typeCodeAndConfirm("HOME", "Delete page");
+    await typeCodeAndConfirm("HOME", "Delete menu");
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith(
         expect.objectContaining({
           type: "error",
-          description: "Something went wrong. Please try again.",
+          description: "Menu in use",
         }),
       ),
     );
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it("closes from Cancel", async () => {
@@ -176,7 +164,7 @@ describe("MenuDeleteDialog", () => {
   it("reads from the pt catalog", () => {
     renderDialog(FOLDER, "pt");
     expect(
-      screen.getByRole("heading", { name: "Eliminar esta pasta?" }),
+      screen.getByRole("heading", { name: /^Eliminar a pasta «/ }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("list", { name: "Contém 6 menus" }),

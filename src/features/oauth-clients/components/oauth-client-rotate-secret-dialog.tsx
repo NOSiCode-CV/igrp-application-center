@@ -56,7 +56,6 @@ export function OAuthClientRotateSecretDialog({
   useEffect(() => () => resetRotate(), [resetRotate]);
   const [secret, setSecret] = useState<string | null>(null);
   const [missingSecret, setMissingSecret] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   // IGRPAlertDialog closes when onAction resolves; after a rotation that close must not end the flow.
   const rotated = useRef(false);
@@ -81,7 +80,7 @@ export function OAuthClientRotateSecretDialog({
 
   function requestClose(next: boolean) {
     if (next) return;
-    if (secret && !confirmed) {
+    if (secret) {
       setConfirmClose(true);
       return;
     }
@@ -95,10 +94,16 @@ export function OAuthClientRotateSecretDialog({
         onOpenChange={(o) => {
           if (o || !rotated.current) onOpenChange(o);
         }}
-        title={t("rotate.confirmTitle")}
-        description={t("rotate.consequences.secret")}
+        title={t("rotate.confirmTitle", {
+          name: client.clientName || client.clientId,
+        })}
+        description={
+          linkedAccountName
+            ? t("rotate.consequences.secretLinked", { name: linkedAccountName })
+            : t("rotate.consequences.secret")
+        }
         onAction={confirmRotate}
-        actionLabel={t("actions.rotateSecret")}
+        actionLabel={t("rotate.confirmAction")}
         cancelLabel={t("actions.cancel")}
         iconName="KeyRound"
         variant="destructive"
@@ -106,11 +111,6 @@ export function OAuthClientRotateSecretDialog({
         <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
           <li>{t("rotate.consequences.tokens")}</li>
           <li>{t("rotate.consequences.clientId")}</li>
-          {linkedAccountName ? (
-            <li>
-              {t("rotate.consequenceLinked", { name: linkedAccountName })}
-            </li>
-          ) : null}
         </ul>
       </IGRPAlertDialog>
     );
@@ -124,50 +124,31 @@ export function OAuthClientRotateSecretDialog({
           onInteractOutside={(e) => e.preventDefault()}
         >
           <IGRPModalDialogHeader>
-            <IGRPModalDialogTitle>{t("rotate.doneTitle")}</IGRPModalDialogTitle>
+            <IGRPModalDialogTitle>
+              {secret ? t("secret.title") : t("rotate.doneTitle")}
+            </IGRPModalDialogTitle>
             <IGRPModalDialogDescription>
-              {t.rich(
-                secret ? "rotate.doneWithSecret" : "rotate.doneWithoutSecret",
-                {
-                  clientId: client.clientId,
-                  id: (chunks: ReactNode) => (
-                    <span className="font-mono text-foreground">{chunks}</span>
-                  ),
-                },
-              )}
+              {secret
+                ? t("secret.description")
+                : t.rich("rotate.doneWithoutSecret", {
+                    clientId: client.clientId,
+                    id: (chunks: ReactNode) => (
+                      <span className="font-mono text-foreground">
+                        {chunks}
+                      </span>
+                    ),
+                  })}
             </IGRPModalDialogDescription>
           </IGRPModalDialogHeader>
           {secret ? (
             <>
-              <div
-                role="note"
-                className="flex gap-3 rounded-lg bg-warning-subtle p-3.5 text-warning-subtle-foreground"
-              >
-                <IGRPIcon
-                  iconName="TriangleAlert"
-                  className="mt-0.5 size-4.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <div className="flex flex-col gap-0.5">
-                  <strong className="font-semibold">
-                    {t("secret.warningTitle")}
-                  </strong>
-                  <span className="text-sm">{t("secret.warningBody")}</span>
-                </div>
-              </div>
               <SensitiveValueDisclosure
                 label={t("secret.label")}
-                confirmationLabel={t("secret.confirmLabel")}
                 value={secret}
-                onConfirmedChange={setConfirmed}
               />
               <IGRPModalDialogFooter>
-                <Button
-                  type="button"
-                  disabled={!confirmed}
-                  onClick={() => onOpenChange(false)}
-                >
-                  {t("actions.finish")}
+                <Button type="button" onClick={() => onOpenChange(false)}>
+                  {t("secret.saved")}
                 </Button>
               </IGRPModalDialogFooter>
             </>

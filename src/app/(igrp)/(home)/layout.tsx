@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 
 import { getCurrentUserOnce, getLayoutConfig, verifySession } from "@/lib/dal";
-import { isAuthBypass } from "@/lib/utilities";
 
 const TEMPORARY_STATUS = "TEMPORARY";
 
@@ -9,8 +8,6 @@ export default async function HomeLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   await verifySession();
-  // Preview has no user to check: the pages show their own "unavailable" state.
-  if (isAuthBypass()) return <>{children}</>;
 
   const [user] = await Promise.all([getCurrentUserOnce(), getLayoutConfig()]);
 

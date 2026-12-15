@@ -1,7 +1,7 @@
 "use client";
 
 import type { DialogAction, DialogState } from "../dept-dialog-state";
-import { countDescendants } from "../dept-tree-utils";
+import { descendantsOf } from "../dept-tree-utils";
 import { useDepartments } from "../use-departments";
 import { DepartmentDeleteDialog } from "./dept-delete-dialog";
 import { DepartmentFormDialog } from "./dept-form-dialog";
@@ -11,9 +11,15 @@ interface Props {
   state: DialogState;
   dispatch(action: DialogAction): void;
   selectedCode: string;
+  selectedName: string;
 }
 
-export function DepartmentDialogs({ state, dispatch, selectedCode }: Props) {
+export function DepartmentDialogs({
+  state,
+  dispatch,
+  selectedCode,
+  selectedName,
+}: Props) {
   const { data: depts } = useDepartments();
   const close = () => dispatch({ type: "close" });
 
@@ -31,12 +37,13 @@ export function DepartmentDialogs({ state, dispatch, selectedCode }: Props) {
           open
           onOpenChange={(open) => !open && close()}
           deptToDelete={state.dept}
-          descendants={countDescendants(state.dept.code, depts ?? [])}
+          descendants={descendantsOf(state.dept.code, depts ?? [])}
         />
       )}
 
       <ManageAppsModal
         departmentCode={selectedCode}
+        departmentName={selectedName}
         open={state.kind === "manageApps"}
         onOpenChange={(open) => !open && close()}
       />

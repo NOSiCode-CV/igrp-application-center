@@ -92,7 +92,7 @@ describe("AccountsTabs", () => {
     renderWithIntl(<AccountsTabs />);
     expect(
       screen.getByRole("navigation", {
-        name: "Secções de clientes OAuth e contas de serviço",
+        name: "Secções de contas e serviços",
       }),
     ).toBeVisible();
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();

@@ -139,7 +139,7 @@ describe("DepartmentFormDialog validation timing", () => {
     expect(screen.getByText("Novo subdepartamento de Finanças")).toBeTruthy();
   });
 
-  it("shows the parent's name, not its code", () => {
+  it("names the parent in the title and shows the board's hints (M02)", () => {
     renderWithIntl(
       <DepartmentFormDialog
         open
@@ -148,10 +148,12 @@ describe("DepartmentFormDialog validation timing", () => {
         parent={finance}
       />,
     );
-    const parent = screen.getByLabelText(
-      pt.departments.form.parent,
-    ) as HTMLInputElement;
-    expect(parent.value).toBe("Finanças");
+    expect(screen.getByText("Novo subdepartamento de Finanças")).toBeTruthy();
+    expect(screen.queryByLabelText("Departamento pai")).toBeNull();
+    expect(
+      screen.getByText("Maiúsculas e _; não muda depois de criado."),
+    ).toBeTruthy();
+    expect(screen.getByText("Descrição (opcional)")).toBeTruthy();
   });
 
   it("asks before closing with unsaved changes", async () => {

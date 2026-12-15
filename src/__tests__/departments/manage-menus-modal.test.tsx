@@ -33,7 +33,12 @@ const menu = (code: string) => ({
 
 const show = () =>
   renderWithIntl(
-    <ManageMenusModal departmentCode="RH" open onOpenChange={() => {}} />,
+    <ManageMenusModal
+      departmentCode="RH"
+      departmentName="Recursos Humanos"
+      open
+      onOpenChange={() => {}}
+    />,
   );
 
 beforeEach(() => {
@@ -67,6 +72,13 @@ describe("ManageMenusModal", () => {
     const user = userEvent.setup();
     show();
     expect(screen.queryByText("Não há menus disponíveis")).toBeNull();
+    expect(screen.getByText("Menus de Recursos Humanos")).toBeTruthy();
+    expect(
+      screen.getByText("Não foi possível carregar os menus."),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Verifique a ligação e tente novamente."),
+    ).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(refetch).toHaveBeenCalled();
   });

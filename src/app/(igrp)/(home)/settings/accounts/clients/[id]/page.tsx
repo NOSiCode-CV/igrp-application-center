@@ -49,6 +49,7 @@ export default async function OAuthClientDetailPage({
         items={[
           { label: t("detail.breadcrumbSettings"), href: "/settings" },
           { label: t("detail.breadcrumbAccounts"), href: ROUTES.OAUTH_CLIENTS },
+          { label: t("detail.breadcrumbClients"), href: ROUTES.OAUTH_CLIENTS },
           { label: name, href: `${ROUTES.OAUTH_CLIENTS}/${id}` },
         ]}
       />

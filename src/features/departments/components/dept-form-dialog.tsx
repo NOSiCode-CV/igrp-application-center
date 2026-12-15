@@ -14,8 +14,6 @@ import {
   IGRPFormDialog,
   IGRPInputText,
   IGRPTextarea,
-  Input,
-  Label,
   Select,
   SelectContent,
   SelectItem,
@@ -46,7 +44,6 @@ interface DepartmentCreateDialogProps {
 }
 
 const FORM_ID = "department-form";
-const PARENT_ID = "department-form-parent";
 
 const defaultValues = {
   name: "",
@@ -231,6 +228,7 @@ export function DepartmentFormDialog({
             required
             disabled={isLoading || !!department}
             autoComplete="off"
+            helperText={department ? t("codeHintEdit") : t("codeHintCreate")}
           />
           <IGRPTextarea
             name="description"
@@ -239,13 +237,6 @@ export function DepartmentFormDialog({
             rows={2}
             disabled={isLoading}
           />
-          {/* shortcut: IGRPInputText shows the form code, not its value prop; Label + Input until the DS has a read-only field. */}
-          {isSubDepartment && (
-            <div className="flex flex-col gap-2">
-              <Label htmlFor={PARENT_ID}>{t("parent")}</Label>
-              <Input id={PARENT_ID} value={parentName} disabled readOnly />
-            </div>
-          )}
           {department && (
             <FormField
               control={form.control}

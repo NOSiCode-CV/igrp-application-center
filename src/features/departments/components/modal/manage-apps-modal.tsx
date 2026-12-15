@@ -24,11 +24,13 @@ import {
 
 interface ManageAppsModalProps {
   departmentCode: string;
+  /** Names the dialog: «Aplicações de {dept}». */
+  departmentName: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-const TYPE_KEYS: Record<string, "internal" | "external" | "system"> = {
+export const TYPE_KEYS: Record<string, "internal" | "external" | "system"> = {
   INTERNAL: "internal",
   EXTERNAL: "external",
   SYSTEM: "system",
@@ -36,6 +38,7 @@ const TYPE_KEYS: Record<string, "internal" | "external" | "system"> = {
 
 export function ManageAppsModal({
   departmentCode,
+  departmentName,
   open,
   onOpenChange,
 }: ManageAppsModalProps) {
@@ -113,12 +116,13 @@ export function ManageAppsModal({
       size="lg"
       open={open}
       onOpenChange={onOpenChange}
-      title={t("title")}
+      title={t("title", { department: departmentName })}
       description={t("description")}
     >
       {isError ? (
         <IGRPInlineError
-          message={t("loadError")}
+          title={t("loadError")}
+          message={t("loadErrorHint")}
           retryLabel={t("retry")}
           onRetry={() => {
             if (available.isError) available.refetch();

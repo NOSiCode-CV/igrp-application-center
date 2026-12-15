@@ -45,3 +45,14 @@ describe("DepartmentListSimple search", () => {
     expect(screen.getByText("Finance")).toBeTruthy();
   });
 });
+
+// The link pointed at /departments, a route that does not exist (404).
+describe("DepartmentListSimple links", () => {
+  it("opens the departments page", () => {
+    renderWithIntl(<DepartmentListSimple />, { locale: "en" });
+    expect(screen.getByRole("link", { name: /Finance/ })).toHaveAttribute(
+      "href",
+      "/settings/departments",
+    );
+  });
+});

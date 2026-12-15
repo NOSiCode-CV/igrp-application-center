@@ -104,7 +104,7 @@ describe("settings hub — board titles", () => {
       ["Utilizadores", "Convites, contas e acessos."],
       ["Departamentos", "Estrutura, perfis e permissões."],
       [
-        "Clientes OAuth e contas de serviço",
+        "Contas e serviços",
         "Aplicações e sistemas que acedem às APIs do iGRP.",
       ],
       ["Auditoria", "Entradas, tokens e acessos negados."],
