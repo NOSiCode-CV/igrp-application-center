@@ -527,7 +527,7 @@
     "applications": "Applications",
     "users": "Users",
     "departments": "Departments",
-    "accounts": "OAuth clients and service accounts",
+    "accounts": "Accounts and services",
     "clients": "OAuth clients",
     "services": "Service accounts",
     "new": "New",
@@ -648,7 +648,7 @@
         "description": "Structure, roles and permissions."
       },
       "oauthClients": {
-        "title": "OAuth clients and service accounts",
+        "title": "Accounts and services",
         "description": "Applications and systems that access the iGRP APIs."
       },
       "audit": {

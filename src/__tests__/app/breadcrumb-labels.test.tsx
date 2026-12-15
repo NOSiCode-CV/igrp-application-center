@@ -16,7 +16,7 @@ describe("breadcrumb route labels", () => {
       "/settings/applications": "Aplicações",
       "/settings/users": "Utilizadores",
       "/settings/departments": "Departamentos",
-      "/settings/accounts": "Clientes OAuth e contas de serviço",
+      "/settings/accounts": "Contas e serviços",
       "/settings/accounts/clients": "Clientes OAuth",
       "/settings/accounts/services": "Contas de serviço",
       "/settings/accounts/clients/new": "Novo",
