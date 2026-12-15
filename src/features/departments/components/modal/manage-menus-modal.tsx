@@ -144,7 +144,7 @@ export function ManageMenusModal({
       description={t("description")}
     >
       <div className="flex flex-col gap-3">
-        <IGRPLabel label={t("appLabel")} id="manage-menus-app" />
+        <IGRPLabel label={t("appLabel")} htmlFor="manage-menus-app" />
         <Select
           value={selectedApp}
           onValueChange={setSelectedApp}
