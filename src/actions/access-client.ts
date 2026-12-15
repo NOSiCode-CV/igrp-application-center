@@ -44,6 +44,12 @@ export async function getAccessClientConfig(options?: {
 }
 
 export async function getClientAccess(options?: { timeout?: number }) {
+  // Preview has no Access Management: an in-memory client with sample data
+  // stands in, so every screen shows data. Lazy, so normal runs never load it.
+  if (isAuthBypass()) {
+    const { previewAccessClient } = await import("@/temp/preview/fake-client");
+    return previewAccessClient();
+  }
   return AccessManagementClient.create(await getAccessClientConfig(options));
 }
 

@@ -122,8 +122,7 @@
       "permissionRemovalUnconfirmed": "Não foi possível confirmar qual permissão remover. Nada foi alterado. Remova-a pelo seletor de permissões.",
       "permissionRollbackFailed": "Não foi possível confirmar qual permissão foi removida, nem repor as anteriores. Verifique as permissões desta conta de serviço.",
       "clientForbidden": "Não tem permissão para esta ação sobre clientes e contas de serviço.",
-      "clientCredentialsRequired": "Uma conta de serviço exige o grant type client_credentials.",
-      "previewUnavailable": "Indisponível no modo de pré-visualização: não há ligação ao Access Management."
+      "clientCredentialsRequired": "Uma conta de serviço exige o grant type client_credentials."
     }
   },
   "users": {
