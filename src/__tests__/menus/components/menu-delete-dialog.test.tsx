@@ -124,7 +124,8 @@ describe("MenuDeleteDialog", () => {
         expect.objectContaining({
           type: "error",
           title: "Não foi possível eliminar o menu",
-          description: "«Home» continua na navegação. Tente novamente.",
+          // The server gave a reason: it beats the generic line.
+          description: "Menu in use",
         }),
       ),
     );
@@ -147,7 +148,7 @@ describe("MenuDeleteDialog", () => {
       expect(toast).toHaveBeenCalledWith(
         expect.objectContaining({
           type: "error",
-          description: "“Home” is still in the navigation. Try again.",
+          description: "Menu in use",
         }),
       ),
     );

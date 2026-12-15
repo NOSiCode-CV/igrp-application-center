@@ -8,7 +8,7 @@ import {
 import { useTranslations } from "next-intl";
 
 import { useDeleteMenu } from "@/features/applications/use-applications";
-import { useServerErrorMessage } from "@/i18n/server-error";
+import { isDefaultApiErrorMessage } from "@/lib/utilities";
 
 interface MenuNodeSummary {
   code: string;
@@ -45,7 +45,6 @@ export function MenuDeleteDialog({
   menuToDelete,
 }: MenuDeleteDialogProps) {
   const t = useTranslations("menus.delete");
-  const serverError = useServerErrorMessage();
   const tc = useTranslations("common.actions");
   const tt = useTranslations("menus.types");
   const { igrpToast } = useIGRPToast();
@@ -80,8 +79,8 @@ export function MenuDeleteDialog({
         title: t("errorTitle"),
         // The server's reason (e.g. the menu is in use) beats the board's generic line.
         description:
-          error instanceof Error && error.message
-            ? serverError(error.message)
+          error instanceof Error && !isDefaultApiErrorMessage(error.message)
+            ? error.message
             : t("errorDescription", { name: menuToDelete.name }),
       });
       // The dialog stays open on a rejection.

@@ -49,7 +49,9 @@ describe("MenuPermissions states", () => {
   it("shows an alert with retry on a query error, not the empty state", async () => {
     menusQuery.data = undefined;
     menusQuery.isError = true;
-    renderWithIntl(<MenuPermissions departmentCode="D1" />);
+    renderWithIntl(
+      <MenuPermissions departmentCode="D1" departmentName="Finanças" />,
+    );
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Não foi possível carregar os menus.",
@@ -63,7 +65,9 @@ describe("MenuPermissions states", () => {
   });
 
   it("gives no results its own title and a clear-search action", async () => {
-    renderWithIntl(<MenuPermissions departmentCode="D1" />);
+    renderWithIntl(
+      <MenuPermissions departmentCode="D1" departmentName="Finanças" />,
+    );
     await userEvent.type(
       await screen.findByPlaceholderText("Pesquisar menu…"),
       "zzz",
