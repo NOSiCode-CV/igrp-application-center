@@ -44,7 +44,7 @@ import {
 } from "@/actions/user";
 import { getUserAuditLogs } from "@/actions/user-audit";
 import { getUserSession } from "@/actions/user-sessions";
-import { resetPreviewStore } from "@/temp/preview/fake-client";
+import { resetPreviewStore } from "@/lib/preview/fake-client";
 
 const lastWeek = () => ({
   startDate: new Date(Date.now() - 7 * 86_400_000).toISOString(),
