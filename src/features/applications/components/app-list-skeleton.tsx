@@ -1,12 +1,15 @@
 import { Skeleton } from "@igrp/igrp-framework-react-design-system";
+import { useTranslations } from "next-intl";
 
 /**
  * Shaped like the loaded applications page (header + card grid) so the route
  * skeleton and the client loading state paint the same layout.
  */
 export function AppListSkeleton() {
+  const t = useTranslations("applications.list");
   return (
-    <div className="flex flex-col gap-6" aria-busy="true">
+    <div className="flex flex-col gap-6" role="status" aria-busy="true">
+      <span className="sr-only">{t("loading")}</span>
       <div className="flex items-center justify-between">
         <div className="flex flex-col gap-2">
           <Skeleton className="h-8 w-56" />

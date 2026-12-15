@@ -43,7 +43,7 @@ export function FormSection({
   return (
     <section
       aria-labelledby={id}
-      className="grid gap-6 p-6 md:grid-cols-[280px_minmax(0,1fr)] md:gap-12 md:p-8"
+      className="grid grid-cols-[minmax(0,1fr)] gap-6 p-6 md:grid-cols-[280px_minmax(0,1fr)] md:gap-12 md:p-8"
     >
       <div className="flex flex-col gap-1.5">
         <h3 id={id} className="text-base font-semibold">

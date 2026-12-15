@@ -83,11 +83,12 @@ export function ApplicationCard({ app, onEdit }: ApplicationCardProps) {
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2 className="truncate text-sm font-semibold text-foreground">
+          <h2 className="min-w-0 text-sm font-semibold text-foreground">
+            {/* Padding cancelled by a negative margin: a 44 px target, same card height. */}
             <Link
               href={`${ROUTES.APPLICATIONS}/${code}` as Route}
               title={name}
-              className="hover:underline focus-visible:focus-ring"
+              className="-my-3 block truncate py-3 hover:underline focus-visible:focus-ring"
             >
               {name}
             </Link>

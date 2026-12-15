@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
   Badge,
+  Button,
   Table,
   TableBody,
   TableCell,
@@ -100,22 +101,24 @@ export function UserAuditLogTab({ userId }: UserAuditLogTabProps) {
             })}
           </span>
           <div className="flex gap-2">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               disabled={data.first}
               onClick={() => setPage((p) => p - 1)}
-              className="disabled:opacity-40"
             >
               {t("pagination.previous")}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               disabled={data.last}
               onClick={() => setPage((p) => p + 1)}
-              className="disabled:opacity-40"
             >
               {t("pagination.next")}
-            </button>
+            </Button>
           </div>
         </div>
       )}

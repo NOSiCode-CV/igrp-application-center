@@ -88,7 +88,7 @@ export function UserAvatarUploader({ user }: UserAvatarUploaderProps) {
       />
       <button
         type="button"
-        className="relative group cursor-pointer p-0 border-0 bg-transparent"
+        className="relative group cursor-pointer rounded-full p-0 border-0 bg-transparent focus-visible:focus-ring"
         onClick={handlePick}
         aria-label={t("change", { name: user.name || user.email || "" })}
       >

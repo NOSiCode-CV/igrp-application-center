@@ -602,7 +602,8 @@
       "addFavorite": "Adicionar {name} aos favoritos",
       "removeFavorite": "Remover {name} dos favoritos"
     },
-    "loadError": "Não foi possível carregar a página inicial."
+    "loadError": "Não foi possível carregar a página inicial.",
+    "loading": "A carregar o início…"
   },
   "settings": {
     "meta": {
@@ -652,7 +653,8 @@
       "loadErrorTitle": "Não foi possível carregar as aplicações.",
       "loadErrorMessage": "Tente novamente. Se o problema persistir, contacte o suporte.",
       "emptyTitle": "Ainda não há aplicações",
-      "emptyDescription": "As aplicações são o que os utilizadores abrem a partir da página inicial. Crie a primeira para a poder associar a departamentos e perfis."
+      "emptyDescription": "As aplicações são o que os utilizadores abrem a partir da página inicial. Crie a primeira para a poder associar a departamentos e perfis.",
+      "loading": "A carregar aplicações…"
     },
     "toolbar": {
       "searchPlaceholder": "Pesquisar aplicações…",
@@ -1440,7 +1442,6 @@
   },
   "audit": {
     "meta": {
-      "title": "Auditoria e Relatórios",
       "description": "Consultar os relatórios de acessos e de definições da plataforma."
     },
     "header": {
@@ -1705,6 +1706,7 @@
       "filteredBy": "Filtrado por: {app}",
       "columnMenu": "Menu",
       "selectAll": "Selecionar todos",
+      "selectAllFor": "Selecionar todos os menus para {role}",
       "toggleAll": "Marcar/desmarcar todos",
       "collapse": "Recolher menu",
       "expand": "Expandir menu",

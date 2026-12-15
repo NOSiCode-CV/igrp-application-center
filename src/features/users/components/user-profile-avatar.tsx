@@ -81,7 +81,7 @@ export function UserProfileAvatar({
       type="button"
       aria-label={t("change")}
       disabled={disabled}
-      className="relative group cursor-pointer p-0 border-0 bg-transparent disabled:opacity-60 disabled:cursor-not-allowed"
+      className="relative group cursor-pointer rounded-full p-0 border-0 bg-transparent focus-visible:focus-ring disabled:opacity-60 disabled:cursor-not-allowed"
       onClick={() => inputRef.current?.click()}
     >
       <IGRPUserAvatar
