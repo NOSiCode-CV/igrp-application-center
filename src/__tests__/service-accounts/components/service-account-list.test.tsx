@@ -97,7 +97,6 @@ describe("ServiceAccountList toolbar", () => {
     });
     const status = getServiceAccountColumns({
       t,
-      applicationName: () => undefined,
       onToggleActive: vi.fn(),
       onDelete: vi.fn(),
       onCopy: vi.fn(),
@@ -149,13 +148,17 @@ describe("ServiceAccountList", () => {
     expect(screen.getByText("reader · RH")).toBeInTheDocument();
   });
 
-  it("names the application and copies the client ID from the row", async () => {
+  it("names the columns as board T15 and copies the client ID from the row", async () => {
     renderList(accounts);
+    const headers = screen
+      .getAllByRole("columnheader")
+      .map((h) => h.textContent?.trim());
+    expect(headers).toContain("Conta de serviço");
+    expect(headers).not.toContain("Aplicação");
     const row = screen.getByRole("row", { name: /Nightly Invoice/ });
-    expect(within(row).getByText("Faturação")).toBeInTheDocument();
     await userEvent.click(
       within(row).getByRole("button", {
-        name: "Copiar client ID etl-runner-m2m",
+        name: "Copiar ID do cliente etl-runner-m2m",
       }),
     );
     expect(copy).toHaveBeenCalledWith("etl-runner-m2m");
@@ -174,7 +177,7 @@ describe("ServiceAccountList", () => {
       screen.getByText("Ainda não há contas de serviço"),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Criar a primeira conta de serviço" }),
+      screen.getByRole("link", { name: "Criar conta de serviço" }),
     ).toHaveAttribute("href", "/settings/accounts/services/new");
   });
 
@@ -184,7 +187,7 @@ describe("ServiceAccountList", () => {
     expect(state).toHaveAttribute("data-kind", "first-time");
     expect(
       within(state).getByRole("link", {
-        name: "Criar a primeira conta de serviço",
+        name: "Criar conta de serviço",
       }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /criar/i })).toHaveLength(1);
@@ -199,7 +202,7 @@ describe("ServiceAccountList", () => {
       screen.getByRole("menuitem", { name: /Ver detalhes/ }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("menuitem", { name: /Copiar client ID/ }),
+      screen.getByRole("menuitem", { name: /Copiar ID do cliente/ }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("menuitem", { name: /Desativar/ }),

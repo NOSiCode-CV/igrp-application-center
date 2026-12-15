@@ -109,28 +109,3 @@ export function LinkedIdentity<T extends string>({
     </Link>
   );
 }
-
-/** Application name over its code; the code alone when the name is unknown. */
-export function ApplicationCell({
-  code,
-  name,
-}: {
-  code?: string;
-  name?: string;
-}) {
-  const t = useTranslations("accounts.cells");
-  if (!code) {
-    return <span className="text-muted-foreground">{t("noApplication")}</span>;
-  }
-  if (!name || name === code) {
-    return <span className="font-mono text-xs">{code}</span>;
-  }
-  return (
-    <span className="flex min-w-0 flex-col gap-0.5">
-      <span className="truncate">{name}</span>
-      <span className="truncate font-mono text-xs text-muted-foreground">
-        {code}
-      </span>
-    </span>
-  );
-}

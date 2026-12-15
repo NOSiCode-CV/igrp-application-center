@@ -55,7 +55,9 @@ export function WizardResult({
   }, []);
   // In-app links, Back and unload would lose the one-time secret.
   const { dialog } = useIGRPLeaveGuard(settled && !!secret && !confirmed, {
-    description: tClient("create.secretLeave"),
+    description: tClient("create.secretLeave", {
+      name: outcome.client.clientName || outcome.client.clientId,
+    }),
   });
 
   return (

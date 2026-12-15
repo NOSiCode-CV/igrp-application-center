@@ -13,14 +13,13 @@ import type {
 import { useTranslations } from "next-intl";
 
 import {
-  ApplicationCell,
   ClientIdText,
   IdentityName,
-  LinkedIdentity,
 } from "@/features/accounts/components/account-cells";
 import { ROUTES } from "@/lib/constants";
 
 import {
+  formatGrantTypes,
   getClientKind,
   getDeleteBlockedReason,
   type OAuthClientsTranslator,
@@ -94,12 +93,9 @@ export function OAuthClientRowActions({
 
 export function getOAuthClientColumns({
   t,
-  applicationName,
   ...handlers
 }: RowHandlers & {
   t: OAuthClientsTranslator;
-  /** Application name by code; the cell falls back to the code. */
-  applicationName: (code: string) => string | undefined;
 }): ColumnDef<ClientRow>[] {
   return [
     {
@@ -139,52 +135,15 @@ export function getOAuthClientColumns({
       size: 140,
     },
     {
-      id: "serviceAccount",
-      accessorFn: (r) => r.linkedAccount?.name ?? "",
+      id: "grantTypes",
+      accessorFn: (r) => formatGrantTypes(t, r.grantTypes, "grantNames"),
       header: () => (
-        <IGRPDataTableHeaderDefault title={t("columns.serviceAccount")} />
+        <IGRPDataTableHeaderDefault title={t("columns.grantTypes")} />
       ),
-      cell: ({ row }) => {
-        const account = row.original.linkedAccount;
-        if (account) {
-          return (
-            <LinkedIdentity
-              href={`${ROUTES.SERVICE_ACCOUNTS}/${account.id}`}
-              iconName="Bot"
-              label={account.name}
-            />
-          );
-        }
-        // Only a client_credentials client can back a service account.
-        if (getClientKind(row.original.grantTypes) === "web") {
-          return <span className="text-muted-foreground">—</span>;
-        }
-        return (
-          <span className="text-muted-foreground">
-            {handlers.linkUnknown
-              ? t("columns.toVerify")
-              : t("columns.noAccount")}
-          </span>
-        );
-      },
-      size: 220,
-    },
-    {
-      id: "application",
-      accessorFn: (r) => r.applicationCode ?? "",
-      header: () => (
-        <IGRPDataTableHeaderDefault title={t("columns.application")} />
+      cell: ({ getValue }) => (
+        <span className="line-clamp-2 text-sm">{String(getValue())}</span>
       ),
-      cell: ({ row }) => {
-        const code = row.original.applicationCode;
-        return (
-          <ApplicationCell
-            code={code}
-            name={code ? applicationName(code) : undefined}
-          />
-        );
-      },
-      size: 180,
+      size: 260,
     },
     {
       id: "status",

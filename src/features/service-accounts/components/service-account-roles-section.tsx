@@ -176,6 +176,7 @@ export function ServiceAccountRolesSection({
       )}
       {picking ? (
         <RolePickerDialog
+          accountName={account.name}
           open
           onOpenChange={setPicking}
           selectedIds={roleIds}

@@ -87,7 +87,7 @@ describe("oauthClientFormSchema", () => {
         redirectUris: [],
         scopes: [],
       }),
-    ).toContain("scopes: Indique pelo menos um scope.");
+    ).toContain("scopes: Escolha pelo menos um âmbito.");
   });
 
   it("keeps the web defaults when authorization_code is chosen", () => {
@@ -108,7 +108,7 @@ describe("oauthClientFormSchema", () => {
 
   it("requires at least one grant type", () => {
     expect(issues({ ...valid, grantTypes: [] })).toContain(
-      "grantTypes: Escolha pelo menos um grant type.",
+      "grantTypes: Escolha pelo menos um tipo de concessão.",
     );
   });
 

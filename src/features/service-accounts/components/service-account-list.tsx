@@ -91,9 +91,8 @@ export function ServiceAccountList() {
         onToggleActive: (row) => setDialog({ kind: "activation", row }),
         onDelete: (row) => setDialog({ kind: "delete", row }),
         onCopy: copyClientId,
-        applicationName: (code) => nameByCode.get(code),
       }),
-    [copyClientId, nameByCode, t],
+    [copyClientId, t],
   );
 
   return (

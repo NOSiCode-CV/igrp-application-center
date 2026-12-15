@@ -102,22 +102,23 @@ beforeEach(() => vi.clearAllMocks());
 
 async function fillNewClientAndIdentity({ inactive = false } = {}) {
   const qc = renderWizard();
-  await userEvent.click(
-    screen.getByRole("radio", { name: "Registar um novo cliente OAuth" }),
-  );
-  await userEvent.type(screen.getByLabelText(/Client ID/), "nightly-etl-m2m");
-  await userEvent.type(screen.getByLabelText("Nome *"), "Nightly ETL client");
-  await userEvent.type(
-    screen.getByRole("textbox", { name: /^Scopes/ }),
-    "api.read{Enter}",
-  );
-  await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+  // Step 1, «Dados da conta».
   await userEvent.type(screen.getByLabelText("Nome *"), "Nightly Invoice ETL");
   if (inactive) {
     await userEvent.click(
       screen.getByRole("checkbox", { name: "Ativa na criação" }),
     );
   }
+  await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+  // Step 2, «Cliente OAuth»: a new machine client.
+  await userEvent.click(
+    screen.getByRole("radio", { name: "Registar um novo cliente" }),
+  );
+  await userEvent.type(
+    screen.getByLabelText(/ID do cliente/),
+    "nightly-etl-m2m",
+  );
+  await userEvent.type(screen.getByLabelText("Nome *"), "Nightly ETL client");
   await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
   return qc;
 }
@@ -131,15 +132,42 @@ const cachedMutationData = (qc: QueryClient) =>
   );
 
 describe("ServiceAccountWizard — new client", () => {
-  it("locks grant types to client_credentials", async () => {
+  it("locks grant types to client_credentials and starts with igrp.api.read", async () => {
     renderWizard();
+    await userEvent.type(screen.getByLabelText("Nome *"), "Nightly");
+    await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
     await userEvent.click(
-      screen.getByRole("radio", { name: "Registar um novo cliente OAuth" }),
+      screen.getByRole("radio", { name: "Registar um novo cliente" }),
     );
     expect(
-      screen.getByText("Fixo para contas de serviço."),
+      screen.getByText(
+        "Para clientes de máquina é o único tipo possível; não é preciso escolher.",
+      ),
     ).toBeInTheDocument();
-    expect(screen.queryByText("authorization_code")).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", { name: /^Âmbito inicial/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Remover igrp.api.read" }),
+    ).toBeInTheDocument();
+  });
+
+  it("sends igrp.api.read as the new client's scope", async () => {
+    vi.mocked(createServiceAccountWithNewClient).mockReturnValueOnce(
+      new Promise(() => {}),
+    );
+    await fillNewClientAndIdentity();
+    await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
+    await waitFor(() =>
+      expect(createServiceAccountWithNewClient).toHaveBeenCalledWith(
+        expect.objectContaining({
+          grantTypes: ["client_credentials"],
+          scopes: ["igrp.api.read"],
+        }),
+        expect.anything(),
+      ),
+    );
   });
 
   it("creates both, then shows the secret once before going to the account", async () => {
@@ -218,7 +246,11 @@ describe("ServiceAccountWizard — new client", () => {
       vi.mocked(createServiceAccountWithNewClient).mockResolvedValueOnce({
         success: true,
         data: {
-          client: { id: "c9", clientSecret: "s3cret" } as never,
+          client: {
+            id: "c9",
+            clientId: "nightly-etl-m2m",
+            clientSecret: "s3cret",
+          } as never,
           account: { id: "sa9" } as never,
         },
       });
@@ -232,7 +264,7 @@ describe("ServiceAccountWizard — new client", () => {
         name: "Sair sem guardar?",
       });
       expect(dialog).toHaveTextContent(
-        "O segredo não volta a ser mostrado. Se não o guardou, terá de gerar outro.",
+        "O segredo de «nightly-etl-m2m» não volta a ser mostrado. Se não o guardou, terá de gerar outro nos detalhes do cliente.",
       );
       expect(push).not.toHaveBeenCalled();
     });
@@ -247,7 +279,7 @@ describe("ServiceAccountWizard — new client", () => {
         }),
       ).toBeInTheDocument();
       await userEvent.click(
-        screen.getByRole("link", { name: "Contas de serviço" }),
+        screen.getByRole("link", { name: "Voltar a Contas de serviço" }),
       );
       expect(
         await screen.findByRole("alertdialog", { name: "Sair sem guardar?" }),
@@ -283,7 +315,9 @@ describe("ServiceAccountWizard — new client", () => {
     });
     const qc = await fillNewClientAndIdentity();
     await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
-    expect(await screen.findByLabelText("Client secret")).toHaveValue("s3cret");
+    expect(await screen.findByLabelText("Segredo do cliente")).toHaveValue(
+      "s3cret",
+    );
     expect(cachedMutationData(qc)).not.toContain("s3cret");
     expect(
       screen.getByText(/A conta de serviço não foi criada/),
@@ -303,7 +337,7 @@ describe("ServiceAccountWizard — new client", () => {
       name: "Ver conta de serviço",
     });
     // The secret is still on screen, and leaving still needs the tick.
-    expect(screen.getByLabelText("Client secret")).toHaveValue("s3cret");
+    expect(screen.getByLabelText("Segredo do cliente")).toHaveValue("s3cret");
     expect(done).toBeDisabled();
     await userEvent.click(
       screen.getByRole("checkbox", { name: /Guardei o segredo/ }),
@@ -366,7 +400,7 @@ describe("ServiceAccountWizard — new client", () => {
     );
   });
 
-  it("sends a duplicate client ID back to step 1 with a field error", async () => {
+  it("sends a duplicate client ID back to step 2 with a field error", async () => {
     vi.mocked(createServiceAccountWithNewClient).mockResolvedValueOnce({
       success: false,
       failedStep: "client",
@@ -376,18 +410,20 @@ describe("ServiceAccountWizard — new client", () => {
     await fillNewClientAndIdentity();
     await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     expect(
-      await screen.findByText("Já existe um cliente com este client ID."),
+      await screen.findByText(
+        "Já existe um cliente com este ID. Use outro ID.",
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/Client ID/)).toHaveAttribute(
+    expect(screen.getByLabelText(/ID do cliente/)).toHaveAttribute(
       "aria-invalid",
       "true",
     );
     await waitFor(() =>
-      expect(screen.getByLabelText(/Client ID/)).toHaveFocus(),
+      expect(screen.getByLabelText(/ID do cliente/)).toHaveFocus(),
     );
   });
 
-  it("sends API field errors back to step 1, on their field", async () => {
+  it("sends API field errors back to step 2, on their field", async () => {
     vi.mocked(createServiceAccountWithNewClient).mockResolvedValueOnce({
       success: false,
       failedStep: "client",
@@ -412,10 +448,10 @@ describe("ServiceAccountWizard — new client", () => {
     renderWizard();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(
-      screen.getByRole("heading", { level: 1, name: "Nova conta de serviço" }),
+      screen.getByRole("heading", { level: 1, name: "Criar conta de serviço" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Contas de serviço" }),
+      screen.getByRole("link", { name: "Voltar a Contas de serviço" }),
     ).toHaveAttribute("href", "/settings/accounts/services");
   });
 });

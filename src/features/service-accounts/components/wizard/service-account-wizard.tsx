@@ -64,12 +64,11 @@ export function ServiceAccountWizard({
   const t = useTranslations("serviceAccounts");
   const serverError = useServerErrorMessage();
   const tClient = useTranslations("oauthClients");
-  const tCommon = useTranslations("common.actions");
   const router = useRouter();
   const { igrpToast } = useIGRPToast();
   const stepTitles: Record<WizardStep, string> = {
-    1: t("shared.oauthClient"),
-    2: t("shared.identity"),
+    1: t("wizard.stepIdentity"),
+    2: t("shared.oauthClient"),
     3: t("wizard.stepAccess"),
   };
   const [state, dispatch] = useReducer(
@@ -104,11 +103,11 @@ export function ServiceAccountWizard({
     mode: "onTouched",
   });
   const createWithClient = useCreateServiceAccountWithNewClient();
-  // A client error sends the wizard back to step 1, which is not mounted yet
-  // when setError runs, so its shouldFocus misses: focus once step 1 renders.
+  // A client error sends the wizard back to step 2, which is not mounted yet
+  // when setError runs, so its shouldFocus misses: focus once step 2 renders.
   const focusClientError = useRef(false);
   useEffect(() => {
-    if (state.step !== 1 || !focusClientError.current) return;
+    if (state.step !== 2 || !focusClientError.current) return;
     focusClientError.current = false;
     // getFieldState reads live errors; formState.errors is a render snapshot.
     const first = (
@@ -254,7 +253,7 @@ export function ServiceAccountWizard({
     if (result.status === 409) {
       setClientMode("new");
       focusClientError.current = true;
-      dispatch({ type: "goTo", step: 1 });
+      dispatch({ type: "goTo", step: 2 });
       clientForm.setError("clientId", { message: tClient("create.conflict") });
       return;
     }
@@ -266,7 +265,7 @@ export function ServiceAccountWizard({
     if (marked) {
       setClientMode("new");
       focusClientError.current = true;
-      dispatch({ type: "goTo", step: 1 });
+      dispatch({ type: "goTo", step: 2 });
     }
     igrpToast({
       id: "service-accounts.create",
@@ -311,8 +310,8 @@ export function ServiceAccountWizard({
 
   const submitting = create.isPending || createWithClient.isPending;
   const intro: Record<WizardStep, string> = {
-    1: t("clientStep.description"),
-    2: t("identityStep.description"),
+    1: t("identityStep.description"),
+    2: t("clientStep.description"),
     3: t("accessStep.description"),
   };
   // The current step shows its intro; finished steps show what was chosen.
@@ -334,7 +333,7 @@ export function ServiceAccountWizard({
   function next() {
     if (state.step === 3)
       return state.client?.kind === "new" ? submitNew() : submitExisting();
-    if (state.step === 1 && clientMode === "new") return continueNew();
+    if (state.step === 2 && clientMode === "new") return continueNew();
     return nextRef.current?.();
   }
 
@@ -400,7 +399,7 @@ export function ServiceAccountWizard({
             state.step === 1 || submitting
               ? undefined
               : {
-                  label: tCommon("back"),
+                  label: t("wizard.previous"),
                   onClick: () =>
                     dispatch({
                       type: "goTo",
@@ -427,12 +426,23 @@ export function ServiceAccountWizard({
               : { label: t("shared.continue"), onClick: next },
         }}
       >
-        {unavailable && state.step !== 1 ? (
+        {unavailable && state.step !== 2 ? (
           <Alert variant="destructive">
             <AlertDescription>{t("wizard.unavailable")}</AlertDescription>
           </Alert>
         ) : null}
         {state.step === 1 ? (
+          <WizardIdentityStep
+            state={state}
+            dispatch={dispatch}
+            applicationLabel={state.client ? applicationLabel : undefined}
+            onDirtyChange={setStepDirty}
+            nextRef={nextRef}
+            clientActive={
+              state.client?.kind === "existing" ? existingActive : undefined
+            }
+          />
+        ) : state.step === 2 ? (
           <WizardClientStep
             state={state}
             dispatch={dispatch}
@@ -445,17 +455,6 @@ export function ServiceAccountWizard({
             nextRef={nextRef}
             newClientForm={
               <WizardNewClientForm form={clientForm} onSubmit={continueNew} />
-            }
-          />
-        ) : state.step === 2 ? (
-          <WizardIdentityStep
-            state={state}
-            dispatch={dispatch}
-            applicationLabel={applicationLabel}
-            onDirtyChange={setStepDirty}
-            nextRef={nextRef}
-            clientActive={
-              state.client?.kind === "existing" ? existingActive : undefined
             }
           />
         ) : (

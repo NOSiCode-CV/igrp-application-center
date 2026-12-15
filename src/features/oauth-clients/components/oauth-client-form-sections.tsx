@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
   Checkbox,
@@ -13,6 +13,7 @@ import {
   FormMessage,
   IGRPCombobox,
   IGRPIcon,
+  IGRPRadioGroup,
   IGRPTagInput,
   IGRPTextarea,
   Input,
@@ -23,11 +24,21 @@ import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import { useApplications } from "@/features/applications/use-applications";
 
-import { formatSeconds, GRANT_TYPES } from "../lib/oauth-client-utils";
 import {
+  type ClientKind,
+  formatSeconds,
+  GRANT_TYPES,
+  getClientKind,
+} from "../lib/oauth-client-utils";
+import {
+  DEFAULT_MACHINE_SCOPES,
   DEFAULT_WEB_SCOPES,
   type OAuthClientFormValues,
 } from "../oauth-client-schemas";
+
+const sameScopes = (scopes: readonly string[], defaults: readonly string[]) =>
+  scopes.length === defaults.length &&
+  defaults.every((s) => scopes.includes(s));
 
 export function FormSection({
   id,
@@ -61,9 +72,6 @@ const TTL_FIELDS = [
   { name: "refreshTokenTtl", labelKey: "ttlRefreshToken" },
   { name: "authorizationCodeTtl", labelKey: "ttlAuthorizationCode" },
 ] as const;
-
-// A protocol token, not copy: it is the same in every language.
-const CLIENT_CREDENTIALS = "client_credentials";
 
 export type ClientCredentialsLock = { accountName: string } | { unknown: true };
 
@@ -112,6 +120,15 @@ export function OAuthClientFormSections({
   });
   const { data: applications = [] } = useApplications();
   const usesRedirects = grantTypes.includes("authorization_code");
+  // Board T13: on create the admin first picks the client type; a machine
+  // client has client_credentials only, so there is nothing to choose.
+  const [kind, setKind] = useState<ClientKind>(() =>
+    getClientKind(form.getValues("grantTypes")),
+  );
+  const pickKind = mode === "create" && !grantTypesFixed;
+  const grantsFixed = grantTypesFixed || (pickKind && kind === "machine");
+  const machineOnly =
+    grantTypes.length === 1 && grantTypes[0] === "client_credentials";
 
   const applicationFieldRef = useRef<HTMLFieldSetElement>(null);
   useEffect(() => {
@@ -125,20 +142,34 @@ export function OAuthClientFormSections({
     next: OAuthClientFormValues["grantTypes"],
   ) {
     if (mode !== "create") return;
+    // Only untouched defaults follow the grant choice; typed scopes stay.
     const scopes = form.getValues("scopes");
-    const isDefault =
-      scopes.length === DEFAULT_WEB_SCOPES.length &&
-      DEFAULT_WEB_SCOPES.every((s) => scopes.includes(s));
-    const machineOnly = next.length === 1 && next[0] === "client_credentials";
-    if (machineOnly && isDefault) {
-      form.setValue("scopes", [], { shouldDirty: true });
+    const toMachine = next.length === 1 && next[0] === "client_credentials";
+    if (
+      toMachine &&
+      (scopes.length === 0 || sameScopes(scopes, DEFAULT_WEB_SCOPES))
+    ) {
+      form.setValue("scopes", [...DEFAULT_MACHINE_SCOPES], {
+        shouldDirty: true,
+      });
     } else if (
       next.includes("authorization_code") &&
       !prev.includes("authorization_code") &&
-      scopes.length === 0
+      (scopes.length === 0 || sameScopes(scopes, DEFAULT_MACHINE_SCOPES))
     ) {
       form.setValue("scopes", [...DEFAULT_WEB_SCOPES], { shouldDirty: true });
     }
+  }
+
+  function changeKind(next: ClientKind) {
+    setKind(next);
+    const prev = form.getValues("grantTypes");
+    const grants: OAuthClientFormValues["grantTypes"] =
+      next === "machine"
+        ? ["client_credentials"]
+        : ["authorization_code", "refresh_token"];
+    form.setValue("grantTypes", grants, { shouldDirty: true });
+    syncScopeDefaults(prev, grants);
   }
 
   return (
@@ -184,14 +215,6 @@ export function OAuthClientFormSections({
             </FormItem>
           )}
         />
-        {mode === "edit" ? (
-          <dl className="flex flex-col gap-1">
-            <dt className="text-sm font-medium">{t("detail.secretTerm")}</dt>
-            <dd className="text-sm text-muted-foreground">
-              {t("detail.secretDescription")}
-            </dd>
-          </dl>
-        ) : null}
         <IGRPTextarea
           name="description"
           label={t("form.description")}
@@ -232,7 +255,28 @@ export function OAuthClientFormSections({
         title={t("form.grantsTitle")}
         description={t("form.grantsDescription")}
       >
-        {grantTypesFixed ? (
+        {pickKind ? (
+          <IGRPRadioGroup
+            variant="card"
+            label={t("form.kindLabel")}
+            required
+            value={kind}
+            onValueChange={(v) => changeKind(v as ClientKind)}
+            options={[
+              {
+                value: "web",
+                label: t("kind.web"),
+                description: t("form.kindWebHelp"),
+              },
+              {
+                value: "machine",
+                label: t("kind.machine"),
+                description: t("form.kindMachineHelp"),
+              },
+            ]}
+          />
+        ) : null}
+        {grantsFixed ? (
           <div className="flex items-start gap-3 rounded-lg border border-foreground p-3.5 ring-1 ring-foreground">
             <IGRPIcon
               iconName="Lock"
@@ -240,11 +284,11 @@ export function OAuthClientFormSections({
               aria-hidden="true"
             />
             <span className="flex flex-col gap-1">
-              <span className="font-mono text-sm font-medium">
-                {CLIENT_CREDENTIALS}
+              <span className="text-sm font-medium">
+                {t("grantLabels.clientCredentials")}
               </span>
               <span className="text-sm text-muted-foreground">
-                {t("form.grantFixed")}
+                {t("form.grantMachineOnly")}
               </span>
             </span>
           </div>
@@ -288,8 +332,8 @@ export function OAuthClientFormSections({
                           }}
                         />
                         <span className="flex flex-col gap-1">
-                          <span className="font-mono text-sm font-medium">
-                            {grant.value}
+                          <span className="text-sm font-medium">
+                            {t(`grantLabels.${grant.descriptionKey}`)}
                           </span>
                           <span
                             id={`${inputId}-help`}
@@ -315,9 +359,7 @@ export function OAuthClientFormSections({
         <FormSection
           id="sec-redirects"
           title={t("form.redirectsTitle")}
-          description={t.rich("form.redirectsDescription", {
-            mono: (chunks) => <span className="font-mono">{chunks}</span>,
-          })}
+          description={t("form.redirectsDescription")}
         >
           <Controller
             control={form.control}
@@ -351,15 +393,20 @@ export function OAuthClientFormSections({
             // shortcut: IGRPTagInput has no commitOnBlur (typed text lost on submit) and no paste split; drop the Enter hint when the DS adds them.
             <IGRPTagInput
               name="scopes"
-              label={t("form.scopesTitle")}
+              label={
+                grantTypesFixed
+                  ? t("form.scopesInitial")
+                  : t("form.scopesTitle")
+              }
               value={field.value}
               onValueChange={field.onChange}
               placeholder={t("form.scopesPlaceholder")}
               helperText={
-                grantTypes.length === 1 &&
-                grantTypes[0] === "client_credentials"
-                  ? t("form.scopesHelpMachine")
-                  : t("form.scopesHelp")
+                grantTypesFixed
+                  ? t("form.scopesHelpWizard")
+                  : machineOnly
+                    ? t("form.scopesHelpMachine")
+                    : t("form.scopesHelp")
               }
               required
               validate={rejectSpaces}

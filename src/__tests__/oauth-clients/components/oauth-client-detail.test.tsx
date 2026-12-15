@@ -1,7 +1,14 @@
 import type { ReactNode } from "react";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -75,6 +82,12 @@ function renderWith(
   return qc;
 }
 
+/** Board T14: the detail opens read-only; «Editar» shows the form. */
+const edit = () =>
+  userEvent.click(screen.getByRole("button", { name: "Editar" }));
+const moreActions = () =>
+  userEvent.click(screen.getByRole("button", { name: "Mais ações" }));
+
 beforeEach(() => vi.clearAllMocks());
 // A dirty page's leave guard undoes its history trap with an async back() on
 // unmount; let it land so the next test's guard does not read it as a user Back.
@@ -89,21 +102,62 @@ describe("OAuthClientDetail", () => {
     renderWith([]);
     expect(screen.getAllByText("etl-runner-m2m")).toHaveLength(1);
     expect(
-      screen.getByRole("button", { name: /Copiar Client ID/ }),
+      screen.getByRole("button", { name: /Copiar ID do cliente/ }),
     ).toBeInTheDocument();
   });
 
-  it("describes the secret as text, not as a field", () => {
+  it("opens read-only with Configuração and the secret, and edits on Editar", async () => {
     renderWith([]);
-    expect(screen.getAllByRole("term").map((t) => t.textContent)).toContain(
-      "Client secret",
+    expect(screen.queryByLabelText(/^Nome/)).toBeNull();
+    const config = screen.getByRole("region", { name: "Configuração" });
+    expect(config).toHaveTextContent(
+      "Credenciais do cliente (client credentials)",
     );
-    expect(screen.queryByRole("textbox", { name: "Client secret" })).toBeNull();
+    expect(config).toHaveTextContent("api.read");
+    expect(config).toHaveTextContent("Token de acesso 3 minutos");
+    const secret = screen.getByRole("region", { name: "Segredo do cliente" });
+    expect(secret).toHaveTextContent(
+      "Guardado de forma segura; não pode voltar a ser visto.",
+    );
+    expect(within(secret).queryByRole("textbox")).toBeNull();
+
+    await edit();
+    expect(screen.getByLabelText(/^Nome/)).toHaveValue("Nightly ETL");
+    expect(screen.queryByRole("region", { name: "Configuração" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByLabelText(/^Nome/)).toBeNull();
+    expect(
+      screen.getByRole("region", { name: "Configuração" }),
+    ).toBeInTheDocument();
   });
 
-  it("names the client in the deactivate row of the danger zone", () => {
+  it("lists the redirect URIs of a confidential client", () => {
+    renderWith([], {
+      ...client,
+      grantTypes: ["authorization_code", "refresh_token"],
+      redirectUris: ["https://a.gov.cv/cb"],
+    });
+    expect(
+      screen.getByRole("region", { name: "URIs de redirecionamento" }),
+    ).toHaveTextContent("https://a.gov.cv/cb");
+    expect(
+      screen.getByRole("region", { name: "Configuração" }),
+    ).toHaveTextContent(
+      "Código de autorização (authorization code), token de atualização (refresh token)",
+    );
+  });
+
+  it("names the client in the deactivate dialog, from the ⋯ menu", async () => {
     renderWith([]);
-    expect(screen.getByText("Desativar Nightly ETL?")).toBeInTheDocument();
+    await moreActions();
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Desativar" }),
+    );
+    expect(
+      await screen.findByRole("alertdialog", {
+        name: "Desativar Nightly ETL?",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("has one h1 and one way back", () => {
@@ -129,15 +183,13 @@ describe("OAuthClientDetail", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows humanised TTLs and the locked secret", () => {
+  it("shows humanised TTLs while editing", async () => {
     renderWith([]);
+    await edit();
     expect(screen.getByText("= 3 minutos")).toBeInTheDocument();
-    expect(
-      screen.getByText(/Mostrado apenas uma vez, ao registar/),
-    ).toBeInTheDocument();
   });
 
-  it("prefills redirect URIs, scopes and description from the client", () => {
+  it("prefills redirect URIs, scopes and description from the client", async () => {
     renderWith([], {
       ...client,
       grantTypes: ["authorization_code"],
@@ -145,6 +197,7 @@ describe("OAuthClientDetail", () => {
       scopes: ["openid", "email"],
       description: "Cliente de teste",
     });
+    await edit();
     const tags = screen.getAllByRole("listitem").map((li) => li.textContent);
     expect(tags.join("|")).toContain("https://a.gov.cv/cb");
     expect(tags.join("|")).toContain("openid");
@@ -163,6 +216,7 @@ describe("OAuthClientDetail", () => {
     ],
   ])("blocks saving stored %s with spaces and says why", async (_n, patch) => {
     renderWith([], { ...client, ...patch });
+    await edit();
     const name = screen.getByLabelText(/^Nome/);
     await userEvent.clear(name);
     await userEvent.type(name, "Renamed");
@@ -181,6 +235,7 @@ describe("OAuthClientDetail", () => {
       data: { ...client, clientName: "Renamed" },
     });
     renderWith([]);
+    await edit();
     expect(
       screen.queryByText("Alterações por guardar"),
     ).not.toBeInTheDocument();
@@ -217,6 +272,7 @@ describe("OAuthClientDetail", () => {
       fieldErrors: { clientName: "demasiado longo" },
     });
     renderWith([]);
+    await edit();
     await userEvent.type(screen.getByLabelText(/^Nome/), "!");
     await userEvent.click(
       await screen.findByRole("button", { name: "Guardar alterações" }),
@@ -243,6 +299,7 @@ describe("OAuthClientDetail", () => {
       fieldErrors: { desconhecido: "valor inválido" },
     });
     renderWith([]);
+    await edit();
     await userEvent.type(screen.getByLabelText(/^Nome/), "!");
     await userEvent.click(
       await screen.findByRole("button", { name: "Guardar alterações" }),
@@ -259,6 +316,7 @@ describe("OAuthClientDetail", () => {
 
   it("asks before an in-app link leaves unsaved edits", async () => {
     renderWith([]);
+    await edit();
     await userEvent.type(screen.getByLabelText(/^Nome/), "!");
     await screen.findByText("Alterações por guardar");
     await userEvent.click(screen.getByRole("link", { name: /Clientes OAuth/ }));
@@ -269,6 +327,7 @@ describe("OAuthClientDetail", () => {
 
   it("keeps a dirty edit when a refetch lands mid-edit (e.g. from a danger-zone mutation)", async () => {
     const qc = renderWith([]);
+    await edit();
     const name = screen.getByLabelText(/^Nome/);
     await userEvent.clear(name);
     await userEvent.type(name, "Renamed while editing");
@@ -287,7 +346,9 @@ describe("OAuthClientDetail", () => {
     });
 
     await waitFor(() =>
-      expect(screen.getByText("Ativar cliente")).toBeInTheDocument(),
+      expect(
+        screen.getByRole("button", { name: "Ativar" }),
+      ).toBeInTheDocument(),
     );
     expect(screen.getByLabelText(/^Nome/)).toHaveValue("Renamed while editing");
     expect(screen.getByText("Alterações por guardar")).toBeInTheDocument();
@@ -311,19 +372,20 @@ describe("OAuthClientDetail", () => {
     );
   });
 
-  it("locks client_credentials and blocks delete when a service account is linked", () => {
+  it("locks client_credentials and hides delete when a service account is linked", async () => {
     renderWith([
       { id: "sa1", name: "Nightly Invoice ETL", oauthClientId: "c1" },
     ]);
+    await moreActions();
     expect(
-      screen.getByRole("checkbox", { name: /client_credentials/ }),
-    ).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Eliminar" })).toBeDisabled();
-    expect(
-      screen.getByText(
-        /Remova primeiro a conta de serviço «Nightly Invoice ETL»/,
-      ),
+      await screen.findByRole("menuitem", { name: "Desativar" }),
     ).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Eliminar" })).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await edit();
+    expect(
+      screen.getByRole("checkbox", { name: /client credentials/ }),
+    ).toBeDisabled();
     // The SA inherits the client's application (spec §1): it cannot drift.
     expect(screen.getByRole("combobox", { name: "Aplicação" })).toBeDisabled();
     expect(
@@ -333,41 +395,50 @@ describe("OAuthClientDetail", () => {
     ).toBeInTheDocument();
   });
 
-  it("offers secret rotation in the danger zone, naming the linked account", async () => {
+  it("offers «Rodar segredo» in the secret section, naming the linked account", async () => {
     renderWith([{ id: "sa1", name: "ETL batch", oauthClientId: "c1" }]);
     await userEvent.click(
-      screen.getByRole("button", { name: "Gerar novo segredo" }),
+      screen.getByRole("button", { name: "Rodar segredo" }),
     );
     expect(
-      await screen.findByRole("alertdialog", { name: "Gerar novo segredo" }),
+      await screen.findByRole("alertdialog", {
+        name: "Gerar um novo segredo para «Nightly ETL»?",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Também deixa de funcionar para a conta de serviço ETL batch/,
+        "O segredo atual deixa de funcionar de imediato, também para a conta de serviço «ETL batch».",
       ),
     ).toBeInTheDocument();
   });
 
-  it("fails safe while the service-account link is still loading", () => {
+  it("fails safe while the service-account link is still loading", async () => {
     renderWith("loading");
-    expect(screen.getByRole("button", { name: "Eliminar" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Desativar" })).toBeDisabled();
     expect(
-      screen.getAllByText(
+      screen.getByText(
         "Não foi possível verificar se existe uma conta de serviço.",
-      ).length,
-    ).toBeGreaterThan(0);
+      ),
+    ).toBeInTheDocument();
+    await moreActions();
+    const deactivate = await screen.findByRole("menuitem", {
+      name: "Desativar",
+    });
+    expect(deactivate).toHaveAttribute("aria-disabled", "true");
+    expect(screen.queryByRole("menuitem", { name: "Eliminar" })).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await edit();
     expect(
-      screen.getByRole("checkbox", { name: /client_credentials/ }),
+      screen.getByRole("checkbox", { name: /client credentials/ }),
     ).toBeDisabled();
     expect(screen.getByRole("combobox", { name: "Aplicação" })).toBeDisabled();
   });
 
-  it("shows a back link and the record timestamps", () => {
+  it("shows a back link and the record timestamps", async () => {
     renderWith([]);
     expect(
-      screen.getByRole("link", { name: /Clientes OAuth/ }),
+      screen.getByRole("link", { name: "Voltar a Clientes OAuth" }),
     ).toHaveAttribute("href", "/settings/accounts/clients");
+    await edit();
     const record = screen.getByRole("region", { name: "Registo" });
     expect(record).toHaveTextContent("Criado em");
     expect(record).toHaveTextContent("2026");

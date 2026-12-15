@@ -1136,11 +1136,12 @@
   },
   "accounts": {
     "layout": {
-      "title": "OAuth clients and service accounts",
-      "description": "Identities that access the iGRP APIs: OAuth clients and the service accounts that wrap them."
+      "title": "Accounts and services",
+      "description": "Applications and systems that access the organisation's APIs.",
+      "servicesDescription": "Systems that access the APIs without a user."
     },
     "tabs": {
-      "label": "OAuth clients and service accounts sections",
+      "label": "Accounts and services sections",
       "oauthClients": "OAuth clients",
       "serviceAccounts": "Service accounts"
     },
@@ -1261,8 +1262,7 @@
       "activate": "Activate",
       "deactivate": "Deactivate",
       "delete": "Delete",
-      "rotateSecret": "Generate new secret",
-      "finish": "Done",
+      "rotateSecret": "Rotate secret",
       "close": "Close",
       "saveChanges": "Save changes"
     },
@@ -1270,10 +1270,15 @@
       "label": "Client secret",
       "warningTitle": "This secret will not be shown again.",
       "warningBody": "Not to you, nor to another administrator. Store it in your secrets manager now.",
-      "confirmLabel": "I have stored the secret in a safe place"
+      "confirmLabel": "I have stored the secret in a safe place",
+      "title": "Save the client secret",
+      "description": "The secret is shown only now. Store it in a secrets vault before you leave this page.",
+      "clientId": "Client ID",
+      "copy": "Copy",
+      "saved": "I have saved the secret"
     },
     "kind": {
-      "web": "Web application",
+      "web": "Confidential",
       "machine": "Machine"
     },
     "badge": {
@@ -1312,7 +1317,7 @@
       "descriptionMax": "Up to 140 characters.",
       "grantTypesRequired": "Choose at least one grant type.",
       "redirectRequired": "Add at least one redirect URI.",
-      "scopesRequired": "Enter at least one scope.",
+      "scopesRequired": "Choose at least one scope.",
       "redirectNotAllowed": "“{uri}” is not allowed. Use https:// (or http://localhost).",
       "noWhitespace": "No spaces. Press Enter after each value."
     },
@@ -1320,36 +1325,34 @@
       "accountsErrorTitle": "Could not check the service accounts.",
       "accountsErrorMessage": "Delete, activate and deactivate are unavailable until the check succeeds.",
       "emptyTitle": "There are no OAuth clients yet",
-      "emptyDescription": "An OAuth client is an application or service registered to request tokens from the iGRP authorization server.",
-      "emptyAction": "Register the first client",
-      "noMatches": "No client matches the filters."
+      "emptyDescription": "Register a client so an application can sign in or a system can access the APIs.",
+      "emptyAction": "Register client",
+      "noMatches": "No client matches the filters.",
+      "count": "{count, plural, =0 {No clients} one {# client} other {# clients}}"
     },
     "toolbar": {
       "searchPlaceholder": "Search by name or client ID…",
       "application": "Application",
       "applicationSearch": "Search applications…",
       "applicationEmpty": "No application found.",
-      "kind": "Type",
+      "kind": "Client type",
       "status": "Status",
       "register": "Register client"
     },
     "columns": {
       "client": "Client",
       "kind": "Type",
-      "serviceAccount": "Service account",
-      "application": "Application",
       "status": "Status",
       "actions": "Actions",
-      "toVerify": "To be checked",
-      "noAccount": "No account"
+      "grantTypes": "Grant types"
     },
     "activation": {
-      "titleActivate": "Activate client",
+      "titleActivate": "Activate {name}?",
       "titleDeactivate": "Deactivate {name}?",
-      "descActivateLinked": "The client and the service account “{name}” can authenticate again.",
-      "descActivate": "The client can request tokens again.",
-      "descDeactivateLinked": "The client and the service account “{name}” can no longer authenticate until they are reactivated.",
-      "descDeactivate": "Applications that use this client can no longer authenticate. You can reactivate it later.",
+      "descActivateLinked": "Applications that use this client and the service account “{name}” can authenticate again.",
+      "descActivate": "Applications that use this client can sign in again.",
+      "descDeactivateLinked": "Applications that use this client and the service account “{name}” can no longer authenticate until you activate it again. The configuration and the secret are kept.",
+      "descDeactivate": "Applications that use this client can no longer sign in until you activate it again. The configuration and the secret are kept.",
       "toastActivated": "Client activated",
       "toastDeactivated": "Client deactivated",
       "errorActivate": "Could not activate",
@@ -1359,20 +1362,20 @@
       "retry": "{error} Try again.",
       "stepClient": "OAuth client",
       "stepServiceAccount": "service account",
-      "confirmDeactivate": "Deactivate client"
+      "confirmDeactivate": "Deactivate client",
+      "confirmActivate": "Activate client"
     },
     "delete": {
       "errorTitle": "Could not delete",
       "linkedError": "This client has a linked service account. Delete the service account first.",
       "successTitle": "Client deleted",
-      "description": "The record is removed and the credentials stop working immediately. It cannot be recovered.",
-      "header": "Delete OAuth client"
+      "description": "The record is removed and the credentials stop working at once. This cannot be undone.",
+      "header": "Delete the client “{name}”?"
     },
     "rotate": {
-      "confirmTitle": "Generate new secret",
+      "confirmTitle": "Generate a new secret for “{name}”?",
       "errorTitle": "Could not generate a new secret",
       "doneTitle": "New secret generated",
-      "doneWithSecret": "The previous secret of <id>{clientId}</id> no longer works. Update the applications that use this client.",
       "doneWithoutSecret": "The previous secret of <id>{clientId}</id> no longer works. The server did not return the new secret.",
       "missingAlert": "Generate another secret. Until then, no application can authenticate with this client.",
       "closeTitle": "Close without saving the secret?",
@@ -1382,28 +1385,30 @@
       "consequences": {
         "secret": "The current secret stops working immediately.",
         "tokens": "Tokens already issued remain valid until they expire.",
-        "clientId": "The client ID does not change."
+        "clientId": "The client ID does not change.",
+        "secretLinked": "The current secret stops working at once, also for the service account “{name}”."
       },
-      "consequenceLinked": "It also stops working for the service account {name}."
+      "confirmAction": "Generate new secret"
     },
     "create": {
       "noteInfo": "The secret is shown only once, at the end of the registration.",
       "title": "Register OAuth client",
       "submit": "Register client",
       "submitting": "Registering…",
-      "conflict": "A client with this client ID already exists.",
+      "conflict": "A client with this ID already exists. Use another ID.",
       "errorTitle": "Could not register the client",
       "leaveDescription": "The data you filled in has not been saved. If you leave now, you will lose it.",
       "doneTitle": "Client registered",
-      "doneWithSecret": "The client <id>{clientId}</id> can now request tokens. Save the credentials before leaving.",
       "doneWithoutSecret": "The client <id>{clientId}</id> was registered, but the server did not return the secret. Generate a new secret in the client details before using it.",
       "rotateHint": "If the secret is exposed, generate a new one in the client details.",
-      "finish": "View client",
-      "back": "OAuth clients",
-      "secretLeave": "The secret is not shown again. If you did not save it, you will have to generate another one."
+      "finish": "Open client",
+      "back": "Back to OAuth clients",
+      "secretLeave": "The secret of “{name}” will not be shown again. If you did not save it, you will have to generate another in the client details.",
+      "errorSummary": "Fix {count, plural, =0 {the fields} one {# field} other {# fields}} to register the client.",
+      "errorSummaryHint": "Each error is next to its field."
     },
     "detail": {
-      "back": "OAuth clients",
+      "back": "Back to OAuth clients",
       "duplicateAccounts": "This client has more than one linked service account. This should not happen. Contact support.",
       "saveErrorTitle": "Could not save",
       "savedTitle": "Changes saved",
@@ -1411,19 +1416,20 @@
       "recordDescription": "When this client was registered and last changed.",
       "createdAt": "Created on",
       "updatedAt": "Updated on",
-      "dangerZone": "Danger zone",
-      "rotateDescription": "The current secret stops working immediately. Use it if the secret was exposed or lost.",
-      "deactivateLinked": "Also deactivates the service account “{name}”. The identity can no longer authenticate.",
-      "deleteTitle": "Delete client",
-      "deleteDescription": "Removes the record. The credentials stop working immediately and it cannot be recovered.",
-      "secretTerm": "Client secret",
-      "secretDescription": "Shown only once, when you register the client or generate a new secret.",
+      "secretDescription": "Stored securely; it cannot be viewed again. If you lost it, generate a new one.",
       "breadcrumbSettings": "Settings",
-      "breadcrumbAccounts": "OAuth clients and service accounts",
+      "breadcrumbAccounts": "Accounts and services",
       "loading": "Loading the OAuth client…",
       "notFoundTitle": "Client not found",
       "notFoundDescription": "This OAuth client does not exist or was deleted. Go back to the list to pick another.",
-      "loadError": "Could not load the OAuth client."
+      "loadError": "Could not load the OAuth client.",
+      "breadcrumbClients": "OAuth clients",
+      "breadcrumbNew": "New",
+      "configTitle": "Configuration",
+      "grantTypes": "Grant types",
+      "ttlAccess": "Access token {value}",
+      "ttlRefresh": "refresh token {value}",
+      "secretValue": "Value"
     },
     "serviceAccount": {
       "title": "Service account",
@@ -1445,27 +1451,44 @@
       "applicationEmpty": "No application found.",
       "applicationHelp": "The application this client belongs to. A service account inherits it.",
       "applicationLocked": "Fixed while the service account “{name}” exists.",
-      "grantsTitle": "Grant types",
+      "grantsTitle": "Grant type",
       "grantsDescription": "How this client obtains tokens. The sections below change with the choice.",
-      "grantFixed": "Fixed for service accounts.",
       "grantLocked": "Required while the service account “{name}” exists.",
       "redirectsTitle": "Redirect URIs",
-      "redirectsDescription": "Where the server sends the user after sign-in. It appears because <mono>authorization_code</mono> is active.",
+      "redirectsDescription": "Where the server returns the user after sign-in. Shown because authorization code is selected.",
       "redirectsLabel": "Redirect URIs *",
       "redirectsPlaceholder": "Add URI…",
       "redirectsHelp": "Press Enter after each URI. Only https://, except http://localhost.",
       "scopesTitle": "Scopes",
-      "scopesDescription": "Information the client can request.",
+      "scopesDescription": "Information and APIs the client can access.",
       "scopesPlaceholder": "Add scope…",
-      "scopesHelp": "Press Enter to add each value.",
-      "scopesHelpMachine": "A machine client needs at least one scope, for example the name of the API it accesses.",
+      "scopesHelp": "At least one scope. Press Enter after each value.",
+      "scopesHelpMachine": "At least one scope. Machine clients start with igrp.api.read, which only allows reading.",
       "ttlTitle": "Token lifetime",
       "ttlDescription": "Leave blank to use the server's values.",
       "ttlAccessToken": "Access token",
       "ttlRefreshToken": "Refresh token",
       "ttlAuthorizationCode": "Authorization code",
       "seconds": "seconds",
-      "ttlEquals": "= {value}"
+      "ttlEquals": "= {value}",
+      "kindLabel": "Client type",
+      "kindWebHelp": "A server that keeps the secret.",
+      "kindMachineHelp": "Service to service, without a user.",
+      "grantMachineOnly": "For machine clients it is the only possible type; there is nothing to choose.",
+      "scopesInitial": "Initial scope",
+      "scopesHelpWizard": "The client starts with a read scope; the account's roles and permissions are set in the next step."
+    },
+    "grantNames": {
+      "authorizationCode": "Authorization code",
+      "refreshToken": "Refresh token",
+      "clientCredentials": "Client credentials",
+      "deviceCode": "Device code"
+    },
+    "grantLabels": {
+      "authorizationCode": "Authorization code (authorization_code)",
+      "refreshToken": "Refresh token (refresh_token)",
+      "clientCredentials": "Client credentials (client_credentials)",
+      "deviceCode": "Device code (device_code)"
     }
   },
   "audit": {
@@ -1788,7 +1811,7 @@
     "meta": {
       "listTitle": "Service accounts",
       "listDescription": "Systems that reach the APIs without a user.",
-      "newTitle": "New service account",
+      "newTitle": "Create service account",
       "detailTitle": "{name} · Service accounts",
       "detailFallback": "Service account"
     },
@@ -1839,7 +1862,7 @@
     "list": {
       "emptyTitle": "There are no service accounts yet",
       "emptyDescription": "A service account gives roles and permissions to a system that reaches the APIs without a user. It uses a machine-type OAuth client.",
-      "emptyAction": "Create the first service account",
+      "emptyAction": "Create service account",
       "noMatches": "No account matches the filters."
     },
     "toolbar": {
@@ -1850,12 +1873,11 @@
       "statusActive": "Active",
       "statusInactive": "Inactive",
       "clear": "Clear",
-      "create": "New service account"
+      "create": "Create service account"
     },
     "columns": {
-      "account": "Account",
+      "account": "Service account",
       "client": "OAuth client",
-      "application": "Application",
       "access": "Access",
       "status": "Status",
       "actions": "Actions",
@@ -1863,19 +1885,15 @@
       "rolesPopover": "Roles"
     },
     "detail": {
-      "back": "Service accounts",
-      "dangerZone": "Danger zone",
-      "activateTitle": "Activate account",
-      "deactivateTitle": "Deactivate account",
-      "activateDescription": "Also reactivates the OAuth client {clientId}.",
-      "deactivateDescription": "Also deactivates the OAuth client {clientId}. The identity can no longer authenticate.",
-      "deleteTitle": "Delete account",
-      "deleteDescription": "Removes the account and, by default, the OAuth client. They cannot be recovered.",
+      "back": "Back to service accounts",
       "breadcrumbSettings": "Settings",
-      "breadcrumbAccounts": "OAuth clients and service accounts",
+      "breadcrumbAccounts": "Accounts and services",
       "notFoundTitle": "Service account not found",
       "notFoundDescription": "This service account does not exist or was deleted. Go back to the list to choose another.",
-      "loadError": "Could not load the service account."
+      "loadError": "Could not load the service account.",
+      "breadcrumbServices": "Service accounts",
+      "clientLabel": "Client",
+      "editRoles": "Edit roles"
     },
     "clientCard": {
       "open": "Open client",
@@ -1925,9 +1943,9 @@
       "updated": "Permissions updated"
     },
     "rolePicker": {
-      "title": "Assign roles",
-      "description": "Roles from other departments are not changed here.",
-      "confirm": "Save roles",
+      "title": "Assign roles to {name}",
+      "description": "Choose the department and the roles.",
+      "confirm": "Assign roles",
       "scopeLabel": "Department",
       "loadError": "Could not load the list.",
       "empty": "This department has no roles."
@@ -1941,10 +1959,10 @@
       "empty": "This department has no permissions."
     },
     "activation": {
-      "titleActivate": "Activate service account",
+      "titleActivate": "Activate {name}?",
       "titleDeactivate": "Deactivate {name}?",
-      "descActivate": "The account “{name}” and the OAuth client {clientId} can authenticate again.",
-      "descDeactivate": "The account “{name}” and the OAuth client {clientId} can no longer authenticate until they are reactivated.",
+      "descActivate": "The system can obtain tokens with this account again. The OAuth client {clientId} is activated too.",
+      "descDeactivate": "The system can no longer obtain tokens with this account until you activate it again. The OAuth client {clientId} is deactivated too.",
       "toastActivated": "Account activated",
       "toastDeactivated": "Account deactivated",
       "errorActivate": "Could not activate (failed: {step})",
@@ -1952,7 +1970,8 @@
       "retry": "{error} Try again.",
       "stepClient": "OAuth client",
       "stepServiceAccount": "service account",
-      "confirmDeactivate": "Deactivate account"
+      "confirmDeactivate": "Deactivate account",
+      "confirmActivate": "Activate account"
     },
     "delete": {
       "successBoth": "Account and client deleted",
@@ -1961,8 +1980,8 @@
       "clientFailedTitle": "The account was deleted, the client was not",
       "clientFailedDescription": "Delete the OAuth client {clientId} on the OAuth clients page. {error}",
       "errorTitle": "Could not delete",
-      "description": "The account ceases to exist, along with the roles and permissions it had. It cannot be recovered.",
-      "header": "Delete service account",
+      "description": "The account's roles and permissions are removed. This cannot be undone.",
+      "header": "Delete the service account “{name}”?",
       "buttonBoth": "Delete account and client",
       "buttonAccount": "Delete account",
       "alsoClient": "Also delete the OAuth client <mono>{clientId}</mono>",
@@ -1971,25 +1990,29 @@
     "wizard": {
       "stepAccess": "Roles and permissions",
       "noteInfo": "Nothing is created until you confirm in the last step.",
-      "unavailable": "This client cannot get a service account: it already has one, or it does not use client_credentials. Choose another one in step 1.",
+      "unavailable": "This client cannot get a service account: it already has one, or it does not use client credentials. Choose another in step 2.",
       "newSummary": "New: {clientId}",
       "submitNoteNew": "Registers the OAuth client and creates the account. The new client's secret is shown only once, right after.",
       "submitNoteExisting": "Creates the service account linked to the chosen client.",
       "failedTitle": "Could not create the account",
-      "alreadyHasAccount": "This OAuth client already has a service account. Choose another client in step 1.",
+      "alreadyHasAccount": "This OAuth client already has a service account. Choose another client in step 2.",
       "createdTitle": "Service account created",
-      "leaveDescription": "The data you entered has not been saved yet. If you leave now, you will lose it."
+      "leaveDescription": "The data you entered has not been saved yet. If you leave now, you will lose it.",
+      "stepIdentity": "Account details",
+      "previous": "Previous"
     },
     "clientStep": {
       "description": "The account authenticates with this client. Only machine-type clients that do not have a service account yet are listed.",
       "modeExisting": "Use an existing OAuth client",
-      "modeNew": "Register a new OAuth client",
+      "modeNew": "Register a new client",
       "placeholder": "Select a client",
       "search": "Search client…",
       "empty": "No client found.",
-      "loadError": "Could not load the OAuth clients.",
-      "noneReason": "There are no machine clients without a service account. Register a new one.",
-      "pickRequired": "Choose a client to continue."
+      "loadError": "The available clients could not be loaded.",
+      "noneReason": "There are no free machine clients: all of them already have a service account.",
+      "pickRequired": "Choose a client to continue.",
+      "modeNewHelp": "Creates a machine client for this account only.",
+      "loadErrorHint": "You can try again or register a new client."
     },
     "identityStep": {
       "description": "How this account appears to administrators.",

@@ -64,7 +64,7 @@ export function OAuthClientDeleteDialog({
       confirmText={client.clientId}
       onAction={confirmDelete}
       description={t("description")}
-      title={t("header")}
+      title={t("header", { name: client.clientName || client.clientId })}
       cancelLabel={ta("cancel")}
       actionLabel={ta("delete")}
     />

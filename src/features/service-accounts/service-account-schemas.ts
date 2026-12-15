@@ -2,6 +2,7 @@ import type { Messages } from "next-intl";
 import { z } from "zod";
 
 import {
+  DEFAULT_MACHINE_SCOPES,
   emptyOAuthClientFormValues,
   type OAuthClientFormValues,
 } from "@/features/oauth-clients/oauth-client-schemas";
@@ -51,11 +52,11 @@ export function emptyIdentityValues(): ServiceAccountIdentityValues {
   return { name: "", description: "", active: true };
 }
 
-/** Wizard step 1, "new client": grant types are fixed to client_credentials. */
+/** Wizard step 2, "new client": grant types are fixed to client_credentials. */
 export function machineClientFormValues(): OAuthClientFormValues {
   return {
     ...emptyOAuthClientFormValues(),
     grantTypes: ["client_credentials"],
-    scopes: [],
+    scopes: [...DEFAULT_MACHINE_SCOPES],
   };
 }

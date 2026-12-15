@@ -86,18 +86,32 @@ export function WizardClientStep({
             {t("clientStep.modeExisting")}
           </Label>
         </div>
-        <div className="flex items-center gap-2">
-          <RadioGroupItem value="new" id={`${id}-mode-new`} />
-          <Label htmlFor={`${id}-mode-new`} className="cursor-pointer">
-            {t("clientStep.modeNew")}
-          </Label>
+        <div className="flex items-start gap-2">
+          <RadioGroupItem
+            value="new"
+            id={`${id}-mode-new`}
+            aria-describedby={`${id}-mode-new-help`}
+            className="mt-0.5"
+          />
+          <span className="flex flex-col gap-0.5">
+            <Label htmlFor={`${id}-mode-new`} className="cursor-pointer">
+              {t("clientStep.modeNew")}
+            </Label>
+            <span
+              id={`${id}-mode-new-help`}
+              className="text-sm text-muted-foreground"
+            >
+              {t("clientStep.modeNewHelp")}
+            </span>
+          </span>
         </div>
       </RadioGroup>
 
       {mode === "existing" ? (
         loadFailed ? (
           <IGRPInlineError
-            message={t("clientStep.loadError")}
+            title={t("clientStep.loadError")}
+            message={t("clientStep.loadErrorHint")}
             onRetry={onRetry}
           />
         ) : (
