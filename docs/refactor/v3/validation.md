@@ -68,8 +68,8 @@ Para cada board do subprojeto:
 
 ## SP7 · Auditoria v3
 
-- [ ] Auditoria a 1440 px e a 375 px, em claro e escuro, pelo método v2.
-- [ ] Nenhum achado Crítico ou Alto em aberto.
-- [ ] `matriz.md` regenerada, com o estado «código» confirmado.
+- [x] Auditoria a 1440 px e a 375 px, em claro e escuro, pelo método v2.
+- [x] Nenhum achado Crítico ou Alto em aberto.
+- [x] `matriz.md` regenerada, com o estado «código» confirmado.
 
-> SP7 (2026-12-15, em curso): 88 medições com sessão real (22 rotas × 1440/375 px × claro/escuro) com `design/tools/auditar-app.js`; contraste sem falhas. Estado «código» em `estado.json` para os 45 Crítico/Alto: 45 confirmados. Os 8 do DS que estavam em aberto (D10#3, D34#2, D35#2, D35#3, D38#1, D38#2, DS1, DS11) foram corrigidos no DS 0.3.0-next.2 (next e next-ui 0.3.0-next.5), que a app já usa (`14c4817`); `gerar-matriz.js` passa. Achados novos: 4 Médias, 5 Baixas e 1 por confirmar, sem Crítico/Alto (`design/briefing/cobertura.md` § SP7). Falta a `/impeccable audit` por fluxo.
+> SP7 (2026-12-15, fechado): 88 medições com sessão real (22 rotas × 1440/375 px × claro/escuro) com `design/tools/auditar-app.js`; contraste sem falhas. Estado «código» em `estado.json` para os 45 Crítico/Alto: 45 confirmados. Os 8 do DS que estavam em aberto (D10#3, D34#2, D35#2, D35#3, D38#1, D38#2, DS1, DS11) foram corrigidos no DS 0.3.0-next.2 (next e next-ui 0.3.0-next.5), que a app já usa (`14c4817`); `gerar-matriz.js` passa. Achados novos: 4 Médias, 5 Baixas e 1 por confirmar, sem Crítico/Alto (`design/briefing/cobertura.md` § SP7). `/impeccable audit` nos 8 fluxos: 16/20, sem Crítico/Alto; achados V3-11 a V3-17 (3 Médias, 4 Baixas) no mesmo § do `cobertura.md`.
