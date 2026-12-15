@@ -2053,7 +2053,9 @@
       "missingSecret": "The server did not return the secret. Deactivate this client and register a new one.",
       "accountFailed": "The service account was not created: {error} The client already exists; you can try to create the account again with the same data.",
       "retry": "Try creating the account again",
-      "finish": "View service account"
+      "finish": "View service account",
+      "ready": "“{name}” can now get tokens with the client <mono>{clientId}</mono> {count, plural, =0 {and has no roles yet} one {and has # role} other {and has # roles}}.",
+      "viewClient": "View client"
     }
   }
 }

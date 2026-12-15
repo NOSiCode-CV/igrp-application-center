@@ -203,13 +203,20 @@ export function ServiceAccountWizard({
       });
       return;
     }
-    igrpToast({
-      id: "service-accounts.create",
-      type: "success",
-      title: t("wizard.createdTitle"),
-      description: result.data.name,
+    const client = existing ?? available.data.find((c) => c.id === existingId);
+    if (!client) {
+      router.push(`${ROUTES.SERVICE_ACCOUNTS}/${result.data.id}`);
+      return;
+    }
+    // Board T17 «Fim do assistente»: say what the account can do now.
+    setOutcome({
+      kind: "created",
+      client,
+      accountId: result.data.id,
+      accountName: result.data.name || input.name,
+      roleCount: state.roles.length,
+      newClient: false,
     });
-    router.push(`${ROUTES.SERVICE_ACCOUNTS}/${result.data.id}`);
   }
 
   async function submitNew() {
@@ -236,6 +243,9 @@ export function ServiceAccountWizard({
         kind: "created",
         client: result.data.client,
         accountId: result.data.account.id,
+        accountName: result.data.account.name || account.name,
+        roleCount: state.roles.length,
+        newClient: true,
       });
       // The secret now lives only in `outcome`; drop it from the MutationCache.
       createWithClient.reset();
@@ -305,6 +315,9 @@ export function ServiceAccountWizard({
       kind: "created",
       client: outcome.client,
       accountId: result.data.id,
+      accountName: result.data.name || input.name,
+      roleCount: state.roles.length,
+      newClient: true,
     });
   }
 

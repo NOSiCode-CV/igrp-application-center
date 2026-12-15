@@ -2053,7 +2053,9 @@
       "missingSecret": "O servidor não devolveu o segredo. Desative este cliente e registe um novo.",
       "accountFailed": "A conta de serviço não foi criada: {error} O cliente já existe; pode tentar criar a conta novamente com os mesmos dados.",
       "retry": "Tentar criar a conta novamente",
-      "finish": "Ver conta de serviço"
+      "finish": "Ver conta de serviço",
+      "ready": "«{name}» já pode obter tokens com o cliente <mono>{clientId}</mono> {count, plural, =0 {e ainda não tem perfis} one {e tem # perfil} other {e tem # perfis}}.",
+      "viewClient": "Ver cliente"
     }
   }
 }

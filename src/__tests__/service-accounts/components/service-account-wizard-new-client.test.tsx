@@ -187,16 +187,22 @@ describe("ServiceAccountWizard — new client", () => {
       screen.getByText(/O segredo do novo cliente é mostrado uma única vez/),
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
-    const done = await screen.findByRole("button", {
-      name: "Ver conta de serviço",
+    // Board M15: the secret first, with one explicit «Já guardei o segredo».
+    const saved = await screen.findByRole("button", {
+      name: "Já guardei o segredo",
     });
-    expect(done).toBeDisabled();
+    expect(
+      screen.queryByRole("button", { name: "Ver conta de serviço" }),
+    ).not.toBeInTheDocument();
     // The secret lives only in component state, not the MutationCache.
     expect(cachedMutationData(qc)).not.toContain("s3cret");
+    await userEvent.click(saved);
+    expect(
+      screen.getByRole("heading", { name: "Conta de serviço criada" }),
+    ).toHaveFocus();
     await userEvent.click(
-      screen.getByRole("checkbox", { name: /Guardei o segredo/ }),
+      screen.getByRole("button", { name: "Ver conta de serviço" }),
     );
-    await userEvent.click(done);
     expect(push).toHaveBeenCalledWith("/settings/accounts/services/sa9");
   });
 
@@ -217,7 +223,7 @@ describe("ServiceAccountWizard — new client", () => {
       await userEvent.click(
         screen.getByRole("button", { name: "Criar conta" }),
       );
-      await screen.findByRole("button", { name: "Ver conta de serviço" });
+      await screen.findByRole("button", { name: "Já guardei o segredo" });
       return qc;
     }
 
@@ -236,7 +242,7 @@ describe("ServiceAccountWizard — new client", () => {
       await userEvent.click(
         screen.getByRole("button", { name: "Criar conta" }),
       );
-      await screen.findByRole("button", { name: "Ver conta de serviço" });
+      await screen.findByRole("button", { name: "Já guardei o segredo" });
       expect(
         screen.queryByRole("button", { name: "Cancelar" }),
       ).not.toBeInTheDocument();
@@ -258,7 +264,7 @@ describe("ServiceAccountWizard — new client", () => {
       await userEvent.click(
         screen.getByRole("button", { name: "Criar conta" }),
       );
-      await screen.findByRole("button", { name: "Ver conta de serviço" });
+      await screen.findByRole("button", { name: "Já guardei o segredo" });
       await userEvent.click(screen.getByRole("link", { name: "Definições" }));
       const dialog = await screen.findByRole("alertdialog", {
         name: "Sair sem guardar?",
@@ -275,7 +281,7 @@ describe("ServiceAccountWizard — new client", () => {
       expect(
         screen.getByRole("heading", {
           level: 2,
-          name: "Conta de serviço criada",
+          name: "Guarde o segredo do cliente",
         }),
       ).toBeInTheDocument();
       await userEvent.click(
@@ -290,7 +296,7 @@ describe("ServiceAccountWizard — new client", () => {
     it("moves focus to the result title and keeps the secret out of the query cache", async () => {
       const qc = await createWithSecret();
       expect(
-        screen.getByRole("heading", { name: "Conta de serviço criada" }),
+        screen.getByRole("heading", { name: "Guarde o segredo do cliente" }),
       ).toHaveFocus();
       for (const q of qc.getQueryCache().getAll()) {
         expect(JSON.stringify(q.state.data ?? null)).not.toContain("s3cret");
@@ -333,16 +339,18 @@ describe("ServiceAccountWizard — new client", () => {
         }),
       ),
     );
-    const done = await screen.findByRole("button", {
-      name: "Ver conta de serviço",
+    // The secret is still on screen until «Já guardei o segredo».
+    const saved = await screen.findByRole("button", {
+      name: "Já guardei o segredo",
     });
-    // The secret is still on screen, and leaving still needs the tick.
     expect(screen.getByLabelText("Segredo do cliente")).toHaveValue("s3cret");
-    expect(done).toBeDisabled();
-    await userEvent.click(
-      screen.getByRole("checkbox", { name: /Guardei o segredo/ }),
-    );
-    expect(done).toBeEnabled();
+    expect(
+      screen.queryByRole("button", { name: "Ver conta de serviço" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(saved);
+    expect(
+      screen.getByRole("button", { name: "Ver conta de serviço" }),
+    ).toBeEnabled();
   });
 
   it("creates the client and the account inactive when Ativa is unticked", async () => {

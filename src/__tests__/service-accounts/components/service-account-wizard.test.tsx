@@ -160,9 +160,23 @@ describe("ServiceAccountWizard — existing client", () => {
         permissionIds: [],
       }),
     );
-    await waitFor(() =>
-      expect(push).toHaveBeenCalledWith("/settings/accounts/services/sa-new"),
+    // Board T17 «Fim do assistente».
+    expect(
+      await screen.findByRole("heading", { name: "Conta de serviço criada" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/já pode obter tokens com o cliente/),
+    ).toHaveTextContent(
+      "«Nightly Invoice ETL» já pode obter tokens com o cliente etl-runner-m2m e ainda não tem perfis.",
     );
+    expect(screen.getByRole("link", { name: "Ver cliente" })).toHaveAttribute(
+      "href",
+      "/settings/accounts/clients/c1",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Ver conta de serviço" }),
+    );
+    expect(push).toHaveBeenCalledWith("/settings/accounts/services/sa-new");
   });
 
   it("preselects a deep-linked client on step 2", async () => {
@@ -326,8 +340,10 @@ describe("ServiceAccountWizard — while creating", () => {
     expect(
       screen.queryByRole("button", { name: "Cancelar" }),
     ).not.toBeInTheDocument();
-    finish({ success: true, data: { id: "sa-new" } } as never);
-    await waitFor(() => expect(push).toHaveBeenCalled());
+    finish({ success: true, data: { id: "sa-new", name: "x" } } as never);
+    expect(
+      await screen.findByRole("heading", { name: "Conta de serviço criada" }),
+    ).toBeInTheDocument();
   });
 });
 

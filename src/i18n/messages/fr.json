@@ -2053,7 +2053,9 @@
       "missingSecret": "Le serveur n’a pas renvoyé le secret. Désactivez ce client et enregistrez-en un nouveau.",
       "accountFailed": "Le compte de service n’a pas été créé : {error} Le client existe déjà ; vous pouvez réessayer de créer le compte avec les mêmes données.",
       "retry": "Réessayer de créer le compte",
-      "finish": "Voir le compte de service"
+      "finish": "Voir le compte de service",
+      "ready": "« {name} » peut maintenant obtenir des jetons avec le client <mono>{clientId}</mono> {count, plural, =0 {et n’a pas encore de rôle} one {et a # rôle} other {et a # rôles}}.",
+      "viewClient": "Voir le client"
     }
   }
 }
