@@ -48,7 +48,8 @@
       "clear": "Effacer",
       "clearFilters": "Effacer les filtres",
       "edit": "Modifier",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "clearSearch": "Effacer la recherche"
     },
     "status": {
       "active": "Actif",
@@ -121,7 +122,8 @@
       "permissionRemovalUnconfirmed": "Impossible de confirmer quelle autorisation retirer. Rien n’a été modifié. Retirez-la avec le sélecteur d’autorisations.",
       "permissionRollbackFailed": "Impossible de confirmer quelle autorisation a été retirée, ni de rétablir les précédentes. Vérifiez les autorisations de ce compte de service.",
       "clientForbidden": "Vous n’avez pas l’autorisation d’effectuer cette action sur les clients et les comptes de service.",
-      "clientCredentialsRequired": "Un compte de service exige le type d’autorisation client_credentials."
+      "clientCredentialsRequired": "Un compte de service exige le type d’autorisation client_credentials.",
+      "previewUnavailable": "Indisponible en mode aperçu : aucune connexion à Access Management."
     }
   },
   "users": {
@@ -211,6 +213,10 @@
           "expired": {
             "title": "L’invitation a expiré",
             "description": "Le délai de cette invitation est terminé. Demandez une nouvelle invitation à l’administrateur."
+          },
+          "unavailable": {
+            "title": "Impossible d’ouvrir l’invitation",
+            "description": "L’invitation n’a pas pu être vérifiée pour le moment. Réessayez."
           }
         },
         "useAnotherAccount": "Utiliser un autre compte",
@@ -278,7 +284,8 @@
       "searchPlaceholder": "Rechercher une application…",
       "loading": "Chargement des applications…",
       "noResults": "Aucune application ne correspond à la recherche.",
-      "empty": "Aucune application attribuée."
+      "empty": "Aucune application attribuée.",
+      "loadError": "Impossible de charger les applications."
     },
     "audit": {
       "empty": "Aucun enregistrement d’audit.",
@@ -292,7 +299,9 @@
         "pageOf": "Page {page} sur {total}",
         "previous": "← Précédent",
         "next": "Suivant →"
-      }
+      },
+      "loading": "Chargement des enregistrements d’audit…",
+      "loadError": "Impossible de charger les enregistrements d’audit."
     },
     "avatar": {
       "uploadNoPath": "Téléversement sans chemin",
@@ -375,7 +384,15 @@
         "invitationCancelFailed": "Impossible d’annuler l’invitation"
       },
       "staleWarning": "Cette liste n’est peut-être pas à jour : la dernière actualisation a échoué.",
-      "refresh": "Actualiser"
+      "refresh": "Actualiser",
+      "loading": "Chargement des utilisateurs…",
+      "emptyTitle": "Aucun utilisateur pour l’instant",
+      "emptyDescription": "Invitez le premier utilisateur pour lui donner accès aux applications.",
+      "noMatches": "Aucun utilisateur ne correspond aux filtres.",
+      "pendingEmpty": "Aucune invitation en attente",
+      "canceledEmpty": "Aucune invitation annulée",
+      "invitationsNoMatches": "Aucune invitation ne correspond à la recherche.",
+      "invitationsLoadError": "Impossible de charger les invitations."
     },
     "notAvailable": "N/D",
     "favorites": {
@@ -402,7 +419,8 @@
         "killed": "Session terminée",
         "killFailed": "Erreur lors de la fermeture de la session"
       },
-      "loading": "Chargement des sessions de l’utilisateur…"
+      "loading": "Chargement des sessions de l’utilisateur…",
+      "loadError": "Impossible de charger la session de l’utilisateur."
     },
     "signature": {
       "title": "Signature numérique",
@@ -450,7 +468,9 @@
       "toasts": {
         "updated": "Métadonnées mises à jour",
         "updateFailed": "Erreur lors de la mise à jour des métadonnées"
-      }
+      },
+      "loading": "Chargement des métadonnées…",
+      "loadError": "Impossible de charger les métadonnées."
     },
     "nameEditor": {
       "save": "Enregistrer le profil",
@@ -498,7 +518,8 @@
         "department": "Département",
         "actions": "Actions"
       },
-      "revokeRow": "Révoquer {role}"
+      "revokeRow": "Révoquer {role}",
+      "loadError": "Impossible de charger les rôles."
     },
     "emptyCell": "—"
   },
@@ -538,7 +559,8 @@
       "errorTitle": "Impossible de charger les applications récentes.",
       "errorMessage": "Cette liste est temporairement indisponible. Tout le reste continue de fonctionner.",
       "empty": "Les applications que vous ouvrez apparaissent ici, pour y revenir rapidement.",
-      "explore": "Explorer les applications"
+      "explore": "Explorer les applications",
+      "loading": "Chargement des applications récentes…"
     },
     "lastOpened": {
       "justNow": "Ouverte à l’instant",
@@ -581,7 +603,8 @@
       "noFavoritesDescription": "Marquez une application avec l’étoile pour la retrouver ici.",
       "noFavoriteMatch": "Aucun favori ne correspond à « {query} ».",
       "noMatch": "Aucune application ne correspond à « {query} ».",
-      "clearFilters": "Effacer les filtres"
+      "clearFilters": "Effacer les filtres",
+      "loading": "Chargement des applications…"
     },
     "card": {
       "addFavorite": "Ajouter aux favoris",
@@ -638,7 +661,8 @@
         "description": "Couleurs et logos de la plateforme."
       }
     },
-    "loadError": "Impossible de charger les paramètres."
+    "loadError": "Impossible de charger les paramètres.",
+    "loading": "Chargement des paramètres…"
   },
   "applications": {
     "meta": {
@@ -1019,7 +1043,8 @@
       "lowContrast": "Le texte sur cette couleur est illisible (moins de 3:1). Choisissez une couleur plus claire ou un texte plus foncé.",
       "invalid": "La personnalisation contient des valeurs invalides. Vérifiez les champs et réessayez.",
       "generic": "Réessayez. Si le problème persiste, contactez l’assistance."
-    }
+    },
+    "loading": "Chargement de la personnalisation…"
   },
   "permissions": {
     "list": {
@@ -1035,7 +1060,9 @@
       "columnActive": "Actif",
       "noDescription": "Aucune description",
       "removeLabel": "Retirer la permission {name}",
-      "addLabel": "Ajouter la permission {name}"
+      "addLabel": "Ajouter la permission {name}",
+      "loadError": "Impossible de charger les permissions.",
+      "noResultsTitle": "Aucune permission ne correspond à « {query} »."
     },
     "toast": {
       "addedTitle": "Permission ajoutée",
@@ -1103,7 +1130,8 @@
         "activated": "Rôle activé.",
         "activateFailed": "Échec de l’activation du rôle.",
         "unknownError": "Erreur inconnue."
-      }
+      },
+      "loadError": "Impossible de charger les rôles."
     }
   },
   "accounts": {
@@ -1691,7 +1719,8 @@
     "simple": {
       "loading": "Chargement des départements…",
       "searchPlaceholder": "Rechercher un département…",
-      "none": "Aucun département"
+      "none": "Aucun département",
+      "loadError": "Impossible de charger les départements."
     },
     "menus": {
       "title": "Menus",
@@ -1725,7 +1754,9 @@
         "description": "Vous avez des modifications des permissions des menus qui n’ont pas été enregistrées. Enregistrer avant de changer d’application ou les abandonner ?",
         "discard": "Abandonner et changer",
         "saveAndSwitch": "Enregistrer et changer"
-      }
+      },
+      "loadError": "Impossible de charger les menus.",
+      "noResultsTitle": "Aucun menu ne correspond à la recherche"
     },
     "manageApps": {
       "title": "Gérer les applications",

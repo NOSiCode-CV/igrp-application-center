@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
   IGRPEmptyState,
   IGRPIcon,
+  IGRPInlineError,
   IGRPListToolbarSearch,
   IGRPLoadingState,
   Table,
@@ -58,7 +59,7 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
   const [expandedRoles, setExpandedRoles] = useState<Set<string>>(new Set());
 
-  const { data: roles, isLoading, error } = useRoles(departmentCode);
+  const { data: roles, isLoading, error, refetch } = useRoles(departmentCode);
 
   const buildRoleTree = (roles: RoleDTO[]): RoleWithChildren[] => {
     const map = new Map<string, RoleWithChildren>();
@@ -150,10 +151,11 @@ export function RolesListTree({ departmentCode }: RolesListProps) {
 
   if (error) {
     return (
-      <div className="rounded-md border py-6">
-        <p className="text-center">{t("loadError")}</p>
-        <p className="text-center">{serverError(error.message)}</p>
-      </div>
+      <IGRPInlineError
+        title={t("loadError")}
+        message={serverError(error.message)}
+        onRetry={() => refetch()}
+      />
     );
   }
 

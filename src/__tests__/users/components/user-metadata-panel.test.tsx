@@ -115,3 +115,42 @@ describe("UserMetadataPanel", () => {
     });
   });
 });
+
+// Data loss guard: a «Guardar» on an editor that never loaded would save {}.
+describe("UserMetadataPanel before the metadata loads", () => {
+  it.each([
+    [
+      "while loading",
+      { data: undefined, isPending: true, isError: false, refetch: vi.fn() },
+    ],
+    [
+      "on error",
+      { data: undefined, isPending: false, isError: true, refetch: vi.fn() },
+    ],
+  ])("offers no save %s", async (_, state) => {
+    const { useUserMetadata } = await import("@/features/users/use-users");
+    vi.mocked(useUserMetadata).mockReturnValue(
+      state as unknown as ReturnType<typeof useUserMetadata>,
+    );
+    try {
+      render(<UserMetadataPanel userId="1" />, { wrapper });
+      expect(screen.queryByRole("button", { name: /guardar/i })).toBeNull();
+      expect(screen.queryByPlaceholderText("chave")).toBeNull();
+      if (state.isError) {
+        expect(screen.getByRole("alert")).toHaveTextContent(
+          "Não foi possível carregar os metadados.",
+        );
+        await userEvent.click(
+          screen.getByRole("button", { name: "Tentar novamente" }),
+        );
+        expect(state.refetch).toHaveBeenCalled();
+      } else {
+        expect(screen.getByRole("status")).toBeInTheDocument();
+      }
+    } finally {
+      vi.mocked(useUserMetadata).mockReturnValue(
+        mockMetadata as unknown as ReturnType<typeof useUserMetadata>,
+      );
+    }
+  });
+});

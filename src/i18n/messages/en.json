@@ -48,7 +48,8 @@
       "clear": "Clear",
       "clearFilters": "Clear filters",
       "edit": "Edit",
-      "retry": "Try again"
+      "retry": "Try again",
+      "clearSearch": "Clear search"
     },
     "status": {
       "active": "Active",
@@ -121,7 +122,8 @@
       "permissionRemovalUnconfirmed": "Could not confirm which permission to remove. Nothing was changed. Remove it with the permission picker.",
       "permissionRollbackFailed": "Could not confirm which permission was removed, nor restore the previous ones. Check this service account's permissions.",
       "clientForbidden": "You do not have permission for this action on clients and service accounts.",
-      "clientCredentialsRequired": "A service account requires the client_credentials grant type."
+      "clientCredentialsRequired": "A service account requires the client_credentials grant type.",
+      "previewUnavailable": "Unavailable in preview mode: there is no connection to Access Management."
     }
   },
   "users": {
@@ -211,6 +213,10 @@
           "expired": {
             "title": "The invitation has expired",
             "description": "This invitation has passed its deadline. Ask the administrator for a new invitation."
+          },
+          "unavailable": {
+            "title": "Could not open the invitation",
+            "description": "The invitation could not be checked right now. Try again."
           }
         },
         "useAnotherAccount": "Use another account",
@@ -278,7 +284,8 @@
       "searchPlaceholder": "Search application…",
       "loading": "Loading applications…",
       "noResults": "No application matches the search.",
-      "empty": "No applications assigned."
+      "empty": "No applications assigned.",
+      "loadError": "Could not load the applications."
     },
     "audit": {
       "empty": "No audit records.",
@@ -292,7 +299,9 @@
         "pageOf": "Page {page} of {total}",
         "previous": "← Previous",
         "next": "Next →"
-      }
+      },
+      "loading": "Loading audit records…",
+      "loadError": "Could not load the audit records."
     },
     "avatar": {
       "uploadNoPath": "Upload returned no path",
@@ -375,7 +384,15 @@
         "invitationCancelFailed": "The invitation could not be canceled"
       },
       "staleWarning": "This list may be out of date: the last refresh failed.",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "loading": "Loading users…",
+      "emptyTitle": "No users yet",
+      "emptyDescription": "Invite the first user to give them access to the applications.",
+      "noMatches": "No user matches the filters.",
+      "pendingEmpty": "No pending invitations",
+      "canceledEmpty": "No canceled invitations",
+      "invitationsNoMatches": "No invitation matches the search.",
+      "invitationsLoadError": "Could not load the invitations."
     },
     "notAvailable": "N/A",
     "favorites": {
@@ -402,7 +419,8 @@
         "killed": "Session ended",
         "killFailed": "Error ending session"
       },
-      "loading": "Loading user sessions…"
+      "loading": "Loading user sessions…",
+      "loadError": "Could not load the user's session."
     },
     "signature": {
       "title": "Digital signature",
@@ -450,7 +468,9 @@
       "toasts": {
         "updated": "Metadata updated",
         "updateFailed": "Error updating metadata"
-      }
+      },
+      "loading": "Loading metadata…",
+      "loadError": "Could not load the metadata."
     },
     "nameEditor": {
       "save": "Save profile",
@@ -498,7 +518,8 @@
         "department": "Department",
         "actions": "Actions"
       },
-      "revokeRow": "Revoke {role}"
+      "revokeRow": "Revoke {role}",
+      "loadError": "Could not load the roles."
     },
     "emptyCell": "—"
   },
@@ -538,7 +559,8 @@
       "errorTitle": "Recent applications could not be loaded.",
       "errorMessage": "This list is temporarily unavailable. Everything else keeps working.",
       "empty": "Applications you open appear here, so you can get back to them quickly.",
-      "explore": "Explore applications"
+      "explore": "Explore applications",
+      "loading": "Loading recent applications…"
     },
     "lastOpened": {
       "justNow": "Opened just now",
@@ -581,7 +603,8 @@
       "noFavoritesDescription": "Mark an application with the star to find it here.",
       "noFavoriteMatch": "No favorite matches “{query}”.",
       "noMatch": "No application matches “{query}”.",
-      "clearFilters": "Clear filters"
+      "clearFilters": "Clear filters",
+      "loading": "Loading applications…"
     },
     "card": {
       "addFavorite": "Add to favorites",
@@ -638,7 +661,8 @@
         "description": "Platform colors and logos."
       }
     },
-    "loadError": "Could not load the settings."
+    "loadError": "Could not load the settings.",
+    "loading": "Loading settings…"
   },
   "applications": {
     "meta": {
@@ -1019,7 +1043,8 @@
       "lowContrast": "Text on this color is unreadable (below 3:1). Choose a lighter color or darker text.",
       "invalid": "The customization has invalid values. Check the fields and try again.",
       "generic": "Try again. If the problem persists, contact support."
-    }
+    },
+    "loading": "Loading customization…"
   },
   "permissions": {
     "list": {
@@ -1035,7 +1060,9 @@
       "columnActive": "Active",
       "noDescription": "No description",
       "removeLabel": "Remove permission {name}",
-      "addLabel": "Add permission {name}"
+      "addLabel": "Add permission {name}",
+      "loadError": "Could not load the permissions.",
+      "noResultsTitle": "No permission matches “{query}”."
     },
     "toast": {
       "addedTitle": "Permission added",
@@ -1103,7 +1130,8 @@
         "activated": "Role activated.",
         "activateFailed": "Failed to activate role.",
         "unknownError": "Unknown error."
-      }
+      },
+      "loadError": "Could not load the roles."
     }
   },
   "accounts": {
@@ -1691,7 +1719,8 @@
     "simple": {
       "loading": "Loading departments…",
       "searchPlaceholder": "Search department…",
-      "none": "No departments"
+      "none": "No departments",
+      "loadError": "Could not load the departments."
     },
     "menus": {
       "title": "Menus",
@@ -1725,7 +1754,9 @@
         "description": "You have changes to the menu permissions that have not been saved. Save before switching application, or discard them?",
         "discard": "Discard and switch",
         "saveAndSwitch": "Save and switch"
-      }
+      },
+      "loadError": "Could not load the menus.",
+      "noResultsTitle": "No menu matches the search"
     },
     "manageApps": {
       "title": "Manage applications",

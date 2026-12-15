@@ -5,6 +5,8 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 
 import {
   IGRPAuthCardLayout,
+  IGRPButton,
+  IGRPInlineError,
   IGRPLoadingState,
   IGRPOtpField,
   type IGRPOtpResult,
@@ -47,6 +49,7 @@ export function AcceptInvitePage() {
   const router = useRouter();
   const token = searchParams.get("token");
   const t = useTranslations("users.invite.accept");
+  const tActions = useTranslations("common.actions");
   const serverError = useServerErrorMessage();
   const { igrpToast } = useIGRPToast();
 
@@ -62,6 +65,7 @@ export function AcceptInvitePage() {
     data: invitation,
     isLoading: isLoadingInvitation,
     error: invitationError,
+    refetch: refetchInvitation,
   } = useGetUserInvitationByToken(token ?? "", {
     enabled: sessionStatus === "authenticated",
   });
@@ -111,8 +115,12 @@ export function AcceptInvitePage() {
 
     if (invitationError || !invitation) {
       const message = (invitationError as Error | null)?.message;
-      if (classifyInviteError(message) === "expired") {
+      const cls = classifyInviteError(message);
+      if (cls === "expired") {
         dispatch({ type: "bootstrap-expired" });
+      } else if (invitationError && cls === "other") {
+        // 5xx or network: the invitation may be fine, so offer a retry.
+        dispatch({ type: "bootstrap-error" });
       } else {
         dispatch({ type: "bootstrap-fail" });
       }
@@ -138,6 +146,12 @@ export function AcceptInvitePage() {
   ]);
 
   const goHome = useCallback(() => window.location.assign("/"), []);
+
+  // Refetch first, so the bootstrap reads the new result, not the old error.
+  const retryLoad = useCallback(async () => {
+    await refetchInvitation();
+    dispatch({ type: "retry" });
+  }, [refetchInvitation]);
 
   const handleSignOut = useCallback(() => {
     router.push("/logout");
@@ -391,6 +405,23 @@ export function AcceptInvitePage() {
         onBackHome={goHome}
         onSignOut={handleSignOut}
       />
+    );
+  } else if (step.kind === "load-failed") {
+    content = (
+      <IGRPAuthCardLayout
+        {...chrome}
+        title={t("errorStates.unavailable.title")}
+        footer={
+          <IGRPButton variant="ghost" onClick={goHome}>
+            {tActions("backHome")}
+          </IGRPButton>
+        }
+      >
+        <IGRPInlineError
+          message={t("errorStates.unavailable.description")}
+          onRetry={retryLoad}
+        />
+      </IGRPAuthCardLayout>
     );
   } else if (loadingLabel) {
     content = (

@@ -34,4 +34,19 @@ describe("callApi", () => {
     await expect(callApi("x", call)).rejects.toBe(redirect);
     expect(call).not.toHaveBeenCalled();
   });
+
+  it("refuses quietly in preview mode, without a request or an error log", async () => {
+    vi.stubEnv("IGRP_PREVIEW_MODE", "true");
+    try {
+      const call = vi.fn();
+      const result = await callApi("x", call);
+      expect(result).toMatchObject({ success: false });
+      expect(result).not.toHaveProperty("status");
+      expect(call).not.toHaveBeenCalled();
+      expect(access.getClientAccess).not.toHaveBeenCalled();
+      expect(console.error).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

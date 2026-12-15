@@ -6,6 +6,9 @@ import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
   Badge,
   Button,
+  IGRPEmptyState,
+  IGRPInlineError,
+  IGRPLoadingState,
   Table,
   TableBody,
   TableCell,
@@ -45,14 +48,21 @@ export function UserAuditLogTab({ userId }: UserAuditLogTabProps) {
   const t = useTranslations("users.audit");
   const { formatDateTime } = useIGRPFormat();
   const [page, setPage] = useState(0);
-  const { data, isLoading } = useUserAuditLogs(userId, {
+  const { data, isLoading, isError, refetch } = useUserAuditLogs(userId, {
     page,
     size: 10,
   });
 
-  if (isLoading) return null;
+  if (isLoading) {
+    return <IGRPLoadingState label={t("loading")} variant="table" />;
+  }
+  if (isError) {
+    return (
+      <IGRPInlineError message={t("loadError")} onRetry={() => refetch()} />
+    );
+  }
   if (!data || data.empty) {
-    return <p className="p-4 text-sm text-muted-foreground">{t("empty")}</p>;
+    return <IGRPEmptyState kind="no-data" title={t("empty")} />;
   }
 
   return (

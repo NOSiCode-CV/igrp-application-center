@@ -57,3 +57,16 @@ describe("inviteFlowReducer invitation-invalid", () => {
     ).toEqual({ kind: "response" });
   });
 });
+
+describe("inviteFlowReducer load failure", () => {
+  it("a failed load goes to load-failed, and retry starts the bootstrap again", () => {
+    const failed = inviteFlowReducer(
+      { kind: "bootstrapping" },
+      { type: "bootstrap-error" },
+    );
+    expect(failed).toEqual({ kind: "load-failed" });
+    expect(inviteFlowReducer(failed, { type: "retry" })).toEqual({
+      kind: "bootstrapping",
+    });
+  });
+});

@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   updateStatus: vi.fn(),
   cancelInvite: vi.fn(),
   search: { current: "" },
+  users: { current: null as unknown[] | null },
+  invites: { current: null as unknown },
 }));
 
 // The tab lives in the URL; drive a real query string.
@@ -26,9 +28,18 @@ vi.mock("@igrp/igrp-framework-react-design-system", async (importOriginal) => {
   return {
     ...(await importOriginal<object>()),
     Badge: Passthrough,
-    // biome-ignore lint/suspicious/noExplicitAny: <any is not recommmend to use>
-    IGRPDataTable: ({ columns, data }: { columns: any[]; data: any[] }) => (
-      <table>
+    IGRPDataTable: ({
+      columns,
+      data,
+      notFoundLabel,
+    }: {
+      // biome-ignore lint/suspicious/noExplicitAny: test stub
+      columns: any[];
+      // biome-ignore lint/suspicious/noExplicitAny: test stub
+      data: any[];
+      notFoundLabel?: string;
+    }) => (
+      <table data-not-found={notFoundLabel}>
         <tbody>
           {data.map((row) => (
             <tr key={row.id}>
@@ -84,7 +95,7 @@ vi.mock("@/features/users/components/user-invite-dialog", () => ({
 
 vi.mock("@/features/users/use-users", () => ({
   useUsers: () => ({
-    data: [
+    data: mocks.users.current ?? [
       { id: "u1", name: null, email: "ana@x.cv", status: "ACTIVE" },
       { id: "me", name: "Eu", email: "eu@x.cv", status: "ACTIVE" },
       { id: "u3", name: "Rui", email: "rui@x.cv", status: "ACTIVE" },
@@ -92,33 +103,34 @@ vi.mock("@/features/users/use-users", () => ({
     ],
     error: null,
   }),
-  useGetUserInvitations: () => ({
-    data: [
-      {
-        id: 1,
-        identifierValue: "pending@x.cv",
-        status: "PENDING",
-        invitationDate: "2026-05-01",
-        department: { code: "DEPT_X", description: "Finanças" },
-        expiry: "2026-06-15T12:00:00Z",
-        invitationUrl: "https://x.cv/invite/1",
-      },
-      {
-        id: 3,
-        identifierValue: "noexpiry@x.cv",
-        status: "PENDING",
-        invitationDate: "2026-05-01",
-        department: { code: "DEPT_Y", description: "Obras" },
-      },
-      {
-        id: 2,
-        identifierValue: "canceled@x.cv",
-        status: "CANCELED",
-        invitationDate: "2026-05-01",
-      },
-    ],
-    isLoading: false,
-  }),
+  useGetUserInvitations: () =>
+    mocks.invites.current ?? {
+      data: [
+        {
+          id: 1,
+          identifierValue: "pending@x.cv",
+          status: "PENDING",
+          invitationDate: "2026-05-01",
+          department: { code: "DEPT_X", description: "Finanças" },
+          expiry: "2026-06-15T12:00:00Z",
+          invitationUrl: "https://x.cv/invite/1",
+        },
+        {
+          id: 3,
+          identifierValue: "noexpiry@x.cv",
+          status: "PENDING",
+          invitationDate: "2026-05-01",
+          department: { code: "DEPT_Y", description: "Obras" },
+        },
+        {
+          id: 2,
+          identifierValue: "canceled@x.cv",
+          status: "CANCELED",
+          invitationDate: "2026-05-01",
+        },
+      ],
+      isLoading: false,
+    },
   useUpdateUserStatus: () => ({
     mutateAsync: mocks.updateStatus,
     isPending: false,
@@ -149,6 +161,8 @@ function renderList() {
 
 beforeEach(() => {
   mocks.search.current = "";
+  mocks.users.current = null;
+  mocks.invites.current = null;
   mocks.igrpToast.mockClear();
   mocks.updateStatus.mockReset();
 });
@@ -401,5 +415,63 @@ describe("UserList row menus", () => {
     expect(
       within(dialog).getByRole("button", { name: "Manter convite" }),
     ).toBeInTheDocument();
+  });
+});
+
+// R14: «nothing yet», «nothing matches» and «failed to load» read differently.
+describe("UserList states", () => {
+  it("no users shows a first-time empty state, not an empty table", () => {
+    mocks.users.current = [];
+    renderList();
+    const status = screen.getByRole("status");
+    expect(status).toHaveAttribute("data-kind", "first-time");
+    expect(status).toHaveTextContent("Ainda não há utilizadores");
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("the users table says the filters matched nothing, with its own label", () => {
+    renderList();
+    expect(screen.getByRole("table")).toHaveAttribute(
+      "data-not-found",
+      "Nenhum utilizador corresponde aos filtros.",
+    );
+  });
+
+  it("an empty invitations tab says so; a search miss has another label", () => {
+    mocks.search.current = "tab=canceled";
+    mocks.invites.current = { data: [], isLoading: false };
+    const view = renderList();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Não há convites cancelados",
+    );
+    view.unmount();
+    mocks.invites.current = null;
+    renderList();
+    expect(screen.getByRole("table")).toHaveAttribute(
+      "data-not-found",
+      "Nenhum convite corresponde à pesquisa.",
+    );
+  });
+
+  it("an invitations load error shows an alert with a retry, not «no invitations»", async () => {
+    const refetch = vi.fn();
+    mocks.search.current = "tab=pending";
+    mocks.invites.current = {
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch,
+    };
+    renderList();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar os convites.",
+    );
+    expect(
+      screen.queryByText("Não há convites pendentes"),
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Tentar novamente" }),
+    );
+    expect(refetch).toHaveBeenCalled();
   });
 });
