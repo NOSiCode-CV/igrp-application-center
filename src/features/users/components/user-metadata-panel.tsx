@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import {
   IGRPButton,
+  IGRPInlineError,
+  IGRPLoadingState,
   Input,
   Label,
   useIGRPToast,
@@ -33,7 +35,7 @@ function metadataToRows(metadata?: Record<string, unknown>): MetadataRow[] {
 }
 
 export function UserMetadataPanel({ userId }: UserMetadataPanelProps) {
-  const { data } = useUserMetadata(userId);
+  const { data, isPending, isError, refetch } = useUserMetadata(userId);
   const updateMutation = useUpdateUserMetadata();
   const { igrpToast } = useIGRPToast();
   const t = useTranslations("users.metadata");
@@ -78,6 +80,16 @@ export function UserMetadataPanel({ userId }: UserMetadataPanelProps) {
       });
     }
   };
+
+  // No editor before the metadata loads: saving an empty editor would wipe it.
+  if (isPending) {
+    return <IGRPLoadingState label={t("loading")} variant="list" />;
+  }
+  if (isError) {
+    return (
+      <IGRPInlineError message={t("loadError")} onRetry={() => refetch()} />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3 p-4">

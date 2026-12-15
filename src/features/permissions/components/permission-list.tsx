@@ -9,6 +9,7 @@ import {
   IGRPAlertDialog,
   IGRPEmptyState,
   IGRPIcon,
+  IGRPInlineError,
   IGRPListToolbarSearch,
   IGRPLoadingState,
   Switch,
@@ -42,6 +43,7 @@ export function PermissionList({
   departmentName,
 }: PermissionListProps) {
   const t = useTranslations("permissions");
+  const tActions = useTranslations("common.actions");
   const serverError = useServerErrorMessage();
   const { compare } = useIGRPFormat();
   const { igrpToast } = useIGRPToast();
@@ -54,10 +56,12 @@ export function PermissionList({
     string | null
   >(null);
 
+  const available = useAvailablePermissions(departmentCode);
+  const assigned = useDepartmentPermissions(departmentCode);
   const { data: availablePermissions, isLoading: isLoadingAvailable } =
-    useAvailablePermissions(departmentCode);
+    available;
   const { data: departmentPermissions, isLoading: isLoadingDepartment } =
-    useDepartmentPermissions(departmentCode);
+    assigned;
 
   const addPermissions = useAddPermissionsToDepartment();
   const removePermissions = useRemovePermissionsFromDepartment();
@@ -147,6 +151,20 @@ export function PermissionList({
     return <IGRPLoadingState label={t("list.loading")} showLabel />;
   }
 
+  if (available.isError || assigned.isError) {
+    return (
+      <IGRPInlineError
+        message={t("list.loadError")}
+        onRetry={() =>
+          Promise.all([
+            available.isError && available.refetch(),
+            assigned.isError && assigned.refetch(),
+          ])
+        }
+      />
+    );
+  }
+
   const permissionEmpty = allPermissions.length === 0;
 
   return (
@@ -209,6 +227,16 @@ export function PermissionList({
                     strokeWidth={2}
                   />
                   {t("list.manageResources")}
+                </Button>
+              }
+            />
+          ) : filteredPermissions.length === 0 ? (
+            <IGRPEmptyState
+              kind="no-results"
+              title={t("list.noResultsTitle", { query: searchTerm.trim() })}
+              action={
+                <Button variant="outline" onClick={() => setSearchTerm("")}>
+                  {tActions("clearSearch")}
                 </Button>
               }
             />

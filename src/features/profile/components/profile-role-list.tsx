@@ -7,6 +7,7 @@ import {
   cn,
   IGRPEmptyState,
   IGRPIcon,
+  IGRPInlineError,
   IGRPLoadingState,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
@@ -23,7 +24,12 @@ export default function ProfileRoleList() {
   const t = useTranslations("profile.roleList");
   const serverError = useServerErrorMessage();
   const { igrpToast } = useIGRPToast();
-  const { data: userRoles, isLoading } = useGetCurrentUserRoles();
+  const {
+    data: userRoles,
+    isLoading,
+    isError,
+    refetch,
+  } = useGetCurrentUserRoles();
 
   const { data: activeRole } = useCurrentUserActiveRole();
   const { mutateAsync: setActiveRole, isPending: isSettingActive } =
@@ -72,6 +78,12 @@ export default function ProfileRoleList() {
 
   if (isLoading) {
     return <IGRPLoadingState label={t("loading")} showLabel />;
+  }
+
+  if (isError) {
+    return (
+      <IGRPInlineError message={t("loadError")} onRetry={() => refetch()} />
+    );
   }
 
   return (

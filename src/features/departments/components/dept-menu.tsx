@@ -17,6 +17,7 @@ import {
   cn,
   IGRPEmptyState,
   IGRPIcon,
+  IGRPInlineError,
   IGRPListToolbarSearch,
   IGRPLoadingState,
   Select,
@@ -65,6 +66,7 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
   const serverError = useServerErrorMessage();
   const tActions = useTranslations("departments.actions");
   const tRoot = useTranslations("departments");
+  const tCommon = useTranslations("common.actions");
   const { formatLocale } = useIGRPFormat();
   const { igrpToast } = useIGRPToast();
 
@@ -74,14 +76,16 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
   const [showMenusModal, setShowMenusModal] = useState(false);
   const [pendingAppSwitch, setPendingAppSwitch] = useState<string | null>(null);
 
-  const { data: menus, isLoading: loading } = useDepartmentMenus(
-    selectedApp,
-    departmentCode || "",
-  );
-  const { data: assignedApps, isLoading: loadingApps } =
-    useDepartmentApplications({ departmentCode: departmentCode || "" });
-  const { data: roles, isLoading: isLoadingRoles } = useRoles(
-    departmentCode || "",
+  const menusQuery = useDepartmentMenus(selectedApp, departmentCode || "");
+  const appsQuery = useDepartmentApplications({
+    departmentCode: departmentCode || "",
+  });
+  const rolesQuery = useRoles(departmentCode || "");
+  const { data: menus, isLoading: loading } = menusQuery;
+  const { data: assignedApps, isLoading: loadingApps } = appsQuery;
+  const { data: roles, isLoading: isLoadingRoles } = rolesQuery;
+  const failedQueries = [menusQuery, appsQuery, rolesQuery].filter(
+    (query) => query.isError,
   );
 
   const addRolesMutation = useAddRolesToMenu();
@@ -301,13 +305,31 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
           )}
         </div>
 
-        {loading || isLoadingRoles ? (
+        {failedQueries.length > 0 ? (
+          <IGRPInlineError
+            message={t("loadError")}
+            onRetry={() =>
+              Promise.all(failedQueries.map((query) => query.refetch()))
+            }
+          />
+        ) : loading || isLoadingRoles ? (
           <IGRPLoadingState label={t("loading")} showLabel />
+        ) : menuTree.length === 0 && searchTerm ? (
+          <IGRPEmptyState
+            kind="no-results"
+            title={t("noResultsTitle")}
+            description={t("emptySearch")}
+            action={
+              <Button variant="outline" onClick={() => setSearchTerm("")}>
+                {tCommon("clearSearch")}
+              </Button>
+            }
+          />
         ) : menuTree.length === 0 ? (
           <IGRPEmptyState
-            kind={searchTerm ? "no-results" : "first-time"}
+            kind="first-time"
             title={t("emptyTitle")}
-            description={searchTerm ? t("emptySearch") : t("emptySetup")}
+            description={t("emptySetup")}
             action={
               <Button
                 variant="outline"

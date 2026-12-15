@@ -1,9 +1,12 @@
 import { Skeleton } from "@igrp/igrp-framework-react-design-system";
+import { useTranslations } from "next-intl";
 
 /** Shaped like the loaded page: header, range control, two tabs, filters, rows. */
 export default function Loading() {
+  const t = useTranslations("audit.loading");
   return (
-    <div className="flex flex-col gap-6" aria-busy="true">
+    <div className="flex flex-col gap-6" role="status" aria-busy="true">
+      <span className="sr-only">{t("events")}</span>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-72" />
         <Skeleton className="h-4 w-96 max-w-full" />

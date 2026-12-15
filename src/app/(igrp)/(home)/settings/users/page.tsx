@@ -28,9 +28,10 @@ export default async function UserPage() {
     throw new HttpStatusError(usersResult.status, usersResult.error);
   }
 
+  // On failure the client query fetches again and shows its own error, not «no invitations».
   const initialInvitations = invitationsResult.success
     ? invitationsResult.data
-    : [];
+    : undefined;
 
   const currentUserId = currentUserResult.success
     ? currentUserResult.data.id

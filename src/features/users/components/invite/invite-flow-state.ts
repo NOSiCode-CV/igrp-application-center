@@ -1,6 +1,8 @@
 export type Step =
   | { kind: "bootstrapping" }
   | { kind: "invalid-invitation" }
+  /** The invitation could not be loaded (5xx, network): retry, not «invalid». */
+  | { kind: "load-failed" }
   | { kind: "email-mismatch" }
   | { kind: "token-expired" }
   | { kind: "email-auto-submit"; email: string }
@@ -14,6 +16,8 @@ export type Action =
   | { type: "bootstrap-ok-no-claim" }
   | { type: "bootstrap-fail" }
   | { type: "bootstrap-expired" }
+  | { type: "bootstrap-error" }
+  | { type: "retry" }
   | { type: "email-validated"; email: string }
   | { type: "email-error"; message: string }
   | { type: "auto-submit-failed" }
@@ -89,6 +93,14 @@ export function inviteFlowReducer(state: Step, action: Action): Step {
     case "bootstrap-expired":
       if (state.kind !== "bootstrapping") return state;
       return { kind: "token-expired" };
+
+    case "bootstrap-error":
+      if (state.kind !== "bootstrapping") return state;
+      return { kind: "load-failed" };
+
+    case "retry":
+      if (state.kind !== "load-failed") return state;
+      return { kind: "bootstrapping" };
 
     case "email-validated":
       if (state.kind !== "email-entry" && state.kind !== "email-auto-submit")

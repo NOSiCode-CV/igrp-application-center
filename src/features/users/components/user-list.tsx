@@ -9,6 +9,7 @@ import {
   IGRPButton,
   IGRPDataTable,
   type IGRPDataTableClientFilterListProps,
+  IGRPEmptyState,
   IGRPFacetFilter,
   IGRPInlineError,
   IGRPListToolbarSearch,
@@ -41,7 +42,8 @@ import {
 
 interface UserListProps {
   initialUsers: IGRPUserDTO[];
-  initialInvitations: InvitationDTO[];
+  /** Undefined when the server fetch failed: the client query then retries and shows its error. */
+  initialInvitations?: InvitationDTO[];
   currentUserId?: string;
 }
 
@@ -92,10 +94,12 @@ export function UserList({
   } = useUsers(undefined, {
     initialData: initialUsers,
   });
-  const { data: invites, isLoading: isLoadingInvites } = useGetUserInvitations(
-    undefined,
-    { initialData: initialInvitations },
-  );
+  const {
+    data: invites,
+    isLoading: isLoadingInvites,
+    isError: invitesFailed,
+    refetch: refetchInvites,
+  } = useGetUserInvitations(undefined, { initialData: initialInvitations });
 
   const { pendingData, canceledData } = useMemo(() => {
     const pending: InvitationDTO[] = [];
@@ -231,9 +235,16 @@ export function UserList({
     });
   };
 
-  const invitationsTable = (data: InvitationDTO[]) =>
+  const invitationsTable = (data: InvitationDTO[], emptyTitle: string) =>
     isLoadingInvites ? (
       <IGRPLoadingState label={t("list.loadingInvitations")} showLabel />
+    ) : invitesFailed && !invites ? (
+      <IGRPInlineError
+        message={t("list.invitationsLoadError")}
+        onRetry={() => refetchInvites()}
+      />
+    ) : data.length === 0 ? (
+      <IGRPEmptyState kind="no-data" title={emptyTitle} />
     ) : (
       <IGRPDataTable<InvitationDTO, unknown>
         showFilter
@@ -247,6 +258,7 @@ export function UserList({
         data={data}
         clientFilters={inviteFilters}
         tableHeaderClassName="bg-muted"
+        notFoundLabel={t("list.invitationsNoMatches")}
       />
     );
 
@@ -288,32 +300,49 @@ export function UserList({
             href: "?tab=active",
             label: t("list.tabs.active"),
             badge: users.length,
-            content: (
-              <IGRPDataTable<IGRPUserDTO, unknown>
-                showFilter
-                showPagination
-                mobile="cards"
-                getRowLabel={(u) => u.name || u.email}
-                rowTitle={(u) => u.name || u.email}
-                columns={activeColumns}
-                data={users}
-                clientFilters={activeFilters}
-                tableHeaderClassName="bg-muted"
-              />
-            ),
+            content:
+              users.length === 0 ? (
+                <IGRPEmptyState
+                  kind="first-time"
+                  title={t("list.emptyTitle")}
+                  description={t("list.emptyDescription")}
+                  action={
+                    <IGRPButton
+                      showIcon
+                      iconName="UserRoundPlus"
+                      onClick={() => setInviteDialogOpen(true)}
+                    >
+                      {t("list.inviteUser")}
+                    </IGRPButton>
+                  }
+                />
+              ) : (
+                <IGRPDataTable<IGRPUserDTO, unknown>
+                  showFilter
+                  showPagination
+                  mobile="cards"
+                  getRowLabel={(u) => u.name || u.email}
+                  rowTitle={(u) => u.name || u.email}
+                  columns={activeColumns}
+                  data={users}
+                  clientFilters={activeFilters}
+                  tableHeaderClassName="bg-muted"
+                  notFoundLabel={t("list.noMatches")}
+                />
+              ),
           },
           {
             value: "pending",
             href: "?tab=pending",
             label: t("list.tabs.pending"),
             badge: pendingData.length,
-            content: invitationsTable(pendingData),
+            content: invitationsTable(pendingData, t("list.pendingEmpty")),
           },
           {
             value: "canceled",
             href: "?tab=canceled",
             label: t("list.tabs.canceled"),
-            content: invitationsTable(canceledData),
+            content: invitationsTable(canceledData, t("list.canceledEmpty")),
           },
         ]}
       />

@@ -42,13 +42,14 @@ const invitation = {
   roles: [{ code: "R1", description: "Gestor" }],
 };
 
+const loaded = { data: invitation, isLoading: false, error: null };
+const invitationQuery = vi.hoisted(() => ({
+  value: undefined as unknown,
+}));
+
 vi.mock("@/features/users/use-users", () => ({
   useCurrentUser: () => ({ data: undefined, isLoading: false }),
-  useGetUserInvitationByToken: () => ({
-    data: invitation,
-    isLoading: false,
-    error: null,
-  }),
+  useGetUserInvitationByToken: () => invitationQuery.value ?? loaded,
   useValidateInvitationEmail: () => ({
     isPending: false,
     isSuccess: false,
@@ -89,7 +90,50 @@ describe("AcceptInvitePage", () => {
     asyncBehavior.email = "ok";
     asyncBehavior.otp = "ok";
     toast.mockClear();
+    invitationQuery.value = undefined;
     vi.useRealTimers();
+  });
+
+  it("offers a retry, not «invalid», when the invitation fails to load", async () => {
+    const refetch = vi.fn(async () => {
+      invitationQuery.value = undefined;
+    });
+    invitationQuery.value = {
+      data: undefined,
+      isLoading: false,
+      error: new TypeError("Failed to fetch"),
+      refetch,
+    };
+    renderWithIntl(<AcceptInvitePage />);
+    expect(
+      await screen.findByRole("heading", {
+        name: "Não foi possível abrir o convite",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Este convite não é válido")).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    });
+    expect(refetch).toHaveBeenCalled();
+    expect(
+      await screen.findByRole("heading", { name: "Confirme o seu email" }),
+    ).toBeTruthy();
+  });
+
+  it("keeps «invalid» when the API says the invitation does not exist", async () => {
+    invitationQuery.value = {
+      data: undefined,
+      isLoading: false,
+      error: new Error("Convite não encontrado"),
+      refetch: vi.fn(),
+    };
+    renderWithIntl(<AcceptInvitePage />);
+    expect(
+      await screen.findByRole("heading", { name: "Este convite não é válido" }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "Tentar novamente" }),
+    ).toBeNull();
   });
 
   async function openOtpStep() {

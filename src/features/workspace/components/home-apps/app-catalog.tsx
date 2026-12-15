@@ -9,6 +9,7 @@ import {
   IGRPIcon,
   IGRPInlineError,
   IGRPInputSearch,
+  IGRPLoadingState,
   Toggle,
   ToggleGroup,
   ToggleGroupItem,
@@ -100,6 +101,7 @@ export function AppCatalog() {
 
   const {
     data: allApps,
+    isPending,
     isError,
     error,
     refetch,
@@ -297,6 +299,8 @@ export function AppCatalog() {
           message={t("errorMessage")}
           onRetry={() => refetch()}
         />
+      ) : isPending ? (
+        <IGRPLoadingState label={t("loading")} variant="cards" />
       ) : apps.length === 0 ? (
         <IGRPEmptyState
           kind="no-data"

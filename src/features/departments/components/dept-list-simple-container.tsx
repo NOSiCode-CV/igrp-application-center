@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import {
+  IGRPInlineError,
   IGRPListToolbarSearch,
   IGRPLoadingState,
 } from "@igrp/igrp-framework-react-design-system";
@@ -26,17 +27,29 @@ export function DepartmentListSimple({ user }: { user?: IGRPUserDTO }) {
     data: currentUserDepts,
     isLoading: isLoadingMyDeps,
     error: errorMyDeps,
+    refetch: refetchMyDeps,
   } = useCurrentUserDepartments({ enabled: !user });
   const {
     data: userDepts,
     isLoading,
     error,
+    refetch,
   } = useUserDepartments(user?.id ?? "", {
     enabled: !!user?.id,
   });
 
   if (isLoadingMyDeps || (isLoading && !error && !errorMyDeps)) {
     return <IGRPLoadingState label={t("loading")} showLabel />;
+  }
+
+  const failed = user ? error : errorMyDeps;
+  if (failed) {
+    return (
+      <IGRPInlineError
+        message={t("loadError")}
+        onRetry={() => (user ? refetch() : refetchMyDeps())}
+      />
+    );
   }
 
   const departments = user ? userDepts : currentUserDepts;

@@ -158,3 +158,48 @@ describe("PermissionList refused actions", () => {
     reportError.mockRestore();
   });
 });
+
+// R14: error, first-time empty and no-results are three different screens.
+describe("PermissionList states", () => {
+  it("an error shows an alert with a retry, not the empty state", async () => {
+    const refetch = vi.fn();
+    state.assigned = {
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch,
+    };
+    try {
+      renderWithIntl(<PermissionList departmentCode="DEPT1" />, {
+        locale: "en",
+      });
+      const alert = screen.getByRole("alert");
+      expect(alert).toHaveTextContent(en.permissions.list.loadError);
+      expect(screen.queryByText(en.permissions.list.emptyTitle)).toBeNull();
+      await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+      expect(refetch).toHaveBeenCalled();
+    } finally {
+      state.assigned = null;
+    }
+  });
+
+  it("a search with no match says so and clears the search", async () => {
+    renderWithIntl(<PermissionList departmentCode="DEPT1" />, {
+      locale: "en",
+    });
+    fireEvent.change(
+      screen.getByRole("searchbox", {
+        name: en.permissions.list.searchPlaceholder,
+      }),
+      { target: { value: "zzz" } },
+    );
+    const status = screen.getByRole("status");
+    expect(status.getAttribute("data-kind")).toBe("no-results");
+    expect(status).toHaveTextContent("No permission matches “zzz”.");
+    expect(status).not.toHaveTextContent(en.permissions.list.emptyTitle);
+    await userEvent.click(
+      screen.getByRole("button", { name: en.common.actions.clearSearch }),
+    );
+    expect(screen.getByText("read_users")).toBeTruthy();
+  });
+});
