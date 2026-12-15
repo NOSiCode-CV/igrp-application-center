@@ -35,15 +35,16 @@ describe("callApi", () => {
     expect(call).not.toHaveBeenCalled();
   });
 
-  it("refuses quietly in preview mode, without a request or an error log", async () => {
+  // Under bypass getClientAccess hands back the preview fake: callApi uses it
+  // like any client, with no refusal of its own.
+  it("uses the client getClientAccess gives under preview mode", async () => {
     vi.stubEnv("IGRP_PREVIEW_MODE", "true");
     try {
-      const call = vi.fn();
-      const result = await callApi("x", call);
-      expect(result).toMatchObject({ success: false });
-      expect(result).not.toHaveProperty("status");
-      expect(call).not.toHaveBeenCalled();
-      expect(access.getClientAccess).not.toHaveBeenCalled();
+      const fake = { users: { getUsers: vi.fn(async () => ({ data: [1] })) } };
+      access.getClientAccess.mockResolvedValue(fake);
+      const result = await callApi("x", (client) => client.users.getUsers());
+      expect(result).toEqual({ success: true, data: [1] });
+      expect(fake.users.getUsers).toHaveBeenCalled();
       expect(console.error).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllEnvs();

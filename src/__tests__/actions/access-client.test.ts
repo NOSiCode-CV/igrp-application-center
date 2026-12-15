@@ -22,17 +22,22 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT:${url}`);
   },
 }));
-vi.mock("@igrp/platform-access-management-client-ts", () => ({
-  AccessManagementClient: { create: (config: unknown) => create(config) },
-  BaseApiClient: class {
-    constructor(config: unknown) {
-      baseConfigs.push(config);
-    }
-    put(...args: unknown[]) {
-      return put(...args);
-    }
-  },
-}));
+// The real enums stay: the preview fake's fixtures use them.
+vi.mock(
+  "@igrp/platform-access-management-client-ts",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    AccessManagementClient: { create: (config: unknown) => create(config) },
+    BaseApiClient: class {
+      constructor(config: unknown) {
+        baseConfigs.push(config);
+      }
+      put(...args: unknown[]) {
+        return put(...args);
+      }
+    },
+  }),
+);
 
 import {
   getClientAccess,
@@ -74,19 +79,15 @@ describe("getClientAccess", () => {
     await expect(getClientAccess()).rejects.toThrow("REDIRECT:/login");
   });
 
-  // The proxy sends /login back to / under bypass: a redirect here loops.
-  it("uses the preview stub under auth bypass instead of redirecting", async () => {
+  // Preview has no Access Management: the in-memory fake answers instead,
+  // without a session read or an SDK client.
+  it("returns the preview fake client under auth bypass", async () => {
     isAuthBypass.mockReturnValue(true);
-    serverSession.mockResolvedValue(null);
-    await getClientAccess();
+    const client = await getClientAccess();
     expect(serverSession).not.toHaveBeenCalled();
-    expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: "Bearer preview-token",
-        }),
-      }),
-    );
+    expect(create).not.toHaveBeenCalled();
+    const users = await client.users.getUsers();
+    expect(users.data.length).toBeGreaterThan(0);
   });
 });
 
