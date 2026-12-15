@@ -125,9 +125,8 @@ export function OAuthClientList() {
         onDelete: (row) => setDialog({ kind: "delete", row }),
         onCopy: copyClientId,
         linkUnknown,
-        applicationName: (code) => nameByCode.get(code),
       }),
-    [copyClientId, linkUnknown, nameByCode, t],
+    [copyClientId, linkUnknown, t],
   );
 
   return (
@@ -163,14 +162,19 @@ export function OAuthClientList() {
           }
         />
       ) : (
-        <IGRPDataTable<ClientRow, unknown>
-          showPagination
-          tableClassName="table-fixed"
-          tableHeaderClassName="bg-muted"
-          columns={columns}
-          data={filteredRows}
-          notFoundLabel={t("list.noMatches")}
-        />
+        <>
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {t("list.count", { count: filteredRows.length })}
+          </p>
+          <IGRPDataTable<ClientRow, unknown>
+            showPagination
+            tableClassName="table-fixed"
+            tableHeaderClassName="bg-muted"
+            columns={columns}
+            data={filteredRows}
+            notFoundLabel={t("list.noMatches")}
+          />
+        </>
       )}
 
       {dialog.kind === "activation" ? (

@@ -60,11 +60,17 @@ describe("ServiceAccountDeleteDialog", () => {
       />,
     );
     expect(
+      screen.getByRole("alertdialog", {
+        name: "Eliminar a conta de serviço «Nightly ETL»?",
+      }),
+    ).toBeInTheDocument();
+    expect(
       screen.getByRole("checkbox", { name: /Eliminar também o cliente OAuth/ }),
     ).toBeChecked();
+    // Board M17: the admin types the client ID.
     await userEvent.type(
-      screen.getByLabelText(/^Escreva Nightly ETL para confirmar/),
-      "Nightly ETL",
+      screen.getByLabelText(/^Escreva etl-runner-m2m para confirmar/),
+      "etl-runner-m2m",
     );
     await userEvent.click(
       screen.getByRole("button", { name: /Eliminar conta e cliente/ }),
@@ -89,8 +95,8 @@ describe("ServiceAccountDeleteDialog", () => {
       screen.getByRole("checkbox", { name: /Eliminar também o cliente OAuth/ }),
     );
     await userEvent.type(
-      screen.getByLabelText(/^Escreva Nightly ETL para confirmar/),
-      "Nightly ETL",
+      screen.getByLabelText(/^Escreva etl-runner-m2m para confirmar/),
+      "etl-runner-m2m",
     );
     await userEvent.click(
       screen.getByRole("button", { name: /^Eliminar conta$/ }),

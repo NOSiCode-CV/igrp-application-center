@@ -34,6 +34,15 @@ describe("accounts layout", () => {
   );
 
   it.each([
+    ["/settings/accounts/clients", "description"],
+    ["/settings/accounts/services", "servicesDescription"],
+  ])("describes what the tab on %s lists", async (path, description) => {
+    pathname.value = path;
+    renderWithIntl(await AccountsLayout({ children: <p>lista</p> }));
+    expect(screen.getByText(description)).toBeInTheDocument();
+  });
+
+  it.each([
     "/settings/accounts/clients/new",
     "/settings/accounts/clients/abc",
     "/settings/accounts/services/new",

@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 
 import {
-  Button,
+  IGRPButton,
   IGRPDetailPage,
+  type IGRPRowAction,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
@@ -57,6 +58,27 @@ export function ServiceAccountDetail({
     );
   }
 
+  // Activation and delete sit in the header's ⋯ menu (DS: destructive actions
+  // live there), not in a danger zone the board does not have.
+  const secondaryActions: IGRPRowAction[] = [
+    {
+      id: "toggle-active",
+      label: account.active ? t("shared.deactivate") : t("shared.activate"),
+      iconName: account.active ? "Lock" : "CircleCheck",
+      tone: account.active ? "destructive" : "default",
+      disabled: busy,
+      onSelect: () => setDialog("activation"),
+    },
+    {
+      id: "delete",
+      label: t("shared.delete"),
+      iconName: "Trash",
+      tone: "destructive",
+      disabled: busy,
+      onSelect: () => setDialog("delete"),
+    },
+  ];
+
   return (
     <IGRPDetailPage
       back={{ href: ROUTES.SERVICE_ACCOUNTS, label: t("detail.back") }}
@@ -74,10 +96,17 @@ export function ServiceAccountDetail({
           </>
         ),
         identifier: {
-          label: t("shared.clientId"),
+          label: t("detail.clientLabel"),
           value: account.clientId,
           copyable: true,
         },
+        // shortcut: jumps to the roles section, whose «Atribuir perfil» opens M22; lift the picker here if the header must open it directly.
+        actions: (
+          <IGRPButton asChild>
+            <a href="#sa-roles">{t("detail.editRoles")}</a>
+          </IGRPButton>
+        ),
+        secondaryActions,
       }}
       status="ready"
     >
@@ -88,58 +117,6 @@ export function ServiceAccountDetail({
           <ServiceAccountIdentityCard account={account} />
         </aside>
       </div>
-
-      <section aria-labelledby="danger-zone" className="flex flex-col gap-3">
-        <h3
-          id="danger-zone"
-          className="text-base font-semibold text-destructive"
-        >
-          {t("detail.dangerZone")}
-        </h3>
-        <div className="flex flex-col divide-y divide-destructive/20 rounded-xl border border-destructive/30 bg-card">
-          <div className="flex items-center gap-6 p-5">
-            <div className="flex flex-1 flex-col gap-1">
-              <span className="font-medium">
-                {account.active
-                  ? t("detail.deactivateTitle")
-                  : t("detail.activateTitle")}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {account.active
-                  ? t("detail.deactivateDescription", {
-                      clientId: account.clientId,
-                    })
-                  : t("detail.activateDescription", {
-                      clientId: account.clientId,
-                    })}
-              </span>
-            </div>
-            <Button
-              variant={account.active ? "outline" : "default"}
-              className={account.active ? "text-destructive" : undefined}
-              disabled={busy}
-              onClick={() => setDialog("activation")}
-            >
-              {account.active ? t("shared.deactivate") : t("shared.activate")}
-            </Button>
-          </div>
-          <div className="flex items-center gap-6 p-5">
-            <div className="flex flex-1 flex-col gap-1">
-              <span className="font-medium">{t("detail.deleteTitle")}</span>
-              <span className="text-sm text-muted-foreground">
-                {t("detail.deleteDescription")}
-              </span>
-            </div>
-            <Button
-              variant="destructive"
-              disabled={busy}
-              onClick={() => setDialog("delete")}
-            >
-              {t("shared.delete")}
-            </Button>
-          </div>
-        </div>
-      </section>
 
       {dialog === "activation" ? (
         <ServiceAccountActivationDialog

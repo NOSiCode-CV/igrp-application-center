@@ -1140,16 +1140,17 @@
   },
   "accounts": {
     "layout": {
-      "title": "Clients OAuth et comptes de service",
-      "description": "Identités qui accèdent aux API iGRP : clients OAuth et comptes de service qui les encapsulent."
+      "title": "Comptes et services",
+      "description": "Applications et systèmes qui accèdent aux API de l’entité.",
+      "servicesDescription": "Systèmes qui accèdent aux API sans utilisateur."
     },
     "tabs": {
-      "label": "Sections clients OAuth et comptes de service",
+      "label": "Sections des comptes et services",
       "oauthClients": "Clients OAuth",
       "serviceAccounts": "Comptes de service"
     },
     "cells": {
-      "copyClientId": "Copier le client ID {clientId}",
+      "copyClientId": "Copier l’ID du client {clientId}",
       "noApplication": "Aucune application"
     }
   },
@@ -1261,23 +1262,27 @@
     "actions": {
       "cancel": "Annuler",
       "viewDetails": "Voir les détails",
-      "copyClientId": "Copier le client ID",
+      "copyClientId": "Copier l’ID du client",
       "activate": "Activer",
       "deactivate": "Désactiver",
       "delete": "Supprimer",
-      "rotateSecret": "Générer un nouveau secret",
-      "finish": "Terminer",
+      "rotateSecret": "Renouveler le secret",
       "close": "Fermer",
       "saveChanges": "Enregistrer les modifications"
     },
     "secret": {
-      "label": "Client secret",
+      "label": "Secret du client",
       "warningTitle": "Ce secret ne sera plus affiché.",
       "warningBody": "Ni à vous, ni à un autre administrateur. Conservez-le dès maintenant dans votre gestionnaire de secrets.",
-      "confirmLabel": "J’ai conservé le secret dans un endroit sûr"
+      "confirmLabel": "J’ai conservé le secret dans un endroit sûr",
+      "title": "Enregistrez le secret du client",
+      "description": "Le secret n’est affiché que maintenant. Enregistrez-le dans un coffre de secrets avant de quitter cette page.",
+      "clientId": "ID du client",
+      "copy": "Copier",
+      "saved": "J’ai enregistré le secret"
     },
     "kind": {
-      "web": "Application web",
+      "web": "Confidentiel",
       "machine": "Machine"
     },
     "badge": {
@@ -1302,21 +1307,21 @@
     },
     "copy": {
       "successTitle": "Copié",
-      "successDescription": "Client ID {clientId} copié.",
+      "successDescription": "ID du client {clientId} copié.",
       "errorTitle": "Impossible de copier",
-      "errorDescription": "Sélectionnez le client ID et copiez-le manuellement."
+      "errorDescription": "Sélectionnez l’ID du client et copiez-le manuellement."
     },
     "validation": {
       "ttlInteger": "Utilisez un nombre entier de secondes.",
-      "clientIdRequired": "Indiquez le client ID.",
+      "clientIdRequired": "Indiquez l’ID du client.",
       "clientIdMax": "100 caractères maximum.",
       "clientIdPattern": "Utilisez des minuscules, des chiffres et des traits d’union (ex. : my-invoice).",
       "nameRequired": "Indiquez le nom.",
       "nameMax": "255 caractères maximum.",
       "descriptionMax": "140 caractères maximum.",
-      "grantTypesRequired": "Choisissez au moins un grant type.",
+      "grantTypesRequired": "Choisissez au moins un type d’autorisation.",
       "redirectRequired": "Ajoutez au moins un URI de redirection.",
-      "scopesRequired": "Indiquez au moins un scope.",
+      "scopesRequired": "Choisissez au moins une portée.",
       "redirectNotAllowed": "« {uri} » n’est pas autorisé. Utilisez https:// (ou http://localhost).",
       "noWhitespace": "Pas d’espaces. Appuyez sur Entrée après chaque valeur."
     },
@@ -1324,36 +1329,34 @@
       "accountsErrorTitle": "Impossible de vérifier les comptes de service.",
       "accountsErrorMessage": "La suppression, l’activation et la désactivation sont indisponibles tant que la vérification n’a pas abouti.",
       "emptyTitle": "Il n’y a pas encore de clients OAuth",
-      "emptyDescription": "Un client OAuth est une application ou un service enregistré pour demander des jetons au serveur d’autorisation iGRP.",
-      "emptyAction": "Enregistrer le premier client",
-      "noMatches": "Aucun client ne correspond aux filtres."
+      "emptyDescription": "Enregistrez un client pour qu’une application puisse se connecter ou qu’un système accède aux API.",
+      "emptyAction": "Enregistrer un client",
+      "noMatches": "Aucun client ne correspond aux filtres.",
+      "count": "{count, plural, =0 {Aucun client} one {# client} other {# clients}}"
     },
     "toolbar": {
-      "searchPlaceholder": "Rechercher par nom ou client ID…",
+      "searchPlaceholder": "Rechercher par nom ou ID du client…",
       "application": "Application",
       "applicationSearch": "Rechercher des applications…",
       "applicationEmpty": "Aucune application trouvée.",
-      "kind": "Type",
+      "kind": "Type de client",
       "status": "Statut",
       "register": "Enregistrer un client"
     },
     "columns": {
       "client": "Client",
       "kind": "Type",
-      "serviceAccount": "Compte de service",
-      "application": "Application",
       "status": "Statut",
       "actions": "Actions",
-      "toVerify": "À vérifier",
-      "noAccount": "Aucun compte"
+      "grantTypes": "Types d’autorisation"
     },
     "activation": {
-      "titleActivate": "Activer le client",
+      "titleActivate": "Activer {name} ?",
       "titleDeactivate": "Désactiver {name} ?",
-      "descActivateLinked": "Le client et le compte de service « {name} » peuvent de nouveau s’authentifier.",
-      "descActivate": "Le client peut de nouveau demander des jetons.",
-      "descDeactivateLinked": "Le client et le compte de service « {name} » ne peuvent plus s’authentifier tant qu’ils ne sont pas réactivés.",
-      "descDeactivate": "Les applications qui utilisent ce client ne peuvent plus s’authentifier. Vous pourrez le réactiver plus tard.",
+      "descActivateLinked": "Les applications qui utilisent ce client et le compte de service « {name} » peuvent de nouveau s’authentifier.",
+      "descActivate": "Les applications qui utilisent ce client peuvent de nouveau se connecter.",
+      "descDeactivateLinked": "Les applications qui utilisent ce client et le compte de service « {name} » ne peuvent plus s’authentifier jusqu’à sa réactivation. La configuration et le secret sont conservés.",
+      "descDeactivate": "Les applications qui utilisent ce client ne peuvent plus se connecter jusqu’à sa réactivation. La configuration et le secret sont conservés.",
       "toastActivated": "Client activé",
       "toastDeactivated": "Client désactivé",
       "errorActivate": "Impossible d’activer",
@@ -1363,20 +1366,20 @@
       "retry": "{error} Réessayez.",
       "stepClient": "client OAuth",
       "stepServiceAccount": "compte de service",
-      "confirmDeactivate": "Désactiver le client"
+      "confirmDeactivate": "Désactiver le client",
+      "confirmActivate": "Activer le client"
     },
     "delete": {
       "errorTitle": "Impossible de supprimer",
       "linkedError": "Ce client a un compte de service associé. Supprimez d’abord le compte de service.",
       "successTitle": "Client supprimé",
-      "description": "L’enregistrement est supprimé et les identifiants cessent de fonctionner immédiatement. Il est impossible de le récupérer.",
-      "header": "Supprimer le client OAuth"
+      "description": "L’enregistrement est supprimé et les identifiants cessent immédiatement de fonctionner. Cette action est irréversible.",
+      "header": "Supprimer le client « {name} » ?"
     },
     "rotate": {
-      "confirmTitle": "Générer un nouveau secret",
+      "confirmTitle": "Générer un nouveau secret pour « {name} » ?",
       "errorTitle": "Impossible de générer un nouveau secret",
       "doneTitle": "Nouveau secret généré",
-      "doneWithSecret": "L’ancien secret de <id>{clientId}</id> ne fonctionne plus. Mettez à jour les applications qui utilisent ce client.",
       "doneWithoutSecret": "L’ancien secret de <id>{clientId}</id> ne fonctionne plus. Le serveur n’a pas renvoyé le nouveau secret.",
       "missingAlert": "Générez un autre secret. D’ici là, aucune application ne peut s’authentifier avec ce client.",
       "closeTitle": "Fermer sans enregistrer le secret ?",
@@ -1386,28 +1389,30 @@
       "consequences": {
         "secret": "Le secret actuel cesse de fonctionner immédiatement.",
         "tokens": "Les jetons déjà émis restent valides jusqu’à leur expiration.",
-        "clientId": "L’ID du client ne change pas."
+        "clientId": "L’ID du client ne change pas.",
+        "secretLinked": "Le secret actuel cesse immédiatement de fonctionner, aussi pour le compte de service « {name} »."
       },
-      "consequenceLinked": "Il cesse aussi de fonctionner pour le compte de service {name}."
+      "confirmAction": "Générer un nouveau secret"
     },
     "create": {
       "noteInfo": "Le secret n’est affiché qu’une seule fois, à la fin de l’enregistrement.",
       "title": "Enregistrer un client OAuth",
       "submit": "Enregistrer le client",
       "submitting": "Enregistrement…",
-      "conflict": "Un client avec ce client ID existe déjà.",
+      "conflict": "Un client avec cet ID existe déjà. Utilisez un autre ID.",
       "errorTitle": "Impossible d’enregistrer le client",
       "leaveDescription": "Les données saisies n’ont pas encore été enregistrées. Si vous quittez maintenant, vous les perdrez.",
       "doneTitle": "Client enregistré",
-      "doneWithSecret": "Le client <id>{clientId}</id> peut désormais demander des jetons. Conservez les identifiants avant de quitter.",
       "doneWithoutSecret": "Le client <id>{clientId}</id> a été enregistré, mais le serveur n’a pas renvoyé le secret. Générez un nouveau secret dans les détails du client avant de l’utiliser.",
       "rotateHint": "Si le secret est exposé, générez-en un nouveau dans les détails du client.",
-      "finish": "Voir le client",
-      "back": "Clients OAuth",
-      "secretLeave": "Le secret ne sera plus affiché. Si vous ne l’avez pas enregistré, vous devrez en générer un autre."
+      "finish": "Ouvrir le client",
+      "back": "Retour aux clients OAuth",
+      "secretLeave": "Le secret de « {name} » ne sera plus affiché. Si vous ne l’avez pas enregistré, vous devrez en générer un autre dans le détail du client.",
+      "errorSummary": "Corrigez {count, plural, =0 {les champs} one {# champ} other {# champs}} pour enregistrer le client.",
+      "errorSummaryHint": "Chaque erreur se trouve à côté de son champ."
     },
     "detail": {
-      "back": "Clients OAuth",
+      "back": "Retour aux clients OAuth",
       "duplicateAccounts": "Ce client a plus d’un compte de service associé. Cela ne devrait pas arriver. Contactez l’assistance.",
       "saveErrorTitle": "Impossible d’enregistrer",
       "savedTitle": "Modifications enregistrées",
@@ -1415,19 +1420,20 @@
       "recordDescription": "Quand ce client a été enregistré et modifié pour la dernière fois.",
       "createdAt": "Créé le",
       "updatedAt": "Mis à jour le",
-      "dangerZone": "Zone de danger",
-      "rotateDescription": "Le secret actuel cesse de fonctionner immédiatement. Utilisez cette action si le secret a été exposé ou perdu.",
-      "deactivateLinked": "Désactive aussi le compte de service « {name} ». L’identité ne peut plus s’authentifier.",
-      "deleteTitle": "Supprimer le client",
-      "deleteDescription": "Supprime l’enregistrement. Les identifiants cessent de fonctionner immédiatement et il est impossible de le récupérer.",
-      "secretTerm": "Client secret",
-      "secretDescription": "Affiché une seule fois, à l’enregistrement ou à la génération d’un nouveau secret.",
+      "secretDescription": "Conservé de façon sécurisée ; il ne peut plus être affiché. Si vous l’avez perdu, générez-en un nouveau.",
       "breadcrumbSettings": "Paramètres",
-      "breadcrumbAccounts": "Clients OAuth et comptes de service",
+      "breadcrumbAccounts": "Comptes et services",
       "loading": "Chargement du client OAuth…",
       "notFoundTitle": "Client introuvable",
       "notFoundDescription": "Ce client OAuth n’existe pas ou a été supprimé. Retournez à la liste pour en choisir un autre.",
-      "loadError": "Impossible de charger le client OAuth."
+      "loadError": "Impossible de charger le client OAuth.",
+      "breadcrumbClients": "Clients OAuth",
+      "breadcrumbNew": "Nouveau",
+      "configTitle": "Configuration",
+      "grantTypes": "Types d’autorisation",
+      "ttlAccess": "Jeton d’accès {value}",
+      "ttlRefresh": "jeton de rafraîchissement {value}",
+      "secretValue": "Valeur"
     },
     "serviceAccount": {
       "title": "Compte de service",
@@ -1439,7 +1445,7 @@
     "form": {
       "basicTitle": "Informations de base",
       "basicDescription": "Comment le client est identifié sur le serveur d’autorisation.",
-      "clientIdRequired": "Client ID *",
+      "clientIdRequired": "ID du client *",
       "clientIdHelpCreate": "Minuscules, chiffres et traits d’union. Ne peut pas être modifié par la suite.",
       "name": "Nom *",
       "description": "Description",
@@ -1449,27 +1455,44 @@
       "applicationEmpty": "Aucune application trouvée.",
       "applicationHelp": "L’application à laquelle ce client appartient. Un compte de service en hérite.",
       "applicationLocked": "Fixe tant que le compte de service « {name} » existe.",
-      "grantsTitle": "Grant types",
+      "grantsTitle": "Type d’autorisation (grant type)",
       "grantsDescription": "Comment ce client obtient des jetons. Les sections ci-dessous changent selon le choix.",
-      "grantFixed": "Fixe pour les comptes de service.",
       "grantLocked": "Requis tant que le compte de service « {name} » existe.",
-      "redirectsTitle": "Redirect URIs",
-      "redirectsDescription": "Où le serveur renvoie l’utilisateur après la connexion. Apparaît parce que <mono>authorization_code</mono> est actif.",
+      "redirectsTitle": "URI de redirection",
+      "redirectsDescription": "Où le serveur renvoie l’utilisateur après la connexion. Affiché parce que le code d’autorisation est actif.",
       "redirectsLabel": "URI de redirection *",
       "redirectsPlaceholder": "Ajouter un URI…",
       "redirectsHelp": "Appuyez sur Entrée après chaque URI. Uniquement https://, sauf http://localhost.",
-      "scopesTitle": "Scopes",
-      "scopesDescription": "Informations que le client peut demander.",
-      "scopesPlaceholder": "Ajouter un scope…",
-      "scopesHelp": "Appuyez sur Entrée pour ajouter chaque valeur.",
-      "scopesHelpMachine": "Un client machine a besoin d’au moins un scope, par exemple le nom de l’API à laquelle il accède.",
+      "scopesTitle": "Portées (scopes)",
+      "scopesDescription": "Informations et API auxquelles le client peut accéder.",
+      "scopesPlaceholder": "Ajouter une portée…",
+      "scopesHelp": "Au moins une portée. Appuyez sur Entrée après chaque valeur.",
+      "scopesHelpMachine": "Au moins une portée. Les clients machine commencent avec igrp.api.read, qui permet seulement la lecture.",
       "ttlTitle": "Durée de vie des jetons",
       "ttlDescription": "Laissez vide pour utiliser les valeurs du serveur.",
-      "ttlAccessToken": "Access token",
-      "ttlRefreshToken": "Refresh token",
-      "ttlAuthorizationCode": "Authorization code",
+      "ttlAccessToken": "Jeton d’accès",
+      "ttlRefreshToken": "Jeton de rafraîchissement",
+      "ttlAuthorizationCode": "Code d’autorisation",
       "seconds": "secondes",
-      "ttlEquals": "= {value}"
+      "ttlEquals": "= {value}",
+      "kindLabel": "Type de client",
+      "kindWebHelp": "Serveur qui conserve le secret.",
+      "kindMachineHelp": "De service à service, sans utilisateur.",
+      "grantMachineOnly": "Pour les clients machine, c’est le seul type possible ; il n’y a rien à choisir.",
+      "scopesInitial": "Portée initiale",
+      "scopesHelpWizard": "Le client commence avec une portée de lecture ; les profils et les permissions du compte se définissent à l’étape suivante."
+    },
+    "grantNames": {
+      "authorizationCode": "Code d’autorisation",
+      "refreshToken": "Jeton de rafraîchissement",
+      "clientCredentials": "Identifiants du client",
+      "deviceCode": "Code d’appareil"
+    },
+    "grantLabels": {
+      "authorizationCode": "Code d’autorisation (authorization code)",
+      "refreshToken": "Jeton de rafraîchissement (refresh token)",
+      "clientCredentials": "Identifiants du client (client credentials)",
+      "deviceCode": "Code d’appareil (device code)"
     }
   },
   "audit": {
@@ -1809,7 +1832,7 @@
     "meta": {
       "listTitle": "Comptes de service",
       "listDescription": "Systèmes qui accèdent aux API sans utilisateur.",
-      "newTitle": "Nouveau compte de service",
+      "newTitle": "Créer un compte de service",
       "detailTitle": "{name} · Comptes de service",
       "detailFallback": "Compte de service"
     },
@@ -1846,8 +1869,8 @@
       "name": "Nom *",
       "description": "Description",
       "status": "Statut",
-      "clientId": "Client ID",
-      "copyClientId": "Copier le client ID",
+      "clientId": "ID du client",
+      "copyClientId": "Copier l’ID du client",
       "noApplication": "Aucune application"
     },
     "accessSummary": "{roles, plural, =0 {{direct, plural, =0 {Aucun accès} one {# permission directe} other {# permissions directes}}} one {# rôle{direct, plural, =0 {} one { · # permission directe} other { · # permissions directes}}} other {# rôles{direct, plural, =0 {} one { · # permission directe} other { · # permissions directes}}}}",
@@ -1860,7 +1883,7 @@
     "list": {
       "emptyTitle": "Il n’y a pas encore de compte de service",
       "emptyDescription": "Un compte de service donne des profils et des permissions à un système qui accède aux API sans utilisateur. Il utilise un client OAuth de type machine.",
-      "emptyAction": "Créer le premier compte de service",
+      "emptyAction": "Créer un compte de service",
       "noMatches": "Aucun compte ne correspond aux filtres."
     },
     "toolbar": {
@@ -1871,12 +1894,11 @@
       "statusActive": "Active",
       "statusInactive": "Inactive",
       "clear": "Effacer",
-      "create": "Nouveau compte de service"
+      "create": "Créer un compte de service"
     },
     "columns": {
-      "account": "Compte",
+      "account": "Compte de service",
       "client": "Client OAuth",
-      "application": "Application",
       "access": "Accès",
       "status": "Statut",
       "actions": "Actions",
@@ -1884,19 +1906,15 @@
       "rolesPopover": "Rôles"
     },
     "detail": {
-      "back": "Comptes de service",
-      "dangerZone": "Zone de danger",
-      "activateTitle": "Activer le compte",
-      "deactivateTitle": "Désactiver le compte",
-      "activateDescription": "Réactive aussi le client OAuth {clientId}.",
-      "deactivateDescription": "Désactive aussi le client OAuth {clientId}. L’identité ne peut plus s’authentifier.",
-      "deleteTitle": "Supprimer le compte",
-      "deleteDescription": "Supprime le compte et, par défaut, le client OAuth. Il est impossible de les récupérer.",
+      "back": "Retour aux comptes de service",
       "breadcrumbSettings": "Paramètres",
-      "breadcrumbAccounts": "Clients OAuth et comptes de service",
+      "breadcrumbAccounts": "Comptes et services",
       "notFoundTitle": "Compte de service introuvable",
       "notFoundDescription": "Ce compte de service n’existe pas ou a été supprimé. Revenez à la liste pour en choisir un autre.",
-      "loadError": "Impossible de charger le compte de service."
+      "loadError": "Impossible de charger le compte de service.",
+      "breadcrumbServices": "Comptes de service",
+      "clientLabel": "Client",
+      "editRoles": "Modifier les profils"
     },
     "clientCard": {
       "open": "Ouvrir le client",
@@ -1946,9 +1964,9 @@
       "updated": "Permissions mises à jour"
     },
     "rolePicker": {
-      "title": "Attribuer des rôles",
-      "description": "Les rôles des autres départements ne sont pas modifiés ici.",
-      "confirm": "Enregistrer les rôles",
+      "title": "Attribuer des profils à {name}",
+      "description": "Choisissez le département et les profils.",
+      "confirm": "Attribuer des profils",
       "scopeLabel": "Département",
       "loadError": "Impossible de charger la liste.",
       "empty": "Ce département n’a aucun profil."
@@ -1962,10 +1980,10 @@
       "empty": "Ce département n’a aucune permission."
     },
     "activation": {
-      "titleActivate": "Activer le compte de service",
+      "titleActivate": "Activer {name} ?",
       "titleDeactivate": "Désactiver {name} ?",
-      "descActivate": "Le compte « {name} » et le client OAuth {clientId} peuvent de nouveau s’authentifier.",
-      "descDeactivate": "Le compte « {name} » et le client OAuth {clientId} ne peuvent plus s’authentifier tant qu’ils ne sont pas réactivés.",
+      "descActivate": "Le système peut de nouveau obtenir des jetons avec ce compte. Le client OAuth {clientId} est aussi activé.",
+      "descDeactivate": "Le système ne peut plus obtenir de jetons avec ce compte jusqu’à sa réactivation. Le client OAuth {clientId} est aussi désactivé.",
       "toastActivated": "Compte activé",
       "toastDeactivated": "Compte désactivé",
       "errorActivate": "Impossible d’activer (échec : {step})",
@@ -1973,7 +1991,8 @@
       "retry": "{error} Réessayez.",
       "stepClient": "client OAuth",
       "stepServiceAccount": "compte de service",
-      "confirmDeactivate": "Désactiver le compte"
+      "confirmDeactivate": "Désactiver le compte",
+      "confirmActivate": "Activer le compte"
     },
     "delete": {
       "successBoth": "Compte et client supprimés",
@@ -1982,8 +2001,8 @@
       "clientFailedTitle": "Le compte a été supprimé, pas le client",
       "clientFailedDescription": "Supprimez le client OAuth {clientId} dans la page Clients OAuth. {error}",
       "errorTitle": "Impossible de supprimer",
-      "description": "Le compte cesse d’exister, avec les rôles et permissions qu’il avait. Il est impossible de le récupérer.",
-      "header": "Supprimer le compte de service",
+      "description": "Les profils et les permissions du compte sont supprimés. Cette action est irréversible.",
+      "header": "Supprimer le compte de service « {name} » ?",
       "buttonBoth": "Supprimer le compte et le client",
       "buttonAccount": "Supprimer le compte",
       "alsoClient": "Supprimer aussi le client OAuth <mono>{clientId}</mono>",
@@ -1992,25 +2011,29 @@
     "wizard": {
       "stepAccess": "Rôles et permissions",
       "noteInfo": "Rien n’est créé avant la confirmation à la dernière étape.",
-      "unavailable": "Ce client ne peut pas recevoir de compte de service : il en a déjà un, ou n’utilise pas client_credentials. Choisissez-en un autre à l’étape 1.",
+      "unavailable": "Ce client ne peut pas recevoir de compte de service : il en a déjà un, ou il n’utilise pas les identifiants du client. Choisissez-en un autre à l’étape 2.",
       "newSummary": "Nouveau : {clientId}",
       "submitNoteNew": "Enregistre le client OAuth et crée le compte. Le secret du nouveau client n’est affiché qu’une seule fois, juste après.",
       "submitNoteExisting": "Crée le compte de service lié au client choisi.",
       "failedTitle": "Impossible de créer le compte",
-      "alreadyHasAccount": "Ce client OAuth a déjà un compte de service. Choisissez un autre client à l’étape 1.",
+      "alreadyHasAccount": "Ce client OAuth a déjà un compte de service. Choisissez un autre client à l’étape 2.",
       "createdTitle": "Compte de service créé",
-      "leaveDescription": "Les données saisies n’ont pas encore été enregistrées. Si vous quittez maintenant, vous les perdrez."
+      "leaveDescription": "Les données saisies n’ont pas encore été enregistrées. Si vous quittez maintenant, vous les perdrez.",
+      "stepIdentity": "Données du compte",
+      "previous": "Précédent"
     },
     "clientStep": {
       "description": "Le compte s’authentifie avec ce client. Seuls les clients de type machine sans compte de service sont proposés.",
       "modeExisting": "Utiliser un client OAuth existant",
-      "modeNew": "Enregistrer un nouveau client OAuth",
+      "modeNew": "Enregistrer un nouveau client",
       "placeholder": "Sélectionner un client",
       "search": "Rechercher un client…",
       "empty": "Aucun client trouvé.",
-      "loadError": "Impossible de charger les clients OAuth.",
-      "noneReason": "Il n’y a aucun client machine sans compte de service. Enregistrez-en un nouveau.",
-      "pickRequired": "Choisissez un client pour continuer."
+      "loadError": "Impossible de charger les clients disponibles.",
+      "noneReason": "Aucun client machine libre : tous ont déjà un compte de service.",
+      "pickRequired": "Choisissez un client pour continuer.",
+      "modeNewHelp": "Crée un client de type machine pour ce compte uniquement.",
+      "loadErrorHint": "Vous pouvez réessayer ou enregistrer un nouveau client."
     },
     "identityStep": {
       "description": "Comment ce compte apparaît aux administrateurs.",

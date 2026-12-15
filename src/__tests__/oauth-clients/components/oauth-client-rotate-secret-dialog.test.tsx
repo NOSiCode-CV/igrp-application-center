@@ -79,37 +79,43 @@ describe("OAuthClientRotateSecretDialog", () => {
     warn.mockRestore();
   });
 
-  it("asks first, naming the linked service account", () => {
+  it("asks first, naming the client and the linked service account", () => {
     renderDialog("Faturação batch");
-    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(
+      screen.getByRole("alertdialog", {
+        name: "Gerar um novo segredo para «my-invoice»?",
+      }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Também deixa de funcionar para a conta de serviço Faturação batch\./,
+        "O segredo atual deixa de funcionar de imediato, também para a conta de serviço «Faturação batch».",
       ),
     ).toBeInTheDocument();
     expect(rotateOAuthClientSecret).not.toHaveBeenCalled();
   });
 
-  it("shows the new secret once, with Concluir disabled until confirmed", async () => {
+  it("shows the new secret once and closes on «Já guardei o segredo»", async () => {
     vi.mocked(rotateOAuthClientSecret).mockResolvedValueOnce({
       success: true,
       data: { ...CLIENT, clientSecret: "n3w" },
     });
-    renderDialog();
+    const { onOpenChange } = renderDialog();
     await userEvent.click(confirmButton());
 
     expect(
-      await screen.findByText("Este segredo não volta a ser mostrado."),
+      await screen.findByRole("dialog", {
+        name: "Guarde o segredo do cliente",
+      }),
     ).toBeInTheDocument();
     expect(rotateOAuthClientSecret).toHaveBeenCalledWith("u1");
-    const done = screen.getByRole("button", { name: "Concluir" });
-    expect(done).toBeDisabled();
-    await userEvent.click(
-      screen.getByRole("checkbox", {
-        name: "Guardei o segredo num local seguro",
-      }),
+    expect(screen.getByLabelText("Segredo do cliente")).toHaveAttribute(
+      "type",
+      "password",
     );
-    await waitFor(() => expect(done).toBeEnabled());
+    await userEvent.click(
+      screen.getByRole("button", { name: "Já guardei o segredo" }),
+    );
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
   it("drops the new secret from the mutation cache once shown", async () => {
@@ -119,7 +125,7 @@ describe("OAuthClientRotateSecretDialog", () => {
     });
     const { qc } = renderDialog();
     await userEvent.click(confirmButton());
-    await screen.findByText("Este segredo não volta a ser mostrado.");
+    await screen.findByText("Guarde o segredo do cliente");
     for (const m of qc.getMutationCache().getAll()) {
       expect(JSON.stringify(m.state.data ?? null)).not.toContain("n3w");
     }
@@ -132,7 +138,7 @@ describe("OAuthClientRotateSecretDialog", () => {
     });
     const { onOpenChange } = renderDialog();
     await userEvent.click(confirmButton());
-    await screen.findByText("Este segredo não volta a ser mostrado.");
+    await screen.findByText("Guarde o segredo do cliente");
 
     await userEvent.keyboard("{Escape}");
 
@@ -146,7 +152,7 @@ describe("OAuthClientRotateSecretDialog", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Voltar ao segredo" }),
     );
-    expect(screen.getByLabelText("Client secret")).toBeInTheDocument();
+    expect(screen.getByLabelText("Segredo do cliente")).toBeInTheDocument();
   });
 
   it("says so when the server returns no secret", async () => {
@@ -183,7 +189,7 @@ describe("OAuthClientRotateSecretDialog", () => {
     report.mockRestore();
     expect(confirmButton()).toBeInTheDocument();
     expect(
-      screen.queryByText("Este segredo não volta a ser mostrado."),
+      screen.queryByText("Guarde o segredo do cliente"),
     ).not.toBeInTheDocument();
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
