@@ -91,7 +91,9 @@ describe("AccountsTabs", () => {
     pathname.value = "/settings/accounts/clients";
     renderWithIntl(<AccountsTabs />);
     expect(
-      screen.getByRole("navigation", { name: "Secções de clientes OAuth e contas de serviço" }),
+      screen.getByRole("navigation", {
+        name: "Secções de clientes OAuth e contas de serviço",
+      }),
     ).toBeVisible();
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
