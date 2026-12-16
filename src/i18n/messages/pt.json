@@ -122,7 +122,7 @@
       "permissionRemovalUnconfirmed": "Não foi possível confirmar qual permissão remover. Nada foi alterado. Remova-a pelo seletor de permissões.",
       "permissionRollbackFailed": "Não foi possível confirmar qual permissão foi removida, nem repor as anteriores. Verifique as permissões desta conta de serviço.",
       "clientForbidden": "Não tem permissão para esta ação sobre clientes e contas de serviço.",
-      "clientCredentialsRequired": "Uma conta de serviço exige o grant type client_credentials."
+      "clientCredentialsRequired": "Uma conta de serviço exige o tipo de concessão client_credentials."
     }
   },
   "users": {
@@ -1887,7 +1887,7 @@
       "noMatches": "Nenhuma conta corresponde aos filtros."
     },
     "toolbar": {
-      "searchPlaceholder": "Pesquisar por nome ou client ID…",
+      "searchPlaceholder": "Pesquisar por nome ou ID do cliente…",
       "application": "Aplicação",
       "applicationSearch": "Pesquisar aplicações…",
       "applicationEmpty": "Nenhuma aplicação encontrada.",
@@ -1921,7 +1921,7 @@
       "errorTitle": "Não foi possível carregar o cliente OAuth.",
       "errorMessage": "Tente novamente. Se o problema persistir, contacte o suporte.",
       "name": "Nome",
-      "grantType": "Grant type",
+      "grantType": "Tipo de concessão",
       "grantFixed": "Fixo enquanto esta conta existir."
     },
     "identityCard": {

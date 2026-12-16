@@ -27,19 +27,8 @@ const ALLOWED = new Set([
   "Access Management",
   "johndoe", // example placeholders
   "page-slug",
-  // OAuth protocol terms, kept in English in every language (oauth-clients)
-  "Client ID",
-  "Client ID *",
-  "Client secret",
-  "Grant types",
-  "Grant type",
   "via {roles}", // same word in pt and en (service-accounts)
   "{name} · {clientId}", // label made only of placeholders (service-accounts)
-  "Redirect URIs",
-  "Scopes",
-  "Access token",
-  "Refresh token",
-  "Authorization code",
   "= {value}",
 ]);
 
