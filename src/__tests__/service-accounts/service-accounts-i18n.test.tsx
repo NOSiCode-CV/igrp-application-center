@@ -47,6 +47,7 @@ import { ServiceAccountWizard } from "@/features/service-accounts/components/wiz
 import { serviceAccountKeys } from "@/features/service-accounts/query-keys";
 
 import { renderWithIntl } from "../helpers/intl";
+import { useWideViewport } from "../helpers/viewport";
 
 const ACCOUNT: ServiceAccountDTO = {
   id: "sa1",
@@ -80,6 +81,8 @@ function queryClient() {
 }
 
 afterEach(cleanup);
+
+useWideViewport();
 
 describe("service-accounts in English", () => {
   it("renders the list", () => {

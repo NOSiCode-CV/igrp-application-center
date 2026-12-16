@@ -133,7 +133,8 @@ export function getServiceAccountColumns({
         />
       ),
       cell: ({ row }) => (
-        <div className="flex min-w-0 flex-col gap-0.5">
+        // A span: on a phone the DS card title is a <p>.
+        <span className="flex min-w-0 flex-col gap-0.5">
           <IdentityName href={`${ROUTES.SERVICE_ACCOUNTS}/${row.original.id}`}>
             {row.original.name}
           </IdentityName>
@@ -142,7 +143,7 @@ export function getServiceAccountColumns({
               {row.original.description}
             </span>
           ) : null}
-        </div>
+        </span>
       ),
       size: 280,
     },
@@ -183,6 +184,7 @@ export function getServiceAccountColumns({
       ),
       cell: ({ row }) => <ActiveBadge active={row.original.active} feminine />,
       size: 100,
+      meta: { mobileStatus: true },
     },
     {
       id: "actions",
@@ -192,6 +194,7 @@ export function getServiceAccountColumns({
       ),
       enableSorting: false,
       size: 56,
+      meta: { isActionsColumn: true },
     },
   ];
 }

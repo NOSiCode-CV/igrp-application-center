@@ -122,6 +122,7 @@ export function ServiceAccountList() {
       ) : (
         <IGRPDataTable<ServiceAccountDTO, unknown>
           showPagination
+          mobile="cards"
           tableClassName="table-fixed"
           tableHeaderClassName="bg-muted"
           columns={columns}

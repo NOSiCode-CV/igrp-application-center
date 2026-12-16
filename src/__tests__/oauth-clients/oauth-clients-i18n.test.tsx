@@ -30,6 +30,7 @@ import { oauthClientKeys } from "@/features/oauth-clients/query-keys";
 import { serviceAccountKeys } from "@/features/service-accounts/query-keys";
 
 import { renderWithIntl } from "../helpers/intl";
+import { useWideViewport } from "../helpers/viewport";
 
 const CLIENT: OAuthClientDTO = {
   id: "c1",
@@ -56,6 +57,8 @@ function queryClient() {
 }
 
 afterEach(cleanup);
+
+useWideViewport();
 
 describe("oauth-clients in English", () => {
   it("renders the list", () => {
