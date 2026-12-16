@@ -140,3 +140,22 @@ describe("RolePickerDialog", () => {
     ).toBeInTheDocument();
   });
 });
+
+// Board T17 and R28: the account's roles read by name, grouped by department name.
+describe("ServiceAccountRolesSection", () => {
+  it("lists roles and their department by name, never by code", () => {
+    renderWithIntl(
+      <ServiceAccountRolesSection
+        account={{ id: "sa1", name: "Conta", roleIds: [1] } as never}
+        roles={[{ ...ROLES[0], permissions: ["a", "b"] }] as never}
+        isLoading={false}
+        isError={false}
+        onRetry={() => {}}
+      />,
+    );
+    expect(screen.getByText("Recursos Humanos")).toBeInTheDocument();
+    expect(screen.getByText("Gestor")).toBeInTheDocument();
+    expect(screen.queryByText("RH_GESTOR")).toBeNull();
+    expect(screen.queryByText("DEPT_RH")).toBeNull();
+  });
+});

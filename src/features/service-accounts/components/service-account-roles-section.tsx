@@ -14,6 +14,7 @@ import type {
 import { useTranslations } from "next-intl";
 
 import type { AccessChange } from "@/actions/service-accounts";
+import { useDepartments } from "@/features/departments/use-departments";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import {
@@ -39,6 +40,9 @@ export function ServiceAccountRolesSection({
   isError: boolean;
   onRetry: () => void;
 }) {
+  const { data: departments = [] } = useDepartments();
+  const departmentName = (code: string) =>
+    departments.find((d) => d.code === code)?.name ?? code;
   const t = useTranslations("serviceAccounts");
   const serverError = useServerErrorMessage();
   const { igrpToast } = useIGRPToast();
@@ -109,14 +113,17 @@ export function ServiceAccountRolesSection({
       ) : (
         groupRolesByDepartment(roles).map((group) => (
           <div key={group.departmentCode} className="flex flex-col gap-2">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {group.departmentCode}
+            {/* Names, never codes (R28; board T17 «Leitor de finanças · Finanças»). */}
+            <h4 className="text-xs font-semibold text-muted-foreground">
+              {departmentName(group.departmentCode)}
             </h4>
             <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
               {group.roles.map((role) => (
                 <li key={role.id} className="flex items-center gap-3 p-3">
                   <div className="flex flex-1 flex-col gap-0.5">
-                    <span className="font-mono text-sm">{role.code}</span>
+                    <span className="text-sm font-medium">
+                      {role.name || role.code}
+                    </span>
                     {role.description ? (
                       <span className="text-sm text-muted-foreground">
                         {role.description}

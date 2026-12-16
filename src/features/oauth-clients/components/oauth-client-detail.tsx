@@ -393,45 +393,48 @@ function ClientSummary({
   ];
   return (
     <div className="flex flex-col gap-6">
-      <IGRPCard role="region" aria-labelledby="client-config">
-        <IGRPCardHeader>
-          <IGRPCardTitle id="client-config" role="heading" aria-level={2}>
-            {t("detail.configTitle")}
-          </IGRPCardTitle>
-        </IGRPCardHeader>
-        <IGRPCardContent>
-          <dl className="grid gap-4 text-sm sm:grid-cols-[200px_minmax(0,1fr)]">
-            {rows.map((row) => (
-              <div key={row.label} className="contents">
-                <dt className="font-medium">{row.label}</dt>
-                <dd className="text-muted-foreground">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </IGRPCardContent>
-      </IGRPCard>
+      {/* Board T14: Configuração and the secret side by side from lg, 2:1. */}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <IGRPCard role="region" aria-labelledby="client-config">
+          <IGRPCardHeader>
+            <IGRPCardTitle id="client-config" role="heading" aria-level={2}>
+              {t("detail.configTitle")}
+            </IGRPCardTitle>
+          </IGRPCardHeader>
+          <IGRPCardContent>
+            <dl className="grid gap-4 text-sm sm:grid-cols-[200px_minmax(0,1fr)]">
+              {rows.map((row) => (
+                <div key={row.label} className="contents">
+                  <dt className="font-medium">{row.label}</dt>
+                  <dd className="text-muted-foreground">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </IGRPCardContent>
+        </IGRPCard>
 
-      <IGRPCard role="region" aria-labelledby="client-secret">
-        <IGRPCardHeader>
-          <IGRPCardTitle id="client-secret" role="heading" aria-level={2}>
-            {t("secret.label")}
-          </IGRPCardTitle>
-          <IGRPCardAction>
-            <Button type="button" variant="outline" onClick={onRotate}>
-              {t("actions.rotateSecret")}
-            </Button>
-          </IGRPCardAction>
-        </IGRPCardHeader>
-        <IGRPCardContent>
-          {/* D6: the API gives no secret expiry nor last use, so only the value row is shown. */}
-          <dl className="grid gap-4 text-sm sm:grid-cols-[200px_minmax(0,1fr)]">
-            <dt className="font-medium">{t("detail.secretValue")}</dt>
-            <dd className="text-muted-foreground">
-              {t("detail.secretDescription")}
-            </dd>
-          </dl>
-        </IGRPCardContent>
-      </IGRPCard>
+        <IGRPCard role="region" aria-labelledby="client-secret">
+          <IGRPCardHeader>
+            <IGRPCardTitle id="client-secret" role="heading" aria-level={2}>
+              {t("secret.label")}
+            </IGRPCardTitle>
+            <IGRPCardAction>
+              <Button type="button" variant="outline" onClick={onRotate}>
+                {t("actions.rotateSecret")}
+              </Button>
+            </IGRPCardAction>
+          </IGRPCardHeader>
+          <IGRPCardContent>
+            {/* D6: the API gives no secret expiry nor last use, so only the value row is shown. */}
+            <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[minmax(0,7rem)_minmax(0,1fr)]">
+              <dt className="font-medium">{t("detail.secretValue")}</dt>
+              <dd className="text-muted-foreground">
+                {t("detail.secretDescription")}
+              </dd>
+            </dl>
+          </IGRPCardContent>
+        </IGRPCard>
+      </div>
 
       {client.grantTypes.includes("authorization_code") ? (
         <IGRPCard role="region" aria-labelledby="client-redirects">
