@@ -1611,6 +1611,8 @@
       "title": "Période et filtres",
       "dateSpan": "Du {from} au {to}",
       "noFilters": "{period} · sans filtre",
+      "filterItem": "{label} « {value} »",
+      "filterValues": "{period} · {filters}",
       "filterCount": "{period} · {count, plural, one {# filtre} other {# filtres}}"
     },
     "empty": {

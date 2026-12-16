@@ -40,4 +40,21 @@ describe("access report columns", () => {
     expect(keys(false)).not.toContain("module");
     expect(keys(true)).toContain("module");
   });
+
+  // Board T18: Data, Ação, Utilizador, Entidade, Resultado; roles and IP last.
+  it("follows the board's column order", () => {
+    expect(
+      accessColumns(t, undefined, vi.fn(), true).map(
+        (c) => "accessorKey" in c && c.accessorKey,
+      ),
+    ).toEqual([
+      "timestamp",
+      "action",
+      "username",
+      "module",
+      "status",
+      "role",
+      "ipAddress",
+    ]);
+  });
 });

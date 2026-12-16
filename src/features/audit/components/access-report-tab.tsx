@@ -141,6 +141,21 @@ export function AccessReportTab({
     [t, query, onQueryChange, rows],
   );
   useRedirectOnUnauthorized(error);
+  const statusOptions = useAccessStatusOptions();
+  const { data: applications } = useApplications();
+  const f = query.filters;
+  const applied = [
+    f.username && { label: t("fields.username"), value: f.username },
+    f.role && { label: t("fields.heldRoles"), value: f.role },
+    f.module && {
+      label: t("fields.module"),
+      value: applications?.find((a) => a.code === f.module)?.name ?? f.module,
+    },
+    f.status && {
+      label: t("fields.status"),
+      value: statusOptions.find((o) => o.value === f.status)?.label ?? f.status,
+    },
+  ].filter((x): x is { label: string; value: string } => !!x);
 
   /* A shared link can point past the last page once rows age out of the
      window; fall back to the first page instead of an empty table. */
@@ -164,6 +179,7 @@ export function AccessReportTab({
         }
         range={query.range}
         filterCount={Object.keys(query.filters).length}
+        applied={applied}
         onClearFilters={() => onQueryChange(clearFilters(query))}
       />
       {isError ? (

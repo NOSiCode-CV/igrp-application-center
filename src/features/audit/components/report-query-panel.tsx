@@ -55,12 +55,14 @@ export function ReportQueryPanel({
   filters,
   range,
   filterCount,
+  applied,
   onClearFilters,
 }: {
   period?: ReactNode;
   filters: ReactNode;
   range: DateRangeSelection;
   filterCount: number;
+  applied?: readonly { label: string; value: string }[];
   onClearFilters: () => void;
 }) {
   const t = useTranslations("audit");
@@ -93,7 +95,7 @@ export function ReportQueryPanel({
           </CollapsibleTrigger>
           {open ? null : (
             <p className="text-sm text-muted-foreground">
-              {queryLabel(t, formatDate, range, filterCount)}
+              {queryLabel(t, formatDate, range, filterCount, applied)}
             </p>
           )}
         </div>
@@ -134,6 +136,8 @@ export function queryLabel(
   formatDate: (value: string) => string,
   range: DateRangeSelection,
   filterCount: number,
+  /** The applied filters by label and shown value (board T18 «utilizador «ana.lopes»»). */
+  applied: readonly { label: string; value: string }[] = [],
 ): string {
   const period =
     range.preset !== "custom"
@@ -145,5 +149,13 @@ export function queryLabel(
             to: formatDate(range.to),
           });
   if (filterCount === 0) return t("panel.noFilters", { period });
+  if (applied.length > 0) {
+    const filters = applied
+      .map((f) =>
+        t("panel.filterItem", { label: f.label.toLowerCase(), value: f.value }),
+      )
+      .join(", ");
+    return t("panel.filterValues", { period, filters });
+  }
   return t("panel.filterCount", { period, count: filterCount });
 }
