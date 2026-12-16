@@ -938,6 +938,7 @@
       "nameRequired": "Name is required",
       "codePattern": "Use only uppercase letters, numbers and underscores (e.g. MENU_CODE)",
       "pageUrlRequired": "Enter the relative URL or the external URL",
+      "pageSlugSlash": "The relative URL starts with / (e.g. /reports).",
       "urlRequired": "URL is required",
       "urlInvalid": "Enter a full URL, with https:// (e.g. https://example.com)"
     }

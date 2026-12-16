@@ -938,6 +938,7 @@
       "nameRequired": "Le nom est obligatoire",
       "codePattern": "Utilisez uniquement des majuscules, des chiffres et des tirets bas (ex. : CODE_MENU)",
       "pageUrlRequired": "Indiquez l’URL relative ou l’URL externe",
+      "pageSlugSlash": "L’URL relative commence par / (ex. : /rapports).",
       "urlRequired": "L’URL est obligatoire",
       "urlInvalid": "Indiquez une URL complète, avec https:// (ex. : https://exemple.com)"
     }
