@@ -1254,8 +1254,7 @@
         "loadErrorTitle": "The role has associated permissions, but they could not be loaded."
       },
       "searchLabel": "Search permissions",
-      "noChanges": "Change the selection to save.",
-      "selectOne": "Select {name}"
+      "noChanges": "Change the selection to save."
     }
   },
   "oauthClients": {
@@ -1478,11 +1477,11 @@
       "redirectsDescription": "Where the server returns the user after sign-in. Shown because authorization code is selected.",
       "redirectsLabel": "Redirect URIs *",
       "redirectsPlaceholder": "Add URI…",
-      "redirectsHelp": "Press Enter after each URI. Only https://, except http://localhost.",
+      "redirectsHelp": "Only https://, except http://localhost.",
       "scopesTitle": "Scopes",
       "scopesDescription": "Information and APIs the client can access.",
       "scopesPlaceholder": "Add scope…",
-      "scopesHelp": "At least one scope. Press Enter after each value.",
+      "scopesHelp": "At least one scope.",
       "scopesHelpMachine": "At least one scope. Machine clients start with igrp.api.read, which only allows reading.",
       "ttlTitle": "Token lifetime",
       "ttlDescription": "Leave blank to use the server's values.",

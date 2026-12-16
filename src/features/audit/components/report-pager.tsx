@@ -10,9 +10,11 @@ import { useTranslations } from "next-intl";
 
 import { PAGE_SIZES } from "../lib/report-query";
 
-/* shortcut: our own pager, not IGRPDataTable's (drop it when the DS pager can be seeded with a page index): the table keeps its page index in
-   internal state from 0 and cannot be seeded from the URL. Laid out like the
-   table's own pager (outline icon buttons, numbered pages) so the audit
+/* shortcut: our own pager, not IGRPServerDataTable's. The DS one can now follow the URL page
+   (pageIndex, totalElements, page sizes), but its range line prints raw numbers ("1–20 de 12345")
+   with no locale grouping, no noun and no singular («1 de 1 evento»), it has no first/last page
+   buttons, and it stays clickable while the next page loads. Switch when the DS pager takes a
+   range formatter and first/last buttons. Laid out like the table's own pager so the audit
    screen reads like every other list in the app. */
 const SIZE_OPTIONS = PAGE_SIZES.map((s) => ({
   label: String(s),

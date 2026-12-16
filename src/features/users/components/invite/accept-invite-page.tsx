@@ -84,7 +84,7 @@ export function AcceptInvitePage() {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const firstStepRef = useRef(true);
-  // shortcut: o DS não foca o h1 ao mudar de passo, mudar quando IGRPAuthCardLayout tiver autoFocusTitle
+  // shortcut: IGRPAuthCardLayout já tem autoFocusTitle, mas IGRPOtpField (passo do código) não o passa ao cartão; mudar quando o IGRPOtpField o aceitar.
   // biome-ignore lint/correctness/useExhaustiveDependencies: step.kind is the trigger
   useEffect(() => {
     if (firstStepRef.current) {

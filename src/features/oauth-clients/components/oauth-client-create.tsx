@@ -188,28 +188,15 @@ function CreatedResult({
   const secret = client.clientSecret;
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => titleRef.current?.focus(), []);
-  // shortcut: reads DS-private __igrpLeaveGuard and waits for the old guard's back(); remove when useIGRPLeaveGuard handles a guard armed during another's teardown.
-  // The form page's guard disarms once `pending` is true (or on unmount) and
-  // undoes its history trap with an async back(). A guard armed before that
-  // popstate would read it as the user pressing Back, so arm only after it.
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    if (!window.history.state?.__igrpLeaveGuard) {
-      setSettled(true);
-      return;
-    }
-    const arm = () => setSettled(true);
-    window.addEventListener("popstate", arm, { once: true });
-    return () => window.removeEventListener("popstate", arm);
-  }, []);
   // In-app links, Back and unload would lose the one-time secret.
-  const { dialog } = useIGRPLeaveGuard(settled && !!secret && !confirmed, {
+  const { dialog } = useIGRPLeaveGuard(!!secret && !confirmed, {
     description: t("create.secretLeave", {
       name: client.clientName || client.clientId,
     }),
   });
   // «Já guardei o segredo» disarms the guard, whose trap removal is an async
   // back(): leave only after it lands, or that back() would undo the push.
+  // shortcut: reads DS-private __igrpLeaveGuard to wait for that back(); remove when useIGRPLeaveGuard can disarm and then navigate.
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
   useEffect(() => {

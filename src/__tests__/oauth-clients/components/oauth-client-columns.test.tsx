@@ -70,14 +70,14 @@ describe("OAuthClientRowActions", () => {
     expect(handlers.onDelete).toHaveBeenCalled();
   });
 
-  // Known DS gap: Radix skips disabled items in arrow-key focus, so keyboard-only
-  // users do not reach this item or hear the reason (shortcut in the columns file).
-  it("blocks activation while the link state is unknown (keyboard reach is a known DS gap)", async () => {
+  it("blocks activation while the link state is unknown, and the keyboard reaches the reason", async () => {
     render(<OAuthClientRowActions row={base} {...handlers} linkUnknown />);
     await userEvent.click(
       screen.getByRole("button", { name: "Ações para Nightly ETL" }),
     );
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
     const toggle = screen.getByRole("menuitem", { name: /Desativar/ });
+    expect(toggle).toHaveFocus();
     expect(toggle).toHaveAttribute("aria-disabled", "true");
     expect(toggle).toHaveAccessibleDescription(
       "Não foi possível verificar se existe uma conta de serviço.",

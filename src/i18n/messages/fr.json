@@ -1254,8 +1254,7 @@
         "loadErrorTitle": "Le rôle a des permissions associées, mais elles n’ont pas pu être chargées."
       },
       "searchLabel": "Rechercher des permissions",
-      "noChanges": "Modifiez la sélection pour enregistrer.",
-      "selectOne": "Sélectionner {name}"
+      "noChanges": "Modifiez la sélection pour enregistrer."
     }
   },
   "oauthClients": {
@@ -1478,11 +1477,11 @@
       "redirectsDescription": "Où le serveur renvoie l’utilisateur après la connexion. Affiché parce que le code d’autorisation est actif.",
       "redirectsLabel": "URI de redirection *",
       "redirectsPlaceholder": "Ajouter un URI…",
-      "redirectsHelp": "Appuyez sur Entrée après chaque URI. Uniquement https://, sauf http://localhost.",
+      "redirectsHelp": "Uniquement https://, sauf http://localhost.",
       "scopesTitle": "Portées (scopes)",
       "scopesDescription": "Informations et API auxquelles le client peut accéder.",
       "scopesPlaceholder": "Ajouter une portée…",
-      "scopesHelp": "Au moins une portée. Appuyez sur Entrée après chaque valeur.",
+      "scopesHelp": "Au moins une portée.",
       "scopesHelpMachine": "Au moins une portée. Les clients machine commencent avec igrp.api.read, qui permet seulement la lecture.",
       "ttlTitle": "Durée de vie des jetons",
       "ttlDescription": "Laissez vide pour utiliser les valeurs du serveur.",

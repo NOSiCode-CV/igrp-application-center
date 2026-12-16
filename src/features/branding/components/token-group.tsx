@@ -14,56 +14,12 @@ import {
   IGRPInputColor,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
-import {
-  FormProvider,
-  useForm,
-  useFormContext,
-  useWatch,
-} from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 
 import { type CatalogGroup, isEditableToken } from "../catalog";
 import { effectiveColor, pairForeground } from "../lib/branding-contrast";
 import type { BrandingFormValues } from "../lib/branding-mapper";
 import { BRANDING_DEFAULTS } from "../token-defaults";
-
-/**
- * `IGRPInputColor` binds itself to the surrounding form and ignores `value` there, so an
- * empty field would show no colour. A throwaway form isolates it and feeds the effective
- * colour (draft or Default); changes go back to the real field through `onChange`.
- * The wrapper registers a focus-delegating ref with the real form, so error focus and
- * `setFocus` reach the value input.
- */
-// shortcut: IGRPInputColor ignores value inside a form, so it runs in a throwaway form; drop ColorControl when the DS honours value in a form.
-function ColorControl({
-  value,
-  onChange,
-  fieldRef,
-  ...props
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  fieldRef: (instance: { focus: () => void } | null) => void;
-} & Omit<React.ComponentProps<typeof IGRPInputColor>, "value" | "onChange">) {
-  const local = useForm({ values: { color: value } });
-  return (
-    <FormProvider {...local}>
-      <div
-        ref={(el) =>
-          fieldRef(
-            el && {
-              focus: () =>
-                el
-                  .querySelector<HTMLInputElement>("input:not([type=color])")
-                  ?.focus(),
-            },
-          )
-        }
-      >
-        <IGRPInputColor {...props} name="color" onChange={onChange} />
-      </div>
-    </FormProvider>
-  );
-}
 
 /** One collapsible group of colour fields. Forced open while it holds an error. */
 export function TokenGroup({
@@ -126,13 +82,27 @@ export function TokenGroup({
                   typeof field.value === "string" ? field.value : "";
                 return (
                   <div className="flex items-start gap-2 scroll-mb-24">
-                    <div className="min-w-0 flex-1">
-                      <ColorControl
+                    {/* Given value, IGRPInputColor is not bound to the form; the ref sends focus to its value input. */}
+                    <div
+                      className="min-w-0 flex-1"
+                      ref={(el) =>
+                        field.ref(
+                          el && {
+                            focus: () =>
+                              el
+                                .querySelector<HTMLInputElement>(
+                                  "input:not([type=color])",
+                                )
+                                ?.focus(),
+                          },
+                        )
+                      }
+                    >
+                      <IGRPInputColor
                         label={label}
                         value={value || BRANDING_DEFAULTS[mode][token.name]}
                         onChange={field.onChange}
                         onBlur={field.onBlur}
-                        fieldRef={field.ref}
                         defaultFormat="oklch"
                         contrastWith={contrastWith}
                         error={fieldState.error?.message}

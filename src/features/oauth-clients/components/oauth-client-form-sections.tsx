@@ -223,7 +223,6 @@ export function OAuthClientFormSections({
         />
         <fieldset
           ref={applicationFieldRef}
-          disabled={!!applicationLockHelp}
           className="m-0 min-w-0 border-0 p-0"
         >
           <IGRPCombobox
@@ -233,20 +232,13 @@ export function OAuthClientFormSections({
             searchText={t("form.applicationSearch")}
             selectLabel={t("form.applicationEmpty")}
             disabled={!!applicationLockHelp}
+            disabledReason={applicationLockHelp ?? undefined}
             options={applications.map((app) => ({
               value: app.code,
               label: app.name || app.code,
             }))}
-            helperText={
-              applicationLockHelp ? undefined : t("form.applicationHelp")
-            }
+            helperText={t("form.applicationHelp")}
           />
-          {/* shortcut: IGRPCombobox has no disabledReason and hides helperText while disabled; drop this once the DS adds it. */}
-          {applicationLockHelp ? (
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              {applicationLockHelp}
-            </p>
-          ) : null}
         </fieldset>
       </FormSection>
 
@@ -365,7 +357,6 @@ export function OAuthClientFormSections({
             control={form.control}
             name="redirectUris"
             render={({ field, fieldState }) => (
-              // shortcut: IGRPTagInput has no commitOnBlur (typed text lost on submit) and no paste split; drop the Enter hint when the DS adds them.
               <IGRPTagInput
                 name="redirectUris"
                 label={t("form.redirectsLabel")}
@@ -375,6 +366,8 @@ export function OAuthClientFormSections({
                 helperText={t("form.redirectsHelp")}
                 error={fieldState.error?.message}
                 validate={rejectSpaces}
+                commitOnBlur
+                splitOnPaste
               />
             )}
           />
@@ -390,7 +383,6 @@ export function OAuthClientFormSections({
           control={form.control}
           name="scopes"
           render={({ field, fieldState }) => (
-            // shortcut: IGRPTagInput has no commitOnBlur (typed text lost on submit) and no paste split; drop the Enter hint when the DS adds them.
             <IGRPTagInput
               name="scopes"
               label={
@@ -410,6 +402,8 @@ export function OAuthClientFormSections({
               }
               required
               validate={rejectSpaces}
+              commitOnBlur
+              splitOnPaste
               error={fieldState.error?.message}
             />
           )}

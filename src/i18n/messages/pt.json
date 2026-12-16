@@ -1254,8 +1254,7 @@
         "loadErrorTitle": "Não foi possível carregar as permissões deste perfil. Feche o diálogo e tente novamente."
       },
       "searchLabel": "Pesquisar permissões",
-      "noChanges": "Altere a seleção para guardar.",
-      "selectOne": "Selecionar {name}"
+      "noChanges": "Altere a seleção para guardar."
     }
   },
   "oauthClients": {
@@ -1478,11 +1477,11 @@
       "redirectsDescription": "Para onde o servidor devolve o utilizador depois do login. Aparece porque o código de autorização está ativo.",
       "redirectsLabel": "URIs de redirecionamento *",
       "redirectsPlaceholder": "Adicionar URI…",
-      "redirectsHelp": "Prima Enter depois de cada URI. Só https://, exceto http://localhost.",
+      "redirectsHelp": "Só https://, exceto http://localhost.",
       "scopesTitle": "Âmbitos (scopes)",
       "scopesDescription": "Informação e APIs a que o cliente pode aceder.",
       "scopesPlaceholder": "Adicionar âmbito…",
-      "scopesHelp": "Pelo menos um âmbito. Prima Enter depois de cada valor.",
+      "scopesHelp": "Pelo menos um âmbito.",
       "scopesHelpMachine": "Pelo menos um âmbito. Para clientes de máquina começa com igrp.api.read, que só permite ler.",
       "ttlTitle": "Duração dos tokens",
       "ttlDescription": "Deixe em branco para usar os valores do servidor.",

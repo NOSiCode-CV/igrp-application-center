@@ -387,7 +387,10 @@ describe("OAuthClientDetail", () => {
       screen.getByRole("checkbox", { name: /client credentials/ }),
     ).toBeDisabled();
     // The SA inherits the client's application (spec §1): it cannot drift.
-    expect(screen.getByRole("combobox", { name: "Aplicação" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Aplicação" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     expect(
       screen.getByText(
         "Fixa enquanto a conta de serviço «Nightly Invoice ETL» existir.",
@@ -414,23 +417,24 @@ describe("OAuthClientDetail", () => {
 
   it("fails safe while the service-account link is still loading", async () => {
     renderWith("loading");
-    expect(
-      screen.getByText(
-        "Não foi possível verificar se existe uma conta de serviço.",
-      ),
-    ).toBeInTheDocument();
     await moreActions();
     const deactivate = await screen.findByRole("menuitem", {
-      name: "Desativar",
+      name: /Desativar/,
     });
     expect(deactivate).toHaveAttribute("aria-disabled", "true");
+    expect(deactivate).toHaveAccessibleDescription(
+      "Não foi possível verificar se existe uma conta de serviço.",
+    );
     expect(screen.queryByRole("menuitem", { name: "Eliminar" })).toBeNull();
     await userEvent.keyboard("{Escape}");
     await edit();
     expect(
       screen.getByRole("checkbox", { name: /client credentials/ }),
     ).toBeDisabled();
-    expect(screen.getByRole("combobox", { name: "Aplicação" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Aplicação" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 
   it("shows a back link and the record timestamps", async () => {

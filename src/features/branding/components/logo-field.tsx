@@ -14,7 +14,7 @@ import {
   IGRPInputFile,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
-import { FormProvider, useForm, useFormContext } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 
 import type { BrandingFormValues, LogoSlotKey } from "../lib/branding-mapper";
 import { readImageSize } from "../lib/image-size";
@@ -34,32 +34,6 @@ const LOGO_TYPES: Record<string, string[]> = {
   "image/gif": [".gif"],
   "image/webp": [".webp"],
 };
-
-// shortcut: IGRPInputFile binds to the surrounding form by name; drop the wrapper when the DS lets onFilesChange drive it inside a form.
-function LogoDropzone({
-  fieldRef,
-  ...props
-}: {
-  fieldRef: (instance: { focus: () => void } | null) => void;
-} & React.ComponentProps<typeof IGRPInputFile>) {
-  const local = useForm();
-  return (
-    <FormProvider {...local}>
-      <div
-        ref={(el) =>
-          fieldRef(
-            el && {
-              focus: () =>
-                el.querySelector<HTMLElement>("[role=button]")?.focus(),
-            },
-          )
-        }
-      >
-        <IGRPInputFile {...props} name="file" />
-      </div>
-    </FormProvider>
-  );
-}
 
 export function LogoField({ slot }: { slot: LogoSlotKey }) {
   const t = useTranslations("branding.logos");
@@ -159,19 +133,30 @@ function LogoVariant({
               </IGRPButton>
             </div>
           )}
-          <LogoDropzone
-            key={epoch}
-            fieldRef={field.ref}
-            error={fieldState.error?.message}
-            variant="dropzone"
-            multiple={false}
-            maxFiles={1}
-            maxSize={slot === "favicon" ? 256 * 1024 : 1024 * 1024}
-            acceptTypes={slot === "favicon" ? FAVICON_TYPES : LOGO_TYPES}
-            label={t(variant)}
-            dropzoneLabel={t("drop")}
-            onFilesChange={(files) => onChange(files[0] ?? null)}
-          />
+          {/* With onFilesChange and no name the dropzone is not bound to the form; this div gives field.ref a focus target. */}
+          <div
+            ref={(el) =>
+              field.ref(
+                el && {
+                  focus: () =>
+                    el.querySelector<HTMLElement>("[role=button]")?.focus(),
+                },
+              )
+            }
+          >
+            <IGRPInputFile
+              key={epoch}
+              error={fieldState.error?.message}
+              variant="dropzone"
+              multiple={false}
+              maxFiles={1}
+              maxSize={slot === "favicon" ? 256 * 1024 : 1024 * 1024}
+              acceptTypes={slot === "favicon" ? FAVICON_TYPES : LOGO_TYPES}
+              label={t(variant)}
+              dropzoneLabel={t("drop")}
+              onFilesChange={(files) => onChange(files[0] ?? null)}
+            />
+          </div>
         </div>
       )}
     />
