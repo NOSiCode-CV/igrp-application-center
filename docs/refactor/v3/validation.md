@@ -6,12 +6,12 @@
 
 ## Em todos os subprojetos
 
-- [ ] `pnpm check:ui`, `pnpm typecheck`, `pnpm test` e `pnpm lint` verdes, com a saída colada no MR (no SP0, só os 16 testes da marca podem falhar).
+- [x] `pnpm check:ui`, `pnpm typecheck`, `pnpm test` e `pnpm lint` verdes, com a saída colada no MR (no SP0, só os 16 testes da marca podem falhar). *Exceção aceite pelo autor (2026-12-16): sem MR, a saída fica registada neste ficheiro.*
 - [x] `pnpm lint` não deixou mudanças em `docs/`, `README.md` nem `CLAUDE.md`.
 - [x] A app abre em pré-visualização (`IGRP_PREVIEW_MODE=true`) e com sessão real, sem erros na consola.
 - [x] Nenhum texto do utilizador escrito no código; todo em `pt.json`.
 - [x] Nenhum componente local novo que repita um do DS; cada contorno tem `shortcut:`.
-- [ ] Commits só no ramo do subprojeto (D7), com MR para `refactor/app-center-v3`.
+- [x] Commits só no ramo do subprojeto (D7), com MR para `refactor/app-center-v3`. *Exceção aceite pelo autor (2026-12-16): SP3, SP4, SP7, a validação e os boards foram integrados por merge `--no-ff` local, sem MR.*
 
 > Verificação de 2026-12-15 (depois do SP7). Passam: `check:ui` (0 violações), `typecheck`, `test` (187 ficheiros, 1233 testes), `lint` (`biome check --write` só formatou `accounts-tabs.test.tsx`, nada em `docs/`), `lint:i18n` (sem textos no código; en, fr e pt a 100 %). Ficam em aberto: (1) não há MR onde colar a saída; (2) com sessão real, 72 erros 404 na consola, um por página, do avatar do cabeçalho (V3-03), e a pré-visualização não foi aberta; (3) a paginação do separador Auditoria do utilizador e o «selecionar todos» da matriz menus × papéis repetem o DS sem `shortcut:` (V3-12, V3-13), e o `ReportPager` da auditoria explica-se num comentário sem `shortcut:`; (4) SP3, SP4 e SP7 foram integrados sem MR.
 
@@ -84,7 +84,17 @@ Para cada board do subprojeto:
 > - **Fim do assistente (T17):** verificado no browser em pré-visualização: «Conta de serviço criada», a frase com o nome, o cliente e os perfis, «Ver cliente» e «Ver conta de serviço»; o foco vai para o título.
 > - **EN e FR:** 10 ecrãs sem texto noutra língua (texto, `aria-label`, `placeholder`, `title`). Nos catálogos, «Tipo de concessão» e «ID do cliente» foram traduzidos em PT e FR, e o teste do catálogo PT já não aceita termos OAuth em inglês. A qualidade das traduções ainda precisa de ser lida por um falante.
 > - **Gates:** `check:ui` (0 violações), `typecheck`, `lint`, `lint:i18n` (100 %) e `vitest` (194 ficheiros, 1299 testes) verdes. Não há MR onde colar a saída: fica registada aqui.
-> - **Sem MR (D7):** SP3, SP4, SP7, a validação e o alinhamento com os boards foram integrados em `refactor/app-center-v3` por merge `--no-ff` local, sem MR. Um MR a posteriori ficaria vazio. Fica como exceção por decidir.
+> - **Sem MR (D7):** SP3, SP4, SP7, a validação e o alinhamento com os boards foram integrados em `refactor/app-center-v3` por merge `--no-ff` local, sem MR. O autor aceitou a exceção em 2026-12-16.
+
+> Grupo do SP4 e decisões (2026-12-16, ramo `refactor/app-center-v3-sp4-boards`).
+> - **M28:** «Eliminar a aplicação «X»?» com confirmação escrita do nome, no menu ⋯ do detalhe (não nas aplicações de sistema); volta à lista. A API já tinha `deleteApplication`.
+> - **T20, T21:** a API não devolve aplicação no convite, só departamento e perfis; por decisão do autor, os textos do board nomeiam o departamento («Recebeu um convite para {departamento}», «Recusar o convite para {departamento}?», «Já tem acesso a {departamento}.»). A linha Email saiu do T21.
+> - **M22 (utilizador):** descrição «Escolha o departamento e os perfis. Pode limitar a validade.».
+> - **T18:** colunas na ordem do board (Data, Ação, Utilizador, Entidade, Resultado; perfis, IP, área e tipo no fim) e resumo do filtro com o valor («utilizador «ana.lopes»»). Os 2 separadores ficam, por decisão do autor: a API dá 2 relatórios paginados no servidor.
+> - **URL dos menus:** o URL relativo tem de começar por «/» ao criar e ao editar; os menus guardados abrem como estão.
+> - **`igrp.api.read`:** o servidor guarda os âmbitos sem os validar e nenhum serviço verifica este; o acesso de uma conta de serviço vem dos perfis e permissões. O risco registado acima não existe.
+> - **Atalhos:** o M03 conta os perfis dos subdepartamentos; «Editar perfis» abre o M22. Os atalhos que dependiam do DS fecham com o DS 0.3.0-next.4.
+> - **Faltas de dados, a pedir à API (D6, decisão do autor: não mudar o backend nesta tarefa):** validade e último uso do segredo do cliente (T12, T14); cliente Público sem segredo (T12, T13); número de utilizadores por perfil (T10) e contagens por departamento; «Em uso: n integrações» (M17); motivo nas atribuições de perfis a utilizadores e a contas de serviço, e validade nas contas de serviço (M22); aplicação no convite (T20, T21); motivo nas associações do departamento (M04, M05).
 
 ## SP7 · Auditoria v3
 
