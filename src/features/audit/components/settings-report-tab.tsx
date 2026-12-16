@@ -158,6 +158,27 @@ export function SettingsReportTab({
     [t, query, onQueryChange],
   );
   useRedirectOnUnauthorized(error);
+  const areaOptions = useSettingsAreaOptions();
+  const operationOptions = useSettingsOperationOptions();
+  const entityTypeOptions = useSettingsEntityTypeOptions();
+  const f = query.filters;
+  const labelOf = (
+    options: readonly { value: string; label: string }[],
+    value: string,
+  ) => options.find((o) => o.value === value)?.label ?? value;
+  const applied = [
+    f.performedBy && { label: t("fields.performedBy"), value: f.performedBy },
+    f.area && { label: t("fields.area"), value: labelOf(areaOptions, f.area) },
+    f.operation && {
+      label: t("fields.operation"),
+      value: labelOf(operationOptions, f.operation),
+    },
+    f.entityType && {
+      label: t("fields.type"),
+      value: labelOf(entityTypeOptions, f.entityType),
+    },
+    f.entityName && { label: t("fields.entity"), value: f.entityName },
+  ].filter((x): x is { label: string; value: string } => !!x);
 
   useEffect(() => {
     if (
@@ -182,6 +203,7 @@ export function SettingsReportTab({
         }
         range={query.range}
         filterCount={Object.keys(query.filters).length}
+        applied={applied}
         onClearFilters={() => onQueryChange(clearFilters(query))}
       />
       {isError ? (

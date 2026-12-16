@@ -48,6 +48,8 @@
       "clear": "Clear",
       "clearFilters": "Clear filters",
       "edit": "Edit",
+      "cancel": "Cancel",
+      "delete": "Delete",
       "retry": "Try again",
       "clearSearch": "Clear search"
     },
@@ -172,7 +174,8 @@
           "rejectFailed": "Error declining invitation",
           "autoVerifyFailed": "Automatic email verification failed",
           "autoVerifyMismatch": "Your account email does not match the invitation.",
-          "autoVerifyUnavailable": "The email could not be verified automatically."
+          "autoVerifyUnavailable": "The email could not be verified automatically.",
+          "acceptedDescriptionNamed": "You now have access to {department}."
         },
         "loading": {
           "validatingInvite": "Validating invitation…",
@@ -192,7 +195,7 @@
         },
         "emailStep": {
           "title": "Confirm your email",
-          "description": "You received an invitation to the {department} department. Enter the email where you received it.",
+          "description": "You received an invitation to {department}. Enter the email address it was sent to.",
           "descriptionNoDepartment": "Enter the email where you received the invitation.",
           "emailLabel": "Email",
           "emailPlaceholder": "name@organisation.cv",
@@ -228,12 +231,12 @@
         },
         "rejectedStep": {
           "title": "Invitation declined",
-          "description": "You declined access to this application. If you change your mind, ask the administrator for a new invitation."
+          "description": "You declined access to this application. If you change your mind, ask the administrator for a new invitation.",
+          "descriptionNamed": "You declined access to {department}. If you change your mind, ask the administrator for a new invitation."
         },
         "responseStep": {
           "title": "Accept the invitation",
           "description": "Review the details before confirming.",
-          "email": "Email",
           "department": "Department",
           "roles": "Roles",
           "accept": "Accept invitation",
@@ -243,7 +246,9 @@
           "rejectConfirm": {
             "title": "Decline the invitation?",
             "description": "You will not have access to this application. To join later, you will need to ask the administrator for a new invitation.",
-            "confirm": "Decline invitation"
+            "confirm": "Decline invitation",
+            "titleNamed": "Decline the invitation to {department}?",
+            "descriptionNamed": "You will not get access to {department}. To join later, you will need to ask the administrator for a new invitation."
           }
         }
       },
@@ -485,6 +490,7 @@
     "unknownError": "An unknown error occurred.",
     "assignRoles": {
       "title": "Assign roles to {user}",
+      "description": "Choose the department and the roles. You can limit how long they last.",
       "scopeLabel": "Department",
       "loadError": "Could not load the list.",
       "empty": "This department has no roles.",
@@ -664,6 +670,15 @@
     "loading": "Loading settings…"
   },
   "applications": {
+    "delete": {
+      "title": "Delete the application “{name}”?",
+      "description": "This application's menus and assignments are deleted. This cannot be undone.",
+      "confirm": "Delete application",
+      "successTitle": "Application deleted",
+      "success": "“{name}” no longer appears in the catalog.",
+      "errorTitle": "Could not delete the application",
+      "errorDescription": "“{name}” is still in the catalog. Try again."
+    },
     "meta": {
       "listTitle": "Applications",
       "listDescription": "Manage applications and menus.",
@@ -927,6 +942,7 @@
       "nameRequired": "Name is required",
       "codePattern": "Use only uppercase letters, numbers and underscores (e.g. MENU_CODE)",
       "pageUrlRequired": "Enter the relative URL or the external URL",
+      "pageSlugSlash": "The relative URL starts with / (e.g. /reports).",
       "urlRequired": "URL is required",
       "urlInvalid": "Enter a full URL, with https:// (e.g. https://example.com)"
     }
@@ -1238,8 +1254,7 @@
         "loadErrorTitle": "The role has associated permissions, but they could not be loaded."
       },
       "searchLabel": "Search permissions",
-      "noChanges": "Change the selection to save.",
-      "selectOne": "Select {name}"
+      "noChanges": "Change the selection to save."
     }
   },
   "oauthClients": {
@@ -1462,11 +1477,11 @@
       "redirectsDescription": "Where the server returns the user after sign-in. Shown because authorization code is selected.",
       "redirectsLabel": "Redirect URIs *",
       "redirectsPlaceholder": "Add URI…",
-      "redirectsHelp": "Press Enter after each URI. Only https://, except http://localhost.",
+      "redirectsHelp": "Only https://, except http://localhost.",
       "scopesTitle": "Scopes",
       "scopesDescription": "Information and APIs the client can access.",
       "scopesPlaceholder": "Add scope…",
-      "scopesHelp": "At least one scope. Press Enter after each value.",
+      "scopesHelp": "At least one scope.",
       "scopesHelpMachine": "At least one scope. Machine clients start with igrp.api.read, which only allows reading.",
       "ttlTitle": "Token lifetime",
       "ttlDescription": "Leave blank to use the server's values.",
@@ -1595,6 +1610,8 @@
       "title": "Period and filters",
       "dateSpan": "{from} to {to}",
       "noFilters": "{period} · no filters",
+      "filterItem": "{label} “{value}”",
+      "filterValues": "{period} · {filters}",
       "filterCount": "{period} · {count, plural, one {# filter} other {# filters}}"
     },
     "empty": {

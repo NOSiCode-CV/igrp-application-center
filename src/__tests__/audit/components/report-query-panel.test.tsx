@@ -132,6 +132,21 @@ describe("queryLabel", () => {
     );
   });
 
+  // Board T18: folded, the summary says which filter and its value.
+  it("names the applied filters with their values", () => {
+    expect(
+      queryLabel(t, formatDate, { preset: "7d" }, 1, [
+        { label: "Utilizador", value: "ana.lopes" },
+      ]),
+    ).toBe("Últimos 7 dias · utilizador «ana.lopes»");
+    expect(
+      queryLabel(t, formatDate, { preset: "7d" }, 2, [
+        { label: "Utilizador", value: "ana.lopes" },
+        { label: "Estado", value: "Recusado" },
+      ]),
+    ).toBe("Últimos 7 dias · utilizador «ana.lopes», estado «Recusado»");
+  });
+
   it("speaks English", () => {
     const en = createTranslator({
       locale: "en",

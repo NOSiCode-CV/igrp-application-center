@@ -22,6 +22,10 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import {
+  buildTree,
+  type DepartmentWithChildren,
+} from "@/features/departments/dept-tree-utils";
+import {
   useDepartments,
   useRoles,
 } from "@/features/departments/use-departments";
@@ -113,12 +117,24 @@ export function UserInviteDialog({
     if (kept.length !== picked.length) form.setValue("roleCodes", kept);
   }, [roles, form]);
 
-  // shortcut: flat list in API order, the DS combobox has no indent; use a tree option when it gains one.
-  const deptOptions = useMemo(
-    () =>
-      (depts ?? []).map((d) => ({ value: d.code, label: d.name ?? d.code })),
-    [depts],
-  );
+  // Parent first, each child indented under it (the combobox's `depth`).
+  const deptOptions = useMemo(() => {
+    const out: { value: string; label: string; depth: number }[] = [];
+    const walk = (nodes: DepartmentWithChildren[], depth: number) => {
+      for (const d of nodes) {
+        out.push({ value: d.code, label: d.name ?? d.code, depth });
+        walk(d.children ?? [], depth + 1);
+      }
+    };
+    walk(buildTree(depts), 0);
+    // A parentCode cycle has no root in the tree: keep those departments, unindented.
+    const seen = new Set(out.map((o) => o.value));
+    for (const d of depts ?? []) {
+      if (!seen.has(d.code))
+        out.push({ value: d.code, label: d.name ?? d.code, depth: 0 });
+    }
+    return out;
+  }, [depts]);
   const roleOptions = useMemo(
     () =>
       (roles ?? []).map((r) => ({ value: r.code, label: r.name ?? r.code })),
@@ -225,22 +241,17 @@ export function UserInviteDialog({
             errorText={deptError?.message}
             required
           />
-          <div className="flex flex-col gap-2">
-            <IGRPMultiSelect
-              name="roleCodes"
-              label={t("rolesLabel")}
-              placeholder={t("selectRoles")}
-              emptyLabel={t("rolesEmpty")}
-              options={roleOptions}
-              disabled={!departmentCode || roleOptions.length === 0}
-              errorText={rolesError?.message}
-              required
-            />
-            {/* shortcut: a disabled DS field hides its helper text, so the hint is a plain line; use disabledReason when IGRPMultiSelect gets one. */}
-            {rolesHelper && (
-              <p className="text-sm text-muted-foreground">{rolesHelper}</p>
-            )}
-          </div>
+          <IGRPMultiSelect
+            name="roleCodes"
+            label={t("rolesLabel")}
+            placeholder={t("selectRoles")}
+            emptyLabel={t("rolesEmpty")}
+            options={roleOptions}
+            disabled={!departmentCode || roleOptions.length === 0}
+            disabledReason={rolesHelper}
+            errorText={rolesError?.message}
+            required
+          />
           <IGRPCombobox
             name="locale"
             label={t("localeLabel")}

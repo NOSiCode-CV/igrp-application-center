@@ -48,6 +48,8 @@
       "clear": "Limpar",
       "clearFilters": "Limpar filtros",
       "edit": "Editar",
+      "cancel": "Cancelar",
+      "delete": "Eliminar",
       "retry": "Tentar novamente",
       "clearSearch": "Limpar pesquisa"
     },
@@ -172,7 +174,8 @@
           "rejectFailed": "Não foi possível recusar o convite",
           "autoVerifyFailed": "Não foi possível verificar o email automaticamente",
           "autoVerifyMismatch": "O email da sua conta não corresponde ao convite.",
-          "autoVerifyUnavailable": "Não foi possível verificar o email automaticamente."
+          "autoVerifyUnavailable": "Não foi possível verificar o email automaticamente.",
+          "acceptedDescriptionNamed": "Já tem acesso a {department}."
         },
         "loading": {
           "validatingInvite": "A validar convite…",
@@ -192,7 +195,7 @@
         },
         "emailStep": {
           "title": "Confirme o seu email",
-          "description": "Recebeu um convite para o departamento {department}. Indique o email onde o recebeu.",
+          "description": "Recebeu um convite para {department}. Indique o email onde o recebeu.",
           "descriptionNoDepartment": "Indique o email onde recebeu o convite.",
           "emailLabel": "Email",
           "emailPlaceholder": "nome@organizacao.cv",
@@ -228,12 +231,12 @@
         },
         "rejectedStep": {
           "title": "Convite recusado",
-          "description": "Recusou o acesso a esta aplicação. Se mudar de ideias, peça um novo convite ao administrador."
+          "description": "Recusou o acesso a esta aplicação. Se mudar de ideias, peça um novo convite ao administrador.",
+          "descriptionNamed": "Recusou o acesso a {department}. Se mudar de ideias, peça um novo convite ao administrador."
         },
         "responseStep": {
           "title": "Aceitar o convite",
           "description": "Reveja os detalhes antes de confirmar.",
-          "email": "Email",
           "department": "Departamento",
           "roles": "Perfis",
           "accept": "Aceitar convite",
@@ -243,7 +246,9 @@
           "rejectConfirm": {
             "title": "Recusar o convite?",
             "description": "Não fica com acesso a esta aplicação. Para entrar mais tarde, terá de pedir um novo convite ao administrador.",
-            "confirm": "Recusar convite"
+            "confirm": "Recusar convite",
+            "titleNamed": "Recusar o convite para {department}?",
+            "descriptionNamed": "Não fica com acesso a {department}. Para entrar mais tarde, terá de pedir um novo convite ao administrador."
           }
         }
       },
@@ -485,6 +490,7 @@
     "unknownError": "Ocorreu um erro. Tente novamente.",
     "assignRoles": {
       "title": "Atribuir perfis a {user}",
+      "description": "Escolha o departamento e os perfis. Pode limitar a validade.",
       "scopeLabel": "Departamento",
       "loadError": "Não foi possível carregar a lista.",
       "empty": "Este departamento não tem perfis.",
@@ -664,6 +670,15 @@
     "loading": "A carregar as definições…"
   },
   "applications": {
+    "delete": {
+      "title": "Eliminar a aplicação «{name}»?",
+      "description": "Os menus e as atribuições desta aplicação são eliminados. Não é possível anular.",
+      "confirm": "Eliminar aplicação",
+      "successTitle": "Aplicação eliminada",
+      "success": "«{name}» já não aparece no catálogo.",
+      "errorTitle": "Não foi possível eliminar a aplicação",
+      "errorDescription": "«{name}» continua no catálogo. Tente novamente."
+    },
     "meta": {
       "listTitle": "Aplicações",
       "listDescription": "Gerir aplicações e menus.",
@@ -927,6 +942,7 @@
       "nameRequired": "Nome é obrigatório",
       "codePattern": "Use apenas maiúsculas, números e sublinhados (ex.: CODIGO_MENU)",
       "pageUrlRequired": "Indique o URL relativo ou o URL externo",
+      "pageSlugSlash": "O URL relativo começa por / (ex.: /relatorios).",
       "urlRequired": "URL é obrigatório",
       "urlInvalid": "Indique um URL completo, com https:// (ex.: https://exemplo.com)"
     }
@@ -1238,8 +1254,7 @@
         "loadErrorTitle": "Não foi possível carregar as permissões deste perfil. Feche o diálogo e tente novamente."
       },
       "searchLabel": "Pesquisar permissões",
-      "noChanges": "Altere a seleção para guardar.",
-      "selectOne": "Selecionar {name}"
+      "noChanges": "Altere a seleção para guardar."
     }
   },
   "oauthClients": {
@@ -1462,11 +1477,11 @@
       "redirectsDescription": "Para onde o servidor devolve o utilizador depois do login. Aparece porque o código de autorização está ativo.",
       "redirectsLabel": "URIs de redirecionamento *",
       "redirectsPlaceholder": "Adicionar URI…",
-      "redirectsHelp": "Prima Enter depois de cada URI. Só https://, exceto http://localhost.",
+      "redirectsHelp": "Só https://, exceto http://localhost.",
       "scopesTitle": "Âmbitos (scopes)",
       "scopesDescription": "Informação e APIs a que o cliente pode aceder.",
       "scopesPlaceholder": "Adicionar âmbito…",
-      "scopesHelp": "Pelo menos um âmbito. Prima Enter depois de cada valor.",
+      "scopesHelp": "Pelo menos um âmbito.",
       "scopesHelpMachine": "Pelo menos um âmbito. Para clientes de máquina começa com igrp.api.read, que só permite ler.",
       "ttlTitle": "Duração dos tokens",
       "ttlDescription": "Deixe em branco para usar os valores do servidor.",
@@ -1595,6 +1610,8 @@
       "title": "Período e filtros",
       "dateSpan": "{from} a {to}",
       "noFilters": "{period} · sem filtros",
+      "filterItem": "{label} «{value}»",
+      "filterValues": "{period} · {filters}",
       "filterCount": "{period} · {count, plural, =1 {# filtro} other {# filtros}}"
     },
     "empty": {

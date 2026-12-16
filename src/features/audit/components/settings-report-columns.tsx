@@ -53,6 +53,7 @@ export function settingsColumns(
     />
   );
 
+  // Board T18 order: Data, Ação, Utilizador, Entidade, Resultado; area and type stay last.
   return [
     {
       id: "expand",
@@ -88,24 +89,14 @@ export function settingsColumns(
       ),
     },
     {
-      accessorKey: "performedBy",
-      header: sortable(t("fields.performedBy"), "performedBy"),
-      cell: ({ row }) => text(row.original.performedBy),
-    },
-    {
-      accessorKey: "area",
-      header: sortable(t("fields.area"), "area"),
-      cell: ({ row }) => areaLabel(t, row.original.area),
-    },
-    {
       accessorKey: "operation",
       header: sortable(t("fields.operation"), "operation"),
       cell: ({ row }) => operationLabel(t, row.original.operation),
     },
     {
-      accessorKey: "entityType",
-      header: sortable(t("fields.type"), "entityType"),
-      cell: ({ row }) => entityTypeLabel(t, row.original.entityType),
+      accessorKey: "performedBy",
+      header: sortable(t("fields.performedBy"), "performedBy"),
+      cell: ({ row }) => text(row.original.performedBy),
     },
     {
       accessorKey: "entityName",
@@ -123,6 +114,16 @@ export function settingsColumns(
           <span className="text-muted-foreground">—</span>
         );
       },
+    },
+    {
+      accessorKey: "area",
+      header: sortable(t("fields.area"), "area"),
+      cell: ({ row }) => areaLabel(t, row.original.area),
+    },
+    {
+      accessorKey: "entityType",
+      header: sortable(t("fields.type"), "entityType"),
+      cell: ({ row }) => entityTypeLabel(t, row.original.entityType),
     },
   ];
 }

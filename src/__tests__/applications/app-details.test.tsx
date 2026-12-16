@@ -40,6 +40,7 @@ vi.mock("@/features/applications/use-applications", () => ({
     refetch: vi.fn(),
   }),
   useUpdateApplication: () => ({ mutateAsync: vi.fn() }),
+  useDeleteApplication: () => ({ mutateAsync: vi.fn() }),
   useMenus: () => ({ data: [{ code: "a" }, { code: "b" }, { code: "c" }] }),
 }));
 vi.mock("@/features/users/use-users", () => ({
@@ -146,6 +147,17 @@ describe("ApplicationDetails", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
+  // Board M28: delete sits in the header's ⋯ menu and opens the typed confirmation.
+  it("offers Eliminar in the header menu, with the typed confirmation", async () => {
+    render(<ApplicationDetails code="APP" />, { wrapper });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(await screen.findByRole("menuitem", { name: /Eliminar/ }));
+    expect(
+      await screen.findByRole("alertdialog", { name: /Eliminar a aplicação/ }),
+    ).toBeInTheDocument();
+  });
+
   it("system apps cannot be edited", () => {
     state.app = { ...state.app, type: "SYSTEM" };
     render(<ApplicationDetails code="APP" />, { wrapper });
@@ -155,5 +167,8 @@ describe("ApplicationDetails", () => {
     expect(
       screen.queryByRole("button", { name: "Alterar imagem da aplicação" }),
     ).toBeDisabled();
+    expect(
+      screen.queryByRole("button", { name: "Mais ações" }),
+    ).not.toBeInTheDocument();
   });
 });

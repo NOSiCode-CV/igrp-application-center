@@ -3,10 +3,15 @@ import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const roles = { data: [{ code: "A" }, { code: "B" }, { code: "C" }] };
+// RH has 3 roles, its subdepartment FOR has 2: the dialog counts all 5.
+const rolesByDept: Record<string, { code: string }[]> = {
+  RH: [{ code: "A" }, { code: "B" }, { code: "C" }],
+  FOR: [{ code: "D" }, { code: "E" }],
+};
 vi.mock("@/features/departments/use-departments", () => ({
   useDeleteDepartment: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useRoles: () => roles,
+  useRolesOf: (codes: string[]) =>
+    codes.map((code) => ({ data: rolesByDept[code] ?? [] })),
 }));
 
 import { DepartmentDeleteDialog } from "@/features/departments/components/dept-delete-dialog";
@@ -44,7 +49,7 @@ describe("DepartmentDeleteDialog", () => {
     expect(screen.getByText("Também são eliminados:")).toBeTruthy();
     expect(screen.getByText("1 subdepartamento (Formação)")).toBeTruthy();
     expect(
-      screen.getByText("3 perfis e as permissões associadas"),
+      screen.getByText("5 perfis e as permissões associadas"),
     ).toBeTruthy();
   });
 

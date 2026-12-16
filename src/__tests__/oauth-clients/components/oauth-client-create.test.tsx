@@ -122,16 +122,20 @@ describe("OAuthClientCreate", () => {
     expect(screen.queryByText("https://a.gov.cv/a b")).not.toBeInTheDocument();
   });
 
-  it("hints that Enter adds each value", () => {
+  it("adds the typed value on blur and splits a pasted list", async () => {
     renderPage();
-    expect(
-      screen.getByText(
-        "Pelo menos um âmbito. Prima Enter depois de cada valor.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Prima Enter depois de cada URI/),
-    ).toBeInTheDocument();
+    const scopes = screen.getByRole("textbox", { name: /^Âmbitos/ });
+    await userEvent.type(scopes, "igrp.extra");
+    await userEvent.tab();
+    expect(screen.getByText("igrp.extra")).toBeInTheDocument();
+    expect(scopes).toHaveValue("");
+    const uris = screen.getByRole("textbox", {
+      name: /URIs de redirecionamento/,
+    });
+    await userEvent.click(uris);
+    await userEvent.paste("https://a.gov.cv/one\nhttps://a.gov.cv/two");
+    expect(screen.getByText("https://a.gov.cv/one")).toBeInTheDocument();
+    expect(screen.getByText("https://a.gov.cv/two")).toBeInTheDocument();
   });
 
   it("starts a machine client with igrp.api.read and sends it", async () => {

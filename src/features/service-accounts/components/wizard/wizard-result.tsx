@@ -57,22 +57,8 @@ export function WizardResult({
   // Each phase (secret, then done) moves focus to its own title.
   // biome-ignore lint/correctness/useExhaustiveDependencies: refocus when the phase changes.
   useEffect(() => titleRef.current?.focus(), [showSecret]);
-  // shortcut: reads DS-private __igrpLeaveGuard and waits for the old guard's back(); remove when useIGRPLeaveGuard handles a guard armed during another's teardown.
-  // The wizard's guard disarms when the result appears and undoes its history
-  // trap with an async back(). A guard armed before that popstate would read
-  // it as the user pressing Back, so arm only after it.
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    if (!window.history.state?.__igrpLeaveGuard) {
-      setSettled(true);
-      return;
-    }
-    const arm = () => setSettled(true);
-    window.addEventListener("popstate", arm, { once: true });
-    return () => window.removeEventListener("popstate", arm);
-  }, []);
   // In-app links, Back and unload would lose the one-time secret.
-  const { dialog } = useIGRPLeaveGuard(settled && showSecret, {
+  const { dialog } = useIGRPLeaveGuard(showSecret, {
     description: tClient("create.secretLeave", {
       name: outcome.client.clientName || outcome.client.clientId,
     }),

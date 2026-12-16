@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 
 import { useServerErrorMessage } from "@/i18n/server-error";
 
-import { useDeleteDepartment, useRoles } from "../use-departments";
+import { useDeleteDepartment, useRolesOf } from "../use-departments";
 
 interface DepartmentDeleteDialogProps {
   open: boolean;
@@ -29,8 +29,12 @@ export function DepartmentDeleteDialog({
   const serverError = useServerErrorMessage();
   const { igrpToast } = useIGRPToast();
   const { mutateAsync: deleteDepartment } = useDeleteDepartment();
-  // shortcut: counts this department's roles only, not the subdepartments'; fetch theirs if the board's number must include them.
-  const roleCount = useRoles(deptToDelete.code).data?.length ?? 0;
+  // The roles go with every subdepartment too (board M03 «Também são eliminados»).
+  const roleQueries = useRolesOf(
+    [deptToDelete.code, ...descendants.map((d) => d.code)],
+    open,
+  );
+  const roleCount = roleQueries.reduce((n, q) => n + (q.data?.length ?? 0), 0);
 
   async function confirmDelete() {
     try {

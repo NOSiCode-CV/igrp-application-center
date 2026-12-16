@@ -6,8 +6,6 @@ import {
   type ColumnDef,
   IGRPBadge,
   IGRPDataTable,
-  IGRPDataTableCellCheckbox,
-  IGRPDataTableHeaderRowsSelect,
   IGRPDialogFormFooter,
   IGRPFormDialog,
   IGRPInputSearch,
@@ -40,6 +38,7 @@ const NO_PERMISSIONS: PermissionLike[] = [];
 const PAGE_SIZES = [10, 20, 50];
 const norm = (s: string) => s.trim().toLowerCase();
 const getRowId = (p: PermissionLike) => p.name;
+const getRowLabel = getRowId;
 
 /** Adds first, then removes; throws the API's message when either refuses. */
 async function save(
@@ -135,20 +134,6 @@ export function RoleDetails({
 
   const columns = useMemo<ColumnDef<PermissionLike, unknown>[]>(
     () => [
-      // shortcut: the DS `selection` column names every box «Selecionar linha» and ignores
-      // getRowLabel, so this column names each one «Selecionar {código}»; drop it when the DS does.
-      {
-        id: "select",
-        header: ({ table }) => <IGRPDataTableHeaderRowsSelect table={table} />,
-        cell: ({ row }) => (
-          <IGRPDataTableCellCheckbox
-            row={row}
-            label={t("selectOne", { name: row.original.name })}
-          />
-        ),
-        enableSorting: false,
-        size: 40,
-      },
       {
         id: "name",
         accessorKey: "name",
@@ -258,6 +243,8 @@ export function RoleDetails({
             columns={columns}
             data={rows}
             getRowId={getRowId}
+            getRowLabel={getRowLabel}
+            selection="checkbox"
             rowSelection={rowSelection}
             onRowSelectionChange={(updater) =>
               setEdited(

@@ -247,10 +247,6 @@ export function OAuthClientDetail({ id }: { id: string }) {
       }}
       status="ready"
     >
-      {/* shortcut: the header's ⋯ menu does not show disabledReason; say it here until the DS does. */}
-      {linkUnknown ? (
-        <p className="text-sm text-muted-foreground">{t("linkUnknown")}</p>
-      ) : null}
       {linked.duplicate ? (
         <Alert variant="destructive">
           <AlertDescription>{t("detail.duplicateAccounts")}</AlertDescription>

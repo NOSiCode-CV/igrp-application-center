@@ -6,7 +6,12 @@ import type {
   UpdateDepartmentRequest,
   UpdateRoleRequest,
 } from "@igrp/platform-access-management-client-ts";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import {
   addApplicationsToDepartment,
@@ -261,6 +266,17 @@ export function useRoles(
       return unwrap(await getRoles(departmentCode, roleCode));
     },
     enabled: enabled && !!departmentCode,
+  });
+}
+
+/** Roles of several departments at once, from the same cache entries as useRoles. */
+export function useRolesOf(departmentCodes: readonly string[], enabled = true) {
+  return useQueries({
+    queries: departmentCodes.map((code) => ({
+      queryKey: roleKeys.byDepartment(code),
+      queryFn: async () => unwrap(await getRoles(code)),
+      enabled: enabled && !!code,
+    })),
   });
 }
 

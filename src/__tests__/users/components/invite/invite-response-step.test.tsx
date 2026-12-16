@@ -33,3 +33,30 @@ describe("InviteResponseStep reject", () => {
     await waitFor(() => expect(onReject).toHaveBeenCalledTimes(1));
   });
 });
+
+// Board T21 (decision 2026-12-16): the invitation names its department, not an
+// application (the API has none), and the email row is gone.
+describe("InviteResponseStep details", () => {
+  it("shows department, roles and inviter, without the email, and names the department when refusing", async () => {
+    renderWithIntl(
+      <InviteResponseStep
+        invitation={{
+          email: "ana@exemplo.cv",
+          department: { code: "RH", description: "Recursos Humanos" },
+          roles: [{ code: "GESTOR", description: "Gestor" }],
+          invitedBy: "Marta Silva",
+        }}
+        isSubmitting={false}
+        onAccept={vi.fn()}
+        onReject={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText("ana@exemplo.cv")).toBeNull();
+    expect(screen.getByText("Recursos Humanos")).toBeInTheDocument();
+    expect(screen.getByText("Marta Silva")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Recusar" }));
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent(
+      "Recusar o convite para Recursos Humanos?",
+    );
+  });
+});

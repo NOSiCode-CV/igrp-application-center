@@ -33,6 +33,7 @@ export function accessColumns(
     />
   );
 
+  // Board T18 order: Data, Ação, Utilizador, Entidade, Resultado; held roles and IP stay last.
   return [
     {
       accessorKey: "timestamp",
@@ -44,22 +45,22 @@ export function accessColumns(
       ),
     },
     {
+      accessorKey: "action",
+      header: sortable(t("fields.action"), "action"),
+      cell: ({ row }) => {
+        const action = row.original.action;
+        if (!action) return text(action);
+        const { label, known } = auditActionLabel(t, action);
+        return known ? label : <span className="font-mono">{label}</span>;
+      },
+    },
+    {
       accessorKey: "username",
       header: sortable(t("fields.username"), "username"),
       cell: ({ row }) =>
         /^(anonymousUser|ANONYMOUS)$/i.test(row.original.username ?? "")
           ? t("fields.anonymous")
           : text(row.original.username),
-    },
-    {
-      /* Today the backend stores EVERY Role the user held, comma-joined — not
-         the Active Role (AUDIT_BACKEND_RESPONSES §4). Label the data as it is;
-         rename to "Perfil" when the backend writes the Active Role. */
-      accessorKey: "role",
-      header: sortable(t("fields.heldRoles"), "role"),
-      cell: ({ row }) => (
-        <span className="break-words">{text(row.original.role)}</span>
-      ),
     },
     ...(showModule
       ? [
@@ -74,23 +75,6 @@ export function accessColumns(
         ]
       : []),
     {
-      accessorKey: "action",
-      header: sortable(t("fields.action"), "action"),
-      cell: ({ row }) => {
-        const action = row.original.action;
-        if (!action) return text(action);
-        const { label, known } = auditActionLabel(t, action);
-        return known ? label : <span className="font-mono">{label}</span>;
-      },
-    },
-    {
-      accessorKey: "ipAddress",
-      header: sortable(t("fields.ip"), "ipAddress"),
-      cell: ({ row }) => (
-        <span className="tabular-nums">{text(row.original.ipAddress)}</span>
-      ),
-    },
-    {
       accessorKey: "status",
       header: sortable(t("fields.status"), "status"),
       cell: ({ row }) => {
@@ -101,6 +85,23 @@ export function accessColumns(
           <span className="text-muted-foreground">—</span>
         );
       },
+    },
+    {
+      /* Today the backend stores EVERY Role the user held, comma-joined — not
+         the Active Role (AUDIT_BACKEND_RESPONSES §4). Label the data as it is;
+         rename to "Perfil" when the backend writes the Active Role. */
+      accessorKey: "role",
+      header: sortable(t("fields.heldRoles"), "role"),
+      cell: ({ row }) => (
+        <span className="break-words">{text(row.original.role)}</span>
+      ),
+    },
+    {
+      accessorKey: "ipAddress",
+      header: sortable(t("fields.ip"), "ipAddress"),
+      cell: ({ row }) => (
+        <span className="tabular-nums">{text(row.original.ipAddress)}</span>
+      ),
     },
   ];
 }

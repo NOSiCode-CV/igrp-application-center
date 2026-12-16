@@ -39,6 +39,13 @@ function toArray(
   return Array.isArray(value) ? value : [value];
 }
 
+/** The department(s) the invitation grants, by name: the API has no application (decision 2026-12-16). */
+export function invitationDepartmentName(invitation: InvitationLike): string {
+  return toArray(invitation.department)
+    .map((d) => d.description || d.code)
+    .join(", ");
+}
+
 export function toInvitationLike(dto: unknown): InvitationLike {
   const record = (dto ?? {}) as Record<string, unknown>;
   // The API InvitationDTO carries the address in identifierValue.
@@ -65,6 +72,7 @@ export function InviteResponseStep({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const departments = toArray(invitation.department);
   const roles = invitation.roles ?? [];
+  const department = invitationDepartmentName(invitation);
 
   return (
     <>
@@ -97,11 +105,6 @@ export function InviteResponseStep({
         }
       >
         <dl className="flex flex-col gap-4 text-sm">
-          <InvitationRow label={t("email")}>
-            <span className="font-medium text-foreground">
-              {invitation.email}
-            </span>
-          </InvitationRow>
           {departments.length > 0 ? (
             <InvitationRow label={t("department")}>
               {departments.map((d) => d.description || d.code).join(", ")}
@@ -133,8 +136,16 @@ export function InviteResponseStep({
         variant="destructive"
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title={t("rejectConfirm.title")}
-        description={t("rejectConfirm.description")}
+        title={
+          department
+            ? t("rejectConfirm.titleNamed", { department })
+            : t("rejectConfirm.title")
+        }
+        description={
+          department
+            ? t("rejectConfirm.descriptionNamed", { department })
+            : t("rejectConfirm.description")
+        }
         cancelLabel={tc("cancel")}
         actionLabel={t("rejectConfirm.confirm")}
         onAction={onReject}
