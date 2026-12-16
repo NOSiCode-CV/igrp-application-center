@@ -174,7 +174,8 @@
           "rejectFailed": "Não foi possível recusar o convite",
           "autoVerifyFailed": "Não foi possível verificar o email automaticamente",
           "autoVerifyMismatch": "O email da sua conta não corresponde ao convite.",
-          "autoVerifyUnavailable": "Não foi possível verificar o email automaticamente."
+          "autoVerifyUnavailable": "Não foi possível verificar o email automaticamente.",
+          "acceptedDescriptionNamed": "Já tem acesso a {department}."
         },
         "loading": {
           "validatingInvite": "A validar convite…",
@@ -194,7 +195,7 @@
         },
         "emailStep": {
           "title": "Confirme o seu email",
-          "description": "Recebeu um convite para o departamento {department}. Indique o email onde o recebeu.",
+          "description": "Recebeu um convite para {department}. Indique o email onde o recebeu.",
           "descriptionNoDepartment": "Indique o email onde recebeu o convite.",
           "emailLabel": "Email",
           "emailPlaceholder": "nome@organizacao.cv",
@@ -230,12 +231,12 @@
         },
         "rejectedStep": {
           "title": "Convite recusado",
-          "description": "Recusou o acesso a esta aplicação. Se mudar de ideias, peça um novo convite ao administrador."
+          "description": "Recusou o acesso a esta aplicação. Se mudar de ideias, peça um novo convite ao administrador.",
+          "descriptionNamed": "Recusou o acesso a {department}. Se mudar de ideias, peça um novo convite ao administrador."
         },
         "responseStep": {
           "title": "Aceitar o convite",
           "description": "Reveja os detalhes antes de confirmar.",
-          "email": "Email",
           "department": "Departamento",
           "roles": "Perfis",
           "accept": "Aceitar convite",
@@ -245,7 +246,9 @@
           "rejectConfirm": {
             "title": "Recusar o convite?",
             "description": "Não fica com acesso a esta aplicação. Para entrar mais tarde, terá de pedir um novo convite ao administrador.",
-            "confirm": "Recusar convite"
+            "confirm": "Recusar convite",
+            "titleNamed": "Recusar o convite para {department}?",
+            "descriptionNamed": "Não fica com acesso a {department}. Para entrar mais tarde, terá de pedir um novo convite ao administrador."
           }
         }
       },
@@ -487,6 +490,7 @@
     "unknownError": "Ocorreu um erro. Tente novamente.",
     "assignRoles": {
       "title": "Atribuir perfis a {user}",
+      "description": "Escolha o departamento e os perfis. Pode limitar a validade.",
       "scopeLabel": "Departamento",
       "loadError": "Não foi possível carregar a lista.",
       "empty": "Este departamento não tem perfis.",

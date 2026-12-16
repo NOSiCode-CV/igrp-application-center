@@ -24,6 +24,7 @@ import {
 } from "@/features/users/use-users";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
+import { INVITE_ACCEPTED_KEY } from "./invite-accepted-toast";
 import { InviteEmailStep } from "./invite-email-step";
 import { InviteErrorState } from "./invite-error-state";
 import {
@@ -33,7 +34,11 @@ import {
   type Step,
 } from "./invite-flow-state";
 import { InviteRejectedStep } from "./invite-rejected-step";
-import { InviteResponseStep, toInvitationLike } from "./invite-response-step";
+import {
+  InviteResponseStep,
+  invitationDepartmentName,
+  toInvitationLike,
+} from "./invite-response-step";
 import { useInviteChrome, useInviteSteps } from "./use-invite-chrome";
 
 const ERROR_KIND_BY_STEP: Partial<
@@ -278,6 +283,13 @@ export function AcceptInvitePage() {
             });
             return;
           }
+          // The home toast names the department (board T21 «Já tem acesso a …»).
+          const department = invitationDepartmentName(
+            toInvitationLike(invitation),
+          );
+          if (department) {
+            sessionStorage.setItem(INVITE_ACCEPTED_KEY, department);
+          }
           window.location.assign("/?convite=aceite");
         },
         onError: (err) =>
@@ -464,7 +476,14 @@ export function AcceptInvitePage() {
       />
     );
   } else if (step.kind === "rejected") {
-    content = <InviteRejectedStep onBackHome={goHome} />;
+    content = (
+      <InviteRejectedStep
+        onBackHome={goHome}
+        department={
+          invitationLike ? invitationDepartmentName(invitationLike) : undefined
+        }
+      />
+    );
   }
 
   return <div ref={rootRef}>{content}</div>;

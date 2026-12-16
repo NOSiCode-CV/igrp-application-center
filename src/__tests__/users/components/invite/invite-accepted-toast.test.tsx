@@ -39,6 +39,21 @@ describe("InviteAcceptedToast", () => {
     expect(replace).toHaveBeenCalledWith(null, "", "/");
   });
 
+  it("names the department the accept flow left (board T21)", () => {
+    search.value = "convite=aceite";
+    sessionStorage.setItem(
+      "igrp.invite.acceptedDepartment",
+      "Recursos Humanos",
+    );
+    renderWithIntl(<InviteAcceptedToast />);
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        description: "Já tem acesso a Recursos Humanos.",
+      }),
+    );
+    expect(sessionStorage.getItem("igrp.invite.acceptedDepartment")).toBeNull();
+  });
+
   it("keeps other query params", () => {
     search.value = "convite=aceite&x=1";
     renderWithIntl(<InviteAcceptedToast />);

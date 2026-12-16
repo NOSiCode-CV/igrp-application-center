@@ -174,7 +174,8 @@
           "rejectFailed": "Error declining invitation",
           "autoVerifyFailed": "Automatic email verification failed",
           "autoVerifyMismatch": "Your account email does not match the invitation.",
-          "autoVerifyUnavailable": "The email could not be verified automatically."
+          "autoVerifyUnavailable": "The email could not be verified automatically.",
+          "acceptedDescriptionNamed": "You now have access to {department}."
         },
         "loading": {
           "validatingInvite": "Validating invitation…",
@@ -194,7 +195,7 @@
         },
         "emailStep": {
           "title": "Confirm your email",
-          "description": "You received an invitation to the {department} department. Enter the email where you received it.",
+          "description": "You received an invitation to {department}. Enter the email address it was sent to.",
           "descriptionNoDepartment": "Enter the email where you received the invitation.",
           "emailLabel": "Email",
           "emailPlaceholder": "name@organisation.cv",
@@ -230,12 +231,12 @@
         },
         "rejectedStep": {
           "title": "Invitation declined",
-          "description": "You declined access to this application. If you change your mind, ask the administrator for a new invitation."
+          "description": "You declined access to this application. If you change your mind, ask the administrator for a new invitation.",
+          "descriptionNamed": "You declined access to {department}. If you change your mind, ask the administrator for a new invitation."
         },
         "responseStep": {
           "title": "Accept the invitation",
           "description": "Review the details before confirming.",
-          "email": "Email",
           "department": "Department",
           "roles": "Roles",
           "accept": "Accept invitation",
@@ -245,7 +246,9 @@
           "rejectConfirm": {
             "title": "Decline the invitation?",
             "description": "You will not have access to this application. To join later, you will need to ask the administrator for a new invitation.",
-            "confirm": "Decline invitation"
+            "confirm": "Decline invitation",
+            "titleNamed": "Decline the invitation to {department}?",
+            "descriptionNamed": "You will not get access to {department}. To join later, you will need to ask the administrator for a new invitation."
           }
         }
       },
@@ -487,6 +490,7 @@
     "unknownError": "An unknown error occurred.",
     "assignRoles": {
       "title": "Assign roles to {user}",
+      "description": "Choose the department and the roles. You can limit how long they last.",
       "scopeLabel": "Department",
       "loadError": "Could not load the list.",
       "empty": "This department has no roles.",

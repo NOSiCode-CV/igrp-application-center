@@ -174,7 +174,8 @@
           "rejectFailed": "Erreur lors du refus de l’invitation",
           "autoVerifyFailed": "La vérification automatique de l’e-mail a échoué",
           "autoVerifyMismatch": "L’e-mail de votre compte ne correspond pas à l’invitation.",
-          "autoVerifyUnavailable": "Impossible de vérifier l’e-mail automatiquement."
+          "autoVerifyUnavailable": "Impossible de vérifier l’e-mail automatiquement.",
+          "acceptedDescriptionNamed": "Vous avez maintenant accès à {department}."
         },
         "loading": {
           "validatingInvite": "Validation de l’invitation…",
@@ -194,7 +195,7 @@
         },
         "emailStep": {
           "title": "Confirmez votre e-mail",
-          "description": "Vous avez reçu une invitation pour le département {department}. Indiquez l’e-mail où vous l’avez reçue.",
+          "description": "Vous avez reçu une invitation pour {department}. Indiquez l’adresse e-mail à laquelle vous l’avez reçue.",
           "descriptionNoDepartment": "Indiquez l’e-mail où vous avez reçu l’invitation.",
           "emailLabel": "E-mail",
           "emailPlaceholder": "nom@organisation.cv",
@@ -230,12 +231,12 @@
         },
         "rejectedStep": {
           "title": "Invitation refusée",
-          "description": "Vous avez refusé l’accès à cette application. Si vous changez d’avis, demandez une nouvelle invitation à l’administrateur."
+          "description": "Vous avez refusé l’accès à cette application. Si vous changez d’avis, demandez une nouvelle invitation à l’administrateur.",
+          "descriptionNamed": "Vous avez refusé l’accès à {department}. Si vous changez d’avis, demandez une nouvelle invitation à l’administrateur."
         },
         "responseStep": {
           "title": "Accepter l’invitation",
           "description": "Vérifiez les détails avant de confirmer.",
-          "email": "E-mail",
           "department": "Département",
           "roles": "Rôles",
           "accept": "Accepter l’invitation",
@@ -245,7 +246,9 @@
           "rejectConfirm": {
             "title": "Refuser l’invitation ?",
             "description": "Vous n’aurez pas accès à cette application. Pour la rejoindre plus tard, vous devrez demander une nouvelle invitation à l’administrateur.",
-            "confirm": "Refuser l’invitation"
+            "confirm": "Refuser l’invitation",
+            "titleNamed": "Refuser l’invitation pour {department} ?",
+            "descriptionNamed": "Vous n’aurez pas accès à {department}. Pour y accéder plus tard, demandez une nouvelle invitation à l’administrateur."
           }
         }
       },
@@ -487,6 +490,7 @@
     "unknownError": "Une erreur inconnue s’est produite.",
     "assignRoles": {
       "title": "Attribuer des profils à {user}",
+      "description": "Choisissez le département et les rôles. Vous pouvez limiter leur durée.",
       "scopeLabel": "Département",
       "loadError": "Impossible de charger la liste.",
       "empty": "Ce département n’a aucun profil.",

@@ -52,6 +52,7 @@ export function UserAssignRolesDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={t("title", { user: userName })}
+      description={t("description")}
       scopeLabel={t("scopeLabel")}
       scopes={(departments ?? []).map((d) => ({
         value: d.code,
