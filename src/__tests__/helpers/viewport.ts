@@ -5,7 +5,7 @@ import { afterEach, beforeEach, vi } from "vitest";
  * every media query with false (a phone), so a test that reads the table asks
  * for a wide screen here.
  */
-export function useWideViewport(wide = true) {
+export function stubViewport(wide = true) {
   beforeEach(() => {
     vi.spyOn(window, "matchMedia").mockImplementation(
       (query: string) =>

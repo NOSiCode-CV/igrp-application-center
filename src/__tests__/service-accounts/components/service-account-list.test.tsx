@@ -39,7 +39,7 @@ vi.mock("@/features/oauth-clients/use-copy-client-id", () => ({
 import { getServiceAccountColumns } from "@/features/service-accounts/components/service-account-columns";
 import { ServiceAccountList } from "@/features/service-accounts/components/service-account-list";
 
-import { useWideViewport } from "../../helpers/viewport";
+import { stubViewport } from "../../helpers/viewport";
 
 const accounts = [
   {
@@ -78,7 +78,7 @@ function renderList(data: unknown[]) {
   render(<ServiceAccountList />, { wrapper });
 }
 
-useWideViewport();
+stubViewport();
 
 describe("ServiceAccountList toolbar", () => {
   it("has no create button in the toolbar", () => {
@@ -219,7 +219,7 @@ describe("ServiceAccountList", () => {
 
 // Validation 375 px: on a phone each row is a card, with its state under the title.
 describe("ServiceAccountList on a phone", () => {
-  useWideViewport(false);
+  stubViewport(false);
 
   it("shows each account as a card with its state in view", () => {
     renderList(accounts);
