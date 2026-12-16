@@ -55,7 +55,7 @@ describe("RolesListTree", () => {
     expect(
       screen.getByText("Perfis deste departamento e as permissões de cada um."),
     ).toBeTruthy();
-    expect(screen.getByText("Novo Perfil")).toBeTruthy();
+    expect(screen.getByText("Novo perfil")).toBeTruthy();
   });
 
   it("renders in English", () => {

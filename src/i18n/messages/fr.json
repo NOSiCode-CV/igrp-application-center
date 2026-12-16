@@ -1887,7 +1887,7 @@
       "noMatches": "Aucun compte ne correspond aux filtres."
     },
     "toolbar": {
-      "searchPlaceholder": "Rechercher par nom ou client ID…",
+      "searchPlaceholder": "Rechercher par nom ou ID du client…",
       "application": "Application",
       "applicationSearch": "Rechercher des applications…",
       "applicationEmpty": "Aucune application trouvée.",
@@ -1921,7 +1921,7 @@
       "errorTitle": "Impossible de charger le client OAuth.",
       "errorMessage": "Réessayez. Si le problème persiste, contactez l’assistance.",
       "name": "Nom",
-      "grantType": "Grant type",
+      "grantType": "Type d’autorisation",
       "grantFixed": "Fixe tant que ce compte existe."
     },
     "identityCard": {

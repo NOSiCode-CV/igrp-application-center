@@ -168,6 +168,7 @@ export function OAuthClientList() {
           </p>
           <IGRPDataTable<ClientRow, unknown>
             showPagination
+            mobile="cards"
             tableClassName="table-fixed"
             tableHeaderClassName="bg-muted"
             columns={columns}

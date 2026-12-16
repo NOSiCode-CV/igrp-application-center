@@ -39,6 +39,8 @@ vi.mock("@/features/oauth-clients/use-copy-client-id", () => ({
 import { getServiceAccountColumns } from "@/features/service-accounts/components/service-account-columns";
 import { ServiceAccountList } from "@/features/service-accounts/components/service-account-list";
 
+import { stubViewport } from "../../helpers/viewport";
+
 const accounts = [
   {
     id: "sa1",
@@ -75,6 +77,8 @@ function renderList(data: unknown[]) {
   );
   render(<ServiceAccountList />, { wrapper });
 }
+
+stubViewport();
 
 describe("ServiceAccountList toolbar", () => {
   it("has no create button in the toolbar", () => {
@@ -210,5 +214,20 @@ describe("ServiceAccountList", () => {
     expect(
       screen.getByRole("menuitem", { name: /Eliminar/ }),
     ).toBeInTheDocument();
+  });
+});
+
+// Validation 375 px: on a phone each row is a card, with its state under the title.
+describe("ServiceAccountList on a phone", () => {
+  stubViewport(false);
+
+  it("shows each account as a card with its state in view", () => {
+    renderList(accounts);
+    expect(screen.queryByRole("columnheader")).toBeNull();
+    const cards = screen.getAllByRole("listitem");
+    expect(cards.length).toBeGreaterThanOrEqual(2);
+    expect(cards[0]).toHaveTextContent("Nightly Invoice");
+    expect(cards[0]).toHaveTextContent("Ativa");
+    expect(cards[1]).toHaveTextContent("Inativa");
   });
 });

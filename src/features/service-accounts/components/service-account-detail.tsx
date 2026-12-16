@@ -10,6 +10,7 @@ import {
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
+import { useApplications } from "@/features/applications/use-applications";
 import { ActiveBadge } from "@/features/oauth-clients/components/oauth-client-badges";
 import { ROUTES } from "@/lib/constants";
 import { HttpStatusError } from "@/lib/errors";
@@ -32,6 +33,7 @@ export function ServiceAccountDetail({
   const router = useRouter();
   const { data: account, isError, error, refetch } = useServiceAccount(id);
   const busy = useAccountBusy(id);
+  const { data: applications = [] } = useApplications();
   const [dialog, setDialog] = useState<"none" | "activation" | "delete">(
     "none",
   );
@@ -87,11 +89,20 @@ export function ServiceAccountDetail({
         status: (
           <>
             <ActiveBadge active={account.active} feminine />
+            {/* The application by name, never its code (R28); none reads «Sem aplicação» (board T17). */}
             <span className="text-sm text-muted-foreground">
-              {t("shared.application")}{" "}
-              <span className="font-mono text-foreground">
-                {account.applicationCode ?? t("shared.noApplication")}
-              </span>
+              {account.applicationCode ? (
+                <>
+                  {t("shared.application")}{" "}
+                  <span className="text-foreground">
+                    {applications.find(
+                      (a) => a.code === account.applicationCode,
+                    )?.name ?? account.applicationCode}
+                  </span>
+                </>
+              ) : (
+                t("shared.noApplication")
+              )}
             </span>
           </>
         ),

@@ -20,6 +20,7 @@ import type { ServiceAccountDTO } from "@igrp/platform-access-management-client-
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 
+import { useApplications } from "@/features/applications/use-applications";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
 import {
@@ -46,6 +47,7 @@ export function ServiceAccountIdentityCard({
   const serverError = useServerErrorMessage();
   const tv = useTranslations("serviceAccounts.validation");
   const { formatDateTime } = useIGRPFormat();
+  const { data: applications = [] } = useApplications();
   const identitySchema = useMemo(
     () =>
       makeServiceAccountIdentitySchema(tv).pick({
@@ -174,8 +176,12 @@ export function ServiceAccountIdentityCard({
           <div className="flex flex-col gap-1">
             <dt className="text-muted-foreground">{t("shared.application")}</dt>
             <dd className="flex flex-col gap-0.5">
-              <span className="font-mono">
-                {account.applicationCode ?? "—"}
+              <span>
+                {account.applicationCode
+                  ? (applications.find(
+                      (a) => a.code === account.applicationCode,
+                    )?.name ?? account.applicationCode)
+                  : t("shared.noApplication")}
               </span>
               <span className="text-muted-foreground">
                 {t("shared.inheritedApplication")}

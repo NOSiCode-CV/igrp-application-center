@@ -108,7 +108,8 @@ export function getOAuthClientColumns({
         />
       ),
       cell: ({ row }) => (
-        <div className="flex min-w-0 flex-col gap-0.5">
+        // A span: on a phone the DS card title is a <p>.
+        <span className="flex min-w-0 flex-col gap-0.5">
           <IdentityName href={`${ROUTES.OAUTH_CLIENTS}/${row.original.id}`}>
             {row.original.clientName || row.original.clientId}
           </IdentityName>
@@ -116,7 +117,7 @@ export function getOAuthClientColumns({
             clientId={row.original.clientId}
             onCopy={handlers.onCopy}
           />
-        </div>
+        </span>
       ),
       size: 300,
     },
@@ -156,6 +157,7 @@ export function getOAuthClientColumns({
       ),
       cell: ({ row }) => <ActiveBadge active={row.original.active} />,
       size: 100,
+      meta: { mobileStatus: true },
     },
     {
       id: "actions",
@@ -165,6 +167,7 @@ export function getOAuthClientColumns({
       ),
       enableSorting: false,
       size: 56,
+      meta: { isActionsColumn: true },
     },
   ];
 }

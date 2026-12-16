@@ -184,7 +184,11 @@ describe("ServiceAccountDetail", () => {
 
   it("says «Sem aplicação» when the account has none", () => {
     renderDetail({ ...account, applicationCode: undefined });
-    expect(screen.getByText("Sem aplicação")).toBeInTheDocument();
+    // Header and identity card; plain text, not «Aplicação Sem aplicação» (board T17).
+    expect(screen.getAllByText("Sem aplicação").length).toBeGreaterThanOrEqual(
+      1,
+    );
+    expect(screen.queryByText(/Aplicação\s+Sem aplicação/)).toBeNull();
   });
 
   it("names the link to the client", () => {

@@ -40,6 +40,8 @@ import { getOAuthClientColumns } from "@/features/oauth-clients/components/oauth
 import { OAuthClientList } from "@/features/oauth-clients/components/oauth-client-list";
 import pt from "@/i18n/messages/pt.json";
 
+import { stubViewport } from "../../helpers/viewport";
+
 const ttl = { accessTokenTtl: 1, refreshTokenTtl: 1, authorizationCodeTtl: 1 };
 const clients = [
   {
@@ -90,6 +92,8 @@ function renderList(list: typeof clients = clients) {
   );
   render(<OAuthClientList />, { wrapper });
 }
+
+stubViewport();
 
 describe("OAuthClientList", () => {
   it("shows the board T12 columns: type and grant types in words", () => {
