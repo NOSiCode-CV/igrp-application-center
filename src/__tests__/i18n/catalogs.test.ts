@@ -24,6 +24,7 @@ const ALLOWED = new Set([
   "Menus", // same word in pt and en (departments)
   "Ref: {digest}", // error reference prefix (departments)
   "{role} — {menu}", // label made only of placeholders (departments)
+  "{period} · {filters}", // label made only of placeholders (audit filter summary)
   "Access Management",
   "johndoe", // example placeholders
   "page-slug",
