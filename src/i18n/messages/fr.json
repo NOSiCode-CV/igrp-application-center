@@ -48,6 +48,8 @@
       "clear": "Effacer",
       "clearFilters": "Effacer les filtres",
       "edit": "Modifier",
+      "cancel": "Annuler",
+      "delete": "Supprimer",
       "retry": "Réessayer",
       "clearSearch": "Effacer la recherche"
     },
@@ -664,6 +666,15 @@
     "loading": "Chargement des paramètres…"
   },
   "applications": {
+    "delete": {
+      "title": "Supprimer l’application « {name} » ?",
+      "description": "Les menus et les attributions de cette application sont supprimés. Cette action est irréversible.",
+      "confirm": "Supprimer l’application",
+      "successTitle": "Application supprimée",
+      "success": "« {name} » n’apparaît plus dans le catalogue.",
+      "errorTitle": "Impossible de supprimer l’application",
+      "errorDescription": "« {name} » est toujours dans le catalogue. Réessayez."
+    },
     "meta": {
       "listTitle": "Applications",
       "listDescription": "Gérez les applications et les menus.",

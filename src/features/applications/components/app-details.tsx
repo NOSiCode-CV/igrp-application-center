@@ -20,6 +20,7 @@ import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts"
 import { useNow, useTranslations } from "next-intl";
 
 import { formatSlug, isSystemApp } from "@/features/applications/app-utils";
+import { ApplicationDeleteDialog } from "@/features/applications/components/application-delete-dialog";
 import {
   useApplicationByCode,
   useMenus,
@@ -62,6 +63,7 @@ export function ApplicationDetails({ code }: { code: string }) {
   const tCrumbs = useTranslations("breadcrumbs");
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   // Same query the Menus tab uses: one request, no extra call for the count.
   const { data: menus } = useMenus(code);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -234,6 +236,14 @@ export function ApplicationDetails({ code }: { code: string }) {
               onSelect: () => setOpen(true),
               hidden: isSystem,
             },
+            {
+              id: "delete",
+              label: tc("delete"),
+              iconName: "Trash",
+              tone: "destructive",
+              onSelect: () => setDeleting(true),
+              hidden: isSystem,
+            },
           ],
         }}
         tabs={[
@@ -345,6 +355,14 @@ export function ApplicationDetails({ code }: { code: string }) {
           </div>
         )}
       </IGRPDetailPage>
+      {!isSystem && (
+        <ApplicationDeleteDialog
+          code={app.code}
+          name={app.name}
+          open={deleting}
+          onOpenChange={setDeleting}
+        />
+      )}
       {!isSystem && (
         <ApplicationFormDialog
           open={open}

@@ -664,6 +664,12 @@ function createClient(): FakeClient {
         });
         return ok(app(s, found.code));
       },
+      deleteApplication: (code) => {
+        const found = app(s, decodeURIComponent(code));
+        s.applications = s.applications.filter((a) => a.code !== found.code);
+        s.menus = s.menus.filter((m) => m.applicationCode !== found.code);
+        return ok(found.code);
+      },
       getMenus: (code) =>
         ok(
           s.menus.filter((m) => m.applicationCode === decodeURIComponent(code)),

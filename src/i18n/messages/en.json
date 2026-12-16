@@ -48,6 +48,8 @@
       "clear": "Clear",
       "clearFilters": "Clear filters",
       "edit": "Edit",
+      "cancel": "Cancel",
+      "delete": "Delete",
       "retry": "Try again",
       "clearSearch": "Clear search"
     },
@@ -664,6 +666,15 @@
     "loading": "Loading settings…"
   },
   "applications": {
+    "delete": {
+      "title": "Delete the application “{name}”?",
+      "description": "This application's menus and assignments are deleted. This cannot be undone.",
+      "confirm": "Delete application",
+      "successTitle": "Application deleted",
+      "success": "“{name}” no longer appears in the catalog.",
+      "errorTitle": "Could not delete the application",
+      "errorDescription": "“{name}” is still in the catalog. Try again."
+    },
     "meta": {
       "listTitle": "Applications",
       "listDescription": "Manage applications and menus.",

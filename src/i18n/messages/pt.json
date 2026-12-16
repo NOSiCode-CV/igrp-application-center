@@ -48,6 +48,8 @@
       "clear": "Limpar",
       "clearFilters": "Limpar filtros",
       "edit": "Editar",
+      "cancel": "Cancelar",
+      "delete": "Eliminar",
       "retry": "Tentar novamente",
       "clearSearch": "Limpar pesquisa"
     },
@@ -664,6 +666,15 @@
     "loading": "A carregar as definições…"
   },
   "applications": {
+    "delete": {
+      "title": "Eliminar a aplicação «{name}»?",
+      "description": "Os menus e as atribuições desta aplicação são eliminados. Não é possível anular.",
+      "confirm": "Eliminar aplicação",
+      "successTitle": "Aplicação eliminada",
+      "success": "«{name}» já não aparece no catálogo.",
+      "errorTitle": "Não foi possível eliminar a aplicação",
+      "errorDescription": "«{name}» continua no catálogo. Tente novamente."
+    },
     "meta": {
       "listTitle": "Aplicações",
       "listDescription": "Gerir aplicações e menus.",

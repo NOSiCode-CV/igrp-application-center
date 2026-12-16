@@ -16,6 +16,7 @@ import {
   addRolesToMenu,
   createApplication,
   createMenu,
+  deleteApplication,
   deleteMenu,
   getMenus,
   removeRolesFromMenu,
@@ -119,6 +120,20 @@ export const useUpdateMenu = () => {
         queryClient.invalidateQueries({
           queryKey: menusKeys.byApplication(appCode),
         });
+      }
+    },
+  });
+};
+
+export const useDeleteApplication = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => deleteApplication(code),
+    onSuccess: (result, code) => {
+      if (result.success) {
+        queryClient.invalidateQueries({ queryKey: applicationsKeys.all });
+        queryClient.removeQueries({ queryKey: applicationsKeys.detail(code) });
+        queryClient.removeQueries({ queryKey: menusKeys.byApplication(code) });
       }
     },
   });
