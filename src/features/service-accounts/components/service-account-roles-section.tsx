@@ -25,6 +25,7 @@ import {
   useAccountBusy,
   useSetServiceAccountAccess,
 } from "../use-service-accounts";
+import { useRolePickerState } from "./role-picker-context";
 import { RolePickerDialog } from "./role-picker-dialog";
 
 export function ServiceAccountRolesSection({
@@ -48,7 +49,7 @@ export function ServiceAccountRolesSection({
   const { igrpToast } = useIGRPToast();
   const access = useSetServiceAccountAccess(account.id);
   const busy = useAccountBusy(account.id);
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useRolePickerState();
   const [confirming, setConfirming] = useState<number | null>(null);
   const roleIds = useMemo(() => roleIdsOf(account), [account]);
 

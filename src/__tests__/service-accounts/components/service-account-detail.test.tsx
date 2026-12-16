@@ -164,12 +164,14 @@ describe("ServiceAccountDetail", () => {
     );
   });
 
-  it("has «Editar perfis» in the header and no danger zone (board T17)", () => {
+  it("has «Editar perfis» in the header, which opens M22, and no danger zone (board T17)", async () => {
     renderDetail();
-    expect(screen.getByRole("link", { name: "Editar perfis" })).toHaveAttribute(
-      "href",
-      "#sa-roles",
+    await userEvent.click(
+      screen.getByRole("button", { name: "Editar perfis" }),
     );
+    expect(
+      await screen.findByRole("dialog", { name: /Atribuir perfis a/ }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Zona de perigo")).not.toBeInTheDocument();
   });
 
