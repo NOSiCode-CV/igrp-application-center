@@ -314,6 +314,7 @@
       "change": "Change photo of {name}"
     },
     "validation": {
+      "emailRequired": "Enter the email address.",
       "emailInvalid": "Enter a valid email, e.g. name@domain.cv.",
       "departmentRequired": "Choose the department.",
       "rolesRequired": "Choose at least one role."
@@ -1179,7 +1180,6 @@
       "departmentRequired": "Department code is required (min 1 character)"
     },
     "list": {
-      "title": "Roles",
       "subtitle": "Roles in this department and the permissions of each.",
       "newRole": "New role",
       "searchPlaceholder": "Search role…",

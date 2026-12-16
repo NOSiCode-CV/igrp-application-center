@@ -52,7 +52,12 @@ interface UserInviteDialogProps {
 
 const makeFormSchema = (t: UsersValidationTranslator) =>
   z.object({
-    email: z.email(t("emailInvalid")),
+    // Empty and malformed get their own message.
+    email: z
+      .string()
+      .trim()
+      .min(1, t("emailRequired"))
+      .pipe(z.email(t("emailInvalid"))),
     departmentCode: z.string().min(1, t("departmentRequired")),
     roleCodes: z.array(z.string()).min(1, t("rolesRequired")),
     locale: z.enum(IGRP_LOCALES),

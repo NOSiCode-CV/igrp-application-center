@@ -314,6 +314,7 @@
       "change": "Changer la photo de {name}"
     },
     "validation": {
+      "emailRequired": "Indiquez l’adresse e-mail.",
       "emailInvalid": "Indiquez un email valide, p. ex. nom@domaine.cv.",
       "departmentRequired": "Choisissez le département.",
       "rolesRequired": "Choisissez au moins un rôle."
@@ -1179,7 +1180,6 @@
       "departmentRequired": "Le code du département est obligatoire (min. 1 caractère)"
     },
     "list": {
-      "title": "Rôles",
       "subtitle": "Rôles de ce département et permissions de chacun.",
       "newRole": "Nouveau rôle",
       "searchPlaceholder": "Rechercher un rôle…",

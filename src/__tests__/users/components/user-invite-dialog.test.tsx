@@ -59,16 +59,29 @@ describe("UserInviteDialog (M21)", () => {
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
   });
 
-  it("shows field errors on an empty submit", async () => {
+  it("names a malformed email with the format message", async () => {
     renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
-    const submit = screen.getByRole("button", { name: "Enviar convite" });
-    expect(submit).toBeEnabled();
-    await userEvent.click(submit);
+    await userEvent.type(
+      screen.getByRole("textbox", { name: /Email/ }),
+      "ana@",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Enviar convite" }),
+    );
     expect(
       await screen.findByText(
         "Indique um email válido, p. ex. nome@dominio.cv.",
       ),
     ).toBeTruthy();
+  });
+
+  it("shows field errors on an empty submit", async () => {
+    renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
+    const submit = screen.getByRole("button", { name: "Enviar convite" });
+    expect(submit).toBeEnabled();
+    await userEvent.click(submit);
+    // Empty reads «Indique o email.», not the format message.
+    expect(await screen.findByText("Indique o email.")).toBeTruthy();
     expect(screen.getByText("Escolha o departamento.")).toBeTruthy();
     expect(mutate).not.toHaveBeenCalled();
     await waitFor(() =>
