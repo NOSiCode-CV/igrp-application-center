@@ -189,26 +189,11 @@ function CreatedResult({
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => titleRef.current?.focus(), []);
   // In-app links, Back and unload would lose the one-time secret.
-  const { dialog } = useIGRPLeaveGuard(!!secret && !confirmed, {
+  const { dialog, disarmThen } = useIGRPLeaveGuard(!!secret && !confirmed, {
     description: t("create.secretLeave", {
       name: client.clientName || client.clientId,
     }),
   });
-  // «Já guardei o segredo» disarms the guard, whose trap removal is an async
-  // back(): leave only after it lands, or that back() would undo the push.
-  // shortcut: reads DS-private __igrpLeaveGuard to wait for that back(); remove when useIGRPLeaveGuard can disarm and then navigate.
-  const doneRef = useRef(onDone);
-  doneRef.current = onDone;
-  useEffect(() => {
-    if (!confirmed) return;
-    const done = () => doneRef.current();
-    if (!window.history.state?.__igrpLeaveGuard) {
-      done();
-      return;
-    }
-    window.addEventListener("popstate", done, { once: true });
-    return () => window.removeEventListener("popstate", done);
-  }, [confirmed]);
   const rich = {
     id: (chunks: ReactNode) => (
       <span className="font-mono text-foreground">{chunks}</span>
@@ -252,7 +237,15 @@ function CreatedResult({
           </div>
           <SensitiveValueDisclosure label={t("secret.label")} value={secret} />
           <div className="flex justify-end">
-            <Button type="button" onClick={() => onConfirmedChange(true)}>
+            <Button
+              type="button"
+              onClick={() => {
+                // Disarming removes the guard's history trap with an async
+                // back(); disarmThen leaves only once it has landed.
+                onConfirmedChange(true);
+                disarmThen(onDone);
+              }}
+            >
               {t("secret.saved")}
             </Button>
           </div>

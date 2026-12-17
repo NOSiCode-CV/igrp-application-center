@@ -21,13 +21,9 @@ describe("useServerErrorMessage", () => {
       "Servidor indisponível",
       "Erro interno do servidor",
     ]) {
-      expect(translate(fallback)).toBe(
-        "An error occurred. Try again.",
-      );
+      expect(translate(fallback)).toBe("An error occurred. Try again.");
     }
-    expect(translate(undefined)).toBe(
-      "An error occurred. Try again.",
-    );
+    expect(translate(undefined)).toBe("An error occurred. Try again.");
   });
 
   it("passes an API detail through unchanged", () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import {
   IGRPAuthCardLayout,
@@ -39,7 +39,11 @@ import {
   invitationDepartmentName,
   toInvitationLike,
 } from "./invite-response-step";
-import { useInviteChrome, useInviteSteps } from "./use-invite-chrome";
+import {
+  InviteTitleFocusContext,
+  useInviteChrome,
+  useInviteSteps,
+} from "./use-invite-chrome";
 
 const ERROR_KIND_BY_STEP: Partial<
   Record<Step["kind"], "invalid" | "mismatch" | "expired">
@@ -82,20 +86,15 @@ export function AcceptInvitePage() {
   const dept = [invitationLike?.department ?? []].flat()[0];
   const departmentName = dept?.description || dept?.code;
 
-  const rootRef = useRef<HTMLDivElement>(null);
-  const firstStepRef = useRef(true);
-  // shortcut: IGRPAuthCardLayout já tem autoFocusTitle, mas IGRPOtpField (passo do código) não o passa ao cartão; mudar quando o IGRPOtpField o aceitar.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: step.kind is the trigger
-  useEffect(() => {
-    if (firstStepRef.current) {
-      firstStepRef.current = false;
-      return;
-    }
-    const h1 = rootRef.current?.querySelector("h1");
-    if (!h1) return;
-    h1.tabIndex = -1;
-    h1.focus();
-  }, [step.kind]);
+  // The first screen keeps the browser's focus; every later one focuses its
+  // h1 (DS autoFocusTitle, through useInviteChrome). Set while rendering, so
+  // the new screen mounts with it already on.
+  const [shownKind, setShownKind] = useState(step.kind);
+  const [movedOn, setMovedOn] = useState(false);
+  if (step.kind !== shownKind) {
+    setShownKind(step.kind);
+    setMovedOn(true);
+  }
 
   const autoSubmittedEmailRef = useRef<string | null>(null);
 
@@ -422,6 +421,7 @@ export function AcceptInvitePage() {
     content = (
       <IGRPAuthCardLayout
         {...chrome}
+        autoFocusTitle={movedOn}
         title={t("errorStates.unavailable.title")}
         footer={
           <IGRPButton variant="ghost" onClick={goHome}>
@@ -439,6 +439,7 @@ export function AcceptInvitePage() {
     content = (
       <IGRPAuthCardLayout
         {...chrome}
+        autoFocusTitle={movedOn}
         title={loadingLabel}
         steps={steps}
         current={step.kind === "response" ? "accept" : "email"}
@@ -460,6 +461,7 @@ export function AcceptInvitePage() {
     content = (
       <IGRPOtpField
         {...chrome}
+        autoFocusTitle={movedOn}
         destination={step.email}
         onSubmit={handleOtpSubmit}
         onResend={handleResend}
@@ -486,5 +488,7 @@ export function AcceptInvitePage() {
     );
   }
 
-  return <div ref={rootRef}>{content}</div>;
+  return (
+    <InviteTitleFocusContext value={movedOn}>{content}</InviteTitleFocusContext>
+  );
 }
