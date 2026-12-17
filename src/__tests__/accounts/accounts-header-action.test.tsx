@@ -20,7 +20,7 @@ describe("AccountsHeaderAction", () => {
     pathname.value = "/settings/accounts/services";
     renderWithIntl(<AccountsHeaderAction canCreate />);
     expect(
-      screen.getByRole("link", { name: "Nova conta de serviço" }),
+      screen.getByRole("link", { name: "Criar conta de serviço" }),
     ).toHaveAttribute("href", "/settings/accounts/services/new");
   });
 

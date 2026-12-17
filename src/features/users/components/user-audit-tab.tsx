@@ -5,6 +5,10 @@ import { useState } from "react";
 import { useIGRPFormat } from "@igrp/framework-next/i18n/client";
 import {
   Badge,
+  Button,
+  IGRPEmptyState,
+  IGRPInlineError,
+  IGRPLoadingState,
   Table,
   TableBody,
   TableCell,
@@ -44,14 +48,21 @@ export function UserAuditLogTab({ userId }: UserAuditLogTabProps) {
   const t = useTranslations("users.audit");
   const { formatDateTime } = useIGRPFormat();
   const [page, setPage] = useState(0);
-  const { data, isLoading } = useUserAuditLogs(userId, {
+  const { data, isLoading, isError, refetch } = useUserAuditLogs(userId, {
     page,
     size: 10,
   });
 
-  if (isLoading) return null;
+  if (isLoading) {
+    return <IGRPLoadingState label={t("loading")} variant="table" />;
+  }
+  if (isError) {
+    return (
+      <IGRPInlineError message={t("loadError")} onRetry={() => refetch()} />
+    );
+  }
   if (!data || data.empty) {
-    return <p className="p-4 text-sm text-muted-foreground">{t("empty")}</p>;
+    return <IGRPEmptyState kind="no-data" title={t("empty")} />;
   }
 
   return (
@@ -100,22 +111,24 @@ export function UserAuditLogTab({ userId }: UserAuditLogTabProps) {
             })}
           </span>
           <div className="flex gap-2">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               disabled={data.first}
               onClick={() => setPage((p) => p - 1)}
-              className="disabled:opacity-40"
             >
               {t("pagination.previous")}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               disabled={data.last}
               onClick={() => setPage((p) => p + 1)}
-              className="disabled:opacity-40"
             >
               {t("pagination.next")}
-            </button>
+            </Button>
           </div>
         </div>
       )}

@@ -8,6 +8,7 @@ import {
   IGRPEmptyState,
   IGRPIcon,
   IGRPInlineError,
+  IGRPLoadingState,
 } from "@igrp/igrp-framework-react-design-system";
 import type { ApplicationDTO } from "@igrp/platform-access-management-client-ts";
 import { useTranslations } from "next-intl";
@@ -82,6 +83,7 @@ export function RecentlyAccessed() {
   const format = useIGRPFormat();
   const {
     data: allRecent = [],
+    isPending,
     isError,
     error,
     refetch,
@@ -162,6 +164,12 @@ export function RecentlyAccessed() {
           title={t("recent.errorTitle")}
           message={t("recent.errorMessage")}
           onRetry={() => refetch()}
+        />
+      ) : isPending ? (
+        <IGRPLoadingState
+          label={t("recent.loading")}
+          variant="cards"
+          rows={1}
         />
       ) : recent.length === 0 ? (
         <IGRPEmptyState

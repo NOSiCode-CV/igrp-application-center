@@ -1,8 +1,8 @@
 "use client";
 
 import {
-  Button,
   IGRPAuthCardLayout,
+  IGRPButton,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
@@ -41,14 +41,16 @@ export function InviteErrorState({
       description={description}
       footer={
         <>
-          <Button
+          <IGRPButton
             variant={kind === "mismatch" ? "ghost" : "default"}
             onClick={onBackHome}
           >
             {tc("backHome")}
-          </Button>
+          </IGRPButton>
           {kind === "mismatch" && onSignOut ? (
-            <Button onClick={onSignOut}>{t("useAnotherAccount")}</Button>
+            <IGRPButton onClick={onSignOut}>
+              {t("useAnotherAccount")}
+            </IGRPButton>
           ) : null}
         </>
       }

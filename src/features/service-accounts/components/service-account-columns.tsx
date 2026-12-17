@@ -13,7 +13,6 @@ import type { ServiceAccountDTO } from "@igrp/platform-access-management-client-
 import { useTranslations } from "next-intl";
 
 import {
-  ApplicationCell,
   CopyClientIdButton,
   IdentityName,
   LinkedIdentity,
@@ -119,12 +118,9 @@ function AccessCell({ row }: { row: ServiceAccountDTO }) {
 
 export function getServiceAccountColumns({
   t,
-  applicationName,
   ...handlers
 }: RowHandlers & {
   t: ServiceAccountsTranslator;
-  /** Application name by code; the cell falls back to the code. */
-  applicationName: (code: string) => string | undefined;
 }): ColumnDef<ServiceAccountDTO>[] {
   return [
     {
@@ -137,7 +133,8 @@ export function getServiceAccountColumns({
         />
       ),
       cell: ({ row }) => (
-        <div className="flex min-w-0 flex-col gap-0.5">
+        // A span: on a phone the DS card title is a <p>.
+        <span className="flex min-w-0 flex-col gap-0.5">
           <IdentityName href={`${ROUTES.SERVICE_ACCOUNTS}/${row.original.id}`}>
             {row.original.name}
           </IdentityName>
@@ -146,7 +143,7 @@ export function getServiceAccountColumns({
               {row.original.description}
             </span>
           ) : null}
-        </div>
+        </span>
       ),
       size: 280,
     },
@@ -171,23 +168,6 @@ export function getServiceAccountColumns({
       size: 240,
     },
     {
-      id: "application",
-      accessorFn: (r) => r.applicationCode ?? "",
-      header: () => (
-        <IGRPDataTableHeaderDefault title={t("columns.application")} />
-      ),
-      cell: ({ row }) => {
-        const code = row.original.applicationCode;
-        return (
-          <ApplicationCell
-            code={code}
-            name={code ? applicationName(code) : undefined}
-          />
-        );
-      },
-      size: 180,
-    },
-    {
       id: "access",
       header: () => <IGRPDataTableHeaderDefault title={t("columns.access")} />,
       cell: ({ row }) => <AccessCell row={row.original} />,
@@ -204,6 +184,7 @@ export function getServiceAccountColumns({
       ),
       cell: ({ row }) => <ActiveBadge active={row.original.active} feminine />,
       size: 100,
+      meta: { mobileStatus: true },
     },
     {
       id: "actions",
@@ -213,6 +194,7 @@ export function getServiceAccountColumns({
       ),
       enableSorting: false,
       size: 56,
+      meta: { isActionsColumn: true },
     },
   ];
 }

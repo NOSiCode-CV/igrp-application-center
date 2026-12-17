@@ -14,15 +14,17 @@ import { SUPER_ADMIN_ROLE_CODE } from "@/features/roles/role-constants";
 
 /**
  * Roles of one department. Ones the account already has show as assigned and
- * locked (removing is the row action). The service-account API takes role ids
- * only, so there is no validity field.
+ * locked (removing is the row action). Same dialog as for a user (M22), but
+ * the service-account API takes role ids only: no validity field (D6).
  */
 export function RolePickerDialog({
+  accountName,
   open,
   onOpenChange,
   selectedIds,
   onConfirm,
 }: {
+  accountName: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   selectedIds: readonly number[];
@@ -42,7 +44,7 @@ export function RolePickerDialog({
     <IGRPAssignmentDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t("title")}
+      title={t("title", { name: accountName })}
       description={t("description")}
       scopeLabel={t("scopeLabel")}
       scopes={(departments ?? []).map((d) => ({
@@ -53,7 +55,7 @@ export function RolePickerDialog({
       onScopeChange={setPickedScope}
       items={items}
       getId={(r) => String(r.id)}
-      getLabel={(r) => r.code}
+      getLabel={(r) => r.name ?? r.code}
       getDescription={(r) => r.description ?? undefined}
       selected={[]}
       assigned={selectedIds.map(String)}

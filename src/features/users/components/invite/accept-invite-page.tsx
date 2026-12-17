@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import {
   IGRPAuthCardLayout,
+  IGRPButton,
+  IGRPInlineError,
   IGRPLoadingState,
   IGRPOtpField,
   type IGRPOtpResult,
@@ -22,6 +24,7 @@ import {
 } from "@/features/users/use-users";
 import { useServerErrorMessage } from "@/i18n/server-error";
 
+import { INVITE_ACCEPTED_KEY } from "./invite-accepted-toast";
 import { InviteEmailStep } from "./invite-email-step";
 import { InviteErrorState } from "./invite-error-state";
 import {
@@ -31,8 +34,16 @@ import {
   type Step,
 } from "./invite-flow-state";
 import { InviteRejectedStep } from "./invite-rejected-step";
-import { InviteResponseStep, toInvitationLike } from "./invite-response-step";
-import { useInviteChrome, useInviteSteps } from "./use-invite-chrome";
+import {
+  InviteResponseStep,
+  invitationDepartmentName,
+  toInvitationLike,
+} from "./invite-response-step";
+import {
+  InviteTitleFocusContext,
+  useInviteChrome,
+  useInviteSteps,
+} from "./use-invite-chrome";
 
 const ERROR_KIND_BY_STEP: Partial<
   Record<Step["kind"], "invalid" | "mismatch" | "expired">
@@ -47,6 +58,7 @@ export function AcceptInvitePage() {
   const router = useRouter();
   const token = searchParams.get("token");
   const t = useTranslations("users.invite.accept");
+  const tActions = useTranslations("common.actions");
   const serverError = useServerErrorMessage();
   const { igrpToast } = useIGRPToast();
 
@@ -62,6 +74,7 @@ export function AcceptInvitePage() {
     data: invitation,
     isLoading: isLoadingInvitation,
     error: invitationError,
+    refetch: refetchInvitation,
   } = useGetUserInvitationByToken(token ?? "", {
     enabled: sessionStatus === "authenticated",
   });
@@ -73,20 +86,15 @@ export function AcceptInvitePage() {
   const dept = [invitationLike?.department ?? []].flat()[0];
   const departmentName = dept?.description || dept?.code;
 
-  const rootRef = useRef<HTMLDivElement>(null);
-  const firstStepRef = useRef(true);
-  // shortcut: o DS não foca o h1 ao mudar de passo, mudar quando IGRPAuthCardLayout tiver autoFocusTitle
-  // biome-ignore lint/correctness/useExhaustiveDependencies: step.kind is the trigger
-  useEffect(() => {
-    if (firstStepRef.current) {
-      firstStepRef.current = false;
-      return;
-    }
-    const h1 = rootRef.current?.querySelector("h1");
-    if (!h1) return;
-    h1.tabIndex = -1;
-    h1.focus();
-  }, [step.kind]);
+  // The first screen keeps the browser's focus; every later one focuses its
+  // h1 (DS autoFocusTitle, through useInviteChrome). Set while rendering, so
+  // the new screen mounts with it already on.
+  const [shownKind, setShownKind] = useState(step.kind);
+  const [movedOn, setMovedOn] = useState(false);
+  if (step.kind !== shownKind) {
+    setShownKind(step.kind);
+    setMovedOn(true);
+  }
 
   const autoSubmittedEmailRef = useRef<string | null>(null);
 
@@ -111,8 +119,12 @@ export function AcceptInvitePage() {
 
     if (invitationError || !invitation) {
       const message = (invitationError as Error | null)?.message;
-      if (classifyInviteError(message) === "expired") {
+      const cls = classifyInviteError(message);
+      if (cls === "expired") {
         dispatch({ type: "bootstrap-expired" });
+      } else if (invitationError && cls === "other") {
+        // 5xx or network: the invitation may be fine, so offer a retry.
+        dispatch({ type: "bootstrap-error" });
       } else {
         dispatch({ type: "bootstrap-fail" });
       }
@@ -138,6 +150,12 @@ export function AcceptInvitePage() {
   ]);
 
   const goHome = useCallback(() => window.location.assign("/"), []);
+
+  // Refetch first, so the bootstrap reads the new result, not the old error.
+  const retryLoad = useCallback(async () => {
+    await refetchInvitation();
+    dispatch({ type: "retry" });
+  }, [refetchInvitation]);
 
   const handleSignOut = useCallback(() => {
     router.push("/logout");
@@ -263,6 +281,13 @@ export function AcceptInvitePage() {
               description: serverError(result.error),
             });
             return;
+          }
+          // The home toast names the department (board T21 «Já tem acesso a …»).
+          const department = invitationDepartmentName(
+            toInvitationLike(invitation),
+          );
+          if (department) {
+            sessionStorage.setItem(INVITE_ACCEPTED_KEY, department);
           }
           window.location.assign("/?convite=aceite");
         },
@@ -392,10 +417,29 @@ export function AcceptInvitePage() {
         onSignOut={handleSignOut}
       />
     );
+  } else if (step.kind === "load-failed") {
+    content = (
+      <IGRPAuthCardLayout
+        {...chrome}
+        autoFocusTitle={movedOn}
+        title={t("errorStates.unavailable.title")}
+        footer={
+          <IGRPButton variant="ghost" onClick={goHome}>
+            {tActions("backHome")}
+          </IGRPButton>
+        }
+      >
+        <IGRPInlineError
+          message={t("errorStates.unavailable.description")}
+          onRetry={retryLoad}
+        />
+      </IGRPAuthCardLayout>
+    );
   } else if (loadingLabel) {
     content = (
       <IGRPAuthCardLayout
         {...chrome}
+        autoFocusTitle={movedOn}
         title={loadingLabel}
         steps={steps}
         current={step.kind === "response" ? "accept" : "email"}
@@ -417,6 +461,7 @@ export function AcceptInvitePage() {
     content = (
       <IGRPOtpField
         {...chrome}
+        autoFocusTitle={movedOn}
         destination={step.email}
         onSubmit={handleOtpSubmit}
         onResend={handleResend}
@@ -433,8 +478,17 @@ export function AcceptInvitePage() {
       />
     );
   } else if (step.kind === "rejected") {
-    content = <InviteRejectedStep onBackHome={goHome} />;
+    content = (
+      <InviteRejectedStep
+        onBackHome={goHome}
+        department={
+          invitationLike ? invitationDepartmentName(invitationLike) : undefined
+        }
+      />
+    );
   }
 
-  return <div ref={rootRef}>{content}</div>;
+  return (
+    <InviteTitleFocusContext value={movedOn}>{content}</InviteTitleFocusContext>
+  );
 }

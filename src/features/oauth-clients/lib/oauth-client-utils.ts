@@ -24,6 +24,32 @@ export const GRANT_TYPES: readonly {
   { value: "device_code", descriptionKey: "deviceCode" },
 ] as const;
 
+/**
+ * Grant types in words: "names" for the list («Código de autorização, token de
+ * atualização»), "labels" with the protocol term for forms and details.
+ * Unknown grant types show as sent by the server.
+ */
+export function formatGrantTypes(
+  t: OAuthClientsTranslator,
+  grantTypes: readonly string[],
+  style: "grantNames" | "grantLabels",
+): string {
+  return grantTypes
+    .map((g, i) => {
+      const known = GRANT_TYPES.find((x) => x.value === g);
+      const text = known ? t(`${style}.${known.descriptionKey}`) : g;
+      // Sentence case: only the first item keeps its capital.
+      return i === 0 || !known
+        ? text
+        : text.charAt(0).toLocaleLowerCase() + text.slice(1);
+    })
+    .join(", ");
+}
+
+/**
+ * «Confidencial» = authorization_code with a secret (every client this API
+ * registers gets one); «Máquina» = no user. The API has no public client.
+ */
 export type ClientKind = "web" | "machine";
 
 export function getClientKind(grantTypes: readonly string[]): ClientKind {

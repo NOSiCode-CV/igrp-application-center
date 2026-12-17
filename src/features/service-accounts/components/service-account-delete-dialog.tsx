@@ -85,10 +85,11 @@ export function ServiceAccountDeleteDialog({
       variant="destructive"
       open={open}
       onOpenChange={onOpenChange}
-      confirmText={account.name}
+      // Board M17: type the client ID, the identifier the account authenticates with.
+      confirmText={account.clientId}
       onAction={confirmDelete}
       description={t("delete.description")}
-      title={t("delete.header")}
+      title={t("delete.header", { name: account.name })}
       cancelLabel={t("shared.cancel")}
       actionLabel={
         alsoDeleteClient ? t("delete.buttonBoth") : t("delete.buttonAccount")

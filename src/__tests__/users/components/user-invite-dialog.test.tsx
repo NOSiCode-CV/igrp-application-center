@@ -20,6 +20,7 @@ vi.mock("@/features/users/use-users", () => ({
 vi.mock("@/features/departments/use-departments", () => ({
   useDepartments: () => ({
     data: [
+      { code: "FIN-AC", name: "Contabilidade", parentCode: "FIN" },
       { code: "FIN", name: "Finanças" },
       { code: "HR", name: "Pessoal" },
     ],
@@ -58,16 +59,29 @@ describe("UserInviteDialog (M21)", () => {
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
   });
 
-  it("shows field errors on an empty submit", async () => {
+  it("names a malformed email with the format message", async () => {
     renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
-    const submit = screen.getByRole("button", { name: "Enviar convite" });
-    expect(submit).toBeEnabled();
-    await userEvent.click(submit);
+    await userEvent.type(
+      screen.getByRole("textbox", { name: /Email/ }),
+      "ana@",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Enviar convite" }),
+    );
     expect(
       await screen.findByText(
         "Indique um email válido, p. ex. nome@dominio.cv.",
       ),
     ).toBeTruthy();
+  });
+
+  it("shows field errors on an empty submit", async () => {
+    renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
+    const submit = screen.getByRole("button", { name: "Enviar convite" });
+    expect(submit).toBeEnabled();
+    await userEvent.click(submit);
+    // Empty reads «Indique o email.», not the format message.
+    expect(await screen.findByText("Indique o email.")).toBeTruthy();
     expect(screen.getByText("Escolha o departamento.")).toBeTruthy();
     expect(mutate).not.toHaveBeenCalled();
     await waitFor(() =>
@@ -77,13 +91,32 @@ describe("UserInviteDialog (M21)", () => {
     );
   });
 
+  it("lists each department under its parent, indented", async () => {
+    renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
+    await userEvent.click(
+      screen.getByRole("combobox", { name: /Departamento/ }),
+    );
+    const options = await screen.findAllByRole("option");
+    expect(options.map((o) => o.textContent)).toEqual([
+      "Finanças",
+      "Contabilidade",
+      "Pessoal",
+    ]);
+    expect(options[1].style.paddingInlineStart).not.toBe("");
+    expect(options[0].style.paddingInlineStart).toBe("");
+  });
+
   it("disables roles until a department is picked", async () => {
     renderWithIntl(<UserInviteDialog open onOpenChange={() => {}} />);
     const roles = screen.getByRole("combobox", { name: /Perfis/ });
-    expect(roles).toBeDisabled();
-    expect(screen.getByText("Escolha primeiro o departamento.")).toBeTruthy();
+    expect(roles).toHaveAttribute("aria-disabled", "true");
+    expect(roles).toHaveAccessibleDescription(
+      "Escolha primeiro o departamento.",
+    );
     await pick(/Departamento/, "Finanças");
-    expect(screen.getByRole("combobox", { name: /Perfis/ })).toBeEnabled();
+    expect(
+      screen.getByRole("combobox", { name: /Perfis/ }),
+    ).not.toHaveAttribute("aria-disabled", "true");
     expect(screen.queryByText("Escolha primeiro o departamento.")).toBeNull();
     await userEvent.click(
       screen.getByRole("button", { name: "Enviar convite" }),

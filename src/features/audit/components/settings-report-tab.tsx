@@ -3,8 +3,8 @@
 import { type ReactNode, useEffect, useMemo } from "react";
 
 import {
-  IGRPDataTable,
   IGRPInlineError,
+  IGRPServerDataTable,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
@@ -34,7 +34,7 @@ import {
   FilterSelect,
 } from "./filter-controls";
 import { ReportEmptyState } from "./report-empty-state";
-import { ReportPager } from "./report-pager";
+import { useReportPagination } from "./report-pager";
 import { ReportQueryPanel } from "./report-query-panel";
 import { ReportTableSkeleton } from "./report-table-skeleton";
 import {
@@ -42,13 +42,6 @@ import {
   settingsColumns,
   settingsRowCanExpand,
 } from "./settings-report-columns";
-
-/* IGRPDataTable always applies getPaginationRowModel() and seeds its internal
-   pageSize from pageSizePagination[0] (default 50), regardless of
-   showPagination={false}. Our own ReportPager already sizes the page server
-   side, so the table's internal page must be at least as large as the
-   biggest page we can receive, or rows past its default 50 never render. */
-const TABLE_PAGE_SIZE = [Math.max(...PAGE_SIZES)];
 
 /* Rows are keyed by index and autoResetExpanded is false (DS default), so with
    keepPreviousData the same table instance survives a page/filter change and
@@ -158,6 +151,28 @@ export function SettingsReportTab({
     [t, query, onQueryChange],
   );
   useRedirectOnUnauthorized(error);
+  const paging = useReportPagination(query, data, isFetching, onQueryChange);
+  const areaOptions = useSettingsAreaOptions();
+  const operationOptions = useSettingsOperationOptions();
+  const entityTypeOptions = useSettingsEntityTypeOptions();
+  const f = query.filters;
+  const labelOf = (
+    options: readonly { value: string; label: string }[],
+    value: string,
+  ) => options.find((o) => o.value === value)?.label ?? value;
+  const applied = [
+    f.performedBy && { label: t("fields.performedBy"), value: f.performedBy },
+    f.area && { label: t("fields.area"), value: labelOf(areaOptions, f.area) },
+    f.operation && {
+      label: t("fields.operation"),
+      value: labelOf(operationOptions, f.operation),
+    },
+    f.entityType && {
+      label: t("fields.type"),
+      value: labelOf(entityTypeOptions, f.entityType),
+    },
+    f.entityName && { label: t("fields.entity"), value: f.entityName },
+  ].filter((x): x is { label: string; value: string } => !!x);
 
   useEffect(() => {
     if (
@@ -182,6 +197,7 @@ export function SettingsReportTab({
         }
         range={query.range}
         filterCount={Object.keys(query.filters).length}
+        applied={applied}
         onClearFilters={() => onQueryChange(clearFilters(query))}
       />
       {isError ? (
@@ -202,24 +218,14 @@ export function SettingsReportTab({
         />
       ) : (
         <>
-          <IGRPDataTable
+          <IGRPServerDataTable
             key={tableKey(query)}
             columns={columns}
             data={rows}
             tableHeaderClassName="bg-muted"
-            showPagination={false}
-            pageSizePagination={TABLE_PAGE_SIZE}
             getRowCanExpand={settingsRowCanExpand}
             renderSubComponent={renderSettingsDetail}
-          />
-          <ReportPager
-            page={query.page}
-            size={query.size}
-            totalPages={data?.totalPages ?? 0}
-            totalElements={data?.totalElements ?? 0}
-            disabled={isFetching}
-            onPageChange={(page) => onQueryChange(withPage(query, page))}
-            onSizeChange={(size) => onQueryChange(withSize(query, size))}
+            {...paging}
           />
         </>
       )}

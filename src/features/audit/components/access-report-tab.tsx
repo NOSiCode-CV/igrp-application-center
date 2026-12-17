@@ -3,8 +3,8 @@
 import { type ReactNode, useEffect, useMemo } from "react";
 
 import {
-  IGRPDataTable,
   IGRPInlineError,
+  IGRPServerDataTable,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
@@ -32,16 +32,9 @@ import {
   FilterSelect,
 } from "./filter-controls";
 import { ReportEmptyState } from "./report-empty-state";
-import { ReportPager } from "./report-pager";
+import { useReportPagination } from "./report-pager";
 import { ReportQueryPanel } from "./report-query-panel";
 import { ReportTableSkeleton } from "./report-table-skeleton";
-
-/* IGRPDataTable always applies getPaginationRowModel() and seeds its internal
-   pageSize from pageSizePagination[0] (default 50), regardless of
-   showPagination={false}. Our own ReportPager already sizes the page server
-   side, so the table's internal page must be at least as large as the
-   biggest page we can receive, or rows past its default 50 never render. */
-const TABLE_PAGE_SIZE = [Math.max(...PAGE_SIZES)];
 
 interface ReportTabProps {
   query: ReportQuery;
@@ -141,6 +134,22 @@ export function AccessReportTab({
     [t, query, onQueryChange, rows],
   );
   useRedirectOnUnauthorized(error);
+  const paging = useReportPagination(query, data, isFetching, onQueryChange);
+  const statusOptions = useAccessStatusOptions();
+  const { data: applications } = useApplications();
+  const f = query.filters;
+  const applied = [
+    f.username && { label: t("fields.username"), value: f.username },
+    f.role && { label: t("fields.heldRoles"), value: f.role },
+    f.module && {
+      label: t("fields.module"),
+      value: applications?.find((a) => a.code === f.module)?.name ?? f.module,
+    },
+    f.status && {
+      label: t("fields.status"),
+      value: statusOptions.find((o) => o.value === f.status)?.label ?? f.status,
+    },
+  ].filter((x): x is { label: string; value: string } => !!x);
 
   /* A shared link can point past the last page once rows age out of the
      window; fall back to the first page instead of an empty table. */
@@ -164,6 +173,7 @@ export function AccessReportTab({
         }
         range={query.range}
         filterCount={Object.keys(query.filters).length}
+        applied={applied}
         onClearFilters={() => onQueryChange(clearFilters(query))}
       />
       {isError ? (
@@ -184,21 +194,11 @@ export function AccessReportTab({
         />
       ) : (
         <>
-          <IGRPDataTable
+          <IGRPServerDataTable
             columns={columns}
             data={rows}
             tableHeaderClassName="bg-muted"
-            showPagination={false}
-            pageSizePagination={TABLE_PAGE_SIZE}
-          />
-          <ReportPager
-            page={query.page}
-            size={query.size}
-            totalPages={data?.totalPages ?? 0}
-            totalElements={data?.totalElements ?? 0}
-            disabled={isFetching}
-            onPageChange={(page) => onQueryChange(withPage(query, page))}
-            onSizeChange={(size) => onQueryChange(withSize(query, size))}
+            {...paging}
           />
         </>
       )}

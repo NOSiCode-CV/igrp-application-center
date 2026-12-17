@@ -105,5 +105,7 @@ export function actionsColumn<T extends RowData>(
     cell: ({ row }: { row: Row<T> }) => renderCell(row),
     size: 30,
     enableHiding: false,
+    // The DS phone card puts the row actions in its corner, not as a field.
+    meta: { isActionsColumn: true },
   } as ColumnDef<T>;
 }

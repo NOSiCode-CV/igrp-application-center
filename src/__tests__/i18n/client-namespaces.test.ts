@@ -45,5 +45,6 @@ describe("client message namespaces", () => {
       ([namespace]) => sent !== undefined && !sent.includes(namespace),
     );
     expect(missing).toEqual([]);
-  });
+    // It reads every source file: past 5 s on a loaded machine (seen at 5.07 s).
+  }, 30_000);
 });

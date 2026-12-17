@@ -106,6 +106,12 @@ export type OAuthClientFormValues = z.infer<
 /** Scope defaults while authorization_code is selected (spec §4.3). */
 export const DEFAULT_WEB_SCOPES = ["openid", "email", "profile"] as const;
 
+/**
+ * A machine client starts with a read-only scope (board T13/T16): without a
+ * scope it could never obtain a token. The admin can still change it.
+ */
+export const DEFAULT_MACHINE_SCOPES = ["igrp.api.read"] as const;
+
 export function emptyOAuthClientFormValues(): OAuthClientFormValues {
   return {
     clientId: "",

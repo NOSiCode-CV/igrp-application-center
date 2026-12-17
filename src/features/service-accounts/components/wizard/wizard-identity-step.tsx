@@ -41,8 +41,11 @@ export function WizardIdentityStep({
 }: {
   state: WizardState;
   dispatch: Dispatch<WizardAction>;
-  /** The application's name (its code when unnamed), or "Sem aplicação". */
-  applicationLabel: string;
+  /**
+   * The application's name (its code when unnamed), or "Sem aplicação".
+   * Unset until a client is chosen: the account inherits it from the client.
+   */
+  applicationLabel?: string;
   /**
    * An existing OAuth Client's state. When set, the account follows it
    * (spec §6.1) and no "Ativa na criação" choice is offered.
@@ -123,13 +126,17 @@ export function WizardIdentityStep({
           maxLength={SERVICE_ACCOUNT_DESCRIPTION_MAX}
           showCounter
         />
-        <div className="flex flex-col gap-1">
-          <span className="text-sm font-medium">{t("shared.application")}</span>
-          <span className="text-sm">{applicationLabel}</span>
-          <span className="text-sm text-muted-foreground">
-            {t("shared.inheritedApplication")}
-          </span>
-        </div>
+        {applicationLabel ? (
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-medium">
+              {t("shared.application")}
+            </span>
+            <span className="text-sm">{applicationLabel}</span>
+            <span className="text-sm text-muted-foreground">
+              {t("shared.inheritedApplication")}
+            </span>
+          </div>
+        ) : null}
         {clientActive === undefined ? (
           <FormField
             control={form.control}

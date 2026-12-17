@@ -47,6 +47,7 @@ import { ServiceAccountWizard } from "@/features/service-accounts/components/wiz
 import { serviceAccountKeys } from "@/features/service-accounts/query-keys";
 
 import { renderWithIntl } from "../helpers/intl";
+import { stubViewport } from "../helpers/viewport";
 
 const ACCOUNT: ServiceAccountDTO = {
   id: "sa1",
@@ -81,6 +82,8 @@ function queryClient() {
 
 afterEach(cleanup);
 
+stubViewport();
+
 describe("service-accounts in English", () => {
   it("renders the list", () => {
     renderWithIntl(
@@ -89,7 +92,7 @@ describe("service-accounts in English", () => {
       </QueryClientProvider>,
       { locale: "en" },
     );
-    expect(screen.getByText("Account")).toBeInTheDocument();
+    expect(screen.getByText("Service account")).toBeInTheDocument();
     expect(screen.getByText("Access")).toBeInTheDocument();
     expect(
       screen.getByText("2 roles · 3 direct permissions"),
@@ -131,9 +134,12 @@ describe("service-accounts in English", () => {
         "Nothing is created until you confirm in the last step.",
       ),
     ).toBeInTheDocument();
+    expect(screen.getAllByText("Account details")[0]).toBeInTheDocument();
     expect(screen.getByText("Roles and permissions")).toBeInTheDocument();
-    expect(screen.getByText("Register a new OAuth client")).toBeInTheDocument();
-    await userEvent.click(screen.getByText("Register a new OAuth client"));
+    await userEvent.type(screen.getByLabelText("Name *"), "Nightly");
+    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText("Register a new client")).toBeInTheDocument();
+    await userEvent.click(screen.getByText("Register a new client"));
     expect(screen.getByText("Basic information")).toBeInTheDocument();
   });
 });

@@ -1,9 +1,7 @@
+import { igrpContrastRatio as contrastRatio } from "@igrp/igrp-framework-react-design-system";
 import { describe, expect, it } from "vitest";
 
-import {
-  brandingContrastIssues,
-  contrastRatio,
-} from "@/features/branding/lib/branding-contrast";
+import { brandingContrastIssues } from "@/features/branding/lib/branding-contrast";
 
 describe("brandingContrastIssues", () => {
   it("passes the Defaults", () => {

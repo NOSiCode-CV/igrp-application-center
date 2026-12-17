@@ -21,13 +21,9 @@ describe("useServerErrorMessage", () => {
       "Servidor indisponível",
       "Erro interno do servidor",
     ]) {
-      expect(translate(fallback)).toBe(
-        "Something went wrong. Please try again.",
-      );
+      expect(translate(fallback)).toBe("An error occurred. Try again.");
     }
-    expect(translate(undefined)).toBe(
-      "Something went wrong. Please try again.",
-    );
+    expect(translate(undefined)).toBe("An error occurred. Try again.");
   });
 
   it("passes an API detail through unchanged", () => {
@@ -45,7 +41,7 @@ function display(error: unknown) {
 }
 
 describe("useErrorMessage", () => {
-  const generic = "Something went wrong. Please try again.";
+  const generic = "An error occurred. Try again.";
 
   it("keeps a ProblemDetail detail carried by the error", () => {
     expect(

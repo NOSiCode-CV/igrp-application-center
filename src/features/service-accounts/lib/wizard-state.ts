@@ -7,6 +7,7 @@ import {
   type ServiceAccountsTranslator,
 } from "./service-account-utils";
 
+/** Board T16: 1 Dados da conta, 2 Cliente OAuth, 3 Perfis e permissões. */
 export type WizardStep = 1 | 2 | 3;
 
 export type ClientChoice =
@@ -26,7 +27,7 @@ export interface WizardState {
   client?: ClientChoice;
   identity?: ServiceAccountIdentityValues;
   /**
-   * What was typed in step 2 but not confirmed with Continuar — kept when the
+   * What was typed in step 1 but not confirmed with Continuar — kept when the
    * admin goes back (Voltar, or a click in the step list) so nothing is lost.
    * It never counts as a completed step.
    */
@@ -43,21 +44,20 @@ export type WizardAction =
   | { type: "setPermissions"; permissions: PickedPermission[] }
   | { type: "goTo"; step: WizardStep };
 
+/** A client given by the URL (?oauthClientId) is preselected for step 2. */
 export function initialWizardState(oauthClientId?: string): WizardState {
-  return oauthClientId
-    ? {
-        step: 2,
-        client: { kind: "existing", oauthClientId },
-        roles: [],
-        permissions: [],
-      }
-    : { step: 1, roles: [], permissions: [] };
+  return {
+    step: 1,
+    client: oauthClientId ? { kind: "existing", oauthClientId } : undefined,
+    roles: [],
+    permissions: [],
+  };
 }
 
 export function canGoTo(state: WizardState, step: WizardStep): boolean {
   if (step === 1) return true;
-  if (step === 2) return !!state.client;
-  return !!state.client && !!state.identity;
+  if (step === 2) return !!state.identity;
+  return !!state.identity && !!state.client;
 }
 
 export function wizardReducer(
@@ -65,15 +65,15 @@ export function wizardReducer(
   action: WizardAction,
 ): WizardState {
   switch (action.type) {
-    case "chooseClient":
-      return { ...state, client: action.client, step: 2 };
     case "setIdentity":
       return {
         ...state,
         identity: action.identity,
         identityDraft: undefined,
-        step: 3,
+        step: 2,
       };
+    case "chooseClient":
+      return { ...state, client: action.client, step: 3 };
     case "saveIdentityDraft":
       return { ...state, identityDraft: action.identity };
     case "setRoles":
@@ -106,15 +106,16 @@ export function stepSummary(
   t: ServiceAccountsTranslator,
   clientLabel?: (oauthClientId: string) => string,
 ): string | undefined {
-  if (step === 1) {
-    if (!state.client) return undefined;
+  if (step === 1) return state.identity?.name.trim();
+  if (step === 2) {
+    // A preselected client is not a finished step until Continuar on step 2.
+    if (!state.client || !state.identity) return undefined;
     return state.client.kind === "new"
       ? t("wizard.newSummary", { clientId: state.client.values.clientId })
       : (clientLabel?.(state.client.oauthClientId) ??
           state.client.oauthClientId);
   }
-  if (step === 2) return state.identity?.name.trim();
-  return state.identity
+  return state.client && state.identity
     ? formatAccessSummary(t, state.roles.length, state.permissions.length)
     : undefined;
 }

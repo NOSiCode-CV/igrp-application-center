@@ -115,7 +115,7 @@ describe("ServiceAccountDetail", () => {
     );
   });
 
-  it("disables the danger zone and identity save while an edit is pending", async () => {
+  it("disables activation, delete and identity save while an edit is pending", async () => {
     let finish: (v: { success: true; data: never }) => void = () => {};
     vi.mocked(updateServiceAccountIdentity).mockImplementationOnce(
       () =>
@@ -128,22 +128,51 @@ describe("ServiceAccountDetail", () => {
       screen.getByRole("button", { name: "Editar identidade" }),
     );
     await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Desativar" })).toBeDisabled(),
-    );
-    expect(screen.getByRole("button", { name: "Eliminar" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "A guardar…" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Mais ações" }));
+    expect(
+      await screen.findByRole("menuitem", { name: "Desativar" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("menuitem", { name: "Eliminar" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await userEvent.keyboard("{Escape}");
     finish({ success: true, data: {} as never });
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Eliminar" })).toBeEnabled(),
+      expect(
+        screen.queryByRole("button", { name: "A guardar…" }),
+      ).not.toBeInTheDocument(),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Mais ações" }));
+    expect(
+      await screen.findByRole("menuitem", { name: "Eliminar" }),
+    ).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("names the account and its client in the deactivate dialog (M16)", async () => {
+    renderDetail();
+    await userEvent.click(screen.getByRole("button", { name: "Mais ações" }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Desativar" }),
+    );
+    const dialog = await screen.findByRole("alertdialog", {
+      name: `Desativar ${account.name}?`,
+    });
+    expect(dialog).toHaveTextContent(
+      "O sistema deixa de conseguir obter tokens com esta conta até a voltar a ativar. O cliente OAuth etl-runner-m2m também fica desativado.",
     );
   });
 
-  it("names the client in the deactivate copy", () => {
+  it("has «Editar perfis» in the header, which opens M22, and no danger zone (board T17)", async () => {
     renderDetail();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Editar perfis" }),
+    );
     expect(
-      screen.getByText(/Desativa também o cliente OAuth etl-runner-m2m/),
+      await screen.findByRole("dialog", { name: /Atribuir perfis a/ }),
     ).toBeInTheDocument();
+    expect(screen.queryByText("Zona de perigo")).not.toBeInTheDocument();
   });
 
   it("labels the metrics in full", () => {
@@ -157,7 +186,11 @@ describe("ServiceAccountDetail", () => {
 
   it("says «Sem aplicação» when the account has none", () => {
     renderDetail({ ...account, applicationCode: undefined });
-    expect(screen.getByText("Sem aplicação")).toBeInTheDocument();
+    // Header and identity card; plain text, not «Aplicação Sem aplicação» (board T17).
+    expect(screen.getAllByText("Sem aplicação").length).toBeGreaterThanOrEqual(
+      1,
+    );
+    expect(screen.queryByText(/Aplicação\s+Sem aplicação/)).toBeNull();
   });
 
   it("names the link to the client", () => {
@@ -172,7 +205,7 @@ describe("ServiceAccountDetail", () => {
     renderDetail();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(
-      screen.getAllByRole("link", { name: "Contas de serviço" }),
+      screen.getAllByRole("link", { name: "Voltar a Contas de serviço" }),
     ).toHaveLength(1);
   });
 });

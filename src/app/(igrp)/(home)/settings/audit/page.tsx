@@ -18,8 +18,9 @@ import Loading from "./loading";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("audit.meta");
-  return { title: t("title"), description: t("description") };
+  const t = await getTranslations("audit");
+  // The tab title names the page as its h1 does (V3-07).
+  return { title: t("header.title"), description: t("meta.description") };
 }
 
 /* The first page in the app to use a server guard (docs/PERMISSIONS.md):

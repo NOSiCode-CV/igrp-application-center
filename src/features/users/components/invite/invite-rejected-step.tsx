@@ -10,9 +10,14 @@ import { useInviteChrome } from "./use-invite-chrome";
 
 interface InviteRejectedStepProps {
   onBackHome: () => void;
+  /** The department the refused invitation was for, by name. */
+  department?: string;
 }
 
-export function InviteRejectedStep({ onBackHome }: InviteRejectedStepProps) {
+export function InviteRejectedStep({
+  onBackHome,
+  department,
+}: InviteRejectedStepProps) {
   const t = useTranslations("users.invite.accept.rejectedStep");
   const tc = useTranslations("common.actions");
   const chrome = useInviteChrome();
@@ -27,7 +32,7 @@ export function InviteRejectedStep({ onBackHome }: InviteRejectedStepProps) {
       }
     >
       <p role="status" className="text-sm text-muted-foreground">
-        {t("description")}
+        {department ? t("descriptionNamed", { department }) : t("description")}
       </p>
     </IGRPAuthCardLayout>
   );

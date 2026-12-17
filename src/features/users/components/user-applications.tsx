@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import {
   IGRPEmptyState,
+  IGRPInlineError,
   IGRPInputSearch,
   IGRPLoadingState,
 } from "@igrp/igrp-framework-react-design-system";
@@ -21,11 +22,13 @@ export default function UserApplications({ user }: { user?: IGRPUserDTO }) {
   const t = useTranslations("users.applications");
   const [search, setSearch] = useState("");
 
-  const { data: currentUserApps, isLoading: isLoadingMyApps } =
-    useCurrentUserApplications({ enabled: !user });
-  const { data: userApps, isLoading } = useUserApplications(user?.id ?? "", {
+  const myAppsQuery = useCurrentUserApplications({ enabled: !user });
+  const userAppsQuery = useUserApplications(user?.id ?? "", {
     enabled: !!user?.id,
   });
+  const { data: currentUserApps, isLoading: isLoadingMyApps } = myAppsQuery;
+  const { data: userApps, isLoading } = userAppsQuery;
+  const activeQuery = user ? userAppsQuery : myAppsQuery;
 
   const apps = user ? userApps : currentUserApps;
   const loading = isLoadingMyApps || isLoading;
@@ -54,6 +57,11 @@ export default function UserApplications({ user }: { user?: IGRPUserDTO }) {
 
       {loading ? (
         <IGRPLoadingState label={t("loading")} showLabel />
+      ) : activeQuery.isError ? (
+        <IGRPInlineError
+          message={t("loadError")}
+          onRetry={() => activeQuery.refetch()}
+        />
       ) : filtered.length === 0 ? (
         <IGRPEmptyState
           kind={search.trim() ? "no-results" : "no-data"}

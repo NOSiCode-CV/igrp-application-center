@@ -33,6 +33,22 @@ export const applicationSchema = z.string();
  * them inside a `useMemo` keyed on the translator.
  */
 export function makeMenuSchemas(t: MenusValidationTranslator) {
+  // The relative URL lives inside the application, so it starts with "/" (hint
+  // «Começa por /»). Checked on create and edit; saved menus open as they are.
+  const slashRule = (
+    data: { type?: string; pageSlug?: string | null },
+    ctx: z.RefinementCtx,
+  ) => {
+    const slug = data.pageSlug?.trim();
+    if (data.type === "MENU_PAGE" && slug && !slug.startsWith("/")) {
+      ctx.addIssue({
+        code: "custom",
+        message: t("pageSlugSlash"),
+        path: ["pageSlug"],
+      });
+    }
+  };
+
   const menuSchema = z.object({
     id: z.number().optional(),
     name: z.string().min(1, t("nameRequired")),
@@ -75,7 +91,8 @@ export function makeMenuSchemas(t: MenusValidationTranslator) {
     .refine((data) => data.pageSlug || data.url, {
       message: t("pageUrlRequired"),
       path: ["pageSlug"],
-    });
+    })
+    .superRefine(slashRule);
 
   const externalPageSchema = menuSchema.extend({
     type: z.literal(menuTypeSchema.enum.EXTERNAL_PAGE),
@@ -105,7 +122,8 @@ export function makeMenuSchemas(t: MenusValidationTranslator) {
     })
     .extend({
       type: menuTypeSchema,
-    });
+    })
+    .superRefine(slashRule);
 
   return { menuSchema, createMenuSchema, updateMenuSchema };
 }

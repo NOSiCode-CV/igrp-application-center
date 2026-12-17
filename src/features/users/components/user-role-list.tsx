@@ -8,6 +8,7 @@ import {
   IGRPDataTable,
   IGRPEmptyState,
   IGRPIcon,
+  IGRPInlineError,
   IGRPLoadingState,
   IGRPRowActions,
   useIGRPToast,
@@ -29,7 +30,12 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
   const { igrpToast } = useIGRPToast();
   const t = useTranslations("users");
   const serverError = useServerErrorMessage();
-  const { data: userRoles, isLoading } = useUserRoles(user.id);
+  const {
+    data: userRoles,
+    isLoading,
+    isError,
+    refetch,
+  } = useUserRoles(user.id);
   const { data: departments } = useDepartments();
   const { mutateAsync: removeUserRole } = useRemoveUserRole();
   const { mutateAsync: addUserRole } = useAddUserRole();
@@ -157,6 +163,15 @@ export default function UserRoleList({ user }: { user: IGRPUserDTO }) {
 
   if (isLoading) {
     return <IGRPLoadingState label={t("roleList.loading")} showLabel />;
+  }
+
+  if (isError) {
+    return (
+      <IGRPInlineError
+        message={t("roleList.loadError")}
+        onRetry={() => refetch()}
+      />
+    );
   }
 
   const assignButton = (

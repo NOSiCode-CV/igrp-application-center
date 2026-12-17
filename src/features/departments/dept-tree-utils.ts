@@ -46,16 +46,26 @@ export function filterTree(
 }
 
 /** Departments below `code` at any depth; `seen` stops a parentCode cycle. */
-export function countDescendants(code: string, depts: DepartmentDTO[]): number {
+/** Every department below `code`, at any depth; the API deletes them with it. */
+export function descendantsOf(
+  code: string,
+  depts: DepartmentDTO[],
+): DepartmentDTO[] {
   const seen = new Set([code]);
+  const found: DepartmentDTO[] = [];
   const queue = [code];
   for (let c = queue.pop(); c !== undefined; c = queue.pop()) {
     for (const d of depts) {
       if (d.parentCode === c && !seen.has(d.code)) {
         seen.add(d.code);
+        found.push(d);
         queue.push(d.code);
       }
     }
   }
-  return seen.size - 1;
+  return found;
+}
+
+export function countDescendants(code: string, depts: DepartmentDTO[]): number {
+  return descendantsOf(code, depts).length;
 }

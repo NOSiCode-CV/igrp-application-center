@@ -64,6 +64,15 @@ export async function updateApplication(
   );
 }
 
+export async function deleteApplication(
+  code: string,
+): Promise<ActionResult<string>> {
+  return callApi(
+    "[app-delete] Não foi possível eliminar a aplicação:",
+    (client) => client.applications.deleteApplication(pathSegment(code)),
+  );
+}
+
 // MENUS
 // The SDK interpolates codes into URL paths as-is: make each one a single encoded segment.
 function pathSegment(value: string): string {

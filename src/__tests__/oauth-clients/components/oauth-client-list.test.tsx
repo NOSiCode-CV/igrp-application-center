@@ -40,6 +40,8 @@ import { getOAuthClientColumns } from "@/features/oauth-clients/components/oauth
 import { OAuthClientList } from "@/features/oauth-clients/components/oauth-client-list";
 import pt from "@/i18n/messages/pt.json";
 
+import { stubViewport } from "../../helpers/viewport";
+
 const ttl = { accessTokenTtl: 1, refreshTokenTtl: 1, authorizationCodeTtl: 1 };
 const clients = [
   {
@@ -91,45 +93,47 @@ function renderList(list: typeof clients = clients) {
   render(<OAuthClientList />, { wrapper });
 }
 
+stubViewport();
+
 describe("OAuthClientList", () => {
-  it("links a client to the service account that wraps it", () => {
+  it("shows the board T12 columns: type and grant types in words", () => {
     renderList();
-    const row = screen.getByRole("row", { name: /Nightly ETL/ });
+    const headers = screen
+      .getAllByRole("columnheader")
+      .map((h) => h.textContent?.trim());
+    expect(headers).toEqual(
+      expect.arrayContaining([
+        "Cliente",
+        "Tipo",
+        "Tipos de concessão",
+        "Estado",
+      ]),
+    );
+    expect(headers).not.toContain("Conta de serviço");
+    expect(headers).not.toContain("Aplicação");
+    const web = screen.getByRole("row", { name: /Portal/ });
+    expect(within(web).getByText("Confidencial")).toBeInTheDocument();
     expect(
-      within(row).getByRole("link", { name: "Nightly Invoice" }),
-    ).toHaveAttribute("href", "/settings/accounts/services/sa1");
+      within(web).getByText("Código de autorização, token de atualização"),
+    ).toBeInTheDocument();
+    const machine = screen.getByRole("row", { name: /Nightly ETL/ });
+    expect(within(machine).getByText("Máquina")).toBeInTheDocument();
+    expect(
+      within(machine).getByText("Credenciais do cliente"),
+    ).toBeInTheDocument();
   });
 
-  it("says a machine client has no account, and leaves web clients blank", () => {
+  it("counts the clients", () => {
     renderList();
-    expect(
-      within(screen.getByRole("row", { name: /spare-m2m/ })).getByText(
-        "Sem conta",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      within(screen.getByRole("row", { name: /Portal/ })).queryByText(
-        "Sem conta",
-      ),
-    ).not.toBeInTheDocument();
-  });
-
-  it("names the application and keeps its code", () => {
-    renderList();
-    const row = screen.getByRole("row", { name: /Nightly ETL/ });
-    expect(within(row).getByText("Faturação")).toBeInTheDocument();
-    expect(within(row).getByText("INV")).toBeInTheDocument();
-    expect(
-      within(screen.getByRole("row", { name: /Portal/ })).getByText(
-        "Sem aplicação",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText("3 clientes")).toBeInTheDocument();
   });
 
   it("copies the client ID from the row", async () => {
     renderList();
     await userEvent.click(
-      screen.getByRole("button", { name: "Copiar client ID etl-runner-m2m" }),
+      screen.getByRole("button", {
+        name: "Copiar ID do cliente etl-runner-m2m",
+      }),
     );
     expect(copy).toHaveBeenCalledWith("etl-runner-m2m");
   });
@@ -156,7 +160,6 @@ describe("OAuthClientList toolbar", () => {
     });
     const status = getOAuthClientColumns({
       t,
-      applicationName: () => undefined,
       onToggleActive: vi.fn(),
       onDelete: vi.fn(),
       onCopy: vi.fn(),
@@ -170,8 +173,11 @@ describe("OAuthClientList empty", () => {
     renderList([]);
     const state = screen.getByRole("status");
     expect(state).toHaveAttribute("data-kind", "first-time");
+    expect(state).toHaveTextContent(
+      "Registe um cliente para uma aplicação poder iniciar sessão ou um sistema aceder às APIs.",
+    );
     expect(
-      within(state).getByRole("link", { name: "Registar o primeiro cliente" }),
+      within(state).getByRole("link", { name: "Registar cliente" }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /registar/i })).toHaveLength(1);
   });

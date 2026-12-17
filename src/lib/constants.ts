@@ -1,5 +1,6 @@
 export const ROUTES = {
   APPLICATIONS: "/settings/applications",
+  DEPARTMENTS: "/settings/departments",
   OAUTH_CLIENTS: "/settings/accounts/clients",
   OAUTH_CLIENT_NEW: "/settings/accounts/clients/new",
   SERVICE_ACCOUNTS: "/settings/accounts/services",

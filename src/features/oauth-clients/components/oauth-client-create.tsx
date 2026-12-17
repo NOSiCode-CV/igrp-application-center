@@ -5,6 +5,9 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Button,
   Form,
   IGRPFormPage,
@@ -30,6 +33,7 @@ import {
   type OAuthClientFormValues,
   toCreateRequest,
 } from "../oauth-client-schemas";
+import { useCopyClientId } from "../use-copy-client-id";
 import { useCreateOAuthClient } from "../use-oauth-clients";
 import { OAuthClientFormSections } from "./oauth-client-form-sections";
 
@@ -59,7 +63,11 @@ export function OAuthClientCreate() {
     ) as Resolver<OAuthClientFormValues>,
     defaultValues: emptyOAuthClientFormValues(),
     mode: "onTouched",
+    // D1: an invalid submit focuses the error summary, not the first field.
+    shouldFocusError: false,
   });
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const errorCount = Object.keys(form.formState.errors).length;
 
   // Defaults don't count: isDirty compares against them, so only real input
   // asks before leaving. IGRPFormPage guards links, Back and unload while dirty.
@@ -134,9 +142,26 @@ export function OAuthClientCreate() {
       leaveDescription={t("create.leaveDescription")}
     >
       <Form {...form}>
+        {form.formState.submitCount > 0 && errorCount > 0 ? (
+          <Alert
+            ref={summaryRef}
+            variant="destructive"
+            tabIndex={-1}
+            className="mb-4 outline-none focus-visible:focus-ring"
+          >
+            <IGRPIcon iconName="CircleAlert" aria-hidden="true" />
+            <AlertTitle>
+              {t("create.errorSummary", { count: errorCount })}
+            </AlertTitle>
+            <AlertDescription>{t("create.errorSummaryHint")}</AlertDescription>
+          </Alert>
+        ) : null}
         <form
           id={FORM_ID}
-          onSubmit={form.handleSubmit(onSubmit)}
+          onSubmit={form.handleSubmit(onSubmit, () =>
+            // After the render that mounts the summary.
+            requestAnimationFrame(() => summaryRef.current?.focus()),
+          )}
           noValidate
           className="rounded-xl border border-border bg-card"
         >
@@ -159,26 +184,15 @@ function CreatedResult({
   onDone: () => void;
 }) {
   const t = useTranslations("oauthClients");
+  const copyClientId = useCopyClientId();
   const secret = client.clientSecret;
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => titleRef.current?.focus(), []);
-  // shortcut: reads DS-private __igrpLeaveGuard and waits for the old guard's back(); remove when useIGRPLeaveGuard handles a guard armed during another's teardown.
-  // The form page's guard disarms once `pending` is true (or on unmount) and
-  // undoes its history trap with an async back(). A guard armed before that
-  // popstate would read it as the user pressing Back, so arm only after it.
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    if (!window.history.state?.__igrpLeaveGuard) {
-      setSettled(true);
-      return;
-    }
-    const arm = () => setSettled(true);
-    window.addEventListener("popstate", arm, { once: true });
-    return () => window.removeEventListener("popstate", arm);
-  }, []);
   // In-app links, Back and unload would lose the one-time secret.
-  const { dialog } = useIGRPLeaveGuard(settled && !!secret && !confirmed, {
-    description: t("create.secretLeave"),
+  const { dialog, disarmThen } = useIGRPLeaveGuard(!!secret && !confirmed, {
+    description: t("create.secretLeave", {
+      name: client.clientName || client.clientId,
+    }),
   });
   const rich = {
     id: (chunks: ReactNode) => (
@@ -193,48 +207,46 @@ function CreatedResult({
           tabIndex={-1}
           className="text-lg font-semibold outline-none"
         >
-          {t("create.doneTitle")}
+          {secret ? t("secret.title") : t("create.doneTitle")}
         </h2>
         <p className="text-sm text-muted-foreground">
-          {t.rich(
-            secret ? "create.doneWithSecret" : "create.doneWithoutSecret",
-            {
-              clientId: client.clientId,
-              ...rich,
-            },
-          )}
+          {secret
+            ? t("secret.description")
+            : t.rich("create.doneWithoutSecret", {
+                clientId: client.clientId,
+                ...rich,
+              })}
         </p>
       </div>
       {secret ? (
         <>
-          <div
-            role="note"
-            className="flex gap-3 rounded-lg bg-warning-subtle p-3.5 text-warning-subtle-foreground"
-          >
-            <IGRPIcon
-              iconName="TriangleAlert"
-              className="mt-0.5 size-4.5 shrink-0"
-              aria-hidden="true"
-            />
-            <div className="flex flex-col gap-0.5">
-              <strong className="font-semibold">
-                {t("secret.warningTitle")}
-              </strong>
-              <span className="text-sm">{t("secret.warningBody")}</span>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium">{t("secret.clientId")}</span>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-sm">{client.clientId}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => copyClientId(client.clientId)}
+              >
+                <IGRPIcon iconName="Copy" aria-hidden="true" />
+                {t("secret.copy")}
+              </Button>
             </div>
           </div>
-          <SensitiveValueDisclosure
-            label={t("secret.label")}
-            confirmationLabel={t("secret.confirmLabel")}
-            value={secret}
-            onConfirmedChange={onConfirmedChange}
-          />
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground">
-              {t("create.rotateHint")}
-            </p>
-            <Button type="button" disabled={!confirmed} onClick={onDone}>
-              {t("create.finish")}
+          <SensitiveValueDisclosure label={t("secret.label")} value={secret} />
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              onClick={() => {
+                // Disarming removes the guard's history trap with an async
+                // back(); disarmThen leaves only once it has landed.
+                onConfirmedChange(true);
+                disarmThen(onDone);
+              }}
+            >
+              {t("secret.saved")}
             </Button>
           </div>
         </>

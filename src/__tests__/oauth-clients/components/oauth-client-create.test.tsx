@@ -44,10 +44,10 @@ function renderPage() {
 }
 
 async function fillValidWebClient() {
-  await userEvent.type(screen.getByLabelText(/^Client ID/), "my-invoice");
+  await userEvent.type(screen.getByLabelText(/^ID do cliente/), "my-invoice");
   await userEvent.type(screen.getByLabelText(/^Nome/), "Invoice App");
   await userEvent.type(
-    screen.getByLabelText(/URIs de redirecionamento/),
+    screen.getByRole("textbox", { name: /URIs de redirecionamento/ }),
     "https://a.gov.cv/cb{Enter}",
   );
 }
@@ -58,13 +58,13 @@ describe("OAuthClientCreate", () => {
   it("hides redirect URIs when authorization_code is unticked", async () => {
     renderPage();
     expect(
-      screen.getByLabelText(/URIs de redirecionamento/),
+      screen.getByRole("textbox", { name: /URIs de redirecionamento/ }),
     ).toBeInTheDocument();
     await userEvent.click(
-      screen.getByRole("checkbox", { name: /authorization_code/ }),
+      screen.getByRole("checkbox", { name: /authorization code/ }),
     );
     expect(
-      screen.queryByLabelText(/URIs de redirecionamento/),
+      screen.queryByRole("textbox", { name: /URIs de redirecionamento/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -89,7 +89,9 @@ describe("OAuthClientCreate", () => {
 
   it("removes the last redirect URI on Backspace in an empty field", async () => {
     renderPage();
-    const input = screen.getByLabelText(/URIs de redirecionamento/);
+    const input = screen.getByRole("textbox", {
+      name: /URIs de redirecionamento/,
+    });
     await userEvent.type(input, "https://a.gov.cv/one{Enter}");
     await userEvent.type(input, "https://a.gov.cv/two{Enter}");
     expect(screen.getByText("https://a.gov.cv/two")).toBeInTheDocument();
@@ -100,7 +102,7 @@ describe("OAuthClientCreate", () => {
 
   it("rejects a scope with spaces and does not add it", async () => {
     renderPage();
-    const input = screen.getByRole("textbox", { name: /^Scopes/ });
+    const input = screen.getByRole("textbox", { name: /^Âmbitos/ });
     await userEvent.type(input, "openid email{Enter}");
     expect(
       await screen.findByText("Sem espaços. Prima Enter depois de cada valor."),
@@ -111,7 +113,7 @@ describe("OAuthClientCreate", () => {
   it("rejects a redirect URI with spaces and does not add it", async () => {
     renderPage();
     await userEvent.type(
-      screen.getByLabelText(/URIs de redirecionamento/),
+      screen.getByRole("textbox", { name: /URIs de redirecionamento/ }),
       "https://a.gov.cv/a b{Enter}",
     );
     expect(
@@ -120,35 +122,83 @@ describe("OAuthClientCreate", () => {
     expect(screen.queryByText("https://a.gov.cv/a b")).not.toBeInTheDocument();
   });
 
-  it("hints that Enter adds each value", () => {
+  it("adds the typed value on blur and splits a pasted list", async () => {
     renderPage();
+    const scopes = screen.getByRole("textbox", { name: /^Âmbitos/ });
+    await userEvent.type(scopes, "igrp.extra");
+    await userEvent.tab();
+    expect(screen.getByText("igrp.extra")).toBeInTheDocument();
+    expect(scopes).toHaveValue("");
+    const uris = screen.getByRole("textbox", {
+      name: /URIs de redirecionamento/,
+    });
+    await userEvent.click(uris);
+    await userEvent.paste("https://a.gov.cv/one\nhttps://a.gov.cv/two");
+    expect(screen.getByText("https://a.gov.cv/one")).toBeInTheDocument();
+    expect(screen.getByText("https://a.gov.cv/two")).toBeInTheDocument();
+  });
+
+  it("starts a machine client with igrp.api.read and sends it", async () => {
+    vi.mocked(createOAuthClient).mockReturnValueOnce(new Promise(() => {}));
+    renderPage();
+    await userEvent.click(screen.getByRole("radio", { name: /Máquina/ }));
     expect(
-      screen.getByText("Prima Enter para acrescentar cada valor."),
+      screen.getByRole("button", { name: "Remover igrp.api.read" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Prima Enter depois de cada URI/),
+      screen.queryByRole("button", { name: "Remover openid" }),
+    ).not.toBeInTheDocument();
+    // Only one grant type is possible: nothing to choose.
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Para clientes de máquina é o único tipo possível; não é preciso escolher.",
+      ),
     ).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/^ID do cliente/), "svc");
+    await userEvent.type(screen.getByLabelText(/^Nome/), "Svc");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
+    await waitFor(() => expect(createOAuthClient).toHaveBeenCalled());
+    expect(vi.mocked(createOAuthClient).mock.calls.at(-1)?.[0]).toMatchObject({
+      grantTypes: ["client_credentials"],
+      scopes: ["igrp.api.read"],
+      redirectUris: [],
+    });
   });
 
   it("does not send a machine client without scopes", async () => {
+    vi.mocked(createOAuthClient).mockClear();
     renderPage();
-    await userEvent.type(screen.getByLabelText(/^Client ID/), "svc");
+    await userEvent.type(screen.getByLabelText(/^ID do cliente/), "svc");
     await userEvent.type(screen.getByLabelText(/^Nome/), "Svc");
+    await userEvent.click(screen.getByRole("radio", { name: /Máquina/ }));
     await userEvent.click(
-      screen.getByRole("checkbox", { name: /authorization_code/ }),
-    );
-    await userEvent.click(
-      screen.getByRole("checkbox", { name: /refresh_token/ }),
-    );
-    await userEvent.click(
-      screen.getByRole("checkbox", { name: /client_credentials/ }),
+      screen.getByRole("button", { name: "Remover igrp.api.read" }),
     );
     await userEvent.click(
       screen.getByRole("button", { name: "Registar cliente" }),
     );
     expect(
-      await screen.findByText("Indique pelo menos um scope."),
+      await screen.findByText("Escolha pelo menos um âmbito."),
     ).toBeInTheDocument();
+    expect(createOAuthClient).not.toHaveBeenCalled();
+  });
+
+  it("sums up the errors and moves focus to the summary", async () => {
+    vi.mocked(createOAuthClient).mockClear();
+    renderPage();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Registar cliente" }),
+    );
+    const summary = await screen.findByText(
+      "Corrija 3 campos para registar o cliente.",
+    );
+    expect(
+      screen.getByText("Os erros estão junto de cada campo."),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(summary.closest("[tabindex]")).toHaveFocus());
     expect(createOAuthClient).not.toHaveBeenCalled();
   });
 
@@ -164,7 +214,9 @@ describe("OAuthClientCreate", () => {
       screen.getByRole("button", { name: "Registar cliente" }),
     );
     expect(
-      await screen.findByText("Já existe um cliente com este client ID."),
+      await screen.findByText(
+        "Já existe um cliente com este ID. Use outro ID.",
+      ),
     ).toBeInTheDocument();
   });
 
@@ -210,7 +262,7 @@ describe("OAuthClientCreate", () => {
     );
   });
 
-  it("shows the secret once, with Ver cliente disabled until confirmed", async () => {
+  it("shows the secret once and opens the client on «Já guardei o segredo»", async () => {
     vi.mocked(createOAuthClient).mockResolvedValueOnce({
       success: true,
       data: {
@@ -233,18 +285,23 @@ describe("OAuthClientCreate", () => {
     );
 
     expect(
-      await screen.findByText("Este segredo não volta a ser mostrado."),
-    ).toBeInTheDocument();
-    const done = screen.getByRole("button", { name: "Ver cliente" });
-    expect(done).toBeDisabled();
-    await userEvent.click(
-      screen.getByRole("checkbox", {
-        name: "Guardei o segredo num local seguro",
+      await screen.findByRole("heading", {
+        name: "Guarde o segredo do cliente",
       }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("ID do cliente")).toBeInTheDocument();
+    // Hidden by default, so it does not show in a screen share.
+    expect(screen.getByLabelText("Segredo do cliente")).toHaveAttribute(
+      "type",
+      "password",
     );
-    await waitFor(() => expect(done).toBeEnabled());
-    await userEvent.click(done);
-    expect(push).toHaveBeenCalledWith("/settings/accounts/clients/u1");
+    expect(push).not.toHaveBeenCalled();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Já guardei o segredo" }),
+    );
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/settings/accounts/clients/u1"),
+    );
   });
 
   it("warns before unloading until the secret is confirmed", async () => {
@@ -268,7 +325,7 @@ describe("OAuthClientCreate", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Registar cliente" }),
     );
-    await screen.findByText("Este segredo não volta a ser mostrado.");
+    await screen.findByText("Guarde o segredo do cliente");
 
     const unload = () => {
       const event = new Event("beforeunload", { cancelable: true });
@@ -277,9 +334,7 @@ describe("OAuthClientCreate", () => {
     };
     expect(unload()).toBe(true);
     await userEvent.click(
-      screen.getByRole("checkbox", {
-        name: "Guardei o segredo num local seguro",
-      }),
+      screen.getByRole("button", { name: "Já guardei o segredo" }),
     );
     await waitFor(() => expect(unload()).toBe(false));
   });
@@ -362,54 +417,51 @@ describe("OAuthClientCreate", () => {
         /mas o servidor não devolveu o segredo\. Gere um novo segredo nos detalhes/,
       ),
     ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Ver cliente" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Abrir cliente" }),
+    );
     expect(push).toHaveBeenCalledWith("/settings/accounts/clients/u1");
   });
 
   it("links the grant-type error to the group", async () => {
     renderPage();
     await userEvent.click(
-      screen.getByRole("checkbox", { name: /authorization_code/ }),
+      screen.getByRole("checkbox", { name: /authorization code/ }),
     );
     await userEvent.click(
-      screen.getByRole("checkbox", { name: /refresh_token/ }),
+      screen.getByRole("checkbox", { name: /refresh token/ }),
     );
     await userEvent.click(
       screen.getByRole("button", { name: "Registar cliente" }),
     );
 
     const message = await screen.findByText(
-      "Escolha pelo menos um grant type.",
+      "Escolha pelo menos um tipo de concessão.",
     );
-    const group = screen.getByRole("group", { name: "Grant types" });
+    const group = screen.getByRole("group", {
+      name: "Tipo de concessão (grant type)",
+    });
     expect(group).toHaveAttribute("aria-invalid", "true");
     expect(group.getAttribute("aria-describedby")).toContain(message.id);
   });
 
-  it("scope defaults follow the grant selection while untouched", async () => {
+  it("scope defaults follow the client type while untouched", async () => {
     renderPage();
     expect(
       screen.getByRole("button", { name: "Remover openid" }),
     ).toBeInTheDocument();
 
-    // Machine-only client: the web defaults no longer apply.
-    await userEvent.click(
-      screen.getByRole("checkbox", { name: /client_credentials/ }),
-    );
-    await userEvent.click(
-      screen.getByRole("checkbox", { name: /authorization_code/ }),
-    );
-    await userEvent.click(
-      screen.getByRole("checkbox", { name: /refresh_token/ }),
-    );
+    // Machine client: the web defaults give way to the read-only scope.
+    await userEvent.click(screen.getByRole("radio", { name: /Máquina/ }));
     expect(
       screen.queryByRole("button", { name: "Remover openid" }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Remover igrp.api.read" }),
+    ).toBeInTheDocument();
 
-    // authorization_code back on with no scopes: restore the defaults.
-    await userEvent.click(
-      screen.getByRole("checkbox", { name: /authorization_code/ }),
-    );
+    // Back to confidential: the web defaults return.
+    await userEvent.click(screen.getByRole("radio", { name: /Confidencial/ }));
     for (const scope of ["openid", "email", "profile"]) {
       expect(
         screen.getByRole("button", { name: `Remover ${scope}` }),
@@ -422,15 +474,7 @@ describe("OAuthClientCreate", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Remover profile" }),
     );
-    await userEvent.click(
-      screen.getByRole("checkbox", { name: /client_credentials/ }),
-    );
-    await userEvent.click(
-      screen.getByRole("checkbox", { name: /authorization_code/ }),
-    );
-    await userEvent.click(
-      screen.getByRole("checkbox", { name: /refresh_token/ }),
-    );
+    await userEvent.click(screen.getByRole("radio", { name: /Máquina/ }));
     expect(
       screen.getByRole("button", { name: "Remover openid" }),
     ).toBeInTheDocument();
@@ -438,7 +482,7 @@ describe("OAuthClientCreate", () => {
 
   it("marks the redirect URIs field invalid when none is provided", async () => {
     renderPage();
-    await userEvent.type(screen.getByLabelText(/^Client ID/), "my-invoice");
+    await userEvent.type(screen.getByLabelText(/^ID do cliente/), "my-invoice");
     await userEvent.type(screen.getByLabelText(/^Nome/), "Invoice App");
     await userEvent.click(
       screen.getByRole("button", { name: "Registar cliente" }),
@@ -447,7 +491,9 @@ describe("OAuthClientCreate", () => {
     const message = await screen.findByText(
       "Adicione pelo menos um URI de redirecionamento.",
     );
-    const redirectInput = screen.getByLabelText(/URIs de redirecionamento/);
+    const redirectInput = screen.getByRole("textbox", {
+      name: /URIs de redirecionamento/,
+    });
     expect(redirectInput).toHaveAttribute("aria-invalid", "true");
     expect(redirectInput.getAttribute("aria-describedby")).toContain(
       message.id,
@@ -485,7 +531,7 @@ describe("OAuthClientCreate", () => {
       await userEvent.click(
         screen.getByRole("button", { name: "Registar cliente" }),
       );
-      await screen.findByText("Este segredo não volta a ser mostrado.");
+      await screen.findByText("Guarde o segredo do cliente");
       return qc;
     }
 
@@ -496,7 +542,7 @@ describe("OAuthClientCreate", () => {
         name: "Sair sem guardar?",
       });
       expect(dialog).toHaveTextContent(
-        "O segredo não volta a ser mostrado. Se não o guardou, terá de gerar outro.",
+        "O segredo de «my-invoice» não volta a ser mostrado. Se não o guardou, terá de gerar outro nos detalhes do cliente.",
       );
       expect(push).not.toHaveBeenCalled();
       await userEvent.click(
@@ -510,10 +556,13 @@ describe("OAuthClientCreate", () => {
       await registerWithSecret();
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
       expect(
-        screen.getByRole("heading", { level: 2, name: "Cliente registado" }),
+        screen.getByRole("heading", {
+          level: 2,
+          name: "Guarde o segredo do cliente",
+        }),
       ).toBeInTheDocument();
       await userEvent.click(
-        screen.getByRole("link", { name: "Clientes OAuth" }),
+        screen.getByRole("link", { name: "Voltar a Clientes OAuth" }),
       );
       expect(
         await screen.findByRole("alertdialog", { name: "Sair sem guardar?" }),
@@ -524,7 +573,7 @@ describe("OAuthClientCreate", () => {
     it("moves focus to the result title", async () => {
       await registerWithSecret();
       expect(
-        screen.getByRole("heading", { name: "Cliente registado" }),
+        screen.getByRole("heading", { name: "Guarde o segredo do cliente" }),
       ).toHaveFocus();
     });
 

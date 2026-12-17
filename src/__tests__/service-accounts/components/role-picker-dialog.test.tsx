@@ -45,6 +45,7 @@ const ROLES = [
 const picker = (onConfirm = vi.fn().mockResolvedValue(undefined)) =>
   renderWithIntl(
     <RolePickerDialog
+      accountName="Nightly ETL"
       open
       onOpenChange={() => {}}
       selectedIds={[1]}
@@ -62,9 +63,19 @@ describe("RolePickerDialog", () => {
     mocks.rolesState.current = { data: ROLES, isLoading: false };
   });
 
+  it("is the user dialog's M22: titled with the account, roles by name", () => {
+    picker();
+    expect(
+      screen.getByRole("dialog", { name: "Atribuir perfis a Nightly ETL" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: /Formador/ }),
+    ).toBeInTheDocument();
+  });
+
   it("role picker locks roles the account already has", () => {
     picker();
-    const gestor = screen.getByRole("option", { name: /RH_GESTOR/ });
+    const gestor = screen.getByRole("option", { name: /Gestor/ });
     expect(gestor).toHaveAttribute("aria-selected", "true");
     expect(gestor).toHaveAttribute("aria-disabled", "true");
     expect(gestor).toHaveTextContent("Já atribuído");
@@ -112,9 +123,9 @@ describe("RolePickerDialog", () => {
       />,
     );
     await user.click(screen.getByRole("button", { name: "Atribuir perfil" }));
-    await user.click(screen.getByRole("option", { name: /RH_FORMADOR/ }));
+    await user.click(screen.getByRole("option", { name: /Formador/ }));
     await user.click(
-      screen.getByRole("button", { name: "Guardar perfis", hidden: true }),
+      screen.getByRole("button", { name: "Atribuir perfis", hidden: true }),
     );
     await waitFor(() =>
       expect(mocks.toast).toHaveBeenCalledWith(
@@ -125,7 +136,26 @@ describe("RolePickerDialog", () => {
       ),
     );
     expect(
-      screen.getByRole("option", { name: /RH_FORMADOR/ }),
+      screen.getByRole("option", { name: /Formador/ }),
     ).toBeInTheDocument();
+  });
+});
+
+// Board T17 and R28: the account's roles read by name, grouped by department name.
+describe("ServiceAccountRolesSection", () => {
+  it("lists roles and their department by name, never by code", () => {
+    renderWithIntl(
+      <ServiceAccountRolesSection
+        account={{ id: "sa1", name: "Conta", roleIds: [1] } as never}
+        roles={[{ ...ROLES[0], permissions: ["a", "b"] }] as never}
+        isLoading={false}
+        isError={false}
+        onRetry={() => {}}
+      />,
+    );
+    expect(screen.getByText("Recursos Humanos")).toBeInTheDocument();
+    expect(screen.getByText("Gestor")).toBeInTheDocument();
+    expect(screen.queryByText("RH_GESTOR")).toBeNull();
+    expect(screen.queryByText("DEPT_RH")).toBeNull();
   });
 });

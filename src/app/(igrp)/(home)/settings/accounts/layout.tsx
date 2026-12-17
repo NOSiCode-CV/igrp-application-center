@@ -14,19 +14,22 @@ export default async function AccountsLayout({
     getTranslations("accounts.layout"),
     igrpAuthorize(CLIENT_CREATE_PERMISSION),
   ]);
+  // Same title on both tabs; the description names what the open tab lists.
+  const header = (description: string) => (
+    <IGRPPageHeader
+      {...PAGE_HEADER_PROPS}
+      title={t("title")}
+      description={description}
+      showBackButton
+      urlBackButton="/settings"
+    >
+      <AccountsHeaderAction canCreate={canCreate} />
+    </IGRPPageHeader>
+  );
   return (
     <AccountsChrome
-      header={
-        <IGRPPageHeader
-          {...PAGE_HEADER_PROPS}
-          title={t("title")}
-          description={t("description")}
-          showBackButton
-          urlBackButton="/settings"
-        >
-          <AccountsHeaderAction canCreate={canCreate} />
-        </IGRPPageHeader>
-      }
+      header={header(t("description"))}
+      servicesHeader={header(t("servicesDescription"))}
     >
       {children}
     </AccountsChrome>

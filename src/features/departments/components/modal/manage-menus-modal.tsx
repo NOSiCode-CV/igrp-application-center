@@ -32,12 +32,15 @@ import {
 
 interface ManageMenusModalProps {
   departmentCode: string;
+  /** Names the dialog: «Aplicações de {dept}». */
+  departmentName: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function ManageMenusModal({
   departmentCode,
+  departmentName,
   open,
   onOpenChange,
 }: ManageMenusModalProps) {
@@ -140,11 +143,11 @@ export function ManageMenusModal({
       size="lg"
       open={open}
       onOpenChange={onOpenChange}
-      title={t("title")}
+      title={t("title", { department: departmentName })}
       description={t("description")}
     >
       <div className="flex flex-col gap-3">
-        <IGRPLabel label={t("appLabel")} id="manage-menus-app" />
+        <IGRPLabel label={t("appLabel")} htmlFor="manage-menus-app" />
         <Select
           value={selectedApp}
           onValueChange={setSelectedApp}
@@ -164,7 +167,8 @@ export function ManageMenusModal({
 
         {apps.isError ? (
           <IGRPInlineError
-            message={t("appsLoadError")}
+            title={t("appsLoadError")}
+            message={t("loadErrorHint")}
             retryLabel={t("retry")}
             onRetry={() => apps.refetch()}
           />
@@ -176,7 +180,8 @@ export function ManageMenusModal({
           />
         ) : isError ? (
           <IGRPInlineError
-            message={t("loadError")}
+            title={t("loadError")}
+            message={t("loadErrorHint")}
             retryLabel={t("retry")}
             onRetry={() => {
               if (available.isError) available.refetch();

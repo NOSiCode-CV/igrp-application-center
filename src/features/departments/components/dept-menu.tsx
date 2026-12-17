@@ -13,9 +13,10 @@ import {
   AlertDialogTitle,
   Badge,
   Button,
-  cn,
+  Checkbox,
   IGRPEmptyState,
   IGRPIcon,
+  IGRPInlineError,
   IGRPListToolbarSearch,
   IGRPLoadingState,
   Select,
@@ -41,7 +42,7 @@ import {
   useAddRolesToMenu,
   useRemoveRolesFromMenu,
 } from "@/features/applications/use-applications";
-import { useServerErrorMessage } from "@/i18n/server-error";
+import { isDefaultApiErrorMessage } from "@/lib/utilities";
 
 import { buildMenuTree } from "../dept-lib";
 import {
@@ -55,15 +56,18 @@ import { ManageMenusModal } from "./modal/manage-menus-modal";
 
 interface MenuPermissionsProps {
   departmentCode: string;
+  departmentName: string;
 }
 
 export type MenuWithChildren = MenuEntryDTO & { children?: MenuWithChildren[] };
 
-export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
+export function MenuPermissions({
+  departmentCode,
+  departmentName,
+}: MenuPermissionsProps) {
   const t = useTranslations("departments.menus");
-  const serverError = useServerErrorMessage();
   const tActions = useTranslations("departments.actions");
-  const tRoot = useTranslations("departments");
+  const tCommon = useTranslations("common.actions");
   const { formatLocale } = useIGRPFormat();
   const { igrpToast } = useIGRPToast();
 
@@ -73,14 +77,16 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
   const [showMenusModal, setShowMenusModal] = useState(false);
   const [pendingAppSwitch, setPendingAppSwitch] = useState<string | null>(null);
 
-  const { data: menus, isLoading: loading } = useDepartmentMenus(
-    selectedApp,
-    departmentCode || "",
-  );
-  const { data: assignedApps, isLoading: loadingApps } =
-    useDepartmentApplications({ departmentCode: departmentCode || "" });
-  const { data: roles, isLoading: isLoadingRoles } = useRoles(
-    departmentCode || "",
+  const menusQuery = useDepartmentMenus(selectedApp, departmentCode || "");
+  const appsQuery = useDepartmentApplications({
+    departmentCode: departmentCode || "",
+  });
+  const rolesQuery = useRoles(departmentCode || "");
+  const { data: menus, isLoading: loading } = menusQuery;
+  const { data: assignedApps, isLoading: loadingApps } = appsQuery;
+  const { data: roles, isLoading: isLoadingRoles } = rolesQuery;
+  const failedQueries = [menusQuery, appsQuery, rolesQuery].filter(
+    (query) => query.isError,
   );
 
   const addRolesMutation = useAddRolesToMenu();
@@ -190,9 +196,9 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
         type: "error",
         title: t("toast.errorTitle"),
         description:
-          error instanceof Error
-            ? serverError(error.message)
-            : tRoot("unknownError"),
+          error instanceof Error && !isDefaultApiErrorMessage(error.message)
+            ? error.message
+            : t("toast.errorDescription"),
       });
       return false;
     }
@@ -300,13 +306,31 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
           )}
         </div>
 
-        {loading || isLoadingRoles ? (
+        {failedQueries.length > 0 ? (
+          <IGRPInlineError
+            message={t("loadError")}
+            onRetry={() =>
+              Promise.all(failedQueries.map((query) => query.refetch()))
+            }
+          />
+        ) : loading || isLoadingRoles ? (
           <IGRPLoadingState label={t("loading")} showLabel />
+        ) : menuTree.length === 0 && searchTerm ? (
+          <IGRPEmptyState
+            kind="no-results"
+            title={t("noResultsTitle")}
+            description={t("emptySearch")}
+            action={
+              <Button variant="outline" onClick={() => setSearchTerm("")}>
+                {tCommon("clearSearch")}
+              </Button>
+            }
+          />
         ) : menuTree.length === 0 ? (
           <IGRPEmptyState
-            kind={searchTerm ? "no-results" : "first-time"}
+            kind="first-time"
             title={t("emptyTitle")}
-            description={searchTerm ? t("emptySearch") : t("emptySetup")}
+            description={t("emptySetup")}
             action={
               <Button
                 variant="outline"
@@ -361,40 +385,17 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
                             <TooltipProvider delayDuration={350}>
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <button
-                                    onClick={() =>
+                                  <Checkbox
+                                    checked={
+                                      columnCheckState.get(role.code) ?? false
+                                    }
+                                    onCheckedChange={() =>
                                       toggleAllMenusForRole(role.code)
                                     }
-                                    className="group flex items-center gap-1 hover:bg-primary/10 px-2 py-1 rounded transition-colors"
-                                    type="button"
-                                  >
-                                    <IGRPIcon
-                                      aria-hidden
-                                      iconName={
-                                        (columnCheckState.get(role.code) ??
-                                          false) === true
-                                          ? "Check"
-                                          : (columnCheckState.get(role.code) ??
-                                                false) === "indeterminate"
-                                            ? "Check"
-                                            : "Square"
-                                      }
-                                      className={cn(
-                                        "size-4 transition-colors",
-                                        (columnCheckState.get(role.code) ??
-                                          false) === true
-                                          ? "text-link"
-                                          : (columnCheckState.get(role.code) ??
-                                                false) === "indeterminate"
-                                            ? "text-link"
-                                            : "text-muted-foreground group-hover:text-link",
-                                      )}
-                                      strokeWidth={2}
-                                    />
-                                    <span className="sr-only">
-                                      {t("selectAll")}
-                                    </span>
-                                  </button>
+                                    aria-label={t("selectAllFor", {
+                                      role: role.name ?? "",
+                                    })}
+                                  />
                                 </TooltipTrigger>
                                 <TooltipContent className="px-2 py-1 text-xs">
                                   {t("toggleAll")}
@@ -475,6 +476,7 @@ export function MenuPermissions({ departmentCode }: MenuPermissionsProps) {
 
       <ManageMenusModal
         departmentCode={departmentCode}
+        departmentName={departmentName}
         open={showMenusModal}
         onOpenChange={setShowMenusModal}
       />

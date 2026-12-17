@@ -7,12 +7,14 @@ import {
   IGRPAlertDialog,
   IGRPButton,
   IGRPEmptyState,
+  IGRPInlineError,
   IGRPLoadingState,
   useIGRPToast,
 } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
 
 import { useServerErrorMessage } from "@/i18n/server-error";
+import { HttpStatusError } from "@/lib/errors";
 import { DATE_TIME_WITH_SECONDS } from "@/lib/utilities";
 
 import { useKillUserSession, useUserSession } from "../use-users";
@@ -24,7 +26,7 @@ interface UserSessionsTabProps {
 }
 
 export function UserSessionsTab({ username, userName }: UserSessionsTabProps) {
-  const { data: session, isLoading } = useUserSession(username);
+  const { data: session, isLoading, error, refetch } = useUserSession(username);
   const killMutation = useKillUserSession();
 
   const { igrpToast } = useIGRPToast();
@@ -43,6 +45,13 @@ export function UserSessionsTab({ username, userName }: UserSessionsTabProps) {
 
   if (isLoading) {
     return <IGRPLoadingState label={t("loading")} showLabel />;
+  }
+
+  // A 404 means the user has no session: that is the empty state, not an error.
+  if (error && !(error instanceof HttpStatusError && error.status === 404)) {
+    return (
+      <IGRPInlineError message={t("loadError")} onRetry={() => refetch()} />
+    );
   }
 
   if (!session) {

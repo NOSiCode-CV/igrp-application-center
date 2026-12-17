@@ -462,6 +462,7 @@ export function MenuList({ app }: { app: ApplicationDTO }) {
         groupMenus={groupMenus}
         folderMenus={folderMenus}
         openType={openTypeFormDialog}
+        onView={handleView}
       />
 
       {menuToDelete && (

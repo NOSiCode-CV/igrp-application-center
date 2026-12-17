@@ -9,6 +9,7 @@ import {
   IGRPIcon,
   IGRPInlineError,
   IGRPInputSearch,
+  IGRPLoadingState,
   Toggle,
   ToggleGroup,
   ToggleGroupItem,
@@ -100,6 +101,7 @@ export function AppCatalog() {
 
   const {
     data: allApps,
+    isPending,
     isError,
     error,
     refetch,
@@ -272,19 +274,19 @@ export function AppCatalog() {
           type="single"
           value={viewMode}
           onValueChange={(value) => value && setViewMode(value as ViewMode)}
-          className="h-10 shrink-0 gap-0.5 rounded-lg border border-border bg-muted p-0.5 sm:ms-auto"
+          className="h-10 shrink-0 gap-0.5 max-md:h-12 rounded-lg border border-border bg-muted p-0.5 sm:ms-auto"
         >
           <ToggleGroupItem
             value="grid"
             aria-label={t("gridView")}
-            className="size-8 rounded-md border-0 text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-link data-[state=on]:shadow-sm"
+            className="size-8 max-md:size-11 rounded-md border-0 text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-link data-[state=on]:shadow-sm"
           >
             <IGRPIcon iconName="LayoutGrid" size={16} />
           </ToggleGroupItem>
           <ToggleGroupItem
             value="list"
             aria-label={t("listView")}
-            className="size-8 rounded-md border-0 text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-link data-[state=on]:shadow-sm"
+            className="size-8 max-md:size-11 rounded-md border-0 text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-link data-[state=on]:shadow-sm"
           >
             <IGRPIcon iconName="List" size={16} />
           </ToggleGroupItem>
@@ -297,6 +299,8 @@ export function AppCatalog() {
           message={t("errorMessage")}
           onRetry={() => refetch()}
         />
+      ) : isPending ? (
+        <IGRPLoadingState label={t("loading")} variant="cards" />
       ) : apps.length === 0 ? (
         <IGRPEmptyState
           kind="no-data"

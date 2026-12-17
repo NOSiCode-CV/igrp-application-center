@@ -30,7 +30,12 @@ const app = (code: string, type: string) => ({
 
 const show = () =>
   renderWithIntl(
-    <ManageAppsModal departmentCode="RH" open onOpenChange={() => {}} />,
+    <ManageAppsModal
+      departmentCode="RH"
+      departmentName="Recursos Humanos"
+      open
+      onOpenChange={() => {}}
+    />,
   );
 
 beforeEach(() => {
@@ -58,6 +63,13 @@ describe("ManageAppsModal", () => {
     const user = userEvent.setup();
     show();
     expect(screen.queryByText("Não há aplicações disponíveis")).toBeNull();
+    expect(screen.getByText("Aplicações de Recursos Humanos")).toBeTruthy();
+    expect(
+      screen.getByText("Não foi possível carregar as aplicações."),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Verifique a ligação e tente novamente."),
+    ).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(refetch).toHaveBeenCalled();
   });

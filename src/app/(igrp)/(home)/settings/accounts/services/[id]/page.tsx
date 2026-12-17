@@ -49,6 +49,10 @@ export default async function ServiceAccountDetailPage({
             label: t("detail.breadcrumbAccounts"),
             href: ROUTES.SERVICE_ACCOUNTS,
           },
+          {
+            label: t("detail.breadcrumbServices"),
+            href: ROUTES.SERVICE_ACCOUNTS,
+          },
           { label: name, href: `${ROUTES.SERVICE_ACCOUNTS}/${id}` },
         ]}
       />

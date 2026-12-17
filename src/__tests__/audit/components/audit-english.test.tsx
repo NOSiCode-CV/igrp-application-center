@@ -47,8 +47,18 @@ vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
 
 import { AuditScreen } from "@/features/audit/components/audit-screen";
 import { ReportEmptyState } from "@/features/audit/components/report-empty-state";
-import { ReportPager } from "@/features/audit/components/report-pager";
+import { useReportPagination } from "@/features/audit/components/report-pager";
 import { SettingsChangeDetail } from "@/features/audit/components/settings-change-detail";
+
+function Noun() {
+  const { itemNoun } = useReportPagination(
+    { page: 0, size: 20 } as never,
+    { totalElements: 45, totalPages: 3 },
+    false,
+    () => {},
+  );
+  return <span>{`${itemNoun.one}/${itemNoun.other}`}</span>;
+}
 
 describe("audit in English", () => {
   it("renders the page header and the two report tabs", () => {
@@ -61,40 +71,13 @@ describe("audit in English", () => {
     expect(screen.getByRole("tab", { name: "Settings" })).toBeVisible();
   });
 
-  it("renders the pager in French, with the count in the plural", () => {
-    renderWithIntl(
-      <ReportPager
-        page={0}
-        size={20}
-        totalPages={3}
-        totalElements={45}
-        onPageChange={vi.fn()}
-        onSizeChange={vi.fn()}
-      />,
-      { locale: "fr" },
-    );
-    expect(
-      screen.getByRole("navigation", { name: "Pagination du rapport" }),
-    ).toBeVisible();
-    expect(screen.getByText(/1–20 sur 45 événements/)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Page suivante" })).toBeVisible();
-  });
-
-  it("renders the pager in English", () => {
-    renderWithIntl(
-      <ReportPager
-        page={0}
-        size={20}
-        totalPages={1}
-        totalElements={1}
-        onPageChange={vi.fn()}
-        onSizeChange={vi.fn()}
-      />,
-      { locale: "en" },
-    );
-    expect(screen.getByText("1 of 1 event")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Next page" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Last page" })).toBeVisible();
+  // The DS pager writes the range; the app gives it the noun per language.
+  it("names the report items in French and English", () => {
+    const fr = renderWithIntl(<Noun />, { locale: "fr" });
+    expect(screen.getByText("événement/événements")).toBeVisible();
+    fr.unmount();
+    renderWithIntl(<Noun />, { locale: "en" });
+    expect(screen.getByText("event/events")).toBeVisible();
   });
 
   it("renders the empty state in English", () => {

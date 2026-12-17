@@ -1,10 +1,11 @@
 "use client";
 
-import type { Route } from "next";
 import Link from "next/link";
 
 import { cn, IGRPIcon } from "@igrp/igrp-framework-react-design-system";
 import { useTranslations } from "next-intl";
+
+import { ROUTES } from "@/lib/constants";
 
 type Department = {
   id: number;
@@ -52,7 +53,7 @@ const DepartmentTreeItemSimple = ({
     <div>
       <div
         className={cn(
-          "group flex items-center gap-2 px-3 py-2.5 my-1.5 rounded-sm text-sm transition-all",
+          "group flex items-center gap-2 px-3 py-2.5 max-md:py-0 my-1.5 rounded-sm text-sm transition-all",
           isActive
             ? "text-foreground bg-accent/20"
             : "text-foreground bg-accent/20 opacity-60",
@@ -61,7 +62,7 @@ const DepartmentTreeItemSimple = ({
       >
         <button
           onClick={toggleExpand}
-          className="size-4 flex items-center justify-center shrink-0 rounded-sm disabled:cursor-default focus-visible:focus-ring"
+          className="size-4 max-md:size-11 flex items-center justify-center shrink-0 rounded-sm disabled:cursor-default focus-visible:focus-ring"
           type="button"
           disabled={!hasChildren}
           aria-expanded={hasChildren ? isExpanded : undefined}
@@ -85,8 +86,8 @@ const DepartmentTreeItemSimple = ({
         </button>
 
         <Link
-          href={"/departments" as Route}
-          className="flex items-center gap-2 flex-1 min-w-0 hover:text-link transition-colors"
+          href={ROUTES.DEPARTMENTS}
+          className="flex items-center gap-2 flex-1 min-w-0 max-md:min-h-11 hover:text-link transition-colors"
         >
           <div className="relative">
             <IGRPIcon

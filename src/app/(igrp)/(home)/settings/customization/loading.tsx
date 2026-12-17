@@ -1,9 +1,12 @@
 import { Skeleton } from "@igrp/igrp-framework-react-design-system";
+import { useTranslations } from "next-intl";
 
 /** Shaped like the editor: header, tabs with the mode switch, groups, preview. */
 export default function Loading() {
+  const t = useTranslations("branding");
   return (
-    <div className="flex flex-col gap-6" aria-busy="true">
+    <div className="flex flex-col gap-6" role="status" aria-busy="true">
+      <span className="sr-only">{t("loading")}</span>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-7 w-56" />
         <Skeleton className="h-4 w-96 max-w-full" />

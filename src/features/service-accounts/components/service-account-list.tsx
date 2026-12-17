@@ -91,9 +91,8 @@ export function ServiceAccountList() {
         onToggleActive: (row) => setDialog({ kind: "activation", row }),
         onDelete: (row) => setDialog({ kind: "delete", row }),
         onCopy: copyClientId,
-        applicationName: (code) => nameByCode.get(code),
       }),
-    [copyClientId, nameByCode, t],
+    [copyClientId, t],
   );
 
   return (
@@ -123,6 +122,7 @@ export function ServiceAccountList() {
       ) : (
         <IGRPDataTable<ServiceAccountDTO, unknown>
           showPagination
+          mobile="cards"
           tableClassName="table-fixed"
           tableHeaderClassName="bg-muted"
           columns={columns}
