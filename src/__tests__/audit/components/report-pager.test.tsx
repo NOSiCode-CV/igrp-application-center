@@ -1,113 +1,83 @@
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@igrp/igrp-framework-react-design-system", async () => ({
-  ...(await vi.importActual<object>(
-    "@igrp/igrp-framework-react-design-system",
-  )),
-  Button: ({
-    children,
-    onClick,
-    disabled,
-    "aria-label": ariaLabel,
-  }: {
-    children?: React.ReactNode;
-    onClick?: () => void;
-    disabled?: boolean;
-    "aria-label"?: string;
-  }) => (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={ariaLabel}
-    >
-      {children}
-    </button>
-  ),
-  IGRPIcon: () => null,
-  IGRPCombobox: () => <div data-testid="page-size" />,
-}));
-
+import { useReportPagination } from "@/features/audit/components/report-pager";
 import {
-  pageWindow,
-  ReportPager,
-} from "@/features/audit/components/report-pager";
+  type ReportQuery,
+  withPage,
+  withSize,
+} from "@/features/audit/lib/report-query";
 
-const props = {
-  size: 20,
-  totalPages: 3,
-  totalElements: 42,
-  onPageChange: vi.fn(),
-  onSizeChange: vi.fn(),
-};
+import { renderWithIntl } from "../../helpers/intl";
 
-describe("ReportPager", () => {
-  it("shows which rows are on screen and the current page", () => {
-    render(<ReportPager {...props} page={1} />);
-    expect(screen.getByText("21–40 de 42 eventos")).toBeInTheDocument();
-    expect(screen.getByText("Página 2 de 3")).toBeInTheDocument();
+// The report pages on the server: the URL query holds page and size, and the
+// DS pager (IGRPServerDataTable) gets them through useReportPagination.
+const query = { page: 2, size: 20 } as ReportQuery;
+
+function Probe({
+  onQueryChange,
+  isFetching = false,
+}: {
+  onQueryChange: (next: ReportQuery) => void;
+  isFetching?: boolean;
+}) {
+  const p = useReportPagination(
+    query,
+    { totalElements: 12345, totalPages: 618 },
+    isFetching,
+    onQueryChange,
+  );
+  return (
+    <div>
+      <span data-testid="state">
+        {JSON.stringify({
+          pagination: p.pagination,
+          sizes: p.pageSizeOptions,
+          firstLast: p.showFirstLast,
+          pending: p.paginationPending,
+          noun: p.itemNoun,
+        })}
+      </span>
+      <button type="button" onClick={() => p.onPaginationChange(5, 20)}>
+        page
+      </button>
+      <button type="button" onClick={() => p.onPaginationChange(0, 50)}>
+        size
+      </button>
+    </div>
+  );
+}
+
+const state = () => JSON.parse(screen.getByTestId("state").textContent ?? "{}");
+
+describe("useReportPagination", () => {
+  it("passes the URL page and the API totals to the DS pager", () => {
+    renderWithIntl(<Probe onQueryChange={vi.fn()} />);
+    expect(state()).toEqual({
+      pagination: {
+        pageIndex: 2,
+        pageSize: 20,
+        totalElements: 12345,
+        totalPages: 618,
+      },
+      sizes: [20, 50, 100],
+      firstLast: true,
+      pending: false,
+      noun: { one: "evento", other: "eventos" },
+    });
   });
 
-  it("stops the range at the total on the last page", () => {
-    render(<ReportPager {...props} page={2} />);
-    expect(screen.getByText("41–42 de 42 eventos")).toBeInTheDocument();
+  it("disables the pager while the next page loads", () => {
+    renderWithIntl(<Probe onQueryChange={vi.fn()} isFetching />);
+    expect(state().pending).toBe(true);
   });
 
-  it("disables 'first' and 'previous' on the first page and moves forward", async () => {
-    const onPageChange = vi.fn();
-    render(<ReportPager {...props} page={0} onPageChange={onPageChange} />);
-    expect(
-      screen.getByRole("button", { name: "Primeira página" }),
-    ).toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: "Página anterior" }),
-    ).toBeDisabled();
-    await userEvent.click(
-      screen.getByRole("button", { name: "Página seguinte" }),
-    );
-    expect(onPageChange).toHaveBeenCalledWith(1);
-  });
-
-  it("disables 'next' and 'last' on the last page", () => {
-    render(<ReportPager {...props} page={2} />);
-    expect(
-      screen.getByRole("button", { name: "Página seguinte" }),
-    ).toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: "Última página" }),
-    ).toBeDisabled();
-  });
-
-  it("jumps to a numbered page and to the last page", async () => {
-    const onPageChange = vi.fn();
-    render(<ReportPager {...props} page={0} onPageChange={onPageChange} />);
-    await userEvent.click(screen.getByRole("button", { name: "Página 3" }));
-    expect(onPageChange).toHaveBeenCalledWith(2);
-    await userEvent.click(
-      screen.getByRole("button", { name: "Última página" }),
-    );
-    expect(onPageChange).toHaveBeenLastCalledWith(2);
-  });
-
-  it("uses the singular for one event", () => {
-    render(
-      <ReportPager {...props} page={0} totalPages={1} totalElements={1} />,
-    );
-    expect(screen.getByText("1 de 1 evento")).toBeInTheDocument();
-  });
-});
-
-describe("pageWindow", () => {
-  it("lists every page when there are few", () => {
-    expect(pageWindow(0, 3)).toEqual([0, 1, 2]);
-    expect(pageWindow(4, 7)).toEqual([0, 1, 2, 3, 4, 5, 6]);
-  });
-
-  it("keeps first, last and the current page's neighbours, with gaps", () => {
-    expect(pageWindow(0, 20)).toEqual([0, 1, 2, 3, 4, "gap", 19]);
-    expect(pageWindow(10, 20)).toEqual([0, "gap", 9, 10, 11, "gap", 19]);
-    expect(pageWindow(19, 20)).toEqual([0, "gap", 15, 16, 17, 18, 19]);
+  it("moves the page, or starts a new size again at the first page", () => {
+    const onQueryChange = vi.fn();
+    renderWithIntl(<Probe onQueryChange={onQueryChange} />);
+    screen.getByRole("button", { name: "page" }).click();
+    expect(onQueryChange).toHaveBeenLastCalledWith(withPage(query, 5));
+    screen.getByRole("button", { name: "size" }).click();
+    expect(onQueryChange).toHaveBeenLastCalledWith(withSize(query, 50));
   });
 });

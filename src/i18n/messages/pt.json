@@ -1624,17 +1624,8 @@
       "events": "A carregar eventos…"
     },
     "pager": {
-      "label": "Paginação do relatório",
-      "summarySingle": "{first} de {total} {count, plural, =1 {evento} other {eventos}}",
-      "summaryRange": "{first}–{last} de {total} {count, plural, =1 {evento} other {eventos}}",
-      "rowsPerPage": "Linhas por página",
-      "noResults": "Sem resultados",
-      "first": "Primeira página",
-      "previous": "Página anterior",
-      "next": "Página seguinte",
-      "last": "Última página",
-      "pageNumber": "Página {page}",
-      "pageOf": "Página {page} de {pages}"
+      "itemOne": "evento",
+      "itemOther": "eventos"
     },
     "row": {
       "showDetails": "Ver detalhes",

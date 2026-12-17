@@ -1624,17 +1624,8 @@
       "events": "Loading events…"
     },
     "pager": {
-      "label": "Report pagination",
-      "summarySingle": "{first} of {total} {count, plural, one {event} other {events}}",
-      "summaryRange": "{first}–{last} of {total} {count, plural, one {event} other {events}}",
-      "rowsPerPage": "Rows per page",
-      "noResults": "No results",
-      "first": "First page",
-      "previous": "Previous page",
-      "next": "Next page",
-      "last": "Last page",
-      "pageNumber": "Page {page}",
-      "pageOf": "Page {page} of {pages}"
+      "itemOne": "event",
+      "itemOther": "events"
     },
     "row": {
       "showDetails": "Show details",

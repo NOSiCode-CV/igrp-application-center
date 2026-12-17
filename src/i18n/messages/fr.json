@@ -1624,17 +1624,8 @@
       "events": "Chargement des événements…"
     },
     "pager": {
-      "label": "Pagination du rapport",
-      "summarySingle": "{first} sur {total} {count, plural, one {événement} other {événements}}",
-      "summaryRange": "{first}–{last} sur {total} {count, plural, one {événement} other {événements}}",
-      "rowsPerPage": "Lignes par page",
-      "noResults": "Aucun résultat",
-      "first": "Première page",
-      "previous": "Page précédente",
-      "next": "Page suivante",
-      "last": "Dernière page",
-      "pageNumber": "Page {page}",
-      "pageOf": "Page {page} sur {pages}"
+      "itemOne": "événement",
+      "itemOther": "événements"
     },
     "row": {
       "showDetails": "Voir les détails",
