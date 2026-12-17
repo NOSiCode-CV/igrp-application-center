@@ -22,11 +22,11 @@ describe("useServerErrorMessage", () => {
       "Erro interno do servidor",
     ]) {
       expect(translate(fallback)).toBe(
-        "Something went wrong. Please try again.",
+        "An error occurred. Try again.",
       );
     }
     expect(translate(undefined)).toBe(
-      "Something went wrong. Please try again.",
+      "An error occurred. Try again.",
     );
   });
 
@@ -45,7 +45,7 @@ function display(error: unknown) {
 }
 
 describe("useErrorMessage", () => {
-  const generic = "Something went wrong. Please try again.";
+  const generic = "An error occurred. Try again.";
 
   it("keeps a ProblemDetail detail carried by the error", () => {
     expect(

@@ -59,8 +59,8 @@
       "temporary": "Temporary",
       "deleted": "Deleted"
     },
-    "unknownError": "An unknown error occurred.",
-    "serverError": "Something went wrong. Please try again.",
+    "unknownError": "An error occurred. Try again.",
+    "serverError": "An error occurred. Try again.",
     "fileUpload": {
       "tooLarge": "The file is larger than the {size} MB limit.",
       "notImage": "Invalid file. Choose an image."
@@ -81,7 +81,7 @@
     "errorRef": "Reference ID:",
     "unexpected": {
       "title": "An unexpected error occurred.",
-      "description": "Please try again. If the problem persists, contact the support team and provide the reference ID shown below."
+      "description": "Try again. If the problem persists, contact the support team and provide the reference ID shown below."
     },
     "auth": {
       "title": "Authentication could not be completed.",
@@ -102,7 +102,7 @@
       },
       "internal": {
         "title": "An error occurred",
-        "description": "We apologize for the inconvenience. Please try again later."
+        "description": "We apologize for the inconvenience. Try again later."
       },
       "unavailable": {
         "title": "Service under maintenance",
@@ -110,7 +110,7 @@
       },
       "fallback": {
         "title": "An error occurred",
-        "description": "Please try again. If the problem persists, contact support."
+        "description": "Try again. If the problem persists, contact support."
       }
     },
     "actions": {
@@ -122,7 +122,7 @@
       "brandingForbidden": "You do not have permission to customize the platform.",
       "brandingInvalid": "Invalid brand configuration.",
       "permissionRemovalUnconfirmed": "Could not confirm which permission to remove. Nothing was changed. Remove it with the permission picker.",
-      "permissionRollbackFailed": "Could not confirm which permission was removed, nor restore the previous ones. Check this service account's permissions.",
+      "permissionRollbackFailed": "Could not confirm which permission was removed, nor restore the previous ones. Check this service account’s permissions.",
       "clientForbidden": "You do not have permission for this action on clients and service accounts.",
       "clientCredentialsRequired": "A service account requires the client_credentials grant type."
     }
@@ -143,7 +143,7 @@
         "title": "Invite user",
         "description": "We send an invitation by email. The person chooses the account to sign in with.",
         "emailLabel": "Email",
-        "emailPlaceholder": "e.g. name@organisation.cv",
+        "emailPlaceholder": "e.g. name@organization.cv",
         "departmentLabel": "Department",
         "departmentPlaceholder": "Choose the department",
         "rolesLabel": "Roles",
@@ -152,8 +152,8 @@
         "submit": "Send invitation",
         "submitting": "Sending…",
         "toasts": {
-          "inviteFailed": "Invitation failed",
-          "inviteFailedWithReason": "Invitation failed: {reason}",
+          "inviteFailed": "Could not invite the user",
+          "inviteFailedWithReason": "Reason: {reason}",
           "inviteSent": "Invitation sent"
         },
         "rolesNoneInDepartment": "This department has no roles yet.",
@@ -163,18 +163,18 @@
       "accept": {
         "pageTitle": "Invitation",
         "errors": {
-          "emailValidation": "We could not validate the email. Check the address and try again."
+          "emailValidation": "Could not validate the email. Check the address and try again."
         },
         "toasts": {
-          "resendFailed": "The code could not be resent",
-          "otpFailed": "The code could not be verified",
-          "acceptFailed": "Error accepting invitation",
+          "resendFailed": "Could not resend the code",
+          "otpFailed": "Could not verify the code",
+          "acceptFailed": "Could not accept the invitation",
           "accepted": "Invitation accepted",
           "acceptedDescription": "You can now use the applications this invitation gives you access to.",
-          "rejectFailed": "Error declining invitation",
-          "autoVerifyFailed": "Automatic email verification failed",
+          "rejectFailed": "Could not decline the invitation",
+          "autoVerifyFailed": "Could not verify the email automatically",
           "autoVerifyMismatch": "Your account email does not match the invitation.",
-          "autoVerifyUnavailable": "The email could not be verified automatically.",
+          "autoVerifyUnavailable": "Could not verify the email automatically.",
           "acceptedDescriptionNamed": "You now have access to {department}."
         },
         "loading": {
@@ -198,7 +198,7 @@
           "description": "You received an invitation to {department}. Enter the email address it was sent to.",
           "descriptionNoDepartment": "Enter the email where you received the invitation.",
           "emailLabel": "Email",
-          "emailPlaceholder": "name@organisation.cv",
+          "emailPlaceholder": "name@organization.cv",
           "formatError": "Enter a valid email, e.g. name@domain.cv.",
           "submit": "Continue"
         },
@@ -214,11 +214,11 @@
           },
           "expired": {
             "title": "The invitation has expired",
-            "description": "This invitation has passed its deadline. Ask the administrator for a new invitation."
+            "description": "The time limit for this invitation has ended. Ask the administrator for a new invitation."
           },
           "unavailable": {
             "title": "Could not open the invitation",
-            "description": "The invitation could not be checked right now. Try again."
+            "description": "Could not validate the invitation right now. Try again."
           }
         },
         "useAnotherAccount": "Use another account",
@@ -226,7 +226,7 @@
           "title": "You have an invitation to accept",
           "description": "Open the link you received by email to continue.",
           "signedInAs": "Signed in as <strong>{email}</strong>.",
-          "spamHint": "If the email did not arrive, check your spam folder or ask your organisation's administrator for a new invitation.",
+          "spamHint": "If the email did not arrive, check your spam folder or ask your organization’s administrator for a new invitation.",
           "signOut": "Sign out"
         },
         "rejectedStep": {
@@ -248,7 +248,7 @@
             "description": "You will not have access to this application. To join later, you will need to ask the administrator for a new invitation.",
             "confirm": "Decline invitation",
             "titleNamed": "Decline the invitation to {department}?",
-            "descriptionNamed": "You will not get access to {department}. To join later, you will need to ask the administrator for a new invitation."
+            "descriptionNamed": "You will not have access to {department}. To join later, you will need to ask the administrator for a new invitation."
           }
         }
       },
@@ -263,7 +263,7 @@
     },
     "detail": {
       "loading": "Loading…",
-      "loadError": "Error loading data",
+      "loadError": "Could not load the data.",
       "tabs": {
         "roles": "Roles",
         "departments": "Departments",
@@ -273,7 +273,7 @@
         "audit": "Audit",
         "metadata": "Metadata"
       },
-      "back": "Back to Users",
+      "back": "Back to users",
       "fallbackTitle": "User",
       "notFoundTitle": "User not found",
       "notFoundDescription": "This user does not exist or was removed. Go back to the list to pick another.",
@@ -308,10 +308,10 @@
       "loadError": "Could not load the audit records."
     },
     "avatar": {
-      "uploadNoPath": "Upload returned no path",
+      "uploadNoPath": "Could not save the photo. Try again.",
       "updated": "Photo updated",
-      "updateFailed": "Error updating photo",
-      "change": "Change photo of {name}"
+      "updateFailed": "Could not update the photo",
+      "change": "Change {name}’s photo"
     },
     "validation": {
       "emailRequired": "Enter the email address.",
@@ -406,7 +406,7 @@
     "sessions": {
       "noExternalId": "External identifier not available for this user.",
       "empty": "No active sessions",
-      "emptyDescription": "This user has no session started right now.",
+      "emptyDescription": "This user has no active session right now.",
       "title": "Active session",
       "fields": {
         "sessionId": "Session ID",
@@ -416,16 +416,16 @@
       },
       "kill": "End session",
       "killDialog": {
-        "title": "End {user}'s session?",
+        "title": "End {user}’s session?",
         "description": "The user leaves the platform immediately and has to sign in again.",
         "reasonHelp": "It is recorded in the audit log."
       },
       "toasts": {
         "killed": "Session ended",
-        "killFailed": "Error ending session"
+        "killFailed": "Could not end the session"
       },
       "loading": "Loading user sessions…",
-      "loadError": "Could not load the user's session."
+      "loadError": "Could not load the user’s session."
     },
     "signature": {
       "title": "Digital signature",
@@ -434,16 +434,16 @@
       "clickToUpload": "Click to upload",
       "hint": "PNG or JPG, up to 5 MB.",
       "toasts": {
-        "loadFailed": "Error loading signature",
+        "loadFailed": "Could not load the signature",
         "updated": "Signature updated",
-        "updateFailed": "Error updating signature"
+        "updateFailed": "Could not update the signature"
       }
     },
     "profile": {
       "avatar": {
-        "loadFailed": "Error loading avatar",
+        "loadFailed": "Could not load the avatar",
         "updated": "Avatar updated",
-        "updateFailed": "Error updating avatar",
+        "updateFailed": "Could not update the avatar",
         "invalid": "Invalid avatar",
         "change": "Change avatar",
         "fallbackAlt": "User"
@@ -460,7 +460,7 @@
       "toasts": {
         "activated": "User activated",
         "deactivated": "User deactivated",
-        "statusChangeFailed": "Error changing status"
+        "statusChangeFailed": "Could not change the status"
       }
     },
     "metadata": {
@@ -472,7 +472,7 @@
       "save": "Save",
       "toasts": {
         "updated": "Metadata updated",
-        "updateFailed": "Error updating metadata"
+        "updateFailed": "Could not update the metadata"
       },
       "loading": "Loading metadata…",
       "loadError": "Could not load the metadata."
@@ -481,14 +481,14 @@
       "save": "Save profile",
       "cancel": "Cancel",
       "edit": "Edit name",
-      "saveFailed": "Error saving",
+      "saveFailed": "Could not save the name",
       "toasts": {
         "updated": "Name updated",
-        "updateFailed": "Error updating name"
+        "updateFailed": "Could not update the name"
       },
       "label": "Name"
     },
-    "unknownError": "An unknown error occurred.",
+    "unknownError": "An error occurred. Try again.",
     "assignRoles": {
       "title": "Assign roles to {user}",
       "description": "Choose the department and the roles. You can limit how long they last.",
@@ -515,10 +515,10 @@
       },
       "revokeDialog": {
         "title": "Revoke “{role}” from {user} in the {department} department?",
-        "description": "They lose the permissions this role gives. You can assign it again later."
+        "description": "They lose the permissions this role gives them. You can assign it again later."
       },
       "intro": "Roles that give this user access.",
-      "superadminLocked": "Only superadministrator: cannot be revoked",
+      "superadminLocked": "Sole superadministrator: cannot be revoked",
       "columns": {
         "role": "Role",
         "department": "Department",
@@ -562,7 +562,7 @@
       "title": "Recently accessed",
       "previous": "Show previous applications",
       "next": "Show next applications",
-      "errorTitle": "Recent applications could not be loaded.",
+      "errorTitle": "Could not load the recent applications.",
       "errorMessage": "This list is temporarily unavailable. Everything else keeps working.",
       "empty": "Applications you open appear here, so you can get back to them quickly.",
       "explore": "Explore applications",
@@ -601,7 +601,7 @@
       "listView": "List view",
       "announceNone": "No application matches the filters.",
       "announceSome": "{shown} of {total} applications match the filters.",
-      "errorTitle": "Applications could not be loaded.",
+      "errorTitle": "Could not load the applications.",
       "errorMessage": "The list is temporarily unavailable. Your access has not changed.",
       "emptyTitle": "You have no applications assigned yet",
       "emptyDescription": "Access is granted by role and department. Contact the administrator if you expected to see something here.",
@@ -637,7 +637,7 @@
   "settings": {
     "meta": {
       "title": "Settings",
-      "description": "Manage the platform's applications, users and access."
+      "description": "Manage the platform’s applications, users and access."
     },
     "title": "Settings",
     "subtitle": "Choose what you want to manage.",
@@ -673,7 +673,7 @@
   "applications": {
     "delete": {
       "title": "Delete the application “{name}”?",
-      "description": "This application's menus and assignments are deleted. This cannot be undone.",
+      "description": "This application’s menus and assignments are deleted. This cannot be undone.",
       "confirm": "Delete application",
       "successTitle": "Application deleted",
       "success": "“{name}” no longer appears in the catalog.",
@@ -689,9 +689,9 @@
       "title": "Applications",
       "description": "Register applications and organize their menus.",
       "new": "New application",
-      "loadErrorTitle": "Applications could not be loaded.",
-      "loadErrorMessage": "Please try again. If the problem persists, contact support.",
-      "emptyTitle": "There are no applications yet",
+      "loadErrorTitle": "Could not load the applications.",
+      "loadErrorMessage": "Try again. If the problem persists, contact support.",
+      "emptyTitle": "No applications yet",
       "emptyDescription": "Applications are what users open from the home page. Create the first one so you can link it to departments and roles.",
       "loading": "Loading applications…"
     },
@@ -718,13 +718,13 @@
     },
     "details": {
       "loading": "Loading application…",
-      "loadErrorTitle": "This application could not be loaded.",
+      "loadErrorTitle": "Could not load this application.",
       "notFound": "No application found.",
       "changeImage": "Change application image",
       "uploadingImage": "Uploading image…",
       "loadingImage": "Fetching image…",
       "uploadSuccessTitle": "Image uploaded",
-      "uploadErrorTitle": "Upload error.",
+      "uploadErrorTitle": "Could not upload the image. Try again.",
       "openApp": "Open application",
       "noDescription": "No description yet. Add one with Edit.",
       "uploadInvalidType": "Choose an image file (PNG, JPG or WebP).",
@@ -739,7 +739,7 @@
         "external": "External",
         "system": "System"
       },
-      "back": "Back to Applications",
+      "back": "Back to applications",
       "fallbackTitle": "Application",
       "code": "Code",
       "tabs": {
@@ -772,8 +772,8 @@
       "toasts": {
         "createdTitle": "Application created",
         "updatedTitle": "Application updated",
-        "createError": "Error creating",
-        "updateError": "Error updating"
+        "createError": "Could not create the application",
+        "updateError": "Could not update the application"
       }
     },
     "validation": {
@@ -799,7 +799,7 @@
     "list": {
       "ariaLabel": "Menus, in order",
       "title": "Application menus",
-      "description": "Manage and reorder this application's menus.",
+      "description": "Manage and reorder this application’s menus.",
       "new": "New menu",
       "loading": "Loading menus…",
       "loadError": "An error occurred while loading the menus.",
@@ -814,15 +814,15 @@
       "notAllowed": "A group stays at the top level, a folder goes at the top level or inside a group, and a page goes at the top level, inside a group or inside a folder.",
       "updatedTitle": "Order updated",
       "updated": "The menus were reordered.",
-      "errorTitle": "Error saving",
-      "error": "The menu order could not be saved."
+      "errorTitle": "Could not save the menu order",
+      "error": "Try again."
     },
     "dnd": {
       "instructions": "To reorder, press space on the handle, use the arrow keys and press space to drop. Esc cancels.",
       "pickedUp": "Picked up “{name}”.",
       "movedOver": "“{name}” is over “{over}”.",
       "dropped": "“{name}” dropped on “{over}”.",
-      "cancelled": "Reordering cancelled. “{name}” went back to its start position."
+      "cancelled": "Reordering canceled. “{name}” went back to its start position."
     },
     "item": {
       "drag": "Reorder {name}",
@@ -862,14 +862,14 @@
       "addToParent": "It will be added to {parent}.",
       "discard": {
         "title": "Discard your changes?",
-        "description": "Going back to the menu types clears what you've entered.",
+        "description": "Going back to the menu types clears what you’ve entered.",
         "keep": "Keep editing",
         "confirm": "Discard"
       }
     },
     "form": {
       "name": "Name",
-      "namePlaceholder": "Menu name",
+      "namePlaceholder": "e.g. Reports",
       "code": "Code",
       "codePlaceholder": "MENU_CODE",
       "icon": "Icon",
@@ -881,16 +881,16 @@
       "relativeUrlPlaceholder": "/reports",
       "externalUrl": "External URL",
       "externalUrlPlaceholder": "https://example.com",
-      "openInNewTab": "Open in new tab",
+      "openInNewTab": "Open in a new tab",
       "groupOptional": "Group (optional)",
       "folderOptional": "Folder (optional)",
       "selectGroup": "Select group…",
       "selectFolder": "Select folder…",
       "noGroupFound": "No group found.",
       "noFolderFound": "No folder found.",
-      "noneRoot": "None (root)",
+      "noneRoot": "None (top level)",
       "saving": "Saving…",
-      "update": "Update",
+      "update": "Save changes",
       "toasts": {
         "updatedTitle": "Menu updated",
         "createdTitle": "Menu created",
@@ -907,7 +907,7 @@
         "appearance": "Appearance"
       },
       "codeHint": "Generated from the name. Uppercase letters, numbers and underscores only.",
-      "codeLocked": "The code can't be changed after the menu is created.",
+      "codeLocked": "The code can’t be changed after the menu is created.",
       "statusActive": "Shown in the navigation",
       "statusInactive": "Hidden from the navigation",
       "relativeUrlHint": "Starts with /, inside the application.",
@@ -924,10 +924,10 @@
       }
     },
     "delete": {
-      "description": "It's removed from the application's navigation. This can't be undone.",
+      "description": "It no longer appears in the application’s navigation. This cannot be undone.",
       "successTitle": "Menu deleted",
       "success": "“{name}” no longer appears in the navigation.",
-      "errorTitle": "Error deleting.",
+      "errorTitle": "Could not delete the menu",
       "titleGroup": "Delete the group “{name}”?",
       "titleFolder": "Delete the folder “{name}”?",
       "titlePage": "Delete the menu “{name}”?",
@@ -936,7 +936,7 @@
       "confirmGroup": "Delete group",
       "confirmFolder": "Delete folder",
       "confirmPage": "Delete menu",
-      "descriptionPage": "It no longer appears in the application's navigation. The page still exists.",
+      "descriptionPage": "It no longer appears in the application’s navigation. The page still exists.",
       "errorDescription": "“{name}” is still in the navigation. Try again."
     },
     "validation": {
@@ -951,7 +951,7 @@
   "branding": {
     "meta": {
       "title": "Customization",
-      "description": "Set the organization's colors and logos."
+      "description": "Set the organization’s colors and logos."
     },
     "title": "Customization",
     "subtitle": "Colors and logos apply to every iGRP app with customization turned on.",
@@ -968,7 +968,7 @@
       "brand": "Brand",
       "subtle": "Subtle status",
       "tiles": "App tiles",
-      "appOther": "Other (Application Center)"
+      "appOther": "Other Application Center colors"
     },
     "tokens": {
       "primary": "Primary",
@@ -1089,17 +1089,17 @@
       "addedTitle": "Permission added",
       "removedTitle": "Permission removed",
       "errorTitle": "Could not change the permission",
-      "unknownError": "Unknown error"
+      "unknownError": "An error occurred. Try again."
     },
     "revoke": {
       "title": "Remove permission",
-      "description": "Remove “{name}” from department {department}? All roles in this department lose the access this permission grants.",
+      "description": "Remove “{name}” from the {department} department? All roles in this department lose the access this permission grants.",
       "cancel": "Cancel",
       "confirm": "Remove"
     },
     "resources": {
       "title": "Resources of {department}",
-      "description": "Add or remove the department's resources with one click.",
+      "description": "Add or remove the department’s resources with one click.",
       "searchPlaceholder": "Search by name, type or description…",
       "emptyTitle": "No resources found",
       "emptyFiltered": "Try adjusting the search filters",
@@ -1119,10 +1119,10 @@
       "retry": "Try again",
       "toast": {
         "addedTitle": "Resource added",
-        "addErrorTitle": "Error adding",
+        "addErrorTitle": "Could not add the resource",
         "removedTitle": "Resource removed",
-        "removeErrorTitle": "Error removing",
-        "unknownError": "Unknown error"
+        "removeErrorTitle": "Could not remove the resource",
+        "unknownError": "An error occurred. Try again."
       },
       "remove": {
         "title": "Remove “{name}” from {department}?",
@@ -1146,11 +1146,11 @@
       "activate": "Activate",
       "activating": "Activating…",
       "empty": "No roles assigned",
-      "emptyDescription": "You don't have any roles assigned yet.",
+      "emptyDescription": "You don’t have any roles assigned yet.",
       "toasts": {
         "activated": "Role activated.",
-        "activateFailed": "Failed to activate role.",
-        "unknownError": "Unknown error."
+        "activateFailed": "Could not activate the role",
+        "unknownError": "An error occurred. Try again."
       },
       "loadError": "Could not load the roles."
     }
@@ -1158,7 +1158,7 @@
   "accounts": {
     "layout": {
       "title": "Accounts and services",
-      "description": "Applications and systems that access the organisation's APIs.",
+      "description": "Applications and systems that access the organization’s APIs.",
       "servicesDescription": "Systems that access the APIs without a user."
     },
     "tabs": {
@@ -1213,7 +1213,7 @@
       "codePlaceholder": "e.g. ADMIN_ROLE",
       "intro": "The role lives in {department} and groups permissions you can assign to users.",
       "description": "Description",
-      "descriptionPlaceholder": "Short description of this role's responsibilities",
+      "descriptionPlaceholder": "Short description of this role’s responsibilities",
       "status": "Status",
       "statusPlaceholder": "Select the status",
       "save": "Save changes",
@@ -1222,10 +1222,10 @@
         "updatedTitle": "Role updated",
         "createdTitle": "Role created",
         "errorTitle": "Could not save the role",
-        "errorDescription": "Please try again. {error}"
+        "errorDescription": "Try again. {error}"
       },
-      "codeHelp": "Use only capitals, numbers and _ (e.g. HR_MANAGER).",
-      "codeLocked": "The code cannot change after it is created."
+      "codeHelp": "Use only uppercase letters, numbers and _ (e.g. HR_MANAGER).",
+      "codeLocked": "The code does not change after it is created."
     },
     "delete": {
       "title": "Delete the role “{name}”?",
@@ -1234,8 +1234,8 @@
       "confirm": "Delete role",
       "toast": {
         "successTitle": "Role deleted",
-        "successDescription": "Role ''{name}'' was deleted.",
-        "errorTitle": "Failed to delete."
+        "successDescription": "{name} was deleted.",
+        "errorTitle": "Could not delete the role"
       }
     },
     "permissions": {
@@ -1248,10 +1248,10 @@
       "save": "Save permissions",
       "toast": {
         "updatedTitle": "Permissions updated",
-        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# permission removed} other {# permissions removed}}} other {{added, plural, =0 {} one {# permission added} other {# permissions added}}{removed, plural, =0 {} other {, # removed}}}}.",
-        "errorTitle": "Failed to update permissions",
-        "unknownError": "An unknown error occurred.",
-        "loadErrorTitle": "The role has associated permissions, but they could not be loaded."
+        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# permission removed} other {# permissions removed}}} other {{added, plural, =0 {} one {# permission assigned} other {# permissions assigned}}{removed, plural, =0 {} other {, # removed}}}}.",
+        "errorTitle": "Could not update the permissions",
+        "unknownError": "An error occurred. Try again.",
+        "loadErrorTitle": "Could not load this role’s permissions. Close the dialog and try again."
       },
       "searchLabel": "Search permissions",
       "noChanges": "Change the selection to save."
@@ -1289,7 +1289,7 @@
       "label": "Client secret",
       "warningTitle": "This secret will not be shown again.",
       "warningBody": "Not to you, nor to another administrator. Store it in your secrets manager now.",
-      "confirmLabel": "I have stored the secret in a safe place",
+      "confirmLabel": "I saved the secret in a safe place",
       "title": "Save the client secret",
       "description": "The secret is shown only now. Store it in a secrets vault before you leave this page.",
       "clientId": "Client ID",
@@ -1343,7 +1343,7 @@
     "list": {
       "accountsErrorTitle": "Could not check the service accounts.",
       "accountsErrorMessage": "Delete, activate and deactivate are unavailable until the check succeeds.",
-      "emptyTitle": "There are no OAuth clients yet",
+      "emptyTitle": "No OAuth clients yet",
       "emptyDescription": "Register a client so an application can sign in or a system can access the APIs.",
       "emptyAction": "Register client",
       "noMatches": "No client matches the filters.",
@@ -1416,7 +1416,7 @@
       "submitting": "Registering…",
       "conflict": "A client with this ID already exists. Use another ID.",
       "errorTitle": "Could not register the client",
-      "leaveDescription": "The data you filled in has not been saved. If you leave now, you will lose it.",
+      "leaveDescription": "The data you entered has not been saved yet. If you leave now, you will lose it.",
       "doneTitle": "Client registered",
       "doneWithoutSecret": "The client <id>{clientId}</id> was registered, but the server did not return the secret. Generate a new secret in the client details before using it.",
       "rotateHint": "If the secret is exposed, generate a new one in the client details.",
@@ -1484,7 +1484,7 @@
       "scopesHelp": "At least one scope.",
       "scopesHelpMachine": "At least one scope. Machine clients start with igrp.api.read, which only allows reading.",
       "ttlTitle": "Token lifetime",
-      "ttlDescription": "Leave blank to use the server's values.",
+      "ttlDescription": "Leave blank to use the server’s values.",
       "ttlAccessToken": "Access token",
       "ttlRefreshToken": "Refresh token",
       "ttlAuthorizationCode": "Authorization code",
@@ -1495,7 +1495,7 @@
       "kindMachineHelp": "Service to service, without a user.",
       "grantMachineOnly": "For machine clients it is the only possible type; there is nothing to choose.",
       "scopesInitial": "Initial scope",
-      "scopesHelpWizard": "The client starts with a read scope; the account's roles and permissions are set in the next step."
+      "scopesHelpWizard": "The client starts with a read scope; the account’s roles and permissions are set in the next step."
     },
     "grantNames": {
       "authorizationCode": "Authorization code",
@@ -1512,7 +1512,7 @@
   },
   "audit": {
     "meta": {
-      "description": "View the platform's access and configuration reports."
+      "description": "View the platform’s access and settings reports."
     },
     "header": {
       "title": "Audit",
@@ -1581,7 +1581,7 @@
       "deactivate": "Deactivation",
       "invite": "Invitation",
       "cancelInvite": "Invitation canceled",
-      "resendInvite": "Invitation resend",
+      "resendInvite": "Invitation resent",
       "associate": "Association",
       "disassociate": "Disassociation",
       "assign": "Assignment",
@@ -1682,7 +1682,7 @@
       "nameMin": "Enter the department name.",
       "namePattern": "The name cannot contain special characters"
     },
-    "unknownError": "Unknown error",
+    "unknownError": "An error occurred. Try again.",
     "actions": {
       "newDepartment": "New department",
       "edit": "Edit",
@@ -1693,7 +1693,7 @@
       "title": "Departments",
       "summaryWithInactive": "{active, plural, =0 {0 active} other {# active}} · {inactive, plural, =0 {0 inactive} other {# inactive}}",
       "summary": "{count, plural, =0 {No departments} =1 {# department} other {# departments}}",
-      "summaryNested": "{top, plural, =0 {No departments} =1 {# department} other {# departments}} ({total} with sub-departments)",
+      "summaryNested": "{top, plural, =0 {No departments} =1 {# department} other {# departments}} ({total} with subdepartments)",
       "searchPlaceholder": "Search department…",
       "filtering": "Filtering…",
       "loading": "Loading departments…",
@@ -1703,7 +1703,7 @@
       "collapse": "Collapse department",
       "expand": "Expand department",
       "inactive": "Inactive",
-      "createSub": "Create sub-department",
+      "createSub": "Create subdepartment",
       "delete": "Delete"
     },
     "empty": {
@@ -1729,10 +1729,10 @@
       "tabApplications": "Applications",
       "apps": {
         "title": "Applications",
-        "subtitle": "Applications this department's roles can open.",
+        "subtitle": "Applications this department’s roles can open.",
         "loading": "Loading applications…",
         "emptyTitle": "This department has no applications yet",
-        "emptyBody": "Add the applications this department's roles can open."
+        "emptyBody": "Add the applications this department’s roles can open."
       }
     },
     "form": {
@@ -1740,9 +1740,9 @@
       "titleCreateSub": "New subdepartment of {parent}",
       "titleCreate": "New department",
       "name": "Name",
-      "namePlaceholder": "E.g. Finance",
+      "namePlaceholder": "e.g. Finance",
       "code": "Code",
-      "codePlaceholder": "E.g. DEPT_FINANCE",
+      "codePlaceholder": "e.g. DEPT_FINANCE",
       "description": "Description (optional)",
       "descriptionPlaceholder": "Brief description of the department",
       "status": "Status",
@@ -1752,22 +1752,22 @@
         "created": "Department created",
         "updateErrorTitle": "Could not update the department",
         "createErrorTitle": "Could not create the department",
-        "unknownError": "An unknown error occurred."
+        "unknownError": "An error occurred. Try again."
       },
       "dialogDescription": "Departments group roles, permissions and menus.",
       "submitCreate": "Create department",
       "submitEdit": "Save changes",
       "submitAndAddAnother": "Create and add another",
-      "codeHintCreate": "Capitals and _; it can't change once created.",
-      "codeHintEdit": "The code can't change once created."
+      "codeHintCreate": "Uppercase letters and _; it does not change after it is created.",
+      "codeHintEdit": "The code does not change after it is created."
     },
     "delete": {
       "title": "Delete “{name}”?",
-      "description": "This action can't be undone.",
+      "description": "This cannot be undone.",
       "toast": {
         "successTitle": "Department deleted",
-        "successDescription": "Department ''{name}'' was deleted.",
-        "errorTitle": "Failed to delete."
+        "successDescription": "{name} was deleted.",
+        "errorTitle": "Could not delete the department"
       },
       "alsoDeleted": "Also deleted:",
       "subdepartments": "{count, plural, one {# subdepartment} other {# subdepartments}} ({names})",
@@ -1782,7 +1782,7 @@
     },
     "menus": {
       "title": "Menus",
-      "subtitle": "Which roles see each menu of the department's applications.",
+      "subtitle": "Which roles see each menu of the department’s applications.",
       "manage": "Manage menus",
       "allApps": "All applications",
       "searchPlaceholder": "Search menu…",
@@ -1804,7 +1804,7 @@
         "noChangesTitle": "No changes",
         "noChangesDescription": "There are no changes to save.",
         "savedTitle": "Permissions saved",
-        "savedDescription": "Each role's menus were updated.",
+        "savedDescription": "Each role’s menus were updated.",
         "errorTitle": "Could not save the permissions",
         "errorDescription": "Your changes are still unsaved. Try again."
       },
@@ -1819,7 +1819,7 @@
     },
     "manageApps": {
       "title": "Applications of {department}",
-      "description": "Choose the applications this department's roles can open.",
+      "description": "Choose the applications this department’s roles can open.",
       "label": "Applications",
       "loadError": "Could not load the applications.",
       "retry": "Try again",
@@ -1830,7 +1830,7 @@
     },
     "manageMenus": {
       "title": "Menus of {department}",
-      "description": "Choose the menus shown in this department's navigation.",
+      "description": "Choose the menus shown in this department’s navigation.",
       "chooseApp": "Choose an application",
       "label": "Menus",
       "appLabel": "Application",
@@ -1848,7 +1848,7 @@
   "serviceAccounts": {
     "meta": {
       "listTitle": "Service accounts",
-      "listDescription": "Systems that reach the APIs without a user.",
+      "listDescription": "Systems that access the APIs without a user.",
       "newTitle": "Create service account",
       "detailTitle": "{name} · Service accounts",
       "detailFallback": "Service account"
@@ -1898,8 +1898,8 @@
       "descriptionMax": "Up to {max} characters."
     },
     "list": {
-      "emptyTitle": "There are no service accounts yet",
-      "emptyDescription": "A service account gives roles and permissions to a system that reaches the APIs without a user. It uses a machine-type OAuth client.",
+      "emptyTitle": "No service accounts yet",
+      "emptyDescription": "A service account gives roles and permissions to a system that accesses the APIs without a user. It uses a machine-type OAuth client.",
       "emptyAction": "Create service account",
       "noMatches": "No account matches the filters."
     },
@@ -2018,7 +2018,7 @@
       "clientFailedTitle": "The account was deleted, the client was not",
       "clientFailedDescription": "Delete the OAuth client {clientId} on the OAuth clients page. {error}",
       "errorTitle": "Could not delete",
-      "description": "The account's roles and permissions are removed. This cannot be undone.",
+      "description": "The account’s roles and permissions are removed. This cannot be undone.",
       "header": "Delete the service account “{name}”?",
       "buttonBoth": "Delete account and client",
       "buttonAccount": "Delete account",
@@ -2030,7 +2030,7 @@
       "noteInfo": "Nothing is created until you confirm in the last step.",
       "unavailable": "This client cannot get a service account: it already has one, or it does not use client credentials. Choose another in step 2.",
       "newSummary": "New: {clientId}",
-      "submitNoteNew": "Registers the OAuth client and creates the account. The new client's secret is shown only once, right after.",
+      "submitNoteNew": "Registers the OAuth client and creates the account. The new client’s secret is shown only once, right after.",
       "submitNoteExisting": "Creates the service account linked to the chosen client.",
       "failedTitle": "Could not create the account",
       "alreadyHasAccount": "This OAuth client already has a service account. Choose another client in step 2.",
@@ -2046,7 +2046,7 @@
       "placeholder": "Select a client",
       "search": "Search client…",
       "empty": "No client found.",
-      "loadError": "The available clients could not be loaded.",
+      "loadError": "Could not load the available clients.",
       "noneReason": "There are no free machine clients: all of them already have a service account.",
       "pickRequired": "Choose a client to continue.",
       "modeNewHelp": "Creates a machine client for this account only.",

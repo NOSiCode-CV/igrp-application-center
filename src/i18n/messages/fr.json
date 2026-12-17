@@ -9,7 +9,7 @@
     "signingOut": "Déconnexion en cours…",
     "pleaseWait": "Veuillez patienter…",
     "signOut": "Se déconnecter",
-    "confirmSignOut": "Voulez-vous vous déconnecter ?"
+    "confirmSignOut": "Voulez-vous vous déconnecter ?"
   },
   "login": {
     "welcome": "Bienvenue sur le Centre d’applications",
@@ -38,8 +38,8 @@
   },
   "common": {
     "pageError": {
-      "withReference": "Réessayez. Si le problème persiste, contactez le support et indiquez la référence {digest}.",
-      "withoutReference": "Réessayez. Si le problème persiste, contactez le support."
+      "withReference": "Réessayez. Si le problème persiste, contactez l’assistance et indiquez la référence {digest}.",
+      "withoutReference": "Réessayez. Si le problème persiste, contactez l’assistance."
     },
     "actions": {
       "back": "Retour",
@@ -59,8 +59,8 @@
       "temporary": "Temporaire",
       "deleted": "Supprimé"
     },
-    "unknownError": "Une erreur inconnue s’est produite.",
-    "serverError": "Une erreur s’est produite. Veuillez réessayer.",
+    "unknownError": "Une erreur s’est produite. Réessayez.",
+    "serverError": "Une erreur s’est produite. Réessayez.",
     "fileUpload": {
       "tooLarge": "Le fichier dépasse la limite de {size} Mo.",
       "notImage": "Fichier invalide. Choisissez une image."
@@ -81,7 +81,7 @@
     "errorRef": "ID de référence :",
     "unexpected": {
       "title": "Une erreur inattendue s’est produite.",
-      "description": "Veuillez réessayer. Si le problème persiste, contactez l’équipe d’assistance en indiquant l’ID de référence affiché ci-dessous."
+      "description": "Réessayez. Si le problème persiste, contactez l’équipe d’assistance en indiquant l’ID de référence affiché ci-dessous."
     },
     "auth": {
       "title": "Impossible de finaliser l’authentification.",
@@ -94,7 +94,7 @@
       },
       "forbidden": {
         "title": "Accès refusé",
-        "description": "Vous n’avez pas la permission de consulter cette ressource."
+        "description": "Vous n’avez pas l’autorisation de consulter cette ressource."
       },
       "notFound": {
         "title": "Page introuvable",
@@ -102,7 +102,7 @@
       },
       "internal": {
         "title": "Une erreur s’est produite",
-        "description": "Nous vous prions de nous excuser pour la gêne occasionnée. Veuillez réessayer plus tard."
+        "description": "Nous vous prions de nous excuser pour la gêne occasionnée. Réessayez plus tard."
       },
       "unavailable": {
         "title": "Service en maintenance",
@@ -110,7 +110,7 @@
       },
       "fallback": {
         "title": "Une erreur s’est produite",
-        "description": "Veuillez réessayer. Si le problème persiste, contactez l’assistance."
+        "description": "Réessayez. Si le problème persiste, contactez l’assistance."
       }
     },
     "actions": {
@@ -136,14 +136,14 @@
     },
     "invite": {
       "chrome": {
-        "appName": "Centre d'applications"
+        "appName": "Centre d’applications"
       },
       "form": {
-        "localeLabel": "Langue de l’email",
+        "localeLabel": "Langue de l’e-mail",
         "title": "Inviter un utilisateur",
-        "description": "Nous envoyons une invitation par email. La personne choisit le compte avec lequel elle se connecte.",
-        "emailLabel": "Email",
-        "emailPlaceholder": "Ex. : nom@organisation.cv",
+        "description": "Nous envoyons une invitation par e-mail. La personne choisit le compte avec lequel elle se connecte.",
+        "emailLabel": "E-mail",
+        "emailPlaceholder": "Ex. : nom@organisation.cv",
         "departmentLabel": "Département",
         "departmentPlaceholder": "Choisissez le département",
         "rolesLabel": "Rôles",
@@ -152,8 +152,8 @@
         "submit": "Envoyer l’invitation",
         "submitting": "Envoi…",
         "toasts": {
-          "inviteFailed": "Échec de l’invitation",
-          "inviteFailedWithReason": "Échec de l’invitation : {reason}",
+          "inviteFailed": "Impossible d’inviter l’utilisateur",
+          "inviteFailedWithReason": "Motif : {reason}",
           "inviteSent": "Invitation envoyée"
         },
         "rolesNoneInDepartment": "Ce département n’a encore aucun rôle.",
@@ -168,11 +168,11 @@
         "toasts": {
           "resendFailed": "Impossible de renvoyer le code",
           "otpFailed": "Impossible de vérifier le code",
-          "acceptFailed": "Erreur lors de l’acceptation de l’invitation",
+          "acceptFailed": "Impossible d’accepter l’invitation",
           "accepted": "Invitation acceptée",
           "acceptedDescription": "Vous pouvez maintenant utiliser les applications auxquelles l’invitation vous donne accès.",
-          "rejectFailed": "Erreur lors du refus de l’invitation",
-          "autoVerifyFailed": "La vérification automatique de l’e-mail a échoué",
+          "rejectFailed": "Impossible de refuser l’invitation",
+          "autoVerifyFailed": "Impossible de vérifier l’e-mail automatiquement",
           "autoVerifyMismatch": "L’e-mail de votre compte ne correspond pas à l’invitation.",
           "autoVerifyUnavailable": "Impossible de vérifier l’e-mail automatiquement.",
           "acceptedDescriptionNamed": "Vous avez maintenant accès à {department}."
@@ -214,11 +214,11 @@
           },
           "expired": {
             "title": "L’invitation a expiré",
-            "description": "Le délai de cette invitation est terminé. Demandez une nouvelle invitation à l’administrateur."
+            "description": "Le délai de cette invitation est écoulé. Demandez une nouvelle invitation à l’administrateur."
           },
           "unavailable": {
             "title": "Impossible d’ouvrir l’invitation",
-            "description": "L’invitation n’a pas pu être vérifiée pour le moment. Réessayez."
+            "description": "Impossible de valider l’invitation pour le moment. Réessayez."
           }
         },
         "useAnotherAccount": "Utiliser un autre compte",
@@ -247,7 +247,7 @@
             "title": "Refuser l’invitation ?",
             "description": "Vous n’aurez pas accès à cette application. Pour la rejoindre plus tard, vous devrez demander une nouvelle invitation à l’administrateur.",
             "confirm": "Refuser l’invitation",
-            "titleNamed": "Refuser l’invitation pour {department} ?",
+            "titleNamed": "Refuser l’invitation pour {department} ?",
             "descriptionNamed": "Vous n’aurez pas accès à {department}. Pour y accéder plus tard, demandez une nouvelle invitation à l’administrateur."
           }
         }
@@ -263,7 +263,7 @@
     },
     "detail": {
       "loading": "Chargement…",
-      "loadError": "Erreur lors du chargement des données",
+      "loadError": "Impossible de charger les données.",
       "tabs": {
         "roles": "Rôles",
         "departments": "Départements",
@@ -279,9 +279,9 @@
       "notFoundDescription": "Cet utilisateur n’existe pas ou a été supprimé. Revenez à la liste pour en choisir un autre.",
       "nameLabel": "nom",
       "nameRequired": "Indiquez le nom.",
-      "copyEmail": "Copier l’email",
-      "emailCopied": "Email copié",
-      "copyEmailFailed": "Impossible de copier l’email"
+      "copyEmail": "Copier l’e-mail",
+      "emailCopied": "E-mail copié",
+      "copyEmailFailed": "Impossible de copier l’e-mail"
     },
     "applications": {
       "searchLabel": "Rechercher une application",
@@ -308,14 +308,14 @@
       "loadError": "Impossible de charger les enregistrements d’audit."
     },
     "avatar": {
-      "uploadNoPath": "Téléversement sans chemin",
+      "uploadNoPath": "Impossible d’enregistrer la photo. Réessayez.",
       "updated": "Photo mise à jour",
-      "updateFailed": "Erreur lors de la mise à jour de la photo",
+      "updateFailed": "Impossible de mettre à jour la photo",
       "change": "Changer la photo de {name}"
     },
     "validation": {
       "emailRequired": "Indiquez l’adresse e-mail.",
-      "emailInvalid": "Indiquez un email valide, p. ex. nom@domaine.cv.",
+      "emailInvalid": "Indiquez un e-mail valide, p. ex. nom@domaine.cv.",
       "departmentRequired": "Choisissez le département.",
       "rolesRequired": "Choisissez au moins un rôle."
     },
@@ -324,8 +324,8 @@
       "email": "E-mail",
       "status": "Statut",
       "actions": "Actions",
-      "activate": "Activer l'utilisateur",
-      "deactivate": "Désactiver l'utilisateur",
+      "activate": "Activer l’utilisateur",
+      "deactivate": "Désactiver l’utilisateur",
       "manage": "Gérer",
       "department": "Département",
       "expiry": "Expire le"
@@ -347,7 +347,7 @@
         "copyFailedDescription": "Copiez le lien manuellement."
       },
       "cancelDialog": {
-        "title": "Annuler l’invitation ?",
+        "title": "Annuler l’invitation ?",
         "description": "L’invitation pour {identifier} cesse de fonctionner. Pour donner accès à cette personne, vous devrez envoyer une nouvelle invitation.",
         "action": "Annuler l’invitation",
         "keep": "Conserver l’invitation"
@@ -356,13 +356,13 @@
     },
     "statusDialog": {
       "deactivate": {
-        "title": "Désactiver {name} ?",
-        "description": "L’utilisateur ne peut plus se connecter à la plateforme. Les attributions de profil sont conservées et vous pouvez réactiver le compte plus tard.",
+        "title": "Désactiver {name} ?",
+        "description": "L’utilisateur ne peut plus se connecter à la plateforme. Les attributions de rôle sont conservées et vous pouvez réactiver le compte plus tard.",
         "action": "Désactiver l’utilisateur"
       },
       "activate": {
-        "title": "Activer {name} ?",
-        "description": "L’utilisateur peut de nouveau se connecter avec les profils qu’il avait déjà.",
+        "title": "Activer {name} ?",
+        "description": "L’utilisateur peut de nouveau se connecter avec les rôles qu’il avait déjà.",
         "action": "Activer l’utilisateur"
       }
     },
@@ -416,13 +416,13 @@
       },
       "kill": "Terminer la session",
       "killDialog": {
-        "title": "Terminer la session de {user} ?",
+        "title": "Terminer la session de {user} ?",
         "description": "L’utilisateur quitte la plateforme immédiatement et doit se reconnecter.",
         "reasonHelp": "Cela est consigné dans l’audit."
       },
       "toasts": {
         "killed": "Session terminée",
-        "killFailed": "Erreur lors de la fermeture de la session"
+        "killFailed": "Impossible de terminer la session"
       },
       "loading": "Chargement des sessions de l’utilisateur…",
       "loadError": "Impossible de charger la session de l’utilisateur."
@@ -432,18 +432,18 @@
       "description": "Signature utilisée sur les documents officiels.",
       "alt": "Signature",
       "clickToUpload": "Cliquez pour téléverser",
-      "hint": "PNG ou JPG, jusqu'à 5 Mo.",
+      "hint": "PNG ou JPG, jusqu’à 5 Mo.",
       "toasts": {
-        "loadFailed": "Erreur lors du chargement de la signature",
+        "loadFailed": "Impossible de charger la signature",
         "updated": "Signature mise à jour",
-        "updateFailed": "Erreur lors de la mise à jour de la signature"
+        "updateFailed": "Impossible de mettre à jour la signature"
       }
     },
     "profile": {
       "avatar": {
-        "loadFailed": "Erreur lors du chargement de l’avatar",
+        "loadFailed": "Impossible de charger l’avatar",
         "updated": "Avatar mis à jour",
-        "updateFailed": "Erreur lors de la mise à jour de l’avatar",
+        "updateFailed": "Impossible de mettre à jour l’avatar",
         "invalid": "Avatar invalide",
         "change": "Modifier l’avatar",
         "fallbackAlt": "Utilisateur"
@@ -460,7 +460,7 @@
       "toasts": {
         "activated": "Utilisateur activé",
         "deactivated": "Utilisateur désactivé",
-        "statusChangeFailed": "Erreur lors de la modification du statut"
+        "statusChangeFailed": "Impossible de modifier le statut"
       }
     },
     "metadata": {
@@ -472,7 +472,7 @@
       "save": "Enregistrer",
       "toasts": {
         "updated": "Métadonnées mises à jour",
-        "updateFailed": "Erreur lors de la mise à jour des métadonnées"
+        "updateFailed": "Impossible de mettre à jour les métadonnées"
       },
       "loading": "Chargement des métadonnées…",
       "loadError": "Impossible de charger les métadonnées."
@@ -481,30 +481,30 @@
       "save": "Enregistrer le profil",
       "cancel": "Annuler",
       "edit": "Modifier le nom",
-      "saveFailed": "Erreur lors de l’enregistrement",
+      "saveFailed": "Impossible d’enregistrer le nom",
       "toasts": {
         "updated": "Nom mis à jour",
-        "updateFailed": "Erreur lors de la mise à jour du nom"
+        "updateFailed": "Impossible de mettre à jour le nom"
       },
       "label": "Nom"
     },
-    "unknownError": "Une erreur inconnue s’est produite.",
+    "unknownError": "Une erreur s’est produite. Réessayez.",
     "assignRoles": {
-      "title": "Attribuer des profils à {user}",
+      "title": "Attribuer des rôles à {user}",
       "description": "Choisissez le département et les rôles. Vous pouvez limiter leur durée.",
       "scopeLabel": "Département",
       "loadError": "Impossible de charger la liste.",
-      "empty": "Ce département n’a aucun profil.",
-      "confirm": "Attribuer les profils",
-      "toast": "{count, plural, =0 {Aucun profil attribué.} one {# profil attribué.} other {# profils attribués.}}",
-      "saveError": "Impossible d’attribuer les profils"
+      "empty": "Ce département n’a aucun rôle.",
+      "confirm": "Attribuer les rôles",
+      "toast": "{count, plural, =0 {Aucun rôle attribué.} one {# rôle attribué.} other {# rôles attribués.}}",
+      "saveError": "Impossible d’attribuer les rôles"
     },
     "roleList": {
       "loading": "Chargement des rôles…",
-      "revoke": "Révoquer le profil",
-      "empty": "Aucun profil",
-      "emptyDescription": "Cet utilisateur n’a pas encore de profil. Attribuez-en un pour lui donner accès.",
-      "assign": "Attribuer des profils",
+      "revoke": "Révoquer le rôle",
+      "empty": "Aucun rôle",
+      "emptyDescription": "Cet utilisateur n’a pas encore de rôle. Attribuez-en un pour lui donner accès.",
+      "assign": "Attribuer des rôles",
       "toasts": {
         "removeFailed": "Impossible de retirer le rôle.",
         "revoked": "Rôle révoqué.",
@@ -514,13 +514,13 @@
         "restoreFailed": "Impossible de rétablir le rôle."
       },
       "revokeDialog": {
-        "title": "Révoquer « {role} » de {user} dans le département {department} ?",
-        "description": "Il perd les autorisations que ce profil donne. Vous pourrez le réattribuer plus tard."
+        "title": "Révoquer « {role} » de {user} dans le département {department} ?",
+        "description": "Il perd les autorisations que ce rôle lui donne. Vous pourrez le réattribuer plus tard."
       },
-      "intro": "Profils qui donnent accès à cet utilisateur.",
-      "superadminLocked": "Seul superadministrateur : ne peut pas être révoqué",
+      "intro": "Rôles qui donnent accès à cet utilisateur.",
+      "superadminLocked": "Seul superadministrateur : ne peut pas être révoqué",
       "columns": {
-        "role": "Profil",
+        "role": "Rôle",
         "department": "Département",
         "actions": "Actions"
       },
@@ -652,7 +652,7 @@
       },
       "departments": {
         "title": "Départements",
-        "description": "Structure, rôles et permissions."
+        "description": "Structure, rôles et autorisations."
       },
       "oauthClients": {
         "title": "Comptes et services",
@@ -672,13 +672,13 @@
   },
   "applications": {
     "delete": {
-      "title": "Supprimer l’application « {name} » ?",
+      "title": "Supprimer l’application « {name} » ?",
       "description": "Les menus et les attributions de cette application sont supprimés. Cette action est irréversible.",
       "confirm": "Supprimer l’application",
       "successTitle": "Application supprimée",
-      "success": "« {name} » n’apparaît plus dans le catalogue.",
+      "success": "« {name} » n’apparaît plus dans le catalogue.",
       "errorTitle": "Impossible de supprimer l’application",
-      "errorDescription": "« {name} » est toujours dans le catalogue. Réessayez."
+      "errorDescription": "« {name} » est toujours dans le catalogue. Réessayez."
     },
     "meta": {
       "listTitle": "Applications",
@@ -690,8 +690,8 @@
       "description": "Enregistrez les applications et organisez leurs menus.",
       "new": "Nouvelle application",
       "loadErrorTitle": "Impossible de charger les applications.",
-      "loadErrorMessage": "Veuillez réessayer. Si le problème persiste, contactez l’assistance.",
-      "emptyTitle": "Il n’y a pas encore d’applications",
+      "loadErrorMessage": "Réessayez. Si le problème persiste, contactez l’assistance.",
+      "emptyTitle": "Aucune application pour l’instant",
       "emptyDescription": "Les applications sont ce que les utilisateurs ouvrent depuis la page d’accueil. Créez la première pour pouvoir l’associer à des départements et des rôles.",
       "loading": "Chargement des applications…"
     },
@@ -724,7 +724,7 @@
       "uploadingImage": "Téléversement de l’image…",
       "loadingImage": "Récupération de l’image…",
       "uploadSuccessTitle": "Image téléversée",
-      "uploadErrorTitle": "Erreur de téléversement.",
+      "uploadErrorTitle": "Impossible de téléverser l’image. Réessayez.",
       "openApp": "Ouvrir l’application",
       "noDescription": "Pas encore de description. Ajoutez-en une avec Modifier.",
       "uploadInvalidType": "Choisissez un fichier image (PNG, JPG ou WebP).",
@@ -751,7 +751,7 @@
       "name": "Nom",
       "namePlaceholder": "Nom de l’application…",
       "code": "Code",
-      "codePlaceholder": "Ex. : APP_CENTER",
+      "codePlaceholder": "Ex. : APP_CENTER",
       "codeLocked": "Le code ne change pas après la création.",
       "type": "Type",
       "types": {
@@ -772,8 +772,8 @@
       "toasts": {
         "createdTitle": "Application créée",
         "updatedTitle": "Application mise à jour",
-        "createError": "Erreur lors de la création",
-        "updateError": "Erreur lors de la mise à jour"
+        "createError": "Impossible de créer l’application",
+        "updateError": "Impossible de mettre à jour l’application"
       }
     },
     "validation": {
@@ -809,20 +809,20 @@
       "systemEmptyDescription": "Les menus des applications système sont gérés par la plateforme."
     },
     "reorder": {
-      "moved": "« {name} » déplacé à la position {position} sur {total}.",
+      "moved": "« {name} » déplacé à la position {position} sur {total}.",
       "notAllowedTitle": "Déplacement non autorisé",
       "notAllowed": "Un groupe reste au niveau principal, un dossier va au niveau principal ou dans un groupe, et une page va au niveau principal, dans un groupe ou dans un dossier.",
       "updatedTitle": "Ordre mis à jour",
       "updated": "L’ordre des menus a été réorganisé.",
-      "errorTitle": "Erreur lors de l’enregistrement",
-      "error": "L’ordre des menus n’a pas pu être enregistré."
+      "errorTitle": "Impossible d’enregistrer l’ordre des menus",
+      "error": "Réessayez."
     },
     "dnd": {
       "instructions": "Pour réordonner, appuyez sur espace sur la poignée, utilisez les flèches et appuyez sur espace pour déposer. Échap annule.",
-      "pickedUp": "« {name} » saisi.",
-      "movedOver": "« {name} » est au-dessus de « {over} ».",
-      "dropped": "« {name} » déposé sur « {over} ».",
-      "cancelled": "Réordonnancement annulé. « {name} » est revenu à sa position de départ."
+      "pickedUp": "« {name} » saisi.",
+      "movedOver": "« {name} » est au-dessus de « {over} ».",
+      "dropped": "« {name} » déposé sur « {over} ».",
+      "cancelled": "Réordonnancement annulé. « {name} » est revenu à sa position de départ."
     },
     "item": {
       "drag": "Réordonner {name}",
@@ -869,7 +869,7 @@
     },
     "form": {
       "name": "Nom",
-      "namePlaceholder": "Nom du menu",
+      "namePlaceholder": "Ex. : Rapports",
       "code": "Code",
       "codePlaceholder": "CODE_MENU",
       "icon": "Icône",
@@ -888,16 +888,16 @@
       "selectFolder": "Sélectionner un dossier…",
       "noGroupFound": "Aucun groupe trouvé.",
       "noFolderFound": "Aucun dossier trouvé.",
-      "noneRoot": "Aucun (racine)",
+      "noneRoot": "Aucun (niveau principal)",
       "saving": "Enregistrement…",
-      "update": "Mettre à jour",
+      "update": "Enregistrer les modifications",
       "toasts": {
         "updatedTitle": "Menu mis à jour",
         "createdTitle": "Menu créé",
         "errorTitle": "Impossible d’enregistrer le menu",
         "error": "Réessayez. Ce que vous avez saisi reste dans le formulaire.",
-        "createdDescription": "« {name} » apparaît désormais dans la navigation.",
-        "updatedDescription": "Les modifications de « {name} » ont été enregistrées.",
+        "createdDescription": "« {name} » apparaît désormais dans la navigation.",
+        "updatedDescription": "Les modifications de « {name} » ont été enregistrées.",
         "viewMenu": "Voir le menu"
       },
       "sections": {
@@ -924,26 +924,26 @@
       }
     },
     "delete": {
-      "description": "Il disparaît de la navigation de l’application. Cette action est irréversible.",
+      "description": "Il n’apparaît plus dans la navigation de l’application. Cette action est irréversible.",
       "successTitle": "Menu supprimé",
-      "success": "« {name} » n’apparaît plus dans la navigation.",
-      "errorTitle": "Erreur lors de la suppression.",
-      "titleGroup": "Supprimer le groupe « {name} » ?",
-      "titleFolder": "Supprimer le dossier « {name} » ?",
-      "titlePage": "Supprimer le menu « {name} » ?",
+      "success": "« {name} » n’apparaît plus dans la navigation.",
+      "errorTitle": "Impossible de supprimer le menu",
+      "titleGroup": "Supprimer le groupe « {name} » ?",
+      "titleFolder": "Supprimer le dossier « {name} » ?",
+      "titlePage": "Supprimer le menu « {name} » ?",
       "contents": "{count, plural, one {Contient # menu} other {Contient # menus}}",
       "more": "{count, plural, one {et # autre} other {et # autres}}",
       "confirmGroup": "Supprimer le groupe",
       "confirmFolder": "Supprimer le dossier",
       "confirmPage": "Supprimer le menu",
       "descriptionPage": "Il n’apparaît plus dans la navigation de l’application. La page existe toujours.",
-      "errorDescription": "« {name} » est toujours dans la navigation. Réessayez."
+      "errorDescription": "« {name} » est toujours dans la navigation. Réessayez."
     },
     "validation": {
       "nameRequired": "Le nom est obligatoire",
       "codePattern": "Utilisez uniquement des majuscules, des chiffres et des tirets bas (ex. : CODE_MENU)",
       "pageUrlRequired": "Indiquez l’URL relative ou l’URL externe",
-      "pageSlugSlash": "L’URL relative commence par / (ex. : /rapports).",
+      "pageSlugSlash": "L’URL relative commence par / (ex. : /rapports).",
       "urlRequired": "L’URL est obligatoire",
       "urlInvalid": "Indiquez une URL complète, avec https:// (ex. : https://exemple.com)"
     }
@@ -968,7 +968,7 @@
       "brand": "Marque",
       "subtle": "États atténués",
       "tiles": "Tuiles d’applications",
-      "appOther": "Autres du Centre d’applications"
+      "appOther": "Autres couleurs du Centre d’applications"
     },
     "tokens": {
       "primary": "Primaire",
@@ -1019,7 +1019,7 @@
     "preview": {
       "title": "Aperçu",
       "appName": "Centre d’applications",
-      "cardTitle": "Carte d’exemple",
+      "cardTitle": "Exemple de carte",
       "cardBody": "Texte atténué pour les descriptions.",
       "primary": "Primaire",
       "secondary": "Secondaire",
@@ -1042,17 +1042,17 @@
     },
     "legacy": {
       "title": "Une partie de la personnalisation enregistrée ne s’applique plus",
-      "body": "{count, plural, =0 {Aucune couleur ne s’applique plus.} one {# couleur enregistrée ne s’applique plus : {names}.} other {# couleurs enregistrées ne s’appliquent plus : {names}.}} À l’enregistrement, celles que l’éditeur n’affiche plus sont retirées de la personnalisation."
+      "body": "{count, plural, =0 {Aucune couleur ne s’applique plus.} one {# couleur enregistrée ne s’applique plus : {names}.} other {# couleurs enregistrées ne s’appliquent plus : {names}.}} À l’enregistrement, celles que l’éditeur n’affiche plus sont retirées de la personnalisation."
     },
     "saved": "Personnalisation enregistrée.",
     "logoAlt": "Logo de l’organisation",
     "forbidden": {
-      "description": "Vous avez besoin de la permission de personnalisation de la plateforme. Les permissions viennent de votre rôle actif."
+      "description": "Vous avez besoin de l’autorisation de personnalisation de la plateforme. Les autorisations viennent de votre rôle actif."
     },
     "errors": {
       "load": "Impossible de charger la personnalisation.",
       "saveTitle": "Impossible d’enregistrer.",
-      "forbidden": "Vous n’avez pas la permission de personnaliser la plateforme.",
+      "forbidden": "Vous n’avez pas l’autorisation de personnaliser la plateforme.",
       "upload": "Impossible de téléverser l’image : {slot}.",
       "invalidColor": "Utilisez une couleur concrète : hex, rgb, hsl, oklch, oklab, lab, lch ou un nom de couleur.",
       "logoHost": "Seules les images téléversées ici sont acceptées.",
@@ -1069,31 +1069,31 @@
   },
   "permissions": {
     "list": {
-      "title": "Permissions",
-      "subtitle": "Permissions que les rôles de ce département peuvent utiliser.",
+      "title": "Autorisations",
+      "subtitle": "Autorisations que les rôles de ce département peuvent utiliser.",
       "manageResources": "Gérer les ressources",
-      "searchPlaceholder": "Rechercher des permissions…",
-      "loading": "Chargement des permissions…",
-      "emptyTitle": "Aucune permission disponible",
-      "emptyDescription": "Il n’existe aucune permission pour ce département.",
-      "columnPermission": "Permission",
+      "searchPlaceholder": "Rechercher des autorisations…",
+      "loading": "Chargement des autorisations…",
+      "emptyTitle": "Aucune autorisation disponible",
+      "emptyDescription": "Il n’existe aucune autorisation pour ce département.",
+      "columnPermission": "Autorisation",
       "columnDescription": "Description",
       "columnActive": "Actif",
       "noDescription": "Aucune description",
-      "removeLabel": "Retirer la permission {name}",
-      "addLabel": "Ajouter la permission {name}",
-      "loadError": "Impossible de charger les permissions.",
-      "noResultsTitle": "Aucune permission ne correspond à « {query} »."
+      "removeLabel": "Retirer l’autorisation {name}",
+      "addLabel": "Ajouter l’autorisation {name}",
+      "loadError": "Impossible de charger les autorisations.",
+      "noResultsTitle": "Aucune autorisation ne correspond à « {query} »."
     },
     "toast": {
-      "addedTitle": "Permission ajoutée",
-      "removedTitle": "Permission retirée",
-      "errorTitle": "Impossible de modifier la permission",
-      "unknownError": "Erreur inconnue"
+      "addedTitle": "Autorisation ajoutée",
+      "removedTitle": "Autorisation retirée",
+      "errorTitle": "Impossible de modifier l’autorisation",
+      "unknownError": "Une erreur s’est produite. Réessayez."
     },
     "revoke": {
-      "title": "Retirer la permission",
-      "description": "Retirer « {name} » du département {department} ? Tous les rôles de ce département perdent l’accès accordé par cette permission.",
+      "title": "Retirer l’autorisation",
+      "description": "Retirer « {name} » du département {department} ? Tous les rôles de ce département perdent l’accès accordé par cette autorisation.",
       "cancel": "Annuler",
       "confirm": "Retirer"
     },
@@ -1119,14 +1119,14 @@
       "retry": "Réessayer",
       "toast": {
         "addedTitle": "Ressource ajoutée",
-        "addErrorTitle": "Erreur lors de l’ajout",
+        "addErrorTitle": "Impossible d’ajouter la ressource",
         "removedTitle": "Ressource retirée",
-        "removeErrorTitle": "Erreur lors du retrait",
-        "unknownError": "Erreur inconnue"
+        "removeErrorTitle": "Impossible de retirer la ressource",
+        "unknownError": "Une erreur s’est produite. Réessayez."
       },
       "remove": {
-        "title": "Retirer « {name} » de {department} ?",
-        "description": "Les profils de ce département perdent l’accès à cette ressource. Vous pouvez la rajouter.",
+        "title": "Retirer « {name} » de {department} ?",
+        "description": "Les rôles de ce département perdent l’accès à cette ressource. Vous pouvez la rajouter.",
         "cancel": "Annuler",
         "confirm": "Retirer la ressource"
       }
@@ -1140,7 +1140,7 @@
     "roleList": {
       "loading": "Chargement des rôles…",
       "title": "Rôles attribués",
-      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "permissionCount": "{count, plural, one {# autorisation} other {# autorisations}}",
       "parent": "Sous-rôle de <mono>{code}</mono>",
       "morePermissions": "+{count} de plus",
       "activate": "Activer",
@@ -1149,8 +1149,8 @@
       "emptyDescription": "Aucun rôle ne vous est encore attribué.",
       "toasts": {
         "activated": "Rôle activé.",
-        "activateFailed": "Échec de l’activation du rôle.",
-        "unknownError": "Erreur inconnue."
+        "activateFailed": "Impossible d’activer le rôle",
+        "unknownError": "Une erreur s’est produite. Réessayez."
       },
       "loadError": "Impossible de charger les rôles."
     }
@@ -1167,7 +1167,7 @@
       "serviceAccounts": "Comptes de service"
     },
     "cells": {
-      "copyClientId": "Copier l’ID du client {clientId}",
+      "copyClientId": "Copier l’identifiant du client {clientId}",
       "noApplication": "Aucune application"
     }
   },
@@ -1175,12 +1175,12 @@
     "validation": {
       "nameRequired": "Le nom est obligatoire (min. 3 caractères)",
       "nameMax": "Le nom doit comporter au maximum 50 caractères",
-      "namePattern": "Le nom ne peut contenir que des lettres, des chiffres, des traits d’union et des underscores",
+      "namePattern": "Le nom ne peut contenir que des lettres, des chiffres, des traits d’union et des tirets bas",
       "codeRequired": "Indiquez le code.",
       "departmentRequired": "Le code du département est obligatoire (min. 1 caractère)"
     },
     "list": {
-      "subtitle": "Rôles de ce département et permissions de chacun.",
+      "subtitle": "Rôles de ce département et autorisations de chacun.",
       "newRole": "Nouveau rôle",
       "searchPlaceholder": "Rechercher un rôle…",
       "statusFilter": "Statut",
@@ -1189,7 +1189,7 @@
       "emptyTitle": "Aucun rôle créé",
       "emptyDescription": "Il n’existe pas encore de rôles.",
       "adjustSearch": "Ajustez la recherche ou le filtre.",
-      "noResultsTitle": "Aucun profil ne correspond à la recherche ou au filtre",
+      "noResultsTitle": "Aucun rôle ne correspond à la recherche ou au filtre",
       "columnRole": "Rôle",
       "columnDescription": "Description",
       "columnStatus": "Statut",
@@ -1200,7 +1200,7 @@
       "expand": "Développer le rôle",
       "edit": "Modifier",
       "createSubRole": "Créer un sous-rôle",
-      "permissions": "Permissions",
+      "permissions": "Autorisations",
       "delete": "Supprimer"
     },
     "form": {
@@ -1211,7 +1211,7 @@
       "namePlaceholder": "Nom du rôle",
       "code": "Code",
       "codePlaceholder": "Ex. : ROLE_ADMIN",
-      "intro": "Le rôle appartient à {department} et regroupe des permissions que vous pouvez attribuer aux utilisateurs.",
+      "intro": "Le rôle appartient à {department} et regroupe des autorisations que vous pouvez attribuer aux utilisateurs.",
       "description": "Description",
       "descriptionPlaceholder": "Brève description des responsabilités de ce rôle",
       "status": "Statut",
@@ -1222,38 +1222,38 @@
         "updatedTitle": "Rôle mis à jour",
         "createdTitle": "Rôle créé",
         "errorTitle": "Impossible d’enregistrer le rôle",
-        "errorDescription": "Veuillez réessayer. {error}"
+        "errorDescription": "Réessayez. {error}"
       },
-      "codeHelp": "Utilisez uniquement des majuscules, des chiffres et _ (ex. : RH_GESTIONNAIRE).",
-      "codeLocked": "Le code ne change plus une fois créé."
+      "codeHelp": "Utilisez uniquement des majuscules, des chiffres et _ (ex. : RH_GESTIONNAIRE).",
+      "codeLocked": "Le code ne change pas après la création."
     },
     "delete": {
-      "title": "Supprimer le rôle « {name} » ?",
-      "description": "Les utilisateurs ayant ce rôle perdent les permissions qu’il accorde. Cette action est irréversible.",
+      "title": "Supprimer le rôle « {name} » ?",
+      "description": "Les utilisateurs ayant ce rôle perdent les autorisations qu’il accorde. Cette action est irréversible.",
       "cancel": "Annuler",
       "confirm": "Supprimer le rôle",
       "toast": {
         "successTitle": "Rôle supprimé",
-        "successDescription": "Le rôle « {name} » a été supprimé.",
-        "errorTitle": "Échec de la suppression."
+        "successDescription": "{name} a été supprimé.",
+        "errorTitle": "Impossible de supprimer le rôle"
       }
     },
     "permissions": {
-      "title": "Permissions de {role}",
+      "title": "Autorisations de {role}",
       "columnName": "Nom",
       "columnDescription": "Description",
       "noDescription": "Aucune description",
       "selected": "{count, plural, =0 {Aucune sélectionnée} one {# sélectionnée} other {# sélectionnées}}",
-      "loading": "Chargement des permissions…",
-      "save": "Enregistrer les permissions",
+      "loading": "Chargement des autorisations…",
+      "save": "Enregistrer les autorisations",
       "toast": {
-        "updatedTitle": "Permissions mises à jour",
-        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# permission retirée} other {# permissions retirées}}} other {{added, plural, =0 {} one {# permission ajoutée} other {# permissions ajoutées}}{removed, plural, =0 {} other {, # retirées}}}}.",
-        "errorTitle": "Échec de la mise à jour des permissions",
-        "unknownError": "Une erreur inconnue s’est produite.",
-        "loadErrorTitle": "Le rôle a des permissions associées, mais elles n’ont pas pu être chargées."
+        "updatedTitle": "Autorisations mises à jour",
+        "updatedDescription": "{added, plural, =0 {{removed, plural, =0 {} one {# autorisation retirée} other {# autorisations retirées}}} other {{added, plural, =0 {} one {# autorisation attribuée} other {# autorisations attribuées}}{removed, plural, =0 {} one {, # retirée} other {, # retirées}}}}.",
+        "errorTitle": "Impossible de mettre à jour les autorisations",
+        "unknownError": "Une erreur s’est produite. Réessayez.",
+        "loadErrorTitle": "Impossible de charger les autorisations de ce rôle. Fermez la boîte de dialogue et réessayez."
       },
-      "searchLabel": "Rechercher des permissions",
+      "searchLabel": "Rechercher des autorisations",
       "noChanges": "Modifiez la sélection pour enregistrer."
     }
   },
@@ -1277,7 +1277,7 @@
     "actions": {
       "cancel": "Annuler",
       "viewDetails": "Voir les détails",
-      "copyClientId": "Copier l’ID du client",
+      "copyClientId": "Copier l’identifiant du client",
       "activate": "Activer",
       "deactivate": "Désactiver",
       "delete": "Supprimer",
@@ -1289,10 +1289,10 @@
       "label": "Secret du client",
       "warningTitle": "Ce secret ne sera plus affiché.",
       "warningBody": "Ni à vous, ni à un autre administrateur. Conservez-le dès maintenant dans votre gestionnaire de secrets.",
-      "confirmLabel": "J’ai conservé le secret dans un endroit sûr",
+      "confirmLabel": "J’ai enregistré le secret dans un endroit sûr",
       "title": "Enregistrez le secret du client",
       "description": "Le secret n’est affiché que maintenant. Enregistrez-le dans un coffre de secrets avant de quitter cette page.",
-      "clientId": "ID du client",
+      "clientId": "Identifiant du client",
       "copy": "Copier",
       "saved": "J’ai enregistré le secret"
     },
@@ -1322,13 +1322,13 @@
     },
     "copy": {
       "successTitle": "Copié",
-      "successDescription": "ID du client {clientId} copié.",
+      "successDescription": "Identifiant du client {clientId} copié.",
       "errorTitle": "Impossible de copier",
-      "errorDescription": "Sélectionnez l’ID du client et copiez-le manuellement."
+      "errorDescription": "Sélectionnez l’identifiant du client et copiez-le manuellement."
     },
     "validation": {
       "ttlInteger": "Utilisez un nombre entier de secondes.",
-      "clientIdRequired": "Indiquez l’ID du client.",
+      "clientIdRequired": "Indiquez l’identifiant du client.",
       "clientIdMax": "100 caractères maximum.",
       "clientIdPattern": "Utilisez des minuscules, des chiffres et des traits d’union (ex. : my-invoice).",
       "nameRequired": "Indiquez le nom.",
@@ -1343,14 +1343,14 @@
     "list": {
       "accountsErrorTitle": "Impossible de vérifier les comptes de service.",
       "accountsErrorMessage": "La suppression, l’activation et la désactivation sont indisponibles tant que la vérification n’a pas abouti.",
-      "emptyTitle": "Il n’y a pas encore de clients OAuth",
+      "emptyTitle": "Aucun client OAuth pour l’instant",
       "emptyDescription": "Enregistrez un client pour qu’une application puisse se connecter ou qu’un système accède aux API.",
       "emptyAction": "Enregistrer un client",
       "noMatches": "Aucun client ne correspond aux filtres.",
       "count": "{count, plural, =0 {Aucun client} one {# client} other {# clients}}"
     },
     "toolbar": {
-      "searchPlaceholder": "Rechercher par nom ou ID du client…",
+      "searchPlaceholder": "Rechercher par nom ou identifiant du client…",
       "application": "Application",
       "applicationSearch": "Rechercher des applications…",
       "applicationEmpty": "Aucune application trouvée.",
@@ -1366,11 +1366,11 @@
       "grantTypes": "Types d’autorisation"
     },
     "activation": {
-      "titleActivate": "Activer {name} ?",
-      "titleDeactivate": "Désactiver {name} ?",
-      "descActivateLinked": "Les applications qui utilisent ce client et le compte de service « {name} » peuvent de nouveau s’authentifier.",
+      "titleActivate": "Activer {name} ?",
+      "titleDeactivate": "Désactiver {name} ?",
+      "descActivateLinked": "Les applications qui utilisent ce client et le compte de service « {name} » peuvent de nouveau s’authentifier.",
       "descActivate": "Les applications qui utilisent ce client peuvent de nouveau se connecter.",
-      "descDeactivateLinked": "Les applications qui utilisent ce client et le compte de service « {name} » ne peuvent plus s’authentifier jusqu’à sa réactivation. La configuration et le secret sont conservés.",
+      "descDeactivateLinked": "Les applications qui utilisent ce client et le compte de service « {name} » ne peuvent plus s’authentifier jusqu’à sa réactivation. La configuration et le secret sont conservés.",
       "descDeactivate": "Les applications qui utilisent ce client ne peuvent plus se connecter jusqu’à sa réactivation. La configuration et le secret sont conservés.",
       "toastActivated": "Client activé",
       "toastDeactivated": "Client désactivé",
@@ -1389,23 +1389,23 @@
       "linkedError": "Ce client a un compte de service associé. Supprimez d’abord le compte de service.",
       "successTitle": "Client supprimé",
       "description": "L’enregistrement est supprimé et les identifiants cessent immédiatement de fonctionner. Cette action est irréversible.",
-      "header": "Supprimer le client « {name} » ?"
+      "header": "Supprimer le client « {name} » ?"
     },
     "rotate": {
-      "confirmTitle": "Générer un nouveau secret pour « {name} » ?",
+      "confirmTitle": "Générer un nouveau secret pour « {name} » ?",
       "errorTitle": "Impossible de générer un nouveau secret",
       "doneTitle": "Nouveau secret généré",
       "doneWithoutSecret": "L’ancien secret de <id>{clientId}</id> ne fonctionne plus. Le serveur n’a pas renvoyé le nouveau secret.",
       "missingAlert": "Générez un autre secret. D’ici là, aucune application ne peut s’authentifier avec ce client.",
-      "closeTitle": "Fermer sans enregistrer le secret ?",
+      "closeTitle": "Fermer sans enregistrer le secret ?",
       "closeDescription": "Le nouveau secret ne sera plus affiché. Si vous ne l’avez pas enregistré, vous devrez en générer un autre.",
       "closeBack": "Retour au secret",
       "closeConfirm": "Fermer quand même",
       "consequences": {
         "secret": "Le secret actuel cesse de fonctionner immédiatement.",
         "tokens": "Les jetons déjà émis restent valides jusqu’à leur expiration.",
-        "clientId": "L’ID du client ne change pas.",
-        "secretLinked": "Le secret actuel cesse immédiatement de fonctionner, aussi pour le compte de service « {name} »."
+        "clientId": "L’identifiant du client ne change pas.",
+        "secretLinked": "Le secret actuel cesse immédiatement de fonctionner, aussi pour le compte de service « {name} »."
       },
       "confirmAction": "Générer un nouveau secret"
     },
@@ -1414,7 +1414,7 @@
       "title": "Enregistrer un client OAuth",
       "submit": "Enregistrer le client",
       "submitting": "Enregistrement…",
-      "conflict": "Un client avec cet ID existe déjà. Utilisez un autre ID.",
+      "conflict": "Un client avec cet identifiant existe déjà. Utilisez un autre identifiant.",
       "errorTitle": "Impossible d’enregistrer le client",
       "leaveDescription": "Les données saisies n’ont pas encore été enregistrées. Si vous quittez maintenant, vous les perdrez.",
       "doneTitle": "Client enregistré",
@@ -1422,7 +1422,7 @@
       "rotateHint": "Si le secret est exposé, générez-en un nouveau dans les détails du client.",
       "finish": "Ouvrir le client",
       "back": "Retour aux clients OAuth",
-      "secretLeave": "Le secret de « {name} » ne sera plus affiché. Si vous ne l’avez pas enregistré, vous devrez en générer un autre dans le détail du client.",
+      "secretLeave": "Le secret de « {name} » ne sera plus affiché. Si vous ne l’avez pas enregistré, vous devrez en générer un autre dans les détails du client.",
       "errorSummary": "Corrigez {count, plural, =0 {les champs} one {# champ} other {# champs}} pour enregistrer le client.",
       "errorSummaryHint": "Chaque erreur se trouve à côté de son champ."
     },
@@ -1435,7 +1435,7 @@
       "recordDescription": "Quand ce client a été enregistré et modifié pour la dernière fois.",
       "createdAt": "Créé le",
       "updatedAt": "Mis à jour le",
-      "secretDescription": "Conservé de façon sécurisée ; il ne peut plus être affiché. Si vous l’avez perdu, générez-en un nouveau.",
+      "secretDescription": "Conservé de façon sécurisée ; il ne peut plus être affiché. Si vous l’avez perdu, générez-en un nouveau.",
       "breadcrumbSettings": "Paramètres",
       "breadcrumbAccounts": "Comptes et services",
       "loading": "Chargement du client OAuth…",
@@ -1452,7 +1452,7 @@
     },
     "serviceAccount": {
       "title": "Compte de service",
-      "description": "L’identité machine qui s’authentifie avec ce client, avec ses rôles et ses permissions.",
+      "description": "L’identité machine qui s’authentifie avec ce client, avec ses rôles et ses autorisations.",
       "saveFirst": "Enregistrez les modifications pour pouvoir créer un compte de service pour ce client.",
       "none": "Ce client n’a pas encore de compte de service.",
       "create": "Créer un compte de service pour ce client"
@@ -1460,7 +1460,7 @@
     "form": {
       "basicTitle": "Informations de base",
       "basicDescription": "Comment le client est identifié sur le serveur d’autorisation.",
-      "clientIdRequired": "ID du client *",
+      "clientIdRequired": "Identifiant du client *",
       "clientIdHelpCreate": "Minuscules, chiffres et traits d’union. Ne peut pas être modifié par la suite.",
       "name": "Nom *",
       "description": "Description",
@@ -1493,9 +1493,9 @@
       "kindLabel": "Type de client",
       "kindWebHelp": "Serveur qui conserve le secret.",
       "kindMachineHelp": "De service à service, sans utilisateur.",
-      "grantMachineOnly": "Pour les clients machine, c’est le seul type possible ; il n’y a rien à choisir.",
+      "grantMachineOnly": "Pour les clients machine, c’est le seul type possible ; il n’y a rien à choisir.",
       "scopesInitial": "Portée initiale",
-      "scopesHelpWizard": "Le client commence avec une portée de lecture ; les profils et les permissions du compte se définissent à l’étape suivante."
+      "scopesHelpWizard": "Le client commence avec une portée de lecture ; les rôles et les autorisations du compte se définissent à l’étape suivante."
     },
     "grantNames": {
       "authorizationCode": "Code d’autorisation",
@@ -1512,11 +1512,11 @@
   },
   "audit": {
     "meta": {
-      "description": "Consulter les rapports d’accès et de configuration de la plateforme."
+      "description": "Consulter les rapports d’accès et de paramètres de la plateforme."
     },
     "header": {
       "title": "Audit",
-      "description": "Entrées, jetons et accès refusés sur la plateforme."
+      "description": "Connexions, jetons et accès refusés sur la plateforme."
     },
     "reports": {
       "label": "Rapports",
@@ -1524,17 +1524,17 @@
         "title": "Accès"
       },
       "settings": {
-        "title": "Configuration"
+        "title": "Paramètres"
       }
     },
     "error": {
       "page": "Impossible de charger l’audit.",
       "access": "Impossible de charger le rapport d’accès.",
-      "settings": "Impossible de charger le rapport de configuration.",
+      "settings": "Impossible de charger le rapport de paramètres.",
       "message": "Réessayez. Si le problème persiste, contactez l’assistance."
     },
     "forbidden": {
-      "description": "Les permissions proviennent uniquement de votre rôle actif. Si la permission d’audit vous a été attribuée dans un autre rôle, activez-le dans votre profil et reconnectez-vous.",
+      "description": "Les autorisations proviennent uniquement de votre rôle actif. Si l’autorisation d’audit vous a été attribuée dans un autre rôle, activez-le dans votre profil et reconnectez-vous.",
       "homeLabel": "Aller à mon profil"
     },
     "fields": {
@@ -1570,7 +1570,7 @@
       "user": "Utilisateur",
       "department": "Département",
       "role": "Rôle",
-      "permission": "Permission",
+      "permission": "Autorisation",
       "menu": "Menu"
     },
     "operation": {
@@ -1610,7 +1610,7 @@
       "title": "Période et filtres",
       "dateSpan": "Du {from} au {to}",
       "noFilters": "{period} · sans filtre",
-      "filterItem": "{label} « {value} »",
+      "filterItem": "{label} « {value} »",
       "filterValues": "{period} · {filters}",
       "filterCount": "{period} · {count, plural, one {# filtre} other {# filtres}}"
     },
@@ -1664,14 +1664,14 @@
   "departments": {
     "meta": {
       "title": "Départements",
-      "description": "Gérer les départements, rôles, permissions et menus."
+      "description": "Gérer les départements, rôles, autorisations et menus."
     },
     "page": {
       "title": "Départements",
-      "description": "Les départements regroupent rôles, permissions et menus."
+      "description": "Les départements regroupent rôles, autorisations et menus."
     },
     "error": {
-      "title": "Impossible de charger les départements",
+      "title": "Impossible de charger les départements.",
       "message": "Réessayez. Si le problème persiste, contactez l’assistance.",
       "retry": "Réessayer",
       "ref": "Réf. : {digest}"
@@ -1682,7 +1682,7 @@
       "nameMin": "Indiquez le nom du département.",
       "namePattern": "Le nom ne peut pas contenir de caractères spéciaux"
     },
-    "unknownError": "Erreur inconnue",
+    "unknownError": "Une erreur s’est produite. Réessayez.",
     "actions": {
       "newDepartment": "Nouveau département",
       "edit": "Modifier",
@@ -1708,8 +1708,8 @@
     },
     "empty": {
       "sidebarEmpty": {
-        "title": "Aucun département pour le moment",
-        "body": "Les départements regroupent rôles et permissions. Créez le premier pour commencer."
+        "title": "Aucun département pour l’instant",
+        "body": "Les départements regroupent rôles et autorisations. Créez le premier pour commencer."
       },
       "sidebarNoResults": {
         "title": "Aucun département trouvé",
@@ -1718,7 +1718,7 @@
     },
     "detail": {
       "tabRoles": "Rôles",
-      "tabPermissions": "Permissions",
+      "tabPermissions": "Autorisations",
       "tabMenus": "Menus",
       "noDescription": "Aucune description",
       "manageApps": "Gérer les applications",
@@ -1731,7 +1731,7 @@
         "title": "Applications",
         "subtitle": "Applications que les rôles de ce département peuvent ouvrir.",
         "loading": "Chargement des applications…",
-        "emptyTitle": "Ce département n'a pas encore d'applications",
+        "emptyTitle": "Ce département n’a pas encore d’applications",
         "emptyBody": "Ajoutez les applications que les rôles de ce département peuvent ouvrir."
       }
     },
@@ -1740,10 +1740,10 @@
       "titleCreateSub": "Nouveau sous-département de {parent}",
       "titleCreate": "Nouveau département",
       "name": "Nom",
-      "namePlaceholder": "Ex. : Finances",
+      "namePlaceholder": "Ex. : Finances",
       "code": "Code",
-      "codePlaceholder": "Ex. : DEPT_FINANCES",
-      "description": "Description (facultatif)",
+      "codePlaceholder": "Ex. : DEPT_FINANCES",
+      "description": "Description (facultative)",
       "descriptionPlaceholder": "Brève description du département",
       "status": "Statut",
       "statusPlaceholder": "Sélectionner le statut",
@@ -1752,26 +1752,26 @@
         "created": "Département créé",
         "updateErrorTitle": "Impossible de mettre à jour le département",
         "createErrorTitle": "Impossible de créer le département",
-        "unknownError": "Une erreur inconnue s’est produite."
+        "unknownError": "Une erreur s’est produite. Réessayez."
       },
-      "dialogDescription": "Les départements regroupent rôles, permissions et menus.",
+      "dialogDescription": "Les départements regroupent rôles, autorisations et menus.",
       "submitCreate": "Créer le département",
       "submitEdit": "Enregistrer les modifications",
       "submitAndAddAnother": "Créer et ajouter un autre",
-      "codeHintCreate": "Majuscules et _ ; il ne change plus après la création.",
-      "codeHintEdit": "Le code ne change plus après la création."
+      "codeHintCreate": "Majuscules et _ ; il ne change pas après la création.",
+      "codeHintEdit": "Le code ne change pas après la création."
     },
     "delete": {
-      "title": "Supprimer « {name} » ?",
+      "title": "Supprimer « {name} » ?",
       "description": "Cette action est irréversible.",
       "toast": {
         "successTitle": "Département supprimé",
-        "successDescription": "Le département « {name} » a été supprimé.",
-        "errorTitle": "Échec de la suppression."
+        "successDescription": "{name} a été supprimé.",
+        "errorTitle": "Impossible de supprimer le département"
       },
-      "alsoDeleted": "Sont aussi supprimés :",
+      "alsoDeleted": "Sont aussi supprimés :",
       "subdepartments": "{count, plural, one {# sous-département} other {# sous-départements}} ({names})",
-      "roles": "{count, plural, one {# rôle et ses permissions} other {# rôles et leurs permissions}}",
+      "roles": "{count, plural, one {# rôle et ses autorisations} other {# rôles et leurs autorisations}}",
       "action": "Supprimer le département"
     },
     "simple": {
@@ -1799,18 +1799,18 @@
       "expand": "Développer le menu",
       "assign": "{role} — {menu}",
       "summary": "{menus, plural, one {# menu} other {# menus}} • {roles, plural, one {# rôle} other {# rôles}}",
-      "savePermissions": "Enregistrer les permissions",
+      "savePermissions": "Enregistrer les autorisations",
       "toast": {
         "noChangesTitle": "Aucune modification",
         "noChangesDescription": "Il n’y a aucune modification à enregistrer.",
-        "savedTitle": "Permissions enregistrées",
+        "savedTitle": "Autorisations enregistrées",
         "savedDescription": "Les menus de chaque rôle ont été mis à jour.",
-        "errorTitle": "Impossible d’enregistrer les permissions",
+        "errorTitle": "Impossible d’enregistrer les autorisations",
         "errorDescription": "Les modifications ne sont pas enregistrées. Réessayez."
       },
       "unsaved": {
         "title": "Modifications non enregistrées",
-        "description": "Vous avez des modifications des permissions des menus qui n’ont pas été enregistrées. Enregistrer avant de changer d’application ou les abandonner ?",
+        "description": "Vous avez modifié les autorisations des menus sans les enregistrer. Enregistrer avant de changer d’application, ou abandonner les modifications ?",
         "discard": "Abandonner et changer",
         "saveAndSwitch": "Enregistrer et changer"
       },
@@ -1824,7 +1824,7 @@
       "loadError": "Impossible de charger les applications.",
       "retry": "Réessayer",
       "toast": {
-        "saveErrorTitle": "Impossible d'enregistrer les applications"
+        "saveErrorTitle": "Impossible d’enregistrer les applications"
       },
       "loadErrorHint": "Vérifiez la connexion et réessayez."
     },
@@ -1837,10 +1837,10 @@
       "loadError": "Impossible de charger les menus.",
       "retry": "Réessayer",
       "appsLoadError": "Impossible de charger les applications.",
-      "noAppsTitle": "Ce département n'a pas encore d'applications",
+      "noAppsTitle": "Ce département n’a pas encore d’applications",
       "noAppsDescription": "Ajoutez-en une dans Gérer les applications.",
       "toast": {
-        "saveErrorTitle": "Impossible d'enregistrer les menus"
+        "saveErrorTitle": "Impossible d’enregistrer les menus"
       },
       "loadErrorHint": "Vérifiez la connexion et réessayez."
     }
@@ -1875,10 +1875,10 @@
       "deactivate": "Désactiver",
       "delete": "Supprimer",
       "roles": "Rôles",
-      "directPermissions": "Permissions directes",
-      "addPermission": "Ajouter une permission",
+      "directPermissions": "Autorisations directes",
+      "addPermission": "Ajouter une autorisation",
       "directBadge": "directe",
-      "directNote": "Les permissions directes ne sont pas révoquées lorsqu’un rôle est retiré. Privilégiez les rôles.",
+      "directNote": "Les autorisations directes ne sont pas révoquées lorsqu’un rôle est retiré. Privilégiez les rôles.",
       "application": "Application",
       "inheritedApplication": "Héritée du client OAuth.",
       "identity": "Identité",
@@ -1886,25 +1886,25 @@
       "name": "Nom *",
       "description": "Description",
       "status": "Statut",
-      "clientId": "ID du client",
-      "copyClientId": "Copier l’ID du client",
+      "clientId": "Identifiant du client",
+      "copyClientId": "Copier l’identifiant du client",
       "noApplication": "Aucune application"
     },
-    "accessSummary": "{roles, plural, =0 {{direct, plural, =0 {Aucun accès} one {# permission directe} other {# permissions directes}}} one {# rôle{direct, plural, =0 {} one { · # permission directe} other { · # permissions directes}}} other {# rôles{direct, plural, =0 {} one { · # permission directe} other { · # permissions directes}}}}",
-    "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+    "accessSummary": "{roles, plural, =0 {{direct, plural, =0 {Aucun accès} one {# autorisation directe} other {# autorisations directes}}} one {# rôle{direct, plural, =0 {} one { · # autorisation directe} other { · # autorisations directes}}} other {# rôles{direct, plural, =0 {} one { · # autorisation directe} other { · # autorisations directes}}}}",
+    "permissionCount": "{count, plural, one {# autorisation} other {# autorisations}}",
     "validation": {
       "nameRequired": "Indiquez le nom.",
       "nameMax": "{max} caractères maximum.",
       "descriptionMax": "{max} caractères maximum."
     },
     "list": {
-      "emptyTitle": "Il n’y a pas encore de compte de service",
-      "emptyDescription": "Un compte de service donne des profils et des permissions à un système qui accède aux API sans utilisateur. Il utilise un client OAuth de type machine.",
+      "emptyTitle": "Aucun compte de service pour l’instant",
+      "emptyDescription": "Un compte de service donne des rôles et des autorisations à un système qui accède aux API sans utilisateur. Il utilise un client OAuth de type machine.",
       "emptyAction": "Créer un compte de service",
       "noMatches": "Aucun compte ne correspond aux filtres."
     },
     "toolbar": {
-      "searchPlaceholder": "Rechercher par nom ou ID du client…",
+      "searchPlaceholder": "Rechercher par nom ou identifiant du client…",
       "application": "Application",
       "applicationSearch": "Rechercher des applications…",
       "applicationEmpty": "Aucune application trouvée.",
@@ -1931,7 +1931,7 @@
       "loadError": "Impossible de charger le compte de service.",
       "breadcrumbServices": "Comptes de service",
       "clientLabel": "Client",
-      "editRoles": "Modifier les profils"
+      "editRoles": "Modifier les rôles"
     },
     "clientCard": {
       "open": "Ouvrir le client",
@@ -1949,14 +1949,14 @@
       "updatedAt": "Mis à jour le"
     },
     "effective": {
-      "title": "Permissions effectives",
-      "description": "Ce que le compte peut faire : les permissions de ses rôles ajoutées aux permissions directes.",
+      "title": "Autorisations effectives",
+      "description": "Ce que le compte peut faire : les autorisations de ses rôles ajoutées aux autorisations directes.",
       "hideList": "Masquer la liste",
       "showList": "Voir la liste complète",
-      "fromRoles": "Permissions via les rôles",
-      "direct": "Permissions directes",
+      "fromRoles": "Autorisations via les rôles",
+      "direct": "Autorisations directes",
       "total": "Total (sans doublons)",
-      "loadError": "Impossible de charger les permissions des rôles, les totaux sont donc incomplets.",
+      "loadError": "Impossible de charger les autorisations des rôles, les totaux sont donc incomplets.",
       "retry": "Réessayer",
       "via": "via {roles}"
     },
@@ -1972,33 +1972,33 @@
       "updated": "Rôles mis à jour"
     },
     "permissionsSection": {
-      "note": "Les permissions directes ne sont pas révoquées lorsqu’un rôle est retiré. Privilégiez les rôles.",
-      "empty": "Aucune permission directe.",
-      "removeLabel": "Retirer la permission {name}",
-      "unpaired": "Retrait impossible : le serveur n’a pas indiqué quelle permission correspond à chaque identifiant.",
-      "saveError": "Impossible d’enregistrer les permissions",
-      "removed": "Permission retirée",
-      "updated": "Permissions mises à jour"
+      "note": "Les autorisations directes ne sont pas révoquées lorsqu’un rôle est retiré. Privilégiez les rôles.",
+      "empty": "Aucune autorisation directe.",
+      "removeLabel": "Retirer l’autorisation {name}",
+      "unpaired": "Retrait impossible : le serveur n’a pas indiqué quelle autorisation correspond à chaque identifiant.",
+      "saveError": "Impossible d’enregistrer les autorisations",
+      "removed": "Autorisation retirée",
+      "updated": "Autorisations mises à jour"
     },
     "rolePicker": {
-      "title": "Attribuer des profils à {name}",
-      "description": "Choisissez le département et les profils.",
-      "confirm": "Attribuer des profils",
+      "title": "Attribuer des rôles à {name}",
+      "description": "Choisissez le département et les rôles.",
+      "confirm": "Attribuer des rôles",
       "scopeLabel": "Département",
       "loadError": "Impossible de charger la liste.",
-      "empty": "Ce département n’a aucun profil."
+      "empty": "Ce département n’a aucun rôle."
     },
     "permissionPicker": {
-      "title": "Ajouter des permissions directes",
-      "confirm": "Enregistrer les permissions",
-      "description": "Les permissions directes restent sur le compte même si vous lui retirez un profil. Pour faciliter la gestion, donnez l’accès via des profils.",
+      "title": "Ajouter des autorisations directes",
+      "confirm": "Enregistrer les autorisations",
+      "description": "Les autorisations directes restent sur le compte même si vous lui retirez un rôle. Pour faciliter la gestion, donnez l’accès via des rôles.",
       "scopeLabel": "Département",
       "loadError": "Impossible de charger la liste.",
-      "empty": "Ce département n’a aucune permission."
+      "empty": "Ce département n’a aucune autorisation."
     },
     "activation": {
-      "titleActivate": "Activer {name} ?",
-      "titleDeactivate": "Désactiver {name} ?",
+      "titleActivate": "Activer {name} ?",
+      "titleDeactivate": "Désactiver {name} ?",
       "descActivate": "Le système peut de nouveau obtenir des jetons avec ce compte. Le client OAuth {clientId} est aussi activé.",
       "descDeactivate": "Le système ne peut plus obtenir de jetons avec ce compte jusqu’à sa réactivation. Le client OAuth {clientId} est aussi désactivé.",
       "toastActivated": "Compte activé",
@@ -2016,19 +2016,19 @@
       "successAccount": "Compte supprimé",
       "successBothDescription": "{name} · {clientId}",
       "clientFailedTitle": "Le compte a été supprimé, pas le client",
-      "clientFailedDescription": "Supprimez le client OAuth {clientId} dans la page Clients OAuth. {error}",
+      "clientFailedDescription": "Supprimez le client OAuth {clientId} sur la page Clients OAuth. {error}",
       "errorTitle": "Impossible de supprimer",
-      "description": "Les profils et les permissions du compte sont supprimés. Cette action est irréversible.",
-      "header": "Supprimer le compte de service « {name} » ?",
+      "description": "Les rôles et les autorisations du compte sont supprimés. Cette action est irréversible.",
+      "header": "Supprimer le compte de service « {name} » ?",
       "buttonBoth": "Supprimer le compte et le client",
       "buttonAccount": "Supprimer le compte",
       "alsoClient": "Supprimer aussi le client OAuth <mono>{clientId}</mono>",
       "alsoClientHint": "Si vous ne cochez pas la case, le client OAuth reste actif et peut toujours s’authentifier sans le compte."
     },
     "wizard": {
-      "stepAccess": "Rôles et permissions",
+      "stepAccess": "Rôles et autorisations",
       "noteInfo": "Rien n’est créé avant la confirmation à la dernière étape.",
-      "unavailable": "Ce client ne peut pas recevoir de compte de service : il en a déjà un, ou il n’utilise pas les identifiants du client. Choisissez-en un autre à l’étape 2.",
+      "unavailable": "Ce client ne peut pas recevoir de compte de service : il en a déjà un, ou il n’utilise pas les identifiants du client. Choisissez-en un autre à l’étape 2.",
       "newSummary": "Nouveau : {clientId}",
       "submitNoteNew": "Enregistre le client OAuth et crée le compte. Le secret du nouveau client n’est affiché qu’une seule fois, juste après.",
       "submitNoteExisting": "Crée le compte de service lié au client choisi.",
@@ -2047,7 +2047,7 @@
       "search": "Rechercher un client…",
       "empty": "Aucun client trouvé.",
       "loadError": "Impossible de charger les clients disponibles.",
-      "noneReason": "Aucun client machine libre : tous ont déjà un compte de service.",
+      "noneReason": "Aucun client machine libre : tous ont déjà un compte de service.",
       "pickRequired": "Choisissez un client pour continuer.",
       "modeNewHelp": "Crée un client de type machine pour ce compte uniquement.",
       "loadErrorHint": "Vous pouvez réessayer ou enregistrer un nouveau client."
@@ -2061,7 +2061,7 @@
       "description": "Ce que ce compte peut faire. Vous pourrez le modifier plus tard.",
       "addRole": "Ajouter un rôle",
       "removeRole": "Retirer le rôle {code}",
-      "removePermission": "Retirer la permission {name}",
+      "removePermission": "Retirer l’autorisation {name}",
       "submit": "Créer le compte"
     },
     "result": {
@@ -2071,7 +2071,7 @@
       "accountFailed": "Le compte de service n’a pas été créé : {error} Le client existe déjà ; vous pouvez réessayer de créer le compte avec les mêmes données.",
       "retry": "Réessayer de créer le compte",
       "finish": "Voir le compte de service",
-      "ready": "« {name} » peut maintenant obtenir des jetons avec le client <mono>{clientId}</mono> {count, plural, =0 {et n’a pas encore de rôle} one {et a # rôle} other {et a # rôles}}.",
+      "ready": "« {name} » peut maintenant obtenir des jetons avec le client <mono>{clientId}</mono> {count, plural, =0 {et n’a pas encore de rôle} one {et a # rôle} other {et a # rôles}}.",
       "viewClient": "Voir le client"
     }
   }
