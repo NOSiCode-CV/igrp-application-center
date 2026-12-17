@@ -93,6 +93,10 @@ describe("ApplicationDeleteDialog (M28)", () => {
       success: false,
       error: "A aplicação tem menus em uso.",
     });
+    // The DS dialog reports the rejected onAction via reportError.
+    const reported = vi
+      .spyOn(globalThis, "reportError")
+      .mockImplementation(() => {});
     const { onOpenChange } = renderDialog();
     const user = userEvent.setup();
     await user.type(screen.getByRole("textbox"), "Gestão de pessoal");
@@ -109,5 +113,7 @@ describe("ApplicationDeleteDialog (M28)", () => {
     );
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
     expect(push).not.toHaveBeenCalled();
+    expect(reported).toHaveBeenCalled();
+    reported.mockRestore();
   });
 });

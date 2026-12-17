@@ -159,7 +159,9 @@ export function DepartmentDetail({
           >
             {t("newSub")}
           </IGRPButton>
+          {/* Outlined like «Novo subdepartamento» beside it (board T10). */}
           <IGRPRowActions
+            triggerVariant="outline"
             itemLabel={department.name || department.code}
             actions={[
               {
