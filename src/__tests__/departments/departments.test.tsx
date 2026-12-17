@@ -149,7 +149,7 @@ describe("Department dialogs", () => {
       { locale: "en" },
     );
     expect(screen.getByText("New department")).toBeTruthy();
-    expect(screen.getByPlaceholderText("E.g. Finance")).toBeTruthy();
+    expect(screen.getByPlaceholderText("e.g. Finance")).toBeTruthy();
     expect(screen.getByText("Create and add another")).toBeTruthy();
   });
 
@@ -158,9 +158,9 @@ describe("Department dialogs", () => {
       <DepartmentFormDialog open onOpenChange={() => {}} department={null} />,
       { locale: "en" },
     );
-    const name = screen.getByPlaceholderText("E.g. Finance");
+    const name = screen.getByPlaceholderText("e.g. Finance");
     const code = screen.getByPlaceholderText(
-      "E.g. DEPT_FINANCE",
+      "e.g. DEPT_FINANCE",
     ) as HTMLInputElement;
 
     fireEvent.change(name, {

@@ -221,7 +221,7 @@ describe("MenuFormDialog", () => {
   it("derives the code from the name until the code is edited", () => {
     renderDialog();
     fireEvent.click(screen.getByRole("button", { name: /^Group/ }));
-    const name = screen.getByPlaceholderText("Menu name");
+    const name = screen.getByPlaceholderText("e.g. Reports");
     const code = screen.getByPlaceholderText("MENU_CODE");
 
     fireEvent.change(name, { target: { value: "Página Inicial" } });
@@ -275,12 +275,12 @@ describe("MenuFormDialog", () => {
     renderDialog();
     fireEvent.click(screen.getByRole("button", { name: /^Page/ }));
     expect(
-      screen.getByRole("switch", { name: /Open in new tab/ }),
+      screen.getByRole("switch", { name: /Open in a new tab/ }),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText("External page"));
     expect(
-      screen.queryByRole("switch", { name: /Open in new tab/ }),
+      screen.queryByRole("switch", { name: /Open in a new tab/ }),
     ).not.toBeInTheDocument();
     expect(
       screen.getByText("External pages always open in a new tab."),
@@ -306,7 +306,7 @@ describe("MenuFormDialog", () => {
   it("asks before going back over entered values", () => {
     renderDialog();
     fireEvent.click(screen.getByRole("button", { name: /^Group/ }));
-    fireEvent.change(screen.getByPlaceholderText("Menu name"), {
+    fireEvent.change(screen.getByPlaceholderText("e.g. Reports"), {
       target: { value: "Reports" },
     });
 
@@ -317,7 +317,7 @@ describe("MenuFormDialog", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Menu name")).toHaveValue("Reports");
+    expect(screen.getByPlaceholderText("e.g. Reports")).toHaveValue("Reports");
 
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     fireEvent.click(screen.getByRole("button", { name: "Discard" }));
@@ -339,7 +339,7 @@ describe("MenuFormDialog", () => {
     expect(preview).toHaveTextContent("Untitled");
     expect(preview).toHaveTextContent("Pasta Menu");
 
-    fireEvent.change(screen.getByPlaceholderText("Menu name"), {
+    fireEvent.change(screen.getByPlaceholderText("e.g. Reports"), {
       target: { value: "Reports" },
     });
     expect(preview).toHaveTextContent("Reports");

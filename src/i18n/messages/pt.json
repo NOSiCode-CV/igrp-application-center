@@ -314,6 +314,7 @@
       "change": "Alterar fotografia de {name}"
     },
     "validation": {
+      "emailRequired": "Indique o email.",
       "emailInvalid": "Indique um email válido, p. ex. nome@dominio.cv.",
       "departmentRequired": "Escolha o departamento.",
       "rolesRequired": "Escolha pelo menos um perfil."
@@ -1179,7 +1180,6 @@
       "departmentRequired": "Código de departamento é obrigatório (min 1 carateres)"
     },
     "list": {
-      "title": "Perfis",
       "subtitle": "Perfis deste departamento e as permissões de cada um.",
       "newRole": "Novo perfil",
       "searchPlaceholder": "Pesquisar perfil…",
@@ -1624,17 +1624,8 @@
       "events": "A carregar eventos…"
     },
     "pager": {
-      "label": "Paginação do relatório",
-      "summarySingle": "{first} de {total} {count, plural, =1 {evento} other {eventos}}",
-      "summaryRange": "{first}–{last} de {total} {count, plural, =1 {evento} other {eventos}}",
-      "rowsPerPage": "Linhas por página",
-      "noResults": "Sem resultados",
-      "first": "Primeira página",
-      "previous": "Página anterior",
-      "next": "Página seguinte",
-      "last": "Última página",
-      "pageNumber": "Página {page}",
-      "pageOf": "Página {page} de {pages}"
+      "itemOne": "evento",
+      "itemOther": "eventos"
     },
     "row": {
       "showDetails": "Ver detalhes",

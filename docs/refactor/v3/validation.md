@@ -96,6 +96,12 @@ Para cada board do subprojeto:
 > - **Atalhos:** o M03 conta os perfis dos subdepartamentos; «Editar perfis» abre o M22. Os atalhos que dependiam do DS fecham com o DS 0.3.0-next.4.
 > - **Faltas de dados, a pedir à API (D6, decisão do autor: não mudar o backend nesta tarefa):** validade e último uso do segredo do cliente (T12, T14); cliente Público sem segredo (T12, T13); número de utilizadores por perfil (T10) e contagens por departamento; «Em uso: n integrações» (M17); motivo nas atribuições de perfis a utilizadores e a contas de serviço, e validade nas contas de serviço (M22); aplicação no convite (T20, T21); motivo nas associações do departamento (M04, M05).
 
+> Pendentes fechados (2026-12-17, ramo `refactor/app-center-v3-pendentes`).
+> - **Atalhos do DS:** o DS 0.3.0-next.5 (next e next-ui 0.3.0-next.9) fecha os 3 que ficavam. A Auditoria usa a paginação do `IGRPServerDataTable` («21–38 de 38 eventos», primeira e última página, desligada enquanto carrega; página e tamanho no URL). O título de cada passo do convite é focado pelo `autoFocusTitle` do DS. «Já guardei o segredo» sai com `disarmThen`. Ficam 5 `shortcut:`, todos à espera do backend (motivo nas associações do departamento, limite de 1 MB nos ficheiros, métodos dos dados de exemplo) ou só de teste.
+> - **Diferenças pequenas:** o separador Perfis (T10) deixou de repetir o título; o ⋯ do cabeçalho tem contorno, como no board; o email vazio do convite diz «Indique o email.».
+> - **Traduções:** EN e FR revistas contra o PT (118 e 243 textos): mensagens de erro, sentidos trocados, 2 erros de ICU, termos FR unificados (rôle, autorisation, identifiant du client, e-mail) e tipografia. A leitura por um falante nativo continua recomendada.
+> - **Servidor de sessões:** o aviso «writing the session to the store failed» vem do ambiente local. O `.env` aponta `IGRP_SESSION_STORE_URL` para um Redis em `localhost:6390` que não está a correr; o framework guarda então a sessão num cookie completo, como previsto.
+
 ## SP7 · Auditoria v3
 
 - [x] Auditoria a 1440 px e a 375 px, em claro e escuro, pelo método v2.
