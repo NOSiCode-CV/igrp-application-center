@@ -153,7 +153,7 @@
         "submitting": "Sending…",
         "toasts": {
           "inviteFailed": "Could not invite the user",
-          "inviteFailedWithReason": "Reason: {reason}",
+          "inviteFailedWithReason": "{reason}",
           "inviteSent": "Invitation sent"
         },
         "rolesNoneInDepartment": "This department has no roles yet.",

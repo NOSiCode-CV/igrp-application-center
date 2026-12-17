@@ -25,6 +25,7 @@ const ALLOWED = new Set([
   "Ref: {digest}", // error reference prefix (departments)
   "{role} — {menu}", // label made only of placeholders (departments)
   "{period} · {filters}", // label made only of placeholders (audit filter summary)
+  "{reason}", // the server reason alone (invite toast)
   "Access Management",
   "johndoe", // example placeholders
   "page-slug",
